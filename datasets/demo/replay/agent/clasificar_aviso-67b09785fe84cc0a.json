@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "67b09785fe84cc0ab7256096adbdb3ccd5899e4def3ee4673a7f37f753f48904",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Presupuesto\", \"requerido\": 2580, \"disponible\": 2400, \"unidad\": \"UF\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "ofitFwVMr",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Costos\", \"prioridad\": \"Alta\", \"semanas\": [3, 4], \"titulo\": \"Aumento en cotización de acero para vigas del Puente Río Maipo\", \"hallazgo\": \"El proveedor Javiera Ríos informó que la cotización del acero de refuerzo para el tablero del Puente Río Maipo subió de 2.400 a 2.580 UF por alza del insumo.\", \"impacto\": \"El costo requerido excede el presupuesto disponible en 180 UF.\", \"caso\": \"Compra de acero para vigas. El costo cotizado es de 2.580 UF y el presupuesto asignado es de 2.400 UF.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "dhRgjlGo5",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1367,
+  "tokens_out": 225
+}

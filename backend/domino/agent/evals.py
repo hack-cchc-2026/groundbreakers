@@ -6,6 +6,8 @@ al grabarlos (`AGENT_RECORD=1`) la API los reproduce sin red con `DEMO_REPLAY=1`
 """
 
 from dataclasses import dataclass, field
+import json
+from pathlib import Path
 from typing import Callable
 
 from ..api.demo import load_case, project_versions, regulatory_finding
@@ -174,6 +176,68 @@ def cases() -> list[Case]:
         "estrategia anticipar_acopio": equals("estrategia_recomendada", "anticipar_acopio"),
         "acopio 300 UF": equals("costo_acopio_uf", 300),
     }, demo=True))
+    return result + workspace_cases()
+
+
+WORKSPACE = Path(__file__).resolve().parents[3] / "datasets/demo/workspace.json"
+# Resultado esperado de cada caso del espacio de trabajo (mismo criterio que las reglas locales de la interfaz).
+CASE_STATES = {
+    "p01": ["no_viable", "no_viable", "viable"], "p02": ["no_viable", "faltan_datos", "viable"],
+    "p03": ["no_viable", "viable"], "p04": ["no_viable", "viable"], "p05": ["no_viable", "viable"],
+    "p06": ["viable", "viable"],
+}
+CASE_TOPICS = {("p01", 0): "Plazo", ("p01", 1): "Coordinación", ("p02", 0): "Coordinación", ("p03", 0): "Plazo",
+               ("p04", 0): "Logística", ("p05", 0): "Presupuesto"}
+# Semanas y categorías admitidas de cada aviso de la bandeja.
+NOTICES = {
+    "p01-acceso": ([3, 4], {"Logística"}), "p03-ventanas": ([3], {"Costos"}), "p04-grua": ([3, 4], {"Logística", "Recursos"}),
+    "p02-climatizacion": ([2, 3], {"Suministros", "Logística"}), "p05-portones": ([5], {"Costos"}),
+    "p01-acero": ([3, 4], {"Costos"}), "p02-electrico": ([3], {"Diseño"}), "p05-grua": ([5], {"Recursos", "Logística"}),
+    "p01-permiso": ([2, 3], {"Permisos"}), "p03-lluvia": ([4], {"Clima"}), "p04-acero": ([3, 4], {"Costos"}),
+    "p05-permiso": ([2, 3], {"Permisos"}), "p01-moldajes": ([4], {"Recursos", "Suministros", "Logística"}),
+    "p02-inspeccion": ([6], {"Permisos"}), "p01-lluvia": ([4], {"Clima"}), "p03-acceso": ([4, 5], {"Diseño"}),
+    "p04-lluvia": ([4], {"Clima"}),
+}
+EXCEEDS = {"p01-acceso", "p03-ventanas", "p04-grua", "p02-climatizacion", "p05-portones", "p01-acero", "p05-grua",
+           "p01-permiso", "p04-acero", "p05-permiso", "p01-moldajes", "p02-inspeccion", "p03-acceso"}
+
+
+def workspace_cases() -> list[Case]:
+    """Los casos y avisos del espacio de trabajo: al grabarlos, la plataforma los reproduce sin red."""
+    data = json.loads(WORKSPACE.read_text(encoding="utf-8"))
+    projects = {item["id"]: {"name": item["nombre"], "location": item["ubicacion"]} for item in data["proyectos"]}
+    result = []
+    for project_id, texts in data["casos"].items():
+        for index, text in enumerate(texts):
+            checks = {f"estado {CASE_STATES[project_id][index]}": equals("estado", CASE_STATES[project_id][index]),
+                      "dos o más alternativas": lambda output: len(output.get("alternativas", [])) >= 2}
+            if (project_id, index) in CASE_TOPICS:
+                checks[f"tema {CASE_TOPICS[project_id, index]}"] = equals("tema", CASE_TOPICS[project_id, index])
+            result.append(Case(f"caso-{project_id}-{len(texts) - index}", "revisar_caso",
+                               lambda project=projects[project_id], text=text: service.review_case(project, text),
+                               checks, demo=True))
+    for item in data["bandeja"]:
+        weeks, categories = NOTICES[item["id"]]
+        follow: dict = {}
+
+        def flow(item=item, follow=follow) -> Run:
+            """Como la plataforma: Mistral lee el aviso y revisa el caso que propone, para ofrecer respuestas."""
+            project = projects[item["proyecto"]]
+            reading = service.classify_notice(project, item)
+            if reading.status == "ok":
+                follow["review"] = service.review_case(project, reading.output["caso"])
+            return reading
+
+        checks = {
+            f"semanas {weeks}": equals("semanas", weeks),
+            "categoría": lambda output, categories=categories: output.get("categoria") in categories,
+            "respuestas del agente": lambda output, follow=follow: (
+                follow.get("review") is not None and follow["review"].status == "ok"
+                and len(follow["review"].output["alternativas"]) >= 2),
+        }
+        if item["id"] in EXCEEDS:
+            checks["prioridad Alta"] = equals("prioridad", "Alta")
+        result.append(Case(f"aviso-{item['id']}", "clasificar_aviso", flow, checks, demo=True))
     return result
 
 

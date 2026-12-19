@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "15f65f96c4f471991109190a19f06b7e3a59147b4629528ccf6eed3999a3cca0",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Clima\", \"prioridad\": \"Media\", \"semanas\": [4], \"titulo\": \"Lluvias intensas previstas durante el montaje del puente\", \"hallazgo\": \"El pronóstico local indica lluvias intensas durante 3 jornadas en la semana 4, mientras que el montaje del Puente Río Maipo reserva solo 1 día de holgura para condiciones climáticas.\", \"impacto\": \"El requerido es 3 días de holgura y el disponible es 1 día, lo que genera un déficit de 2 días.\", \"caso\": \"Montaje del Puente Río Maipo. Se prevén 3 días de lluvias intensas y solo se cuenta con 1 día de holgura para clima.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "guj00tzAW",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1294,
+  "tokens_out": 173
+}

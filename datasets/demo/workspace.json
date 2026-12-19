@@ -1,0 +1,175 @@
+{
+  "origen_datos": "simulado",
+  "nota": "Cartera, casos y avisos sintéticos para la demo. Los casos están escritos como los anotaría una persona de la oficina técnica, y los avisos como llegarían por correo o publicación web. El agente revisa los casos y convierte cada aviso en una alerta; la API no guarda texto ya estructurado. Personas, correos y sitios son ficticios.",
+  "proyectos": [
+    {
+      "id": "p01", "nombre": "Edificio Providencia", "ubicacion": "Providencia, Santiago", "maqueta": "obra", "etapa": 1,
+      "agente": "Alba", "favorito": true, "dominio": "providencia",
+      "resumen": "Se estudia agregar un piso y ampliar las plantas existentes.",
+      "siguiente": "Revisar la red sanitaria y confirmar el espacio para acopiar materiales durante el cierre del acceso."
+    },
+    {
+      "id": "p02", "nombre": "Clínica Los Andes", "ubicacion": "Las Condes, Santiago", "maqueta": "clinica", "etapa": 0,
+      "agente": "Nova", "favorito": false,
+      "resumen": "El diseño contempla un nuevo centro ambulatorio con tres niveles de consultas y una unidad de diagnóstico.",
+      "siguiente": "Coordinar el trazado de climatización con las instalaciones eléctricas del segundo piso.",
+      "costo": "Se presupuestaron 86.000 UF para la obra. Queda pendiente la cotización de climatización.",
+      "plazo": "El equipo tiene tres semanas para cerrar la coordinación de especialidades."
+    },
+    {
+      "id": "p03", "nombre": "Condominio El Arrayán", "ubicacion": "Lo Barnechea, Santiago", "maqueta": "casas", "etapa": 2,
+      "agente": "Lía", "favorito": false,
+      "resumen": "La primera etapa contempla 24 viviendas. La obra se encuentra en fase de terminaciones.",
+      "siguiente": "Confirmar el despacho de las ventanas para las ocho viviendas del sector sur.",
+      "costo": "El presupuesto de la primera etapa es de 72.000 UF. La partida de ventanas considera 1.300 UF.",
+      "plazo": "Las primeras ocho casas tienen entrega programada en seis semanas."
+    },
+    {
+      "id": "p04", "nombre": "Puente Río Maipo", "ubicacion": "Buin, Región Metropolitana", "maqueta": "puente", "etapa": 2,
+      "agente": "Atlas", "favorito": true,
+      "resumen": "El puente de dos pistas conectará las dos riberas. Se está preparando el montaje de las vigas del tramo central.",
+      "siguiente": "Contrastar las fechas de montaje con el programa de desvíos de la vía de acceso.",
+      "costo": "Se han asignado 134.000 UF al puente y sus accesos. El valor del desvío sigue pendiente.",
+      "plazo": "El montaje ocupará cuatro semanas una vez confirmado el acceso para la grúa."
+    },
+    {
+      "id": "p05", "nombre": "Centro Logístico Norte", "ubicacion": "Quilicura, Santiago", "maqueta": "bodega", "etapa": 1,
+      "agente": "Bruno", "favorito": false,
+      "resumen": "La propuesta considera una bodega de 6.400 m² con cuatro andenes y un patio de maniobras.",
+      "siguiente": "Validar los radios de giro del patio y actualizar la cotización de los portones.",
+      "costo": "La estimación preliminar es de 46.500 UF. Falta confirmar el precio de los cuatro portones.",
+      "plazo": "La revisión de la oferta termina en diez días. El montaje se estima en cinco meses."
+    },
+    {
+      "id": "p06", "nombre": "Torres del Pacífico", "ubicacion": "Viña del Mar, Valparaíso", "maqueta": "torres", "etapa": 3,
+      "agente": "Vera", "favorito": false,
+      "resumen": "Se completaron dos torres de oficinas con una plaza de acceso compartida.",
+      "siguiente": "El proyecto está entregado. El informe de cierre reúne los costos finales y los planos de las dos torres.",
+      "costo": "El costo final registrado fue de 162.800 UF frente a 165.000 UF presupuestadas.",
+      "plazo": "La entrega de ambas torres se completó en 18 meses."
+    }
+  ],
+  "casos": {
+    "p01": [
+      "Ampliación de 800 m². Sin acopio previo, la obra requiere 9 semanas y el límite es de 8 semanas.",
+      "Cruce de la red sanitaria con una viga en el segundo piso.",
+      "Compra anticipada de materiales. El costo es de 17.800 UF y el presupuesto es de 17.850 UF."
+    ],
+    "p02": [
+      "Interferencia entre climatización y bandejas eléctricas en el segundo piso.",
+      "Cotización pendiente del sistema de climatización.",
+      "Coordinación de especialidades. Se requieren 2 semanas y hay 3 semanas disponibles."
+    ],
+    "p03": [
+      "Despacho de ventanas del sector sur. La entrega demora 7 semanas y el límite es de 6 semanas.",
+      "Ventanas de la primera etapa. La cotización es de 1.250 UF y el presupuesto es de 1.300 UF."
+    ],
+    "p04": [
+      "Montaje de vigas con el acceso de la grúa bloqueado.",
+      "Desvío temporal. Se requieren 4 semanas y se dispone de 5 semanas."
+    ],
+    "p05": [
+      "Compra de cuatro portones. La cotización es de 950 UF y el presupuesto es de 820 UF.",
+      "Revisión de la oferta. Se requieren 8 días y quedan 10 días."
+    ],
+    "p06": [
+      "Costo final de las dos torres. El costo fue de 162.800 UF y el presupuesto era de 165.000 UF.",
+      "Entrega de oficinas. La obra tomó 18 meses y el plazo máximo era de 18 meses."
+    ]
+  },
+  "bandeja": [
+    {
+      "id": "p01-acceso", "proyecto": "p01", "canal": "web", "inicial": true,
+      "origen": "Programa de obras vecinas", "url": "https://obras.example/providencia/cierre-acceso-norte",
+      "texto": "Programa de obras vecinas, Providencia. La obra del lote vecino cerrará el acceso norte de camiones durante las semanas 3 y 4 del programa de Edificio Providencia, justo cuando se espera recibir el acero. Con el cierre, la entrega de acero se desplazaría 5 días y el programa de montaje solo tiene 2 días de margen."
+    },
+    {
+      "id": "p03-ventanas", "proyecto": "p03", "canal": "correo", "inicial": true,
+      "origen": "Actualización del proveedor", "remitente": "Camila Rojas",
+      "asunto": "Cotización actualizada de ventanas para las primeras 8 viviendas",
+      "texto": "Hola, les escribo para informar que actualizamos a 1.450 UF la oferta de ventanas de las primeras ocho viviendas del Condominio El Arrayán, por el nuevo valor del aluminio. Entiendo que la partida tiene 1.300 UF asignadas. El despacho sigue previsto para la semana 3. Saludos, Camila Rojas."
+    },
+    {
+      "id": "p04-grua", "proyecto": "p04", "canal": "web", "inicial": true,
+      "origen": "Calendario de desvíos", "url": "https://vialidad.example/desvios/puente-rio-maipo",
+      "texto": "Calendario de desvíos, Buin. El nuevo programa de desvíos ocupa la vía de ingreso de la grúa del Puente Río Maipo durante dos jornadas de las semanas 3 y 4. El traslado de la grúa para el tramo central tomaría 3 días y el programa reserva 1 día para esa maniobra."
+    },
+    {
+      "id": "p02-climatizacion", "proyecto": "p02", "canal": "correo",
+      "origen": "Programa de especialidades", "remitente": "Tomás Fuentes",
+      "asunto": "Nueva fecha de entrega de los equipos de climatización",
+      "texto": "Estimados: el fabricante movió la entrega de los equipos de climatización de la Clínica Los Andes. Ahora llegan 4 semanas después del pedido, y el cierre de cielos del segundo piso está previsto en 3 semanas. La instalación quedaría fuera del programa en las semanas 2 y 3. Tomás Fuentes."
+    },
+    {
+      "id": "p05-portones", "proyecto": "p05", "canal": "correo",
+      "origen": "Oferta de equipamiento", "remitente": "Valentina Soto",
+      "asunto": "Oferta revisada para cuatro portones motorizados",
+      "texto": "Junto con saludar, envío la oferta revisada para los cuatro portones del Centro Logístico Norte. Al incluir la motorización, el valor llega a 980 UF. Según la planilla de andenes, el presupuesto contempla 820 UF. La instalación sería en la semana 5. Valentina Soto."
+    },
+    {
+      "id": "p01-acero", "proyecto": "p01", "canal": "correo",
+      "origen": "Proveedor de acero", "remitente": "Javiera Ríos",
+      "asunto": "Actualización de oferta de acero para la estructura",
+      "texto": "Estimados: por el alza del insumo, actualizamos la cotización de las barras de refuerzo de Edificio Providencia de 2.400 a 2.580 UF. Tenemos registrado un presupuesto de 2.400 UF para esta partida. La oferta aplica a los despachos de las semanas 3 y 4. Quedamos atentos. Javiera Ríos."
+    },
+    {
+      "id": "p02-electrico", "proyecto": "p02", "canal": "correo",
+      "origen": "Equipo de especialidades", "remitente": "Andrea Vera",
+      "asunto": "Nueva revisión de planos eléctricos",
+      "texto": "Equipo: en la nueva revisión de la lámina de instalaciones de la Clínica Los Andes aparece una interferencia entre el recorrido de la bandeja eléctrica y un ducto de ventilación. Hay que revisar ambos trazados antes de liberar la instalación, programada para la semana 3. Andrea Vera."
+    },
+    {
+      "id": "p05-grua", "proyecto": "p05", "canal": "correo",
+      "origen": "Coordinación de equipos", "remitente": "Claudio Vera",
+      "asunto": "Equipo de izaje reservado en otra obra",
+      "texto": "Les confirmo que la grúa asignada al montaje del Centro Logístico Norte quedó reservada en otra obra. Estará disponible en 6 días y el montaje debe comenzar en 2 días, en la semana 5. Claudio Vera, central de equipos."
+    },
+    {
+      "id": "p01-permiso", "proyecto": "p01", "canal": "web",
+      "origen": "Portal de permisos", "url": "https://permisos.example/expedientes/observaciones-214",
+      "texto": "Portal de permisos. Expediente de Edificio Providencia con observación: falta la lámina actualizada de accesos. La revisión de la respuesta demora 7 días y quedan 4 días antes de liberar las partidas sujetas al permiso, programadas en las semanas 2 y 3."
+    },
+    {
+      "id": "p03-lluvia", "proyecto": "p03", "canal": "web",
+      "origen": "Pronóstico local", "url": "https://clima.example/pronostico/lluvias-intensas",
+      "texto": "Pronóstico para Lo Barnechea: lluvias intensas durante 3 jornadas de la semana 4. En el Condominio El Arrayán, el programa de terminaciones exteriores reserva 1 día de holgura para clima."
+    },
+    {
+      "id": "p04-acero", "proyecto": "p04", "canal": "correo",
+      "origen": "Proveedor de acero", "remitente": "Javiera Ríos",
+      "asunto": "Actualización de oferta de acero para las vigas",
+      "texto": "Estimados: la cotización del acero de refuerzo para el tablero del Puente Río Maipo sube de 2.400 a 2.580 UF por alza del insumo. La partida tiene un presupuesto de 2.400 UF y la oferta aplica a los despachos de las semanas 3 y 4. Javiera Ríos."
+    },
+    {
+      "id": "p05-permiso", "proyecto": "p05", "canal": "web",
+      "origen": "Portal de permisos", "url": "https://permisos.example/expedientes/observaciones-388",
+      "texto": "Portal de permisos. El expediente del Centro Logístico Norte tiene una observación: falta la lámina actualizada de accesos al patio de maniobras. La revisión de la respuesta demora 7 días y quedan 4 días, en las semanas 2 y 3."
+    },
+    {
+      "id": "p01-moldajes", "proyecto": "p01", "canal": "web",
+      "origen": "Programa de suministros", "url": "https://suministros.example/moldajes/retiro-reprogramado",
+      "texto": "Programa de suministros. Se reprogramó el retiro de moldajes en otra obra: quedarán disponibles para Edificio Providencia en 6 días. La losa de la ampliación los necesita en 4 días, en la semana 4."
+    },
+    {
+      "id": "p02-inspeccion", "proyecto": "p02", "canal": "web",
+      "origen": "Agenda de inspecciones", "url": "https://inspecciones.example/calendario/visitas",
+      "texto": "Agenda de inspecciones. La visita a la Clínica Los Andes se movió a la semana 6. La recepción de la partida requiere 5 días desde la visita y hay 3 días antes de la fecha prevista."
+    },
+    {
+      "id": "p01-lluvia", "proyecto": "p01", "canal": "web", "opcional": true,
+      "origen": "Pronóstico local", "url": "https://clima.example/pronostico/lluvias-providencia",
+      "texto": "Pronóstico para Providencia: lluvias intensas durante 3 jornadas de la semana 4. El programa de faenas exteriores de Edificio Providencia reserva 1 día de holgura."
+    },
+    {
+      "id": "p03-acceso", "proyecto": "p03", "canal": "correo", "opcional": true,
+      "origen": "Solicitud del mandante", "remitente": "María Paz Díaz",
+      "asunto": "Solicitud de ajuste al plano de acceso principal",
+      "texto": "Hola equipo: el mandante del Condominio El Arrayán pidió mover la entrada principal y actualizar el plano de circulación. La coordinación de planos requiere 5 días y quedan 3 días antes del envío a revisión, en las semanas 4 y 5. María Paz Díaz."
+    },
+    {
+      "id": "p04-lluvia", "proyecto": "p04", "canal": "web", "opcional": true,
+      "origen": "Pronóstico local", "url": "https://clima.example/pronostico/lluvias-buin",
+      "texto": "Pronóstico para Buin: lluvias intensas durante 3 jornadas de la semana 4. El montaje del Puente Río Maipo reserva 1 día de holgura para clima."
+    }
+  ]
+}

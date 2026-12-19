@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "d39f57f4ce310a7f7677ecc737de7cea8772e3e78d494ee3365d61e8fb429c6b",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Presupuesto\", \"estado\": \"no_viable\", \"motivo\": \"Falta la cotización del sistema de climatización para comparar con el presupuesto asignado. No hay cifras disponibles para evaluar.\", \"pasos\": [\"Solicitar al proveedor la cotización formal del sistema de climatización.\", \"Revisar si la cotización supera el presupuesto asignado una vez recibida.\"], \"alternativas\": [{\"titulo\": \"Solicitar cotización con plazo ajustado\", \"detalle\": \"Solicitar al proveedor que envíe la cotización en un plazo máximo de 5 días hábiles para evaluar viabilidad presupuestaria.\", \"borrador\": \"Cotización pendiente del sistema de climatización con plazo ajustado a 5 días hábiles para recepción y evaluación.\"}, {\"titulo\": \"Revisar presupuesto asignado\", \"detalle\": \"Verificar si el presupuesto asignado para climatización permite ajustes o ampliaciones antes de recibir la cotización.\", \"borrador\": \"Cotización pendiente del sistema de climatización. Revisar presupuesto asignado para determinar si requiere ajuste o ampliación.\"}]}",
+          "name": "entregar_respuesta"
+        },
+        "id": "mtIbGdFeK",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "revisar_caso",
+  "tokens_in": 1458,
+  "tokens_out": 261
+}

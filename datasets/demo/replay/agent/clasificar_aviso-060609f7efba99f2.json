@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "060609f7efba99f232e3ab706bdbcf5a43887d5bbbbff5849e657df2b87b3297",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Presupuesto\", \"requerido\": 980, \"disponible\": 820, \"unidad\": \"UF\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "Q2870ZVkM",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Costos\", \"prioridad\": \"Alta\", \"semanas\": [5], \"titulo\": \"Oferta revisada para portones motorizados supera presupuesto\", \"hallazgo\": \"La oferta revisada para cuatro portones motorizados asciende a 980 UF, mientras que el presupuesto asignado es de 820 UF.\", \"impacto\": \"El costo excede el presupuesto en 160 UF, lo que afecta la partida de equipamiento.\", \"caso\": \"Compra de portones motorizados. El costo de la oferta es de 980 UF y el presupuesto es de 820 UF.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "UqOdcxPa4",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1352,
+  "tokens_out": 203
+}

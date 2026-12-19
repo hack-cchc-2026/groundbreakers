@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "d6361d13f85dea41c61b577ff331ee0dda412e123d9a8a78de165c731a60e9da",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 5, \"disponible\": 2, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "6etY5b9jQ",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Logística\", \"prioridad\": \"Alta\", \"semanas\": [3, 4], \"titulo\": \"Cierre de acceso norte afecta recepción de acero\", \"hallazgo\": \"El programa de obras vecinas en Providencia cerrará el acceso norte de camiones durante las semanas 3 y 4 del programa de Edificio Providencia, lo que retrasaría la entrega de acero en 5 días.\", \"impacto\": \"El programa de montaje solo tiene 2 días de margen, por lo que el retraso excede el plazo disponible en 3 días.\", \"caso\": \"Recepción de acero. El retraso estimado es de 5 días y el margen del programa es de 2 días.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "e9UluUCHe",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1330,
+  "tokens_out": 208
+}

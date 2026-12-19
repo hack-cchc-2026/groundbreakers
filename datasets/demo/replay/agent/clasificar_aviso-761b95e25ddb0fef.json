@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "761b95e25ddb0feff3d4e6d2b9e5752d2e7596fc135ec514db4a60d541010333",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 6, \"disponible\": 4, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "jrF0Hzbzm",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Recursos\", \"prioridad\": \"Alta\", \"semanas\": [4], \"titulo\": \"Moldajes reprogramados fuera del plazo crítico\", \"hallazgo\": \"Los moldajes necesarios para la losa de la ampliación del Edificio Providencia estarán disponibles en 6 días, pero se requieren en 4 días según el programa de suministros.\", \"impacto\": \"Excede el plazo disponible en 2 días, lo que podría retrasar la partida de la losa en la semana 4.\", \"caso\": \"Retiro de moldajes. La disponibilidad es en 6 días y se necesitan en 4 días.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "dV2Z8IkIs",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1304,
+  "tokens_out": 192
+}

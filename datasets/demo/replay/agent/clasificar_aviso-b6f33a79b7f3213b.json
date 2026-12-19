@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "b6f33a79b7f3213bd50e6222b250dba801c33858f7dd95ab407a8077c7c6b3ae",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Diseño\", \"prioridad\": \"Alta\", \"semanas\": [3], \"titulo\": \"Interferencia entre bandeja eléctrica y ducto de ventilación en revisión de planos\", \"hallazgo\": \"En la nueva revisión de la lámina de instalaciones de la Clínica Los Andes se detectó una interferencia entre el recorrido de la bandeja eléctrica y un ducto de ventilación.\", \"impacto\": \"La interferencia podría retrasar la liberación de la instalación programada para la semana 3 si no se resuelve a tiempo.\", \"caso\": \"Revisión de interferencia en planos. La instalación está programada para liberarse en la semana 3.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "IZ0VVTXkh",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1344,
+  "tokens_out": 162
+}

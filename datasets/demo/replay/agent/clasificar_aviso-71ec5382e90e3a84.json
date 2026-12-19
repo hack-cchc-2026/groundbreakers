@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "71ec5382e90e3a84fd836756078a8521b48ba79eab386942e4e734491b0cb688",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Clima\", \"prioridad\": \"Alta\", \"semanas\": [4], \"titulo\": \"Lluvias intensas previstas\", \"hallazgo\": \"El pronóstico local indica lluvias intensas durante 3 jornadas en la zona de Lo Barnechea, donde se ubica el Condominio El Arrayán.\", \"impacto\": \"El programa de terminaciones exteriores reserva solo 1 día de holgura, pero las lluvias exceden ese margen en 2 días.\", \"caso\": \"Terminaciones exteriores en semana 4. Las lluvias intensas previstas son 3 días y la holgura disponible es 1 día.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "c77pfyoa4",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1805,
+  "tokens_out": 159
+}

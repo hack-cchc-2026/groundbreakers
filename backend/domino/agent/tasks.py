@@ -8,6 +8,7 @@ deterministas; el modelo elige, explica y redacta.
 
 from dataclasses import dataclass, field
 import json
+import re
 from typing import Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -443,6 +444,160 @@ def closure_fallback(inputs: dict) -> dict:
     }
 
 
+# ---------------------------------------------------------------- revisar_caso
+
+Topic = Literal["Presupuesto", "Plazo", "Coordinación", "Logística", "Permisos", "Alcance"]
+
+
+class CaseOption(Output):
+    titulo: str = Field(max_length=60, description="Nombre corto en español, con mayúscula inicial y espacios, en infinitivo. Ejemplo: «Renegociar la cotización».")
+    detalle: str = Field(max_length=240, description="Qué cambia y por qué, en una oración.")
+    borrador: str = Field(max_length=400, description="El caso reescrito con esta alternativa, en el mismo estilo del caso original, listo para volver a evaluarlo. Si el caso compara cifras, deja la comparación con la cifra nueva y su unidad.")
+
+
+class CaseReview(Output):
+    tema: Topic = Field(description="La restricción que decide el caso.")
+    estado: Literal["viable", "no_viable", "faltan_datos"] = Field(
+        description="viable si todas las comparaciones tienen holgura o quedan en el límite y no hay bloqueos; no_viable si alguna excede o hay un bloqueo (interferencia, acceso cerrado); faltan_datos si no hay cifras comparables.")
+    motivo: str = Field(max_length=420, description="Por qué, con las cifras de comparar_cifras.")
+    pasos: list[str] = Field(min_length=1, max_length=3, description="Pasos concretos para la oficina técnica.")
+    alternativas: list[CaseOption] = Field(min_length=2, max_length=3, description="Alternativas que cambian una sola restricción.")
+
+
+def compared(context: Context) -> list[dict]:
+    return [result for _, result in context.used("comparar_cifras") if "error" not in result]
+
+
+MEASURE = re.compile(r"(\d[\d.]*)\s*(uf|d[ií]as?|semanas?|mes(?:es)?|horas?)\b", re.IGNORECASE)
+UNIT_OF = {"uf": "UF", "dia": "día", "día": "día", "dias": "día", "días": "día", "semana": "semana",
+           "semanas": "semana", "mes": "mes", "meses": "mes", "hora": "hora", "horas": "hora"}
+
+
+def comparable(text: str) -> bool:
+    """True si el texto trae dos o más cifras con la misma unidad: hay algo que comparar."""
+    units = [UNIT_OF.get(unit.lower(), unit.lower()) for _, unit in MEASURE.findall(text or "")]
+    return any(units.count(unit) >= 2 for unit in set(units))
+
+
+def unnamed(titles: list[str]) -> list[str]:
+    return [title for title in titles if "_" in title or not title[:1].isupper()]
+
+
+def invented_figures(context: Context, text: str) -> list[str]:
+    """Las cifras que se comparan deben estar en el texto: la herramienta no puede volver «conocida» una cifra inventada."""
+    given = collect(text, set())
+    problems = []
+    for arguments, result in context.used("comparar_cifras"):
+        if "error" in result:
+            continue
+        for key in ("requerido", "disponible"):
+            if float(result[key]) not in given:
+                problems.append(f"comparar_cifras usó {key}={result[key]}, que no está en el texto. Compara solo cifras del texto.")
+    return problems
+
+
+# Bloqueos que el texto declara sin cifras (mismo criterio que las reglas locales de la interfaz).
+BLOCKERS = (
+    ("Coordinación", re.compile(r"\b(interferencia|cruce|choque|colisi[oó]n|incompatibilidad)\b", re.IGNORECASE)),
+    ("Logística", re.compile(r"acceso.{0,30}(bloquead|cerrad)|sin acceso", re.IGNORECASE)),
+)
+CLEARED = re.compile(r"sin (interferencias?|choques?|cruces?)|resuelt[oa]|corregid[oa]", re.IGNORECASE)
+
+
+def blocker(text: str) -> str | None:
+    if CLEARED.search(text or ""):
+        return None
+    return next((topic for topic, pattern in BLOCKERS if pattern.search(text or "")), None)
+
+
+def case_check(output: CaseReview, context: Context) -> list[str]:
+    rows, problems = compared(context), invented_figures(context, context.inputs["caso"])
+    exceeded = [row for row in rows if row["estado"] == "excede"]
+    blocked = blocker(context.inputs["caso"])
+    if blocked and output.estado != "no_viable":
+        problems.append(f"El caso declara un bloqueo de {blocked.lower()} (interferencia, cruce o acceso cerrado): el estado es no_viable.")
+    if blocked and not exceeded and output.tema != blocked:
+        problems.append(f"Sin cifras que excedan, el tema es el bloqueo: {blocked}.")
+    if exceeded and output.estado != "no_viable":
+        problems.append("comparar_cifras indica que " + exceeded[0]["tema"].lower() + " excede: el estado es no_viable.")
+    if output.estado == "viable" and not rows:
+        problems.append("Para declarar viable un caso, compara sus cifras con comparar_cifras. Si no hay cifras comparables, el estado es faltan_datos.")
+    if output.estado == "no_viable" and not exceeded and not blocked:
+        problems.append("Para declarar no viable un caso, una comparación debe exceder o el texto debe declarar un bloqueo.")
+    if output.estado == "no_viable" and not exceeded and output.tema in ("Presupuesto", "Plazo"):
+        problems.append("Para declarar no viable por presupuesto o plazo, una comparación de comparar_cifras debe exceder.")
+    if exceeded and output.tema in ("Presupuesto", "Plazo") and output.tema not in {row["tema"] for row in exceeded}:
+        problems.append(f"El tema debe ser la restricción que excede: {exceeded[0]['tema']}.")
+    if comparable(context.inputs["caso"]) and not rows:
+        problems.append("El caso trae cifras comparables: compáralas con comparar_cifras antes de responder.")
+    if any(not option.borrador.strip() for option in output.alternativas):
+        problems.append("Cada alternativa necesita su borrador.")
+    if unnamed([option.titulo for option in output.alternativas]):
+        problems.append("Escribe los títulos en español natural, con mayúscula inicial y espacios (sin guiones bajos).")
+    return problems
+
+
+def case_texts(output: CaseReview) -> list[str]:
+    return [output.motivo, *output.pasos, *(text for option in output.alternativas
+                                            for text in (option.titulo, option.detalle, option.borrador))]
+
+
+def case_finish(output: CaseReview, context: Context) -> dict:
+    return {**output.model_dump(), "comparaciones": compared(context)}
+
+
+def case_fallback(inputs: dict) -> dict:
+    return {"tema": "Alcance", "estado": "faltan_datos", "motivo": "El agente no pudo revisar el caso.",
+            "pasos": ["Revisa el caso manualmente o vuelve a intentarlo."], "alternativas": [], "comparaciones": []}
+
+
+# ---------------------------------------------------------------- clasificar_aviso
+
+Category = Literal["Costos", "Permisos", "Diseño", "Clima", "Recursos", "Logística", "Suministros"]
+
+
+class NoticeClass(Output):
+    categoria: Category
+    prioridad: Literal["Alta", "Media"] = Field(description="Alta si una comparación excede o el aviso bloquea una partida; Media en otro caso.")
+    semanas: list[int] = Field(default_factory=list, max_length=8, description="Semanas del programa que nombra el aviso, en orden. Vacía si no nombra semanas.")
+    titulo: str = Field(max_length=80, description="Título breve, sin cifras.")
+    hallazgo: str = Field(max_length=320, description="Qué informa el aviso, en una o dos oraciones.")
+    impacto: str = Field(max_length=320, description="Efecto sobre la obra, con la diferencia que calcula comparar_cifras si hay cifras.")
+    caso: str = Field(max_length=300, description="Una frase para abrir un caso: la partida y la comparación, por ejemplo «Compra de acero. El costo es de 2.580 UF y el presupuesto es de 2.400 UF.»")
+
+    @field_validator("semanas")
+    @classmethod
+    def ordered(cls, value):
+        return sorted({week for week in value if 1 <= week <= 104})
+
+
+def classify_check(output: NoticeClass, context: Context) -> list[str]:
+    text = context.inputs["aviso"]["texto"]
+    problems = invented_figures(context, text)
+    named = {int(token) for token in re.findall(r"\d+", text)}
+    if output.semanas and not {output.semanas[0], output.semanas[-1]} <= named:
+        problems.append("Usa solo las semanas que nombra el aviso.")
+    if any(char.isdigit() for char in output.titulo):
+        problems.append("El título va sin cifras.")
+    if (comparable(text) or comparable(output.caso)) and not compared(context):
+        problems.append("El aviso trae cifras comparables: compáralas con comparar_cifras antes de responder.")
+    if any(row["estado"] == "excede" for row in compared(context)) and output.prioridad != "Alta":
+        problems.append("Una comparación excede: la prioridad es Alta.")
+    return problems
+
+
+def classify_finish(output: NoticeClass, context: Context) -> dict:
+    return {**output.model_dump(), "comparaciones": compared(context)}
+
+
+def classify_fallback(inputs: dict) -> dict:
+    notice = inputs["aviso"]
+    first = re.split(r"(?<=[.!?])\s", notice["texto"].strip(), maxsplit=1)[0]
+    return {"categoria": "Logística", "prioridad": "Media", "semanas": [], "titulo": notice.get("asunto") or notice["origen"],
+            "hallazgo": first[:320], "impacto": "Pendiente: el agente no pudo clasificar el aviso.",
+            "caso": first[:300], "comparaciones": []}
+
+
 # ---------------------------------------------------------------- registro
 
 def as_json(label: str):
@@ -526,5 +681,44 @@ TASKS = {task.name: task for task in (
         output=ClosurePlan, render=as_json("Aviso y alternativa"), fallback=closure_fallback,
         tools=("consultar_caso", "evaluar_alternativa", "comparar_alternativas"),
         texts=closure_texts, check=closure_check, finish=closure_finish, max_steps=12,
+    ),
+    Task(
+        name="revisar_caso", tier=SIMPLE,
+        description="Revisa un caso de la obra: compara lo requerido con lo disponible y propone alternativas.",
+        instructions=(
+            "Tarea: alguien de la oficina técnica abrió un caso con un cambio o problema de la obra. Decide si es viable.\n"
+            "Método: 1) busca en el texto cada par de cifras comparables (costo o cotización frente a presupuesto o tope; "
+            "duración o demora frente a plazo, límite o días disponibles) y compáralo con comparar_cifras. Lo requerido es "
+            "lo que cuesta o tarda; lo disponible es el tope o el plazo, aunque el texto los dé en otro orden. Usa solo "
+            "cifras escritas en el texto: si no hay cifras, no las supongas. Si las unidades no coinciden (por ejemplo "
+            "meses y días), no compares; 2) revisa si hay bloqueos sin cifras: interferencia o cruce entre "
+            "especialidades (Coordinación), acceso cerrado o bloqueado (Logística), permiso pendiente (Permisos), "
+            "cotización pendiente (faltan datos de Presupuesto). Una interferencia o cruce entre especialidades, o un acceso "
+            "cerrado, hace el caso no_viable aunque no traiga cifras; 3) entrega el estado, el motivo con las cifras de la "
+            "herramienta, uno a tres pasos y dos o tres alternativas. Cada alternativa cambia una sola restricción "
+            "(por ejemplo, bajar lo requerido hasta lo disponible, o pedir subir el límite hasta lo requerido) y su "
+            "borrador reescribe el caso con esa cifra para volver a evaluarlo. No inventes precios ni plazos nuevos: "
+            "usa las cifras del texto y las que entrega comparar_cifras."
+        ),
+        output=CaseReview, render=as_json("Caso de la obra"), fallback=case_fallback,
+        tools=("comparar_cifras",), texts=case_texts, check=case_check, finish=case_finish, max_steps=6, escalate=True,
+    ),
+    Task(
+        name="clasificar_aviso", tier=SIMPLE,
+        description="Lee un aviso que llega a la obra (correo o publicación) y lo convierte en una alerta de monitoreo.",
+        instructions=(
+            "Tarea: llegó un aviso a la bandeja de la obra. Conviértelo en una alerta para la oficina técnica.\n"
+            "Método: 1) si el aviso trae lo requerido y lo disponible, compáralos siempre con comparar_cifras. Lo requerido es "
+            "lo que cuesta o tarda (cotización, demora, traslado, días hasta que algo esté disponible); lo disponible es el "
+            "tope (presupuesto, plazo, margen, días reservados, cuándo se necesita). Ejemplo: «estarán disponibles en 6 "
+            "días y se necesitan en 4 días» es requerido 6 y disponible 4. 2) elige la categoría (Costos: precios y "
+            "presupuestos; Permisos: expedientes, inspecciones y recepciones; Diseño: planos y cambios del mandante; "
+            "Clima; Recursos: equipos, grúas, moldajes y cuadrillas; Logística: accesos, desvíos y rutas; Suministros: "
+            "materiales y equipos que entrega un proveedor), la prioridad y las semanas del programa que nombra el aviso; 3) escribe un título sin cifras, el hallazgo, el impacto con la diferencia calculada y una "
+            "frase para abrir un caso con lo requerido y lo disponible. No agregues datos que el aviso no trae."
+        ),
+        output=NoticeClass, render=as_json("Aviso recibido y obra"), fallback=classify_fallback,
+        tools=("comparar_cifras",), texts=lambda output: [output.titulo, output.hallazgo, output.impacto, output.caso],
+        check=classify_check, finish=classify_finish, max_steps=5, escalate=True,
     ),
 )}

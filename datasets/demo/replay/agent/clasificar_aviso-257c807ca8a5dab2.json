@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "257c807ca8a5dab28881de0f4e2205cdc51bb91b8aa92c16fcc6a5890eb54fc6",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Presupuesto\", \"requerido\": 2580, \"disponible\": 2400, \"unidad\": \"UF\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "yZV33FngS",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Costos\", \"prioridad\": \"Alta\", \"semanas\": [3, 4], \"titulo\": \"Actualización de cotización de acero para estructura\", \"hallazgo\": \"El proveedor actualizó la cotización de las barras de refuerzo para la estructura, aumentando el costo de 2.400 UF a 2.580 UF.\", \"impacto\": \"El costo requerido (2.580 UF) excede el presupuesto disponible (2.400 UF) en 180 UF.\", \"caso\": \"Compra de barras de refuerzo para estructura. El costo cotizado es de 2.580 UF y el presupuesto registrado es de 2.400 UF.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "9FYvKdAtN",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1373,
+  "tokens_out": 229
+}

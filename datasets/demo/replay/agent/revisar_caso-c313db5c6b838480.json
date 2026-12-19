@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "c313db5c6b8384805b2b1466fcfcd268279dc57b88cd4a07951fe65ec1bf1029",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 5, \"disponible\": 2, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "ugmgtllfs",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "revisar_caso",
+  "tokens_in": 1472,
+  "tokens_out": 40
+}

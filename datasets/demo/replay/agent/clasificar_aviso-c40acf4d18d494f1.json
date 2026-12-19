@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "c40acf4d18d494f1ee92737d242e62e4aea1238d8f2c284a73cffcce4b72ab65",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Clima\", \"prioridad\": \"Alta\", \"semanas\": [4], \"titulo\": \"Riesgo por lluvias intensas en faenas exteriores\", \"hallazgo\": \"El pronóstico local indica lluvias intensas durante 3 jornadas en la semana 4, mientras que el programa de faenas exteriores reserva solo 1 día de holgura.\", \"impacto\": \"Se excede el plazo disponible en 2 días, lo que podría retrasar las faenas exteriores.\", \"caso\": \"Faenas exteriores en semana 4. Se prevén 3 días de lluvia y solo hay 1 día de holgura disponible.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "zl2CCNp4o",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1605,
+  "tokens_out": 157
+}

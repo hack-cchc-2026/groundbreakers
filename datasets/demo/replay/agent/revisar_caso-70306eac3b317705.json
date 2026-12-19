@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "70306eac3b31770500edc18fda907e1cee6baa791b1a16085e8f3d458bdb45b1",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 18, \"disponible\": 18, \"unidad\": \"mes\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "OXbOVOnba",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "revisar_caso",
+  "tokens_in": 1472,
+  "tokens_out": 41
+}

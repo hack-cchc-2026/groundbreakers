@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "ef995837d009f09c5539261e7c32ab648f39cd4eccd9183e355c966565c145f4",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 5, \"disponible\": 3, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "2a5rPwwJv",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Diseño\", \"prioridad\": \"Alta\", \"semanas\": [4, 5], \"titulo\": \"Solicitud de ajuste al plano de acceso principal\", \"hallazgo\": \"El mandante solicitó mover la entrada principal y actualizar el plano de circulación. La coordinación de planos requiere 5 días.\", \"impacto\": \"Excede el plazo disponible en 2 días (requerido: 5 días, disponible: 3 días).\", \"caso\": \"Actualización del plano de acceso principal. La coordinación requiere 5 días y quedan 3 días antes del envío a revisión.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "NhutCoSRd",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1348,
+  "tokens_out": 188
+}

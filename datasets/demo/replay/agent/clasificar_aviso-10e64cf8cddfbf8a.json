@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "10e64cf8cddfbf8abdb1e05858c371306c6c2ed11de578268c9c6b19d668eb9d",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 6, \"disponible\": 2, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "uuxHsHNWY",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Recursos\", \"prioridad\": \"Alta\", \"semanas\": [5], \"titulo\": \"Grúa de izaje no disponible a tiempo para montaje\", \"hallazgo\": \"La grúa asignada para el montaje del Centro Logístico Norte quedó reservada en otra obra y estará disponible en 6 días.\", \"impacto\": \"El montaje debe comenzar en 2 días, por lo que excede el plazo disponible en 4 días.\", \"caso\": \"Montaje del Centro Logístico Norte. La grúa estará disponible en 6 días y el montaje debe comenzar en 2 días.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "7B3l5fXCH",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1334,
+  "tokens_out": 184
+}

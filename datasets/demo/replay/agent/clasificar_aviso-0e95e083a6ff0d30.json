@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "0e95e083a6ff0d30019239d3d508784073cbab032ffa4b88b47627032ab3f037",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 5, \"disponible\": 3, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "aszyatdaP",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Permisos\", \"prioridad\": \"Alta\", \"semanas\": [6], \"titulo\": \"Cambio en agenda de inspección afecta plazo de recepción de partida\", \"hallazgo\": \"La visita a la Clínica Los Andes se reprogramó para la semana 6, pero la recepción de la partida requiere 5 días desde la visita.\", \"impacto\": \"Quedan 2 días menos de los necesarios para realizar la recepción de la partida.\", \"caso\": \"Recepción de partida en Clínica Los Andes. La demora disponible es de 3 días y se requieren 5 días.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "t96neX2Lk",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1302,
+  "tokens_out": 187
+}

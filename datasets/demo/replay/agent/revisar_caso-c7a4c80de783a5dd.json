@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "c7a4c80de783a5dd2b054b003290a830d126db085938763e0d732cb55bcd96e1",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"estado\": \"no_viable\", \"motivo\": \"El montaje requiere que la grúa esté disponible en 6 días, pero solo hay 2 días disponibles. Excede en 4 días.\", \"pasos\": [\"Verificar si la grúa puede adelantarse en 4 días.\", \"Evaluar opciones de montaje parcial sin grúa para ganar tiempo.\", \"Revisar si existe otra grúa disponible en un plazo menor.\"], \"alternativas\": [{\"titulo\": \"Adelantar disponibilidad de la grúa en 4 días\", \"detalle\": \"Solicitar a proveedor que anticipe la grúa en 4 días para cumplir con el plazo requerido.\", \"borrador\": \"Montaje del Centro Logístico Norte. La grúa estará disponible en 2 días (adelantada desde 6 días) y el montaje debe comenzar en 2 días.\"}, {\"titulo\": \"Montaje parcial sin grúa para ganar tiempo\", \"detalle\": \"Priorizar montaje de elementos que no requieran grúa para avanzar en los primeros 2 días.\", \"borrador\": \"Montaje del Centro Logístico Norte. La grúa estará disponible en 6 días, pero se realizará montaje parcial sin grúa en los primeros 2 días para comenzar la obra.\"}, {\"titulo\": \"Buscar otra grúa disponible en menos de 2 días\", \"detalle\": \"Evaluar con logística la opción de contratar otra grúa que esté disponible antes de los 2 días.\", \"borrador\": \"Montaje del Centro Logístico Norte. Se busca otra grúa disponible en 1 día y el montaje debe comenzar en 2 días.\"}]}",
+          "name": "entregar_respuesta"
+        },
+        "id": "Dl7cWK9Qf",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "revisar_caso",
+  "tokens_in": 1571,
+  "tokens_out": 374
+}
