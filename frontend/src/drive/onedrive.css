@@ -1,0 +1,42 @@
+.workspace dialog.onedrive-picker,
+dialog.onedrive-picker {
+  width: min(520px, 90vw);
+  max-height: 85dvh;
+  padding: 24px;
+  border: 1px solid var(--line, #dce4ef);
+  border-radius: 16px;
+  color: inherit;
+  background: white;
+}
+
+.onedrive-picker::backdrop {
+  background: rgb(15 23 42 / 50%);
+}
+
+.onedrive-picker ul {
+  max-height: 42dvh;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.onedrive-picker li label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.onedrive-picker li input[type="checkbox"] {
+  width: auto;
+  flex-shrink: 0;
+}
+
+.onedrive-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
