@@ -11,6 +11,8 @@ from unicodedata import combining, normalize
 
 from data.ingesta import corregir_registro, ingestar_archivo
 
+from .layout import layout_records
+
 log = logging.getLogger(__name__)
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 
@@ -130,7 +132,7 @@ def document_evidence(trace: dict, raw_field: str, filename: str, data_origin: s
 def record_cells(record: dict) -> list[tuple[str, str, object]]:
     values = record["datos"]
     missing = record["campos_faltantes"]
-    if Path(record["trazabilidad"]["fuente"]).suffix.lower() == ".pdf":
+    if Path(record["trazabilidad"]["fuente"]).suffix.lower() == ".pdf" and "texto" in values:
         pairs = (re.split(r"[:=]", line, maxsplit=1) for line in str(values.get("texto", "")).splitlines())
         return [(field_name(key), "texto", value.strip()) for key, value in (p for p in pairs if len(p) == 2)]
     keys = {label(key): key for key in values}
@@ -152,6 +154,9 @@ def records_to_sheet(records: list[dict], baseline: dict, filename: str, data_or
 
     document_source = None
     missing = set()
+    # Las láminas PDF sin «campo: valor» se leen por su formato (encabezado, cuadros y partidas).
+    records = [item for record in records for item in (
+        [record, *layout_records(record)] if "texto" in record["datos"] else [record])]
     for record in records:
         cells = record_cells(record)
         budget_row = {"code", "qty"}.issubset(field for field, _, _ in cells)

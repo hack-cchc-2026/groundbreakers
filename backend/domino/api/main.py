@@ -859,7 +859,11 @@ async def preview_ingest(
             continue
         found = preview_fields(sheet, filename)
         for field, item in found.items():
-            fields.setdefault(field, item)  # gana el primer archivo que trae el dato
+            if field in fields and isinstance(item["valor"], list):
+                # Las listas (especialidades, materialidad) se suman entre archivos sin repetir.
+                fields[field]["valor"] = list(dict.fromkeys([*fields[field]["valor"], *item["valor"]]))
+            else:
+                fields.setdefault(field, item)  # gana el primer archivo que trae el dato
         budget_items += len(sheet["budget_items"])
         report.append({"archivo": filename, "estado": "leido", "campos": len(found), "partidas": len(sheet["budget_items"])})
     return {"campos": fields, "partidas_presupuesto": budget_items, "archivos": report, "data_origin": data_origin}
