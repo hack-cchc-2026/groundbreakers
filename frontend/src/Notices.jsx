@@ -15,7 +15,16 @@ const stamp=new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2
 export function useMonitor(projects,records,state,setState,live=null){
   const [screen,setScreen]=useState(null)
   const [scope,setScope]=useState(null)
-  const [toast,setToast]=useState(null)
+  // Notificaciones emergentes apiladas (máximo 3); cada una se va sola a los 8,5 s salvo con el mouse encima.
+  const [toasts,setToasts]=useState([])
+  const [held,hold]=useState(false)
+  const setToast=n=>setToasts(prev=>n?[{...n,shownAt:Date.now()},...prev.filter(t=>t.id!==n.id)].slice(0,3):[])
+  useEffect(()=>{
+    if(!toasts.length||held)return
+    const next=Math.min(...toasts.map(t=>t.shownAt+8500))
+    const timer=setTimeout(()=>setToasts(prev=>prev.filter(t=>t.shownAt+8500>Date.now())),Math.max(0,next-Date.now())+20)
+    return ()=>clearTimeout(timer)
+  },[toasts,held])
   const [message,setMessage]=useState('')
   const {notices,unread}=inboxFor(state.items,scope)
   function check(projectId=null){
@@ -67,7 +76,7 @@ export function useMonitor(projects,records,state,setState,live=null){
     return workspaceApi.simulate(projectId).then(r=>r.released.length)
   }
   useEffect(()=>{
-    const timer=setTimeout(()=>{setToast(null);setMessage('')},8500)
+    const timer=setTimeout(()=>setMessage(''),8500)
     return ()=>clearTimeout(timer)
   },[state.checked])
   function read(id,projectId=scope){
@@ -81,19 +90,27 @@ export function useMonitor(projects,records,state,setState,live=null){
     setScreen(id||'list')
   }
   function close(){setScreen(null);setToast(null);setScope(null);setMessage('')}
-  return {screen,open,close,scope,notices,unread,resolve,simulate,simulateProject,arrive,live:!!live,checkProject:check,check:()=>check(scope),read,message,toast,dismiss:()=>setToast(null),state}
+  return {screen,open,close,scope,notices,unread,resolve,simulate,simulateProject,arrive,live:!!live,checkProject:check,check:()=>check(scope),read,message,toast:toasts[0]||null,toasts,hold,dismiss:id=>setToasts(prev=>id?prev.filter(t=>t.id!==id):[]),state}
 }
 
-export function Alerts({monitor:m,projects,project}){
+export function Alerts({monitor:m,projects,project,act}){
   const {unread}=inboxFor(m.state.items,project?.id)
-  const toast=!project||m.toast?.project===project.id?m.toast:null
+  const toasts=m.toasts.filter(t=>!project||t.project===project.id)
   return <div className="alerts">
     <button className="notice-bell" title="Notificaciones" aria-label={'Notificaciones'+(project?' de '+project.name:'')+', '+unread+' sin leer'} onClick={()=>m.open(null,project?.id??null)}>
       <Bell size={21}/>{unread>0&&<b>{unread}</b>}
     </button>
-    {!m.screen&&toast&&<div className="notice-toast" role="status">
-      <button onClick={()=>m.open(toast.id,project?.id??null)}><Bell size={21}/><span><small>{projects.find(p=>p.id===toast.project)?.name}</small><strong>{toast.title}</strong></span></button>
-      <button onClick={m.dismiss} aria-label="Descartar aviso"><X size={17}/></button>
+    {!m.screen&&toasts.length>0&&<div className="notice-toasts" onMouseEnter={()=>m.hold(true)} onMouseLeave={()=>m.hold(false)}>
+      {toasts.map((toast,i)=><div className="notice-toast" role="status" key={toast.id} style={{'--i':i}}>
+        <div className="notice-toast-main">
+          <button onClick={()=>m.open(toast.id,project?.id??null)}><Bell size={21}/><span><small>{projects.find(p=>p.id===toast.project)?.name}{toast.priority?' · Prioridad '+toast.priority.toLowerCase():''}</small><strong>{toast.title}</strong></span></button>
+          <button onClick={()=>m.dismiss(toast.id)} aria-label="Descartar aviso"><X size={17}/></button>
+        </div>
+        {toast.caseId==null&&<div className="notice-toast-actions">
+          <button onClick={()=>{m.dismiss(toast.id);m.open(toast.id,project?.id??null)}}>Ver alternativas</button>
+          {act&&<button className="strong" onClick={()=>{m.dismiss(toast.id);act(toast,null,{title:'Revisar hallazgo',detail:toast.finding,draft:toast.description})}}>Evaluar como caso</button>}
+        </div>}
+      </div>)}
     </div>}
   </div>
 }

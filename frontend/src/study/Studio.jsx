@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
-import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus} from 'lucide-react'
+import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus,PanelLeftOpen,PanelLeftClose,Upload,TrendingUp} from 'lucide-react'
 import {templates,stages} from '../projectData'
 import {seedStudy,version,checks,fmt,uf,pct,date,maxCost,evaluate} from './study'
 import {Comparisons,Alternatives,Matches,Monitoring,StudyReview} from './Views'
@@ -17,18 +17,29 @@ import Deliveries from '../deliveries/Deliveries'
 import {stale} from '../deliveries/engine'
 import {useLive} from '../live/LiveContext.js'
 import {DocsTab,DocsDrawer} from './DocsDrawer'
+import VersionsStrip from './VersionsStrip'
+import {CountUp,Sparkline} from '../live/Motion.jsx'
+import './rail.css'
 
+// Documentos y Versiones no son secciones: se abren como panel lateral y franja inferior.
 const sections=[
- ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],['versions','Versiones',GitCompareArrows],
+ ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],
  ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['report','Informe general',ClipboardCheck],['deliveries','Generación de documentos',FileOutput]
 ]
+const sectionGroups={summary:'Proyecto',alternatives:'Evaluación',deliveries:'Entregables'}
 const pages={summary:Overview,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
 export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
   const live=useLive()
   const [initial]=useState(()=>seedStudy(p))
   const versions=p.versions||initial
   const current=versions.at(-1),d=current.data
-  const [page,setPage]=useState(initialPage==='monitor'&&!initialEvent?'cases':initialPage==='docs'?'summary':initialPage||'summary')
+  const [page,setPage]=useState(initialPage==='monitor'&&!initialEvent?'cases':initialPage==='docs'||initialPage==='versions'?'summary':initialPage||'summary')
+  const [versionsOpen,setVersionsOpen]=useState(initialPage==='versions')
+  const [versionFocus,setVersionFocus]=useState(initialVersion||null)
+  const [railOpen,setRailOpen]=useState(false)
+  const [incoming,setIncoming]=useState(null)
+  const [dragging,setDragging]=useState(false)
+  const drags=useRef(0)
   // Documentos no es una sección: es un panel que entra desde la derecha sobre la página actual.
   const [docsOpen,setDocsOpen]=useState(initialPage==='docs')
   const [week,setWeek]=useState(null)
@@ -40,8 +51,10 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const top=useRef(null)
   const result=evaluate(d)
   const go=(key,id=null)=>{
-    if(key==='docs'){setDocsOpen(true);return}
-    setDocsOpen(false)
+    setRailOpen(false)
+    if(key==='docs'){setVersionsOpen(false);setDocsOpen(true);return}
+    if(key==='versions'){setDocsOpen(false);setVersionFocus(id||current.id);setVersionsOpen(true);return}
+    setDocsOpen(false);setVersionsOpen(false)
     if(key==='monitor'&&id==null)key='cases'
     if(key==='alternatives'&&page!=='cases')setComparison(null)
     if(page==='cases'&&key==='cases')resetCaseView(n=>n+1)
@@ -66,6 +79,16 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
     if(page!=='cases')top.current.querySelector('h2')?.focus({preventScroll:true})
     top.current.closest('.studio').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'nearest'})
   },[page,current.id,selected])
+  // Arrastrar archivos a cualquier parte de la obra los deja listos en Documentos.
+  const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files')
+  const drop={
+    onDragEnter:e=>{if(!hasFiles(e))return;e.preventDefault();drags.current++;setDragging(true)},
+    onDragOver:e=>{if(hasFiles(e))e.preventDefault()},
+    onDragLeave:e=>{if(!hasFiles(e))return;drags.current=Math.max(0,drags.current-1);if(!drags.current)setDragging(false)},
+    onDrop:e=>{if(!hasFiles(e))return;e.preventDefault();drags.current=0;setDragging(false)
+      const files=Array.from(e.dataTransfer.files||[]);if(!files.length)return
+      setIncoming({files,at:Date.now()});setVersionsOpen(false);setDocsOpen(true)}
+  }
   function commit(patch,source,next='versions',target=null,projectPatch={}){
     const data={...d,...patch}
     const v=version(current,data,source)
@@ -92,7 +115,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   groups.set(null,loose.filter(n=>n.version))
   const openAlerts=alertEvents.filter(n=>!n.resolvedAt).length
   const alertCount={open:openAlerts,closed:alertEvents.length-openAlerts}
-  return <div className="studio">
+  return <div className="studio" {...drop}>
     <header className="studio-top">
       <button className="studio-logo" onClick={exit}><img src="/mark.svg" alt=""/>GroundZero</button>
       <button className="studio-back" onClick={exit}><ChevronLeft size={17}/>Proyectos</button>
@@ -100,17 +123,26 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
       {alerts}<span className="initials">LC</span>
     </header>
     <div className="studio-layout">
-      <nav aria-label="Secciones del proyecto" className="side">
-        {sections.map(([key,label,Icon],i)=><React.Fragment key={key}>
-          {(key==='summary'||key==='alternatives'||key==='deliveries')&&<small>{key==='summary'?'Proyecto':key==='alternatives'?'Evaluación':'Entregables'}</small>}
-          <button aria-current={page===key||(page==='caseReport'||page==='monitor')&&key==='cases'||page==='studyReview'&&key==='alternatives'||editing&&key===(page==='edit'&&design?'cases':'summary')?'page':undefined} onClick={()=>key==='alternatives'?compareCase(comparison):go(key)}>
-            <Icon size={18}/><span>{label}</span>{key==='deliveries'&&oldCount>0&&<b title="Entregas desactualizadas">{oldCount}</b>}{key==='cases'&&<b>{items.filter(c=>!c.closed).length+openAlerts}</b>}
+      <nav aria-label="Secciones del proyecto" className={'side'+(railOpen?' open':'')}>
+        <div className="side-panel">
+          <button className="rail-toggle" aria-expanded={railOpen} onClick={()=>setRailOpen(!railOpen)}>
+            {railOpen?<PanelLeftClose size={19}/>:<PanelLeftOpen size={19}/>}<span className="side-label">{railOpen?'Contraer menú':'Fijar menú abierto'}</span>
           </button>
-        </React.Fragment>)}
-        <div className="demo-label"><Radio size={16}/>{live?'Agentes en vivo':'Simulación local'}</div>
+          {sections.map(([key,label,Icon])=>{
+            const count=key==='deliveries'?oldCount:key==='cases'?items.filter(c=>!c.closed).length+openAlerts:0
+            return <React.Fragment key={key}>
+              {sectionGroups[key]&&<small><span className="side-label">{sectionGroups[key]}</span></small>}
+              <button aria-current={page===key||(page==='caseReport'||page==='monitor')&&key==='cases'||page==='studyReview'&&key==='alternatives'||editing&&key===(page==='edit'&&design?'cases':'summary')?'page':undefined}
+                onClick={()=>key==='alternatives'?(setRailOpen(false),compareCase(comparison)):go(key)} title={label}>
+                <Icon size={19}/><span className="side-label">{label}</span>
+                {count>0&&<><b className="side-dot" aria-hidden="true">{count}</b><b className="side-count" title={key==='deliveries'?'Entregas desactualizadas':undefined}>{count}</b></>}
+              </button>
+            </React.Fragment>})}
+          <div className="demo-label" title={live?'Agentes en vivo':'Simulación local'}><Radio size={16}/><span className="side-label">{live?'Agentes en vivo':'Simulación local'}</span></div>
+        </div>
       </nav>
       <main className="studio-main" ref={top}>
-        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
+        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
           designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
           notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
           monitorBar={<MonitorBar p={p} d={d} events={notices.filter(n=>!n.version)} shown={alertEvents} monitor={monitor} week={week} setWeek={setWeek}/>}
@@ -135,15 +167,20 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
           {feedback&&<div className="saved" role="status"><Check size={17}/>{feedback}</div>}
           <Page key={current.id+'-'+page+(page==='deliveries'?(selected||''):'' )} {...props}/>
         </>}
-        <DocsTab count={d.docs.length} open={docsOpen} onOpen={()=>setDocsOpen(true)}/>
-        <DocsDrawer open={docsOpen} onClose={()=>setDocsOpen(false)} feedback={docsOpen?feedback:''} docsProps={props}/>
+        <DocsTab count={d.docs.length} open={docsOpen} onOpen={()=>{setVersionsOpen(false);setDocsOpen(true)}}/>
+        <DocsDrawer open={docsOpen} onClose={()=>setDocsOpen(false)} feedback={docsOpen?feedback:''} docsProps={{...props,incoming}}/>
+        <VersionsStrip versions={versions} current={current} open={versionsOpen} focus={versionFocus||current.id} go={go}
+          setOpen={(value,id)=>{if(value){setDocsOpen(false);if(id)setVersionFocus(id)}setVersionsOpen(value)}}/>
         <footer className="studio-note">{live?'Agentes en vivo · Datos simulados. Las cifras las calculan los agentes de dominio. Requiere revisión profesional.':'Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.'}</footer>
       </main>
     </div>
+    {dragging&&<div className="drop-overlay" aria-hidden="true"><div><Upload size={30}/><strong>Suelta para agregar a Documentos</strong><small>Los archivos quedan listos para guardar en {p.name}.</small></div></div>}
   </div>
 }
-function Overview({p,d,items,versions,go,notices,openNotice,openCase,showCases}){
+function Overview(props){
+  const {p,d,items,versions,go,notices,openNotice,openCase,showCases,design}=props
   const {description,open,closed,unread,latest,figures,computedBy}=projectOverview(p,items,notices)
+  const margins=design?versions.map(v=>evaluate(v.data).focus.margin):[]
   const cover=templates[p.cover||p.model]
   const counters=[
     [FolderOpen,'Casos abiertos',open.length,()=>showCases()],
@@ -165,9 +202,15 @@ function Overview({p,d,items,versions,go,notices,openNotice,openCase,showCases})
     </section>
     <div className="metric-strip panel project-counts">
       {counters.map(([Icon,label,n,click])=><button key={label} onClick={click}>
-        <span><Icon size={16}/>{label}</span><strong>{n}</strong>
+        <span><Icon size={16}/>{label}</span><strong><CountUp value={n}/></strong>
       </button>)}
     </div>
+    {margins.length>1&&<section className="panel margin-trend">
+      <div><h3><TrendingUp/>Margen por versión</h3>
+        <p><strong><CountUp value={margins.at(-1)} format={pct}/></strong> en la versión {versions.at(-1).id} · mínimo de {pct(d.floor)}</p>
+        <button className="textlink" onClick={()=>go('versions')}>Ver versiones</button></div>
+      <Sparkline values={margins} floor={d.floor} label="Margen sobre venta por versión" format={pct}/>
+    </section>}
     <div className="split project-feed">
       <section className="panel">
         <h3><FolderOpen/>Casos abiertos</h3>

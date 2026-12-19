@@ -1,4 +1,5 @@
 import React,{useEffect,useRef} from 'react'
+import {useEscape} from '../live/Motion.jsx'
 import {Check,Files,X} from 'lucide-react'
 import {Documents} from './Views'
 import './drawer.css'
@@ -15,6 +16,7 @@ export function DocsDrawer({open,onClose,feedback,docsProps}){
   const panel=useRef(null)
   const heading=useRef(null)
   const opener=useRef(null)
+  useEscape(open,onClose)
   useEffect(()=>{
     if(open){
       opener.current=document.activeElement
@@ -27,8 +29,7 @@ export function DocsDrawer({open,onClose,feedback,docsProps}){
   const {p,current}=docsProps
   return <>
     <div className={'docs-scrim'+(open?' open':'')} onClick={onClose} aria-hidden="true"/>
-    <aside id="docs-drawer" ref={panel} className={'docs-drawer'+(open?' open':'')} aria-labelledby="docs-title" aria-hidden={!open}
-      onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onClose()}}}>
+    <aside id="docs-drawer" ref={panel} className={'docs-drawer'+(open?' open':'')} aria-labelledby="docs-title" aria-hidden={!open}>
       <header>
         <div><small>{p.name} · Versión {current.id}</small><h2 id="docs-title" ref={heading} tabIndex={-1}>Documentos</h2></div>
         <button className="docs-close" onClick={onClose} aria-label="Cerrar documentos"><X size={20}/></button>

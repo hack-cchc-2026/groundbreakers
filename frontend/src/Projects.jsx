@@ -74,9 +74,10 @@ function Artwork({project:p,edit}){
 function Stage({project:p}){
   return <span className={'stage-tag stage-'+p.stage}>{stages[p.stage]}</span>
 }
-function Project({project:p,open,openCases,toggle,edit,count,unread,showNotices}){
+function Project({project:p,open,openCases,toggle,edit,count,unread,showNotices,working}){
   const label = (p.favorite?'Quitar de favoritos: ':'Agregar a favoritos: ')+p.name
-  return <article className="project" style={theme(p.cover||p.model)}>
+  return <article className={'project'+(working?' agent-working':'')} style={theme(p.cover||p.model)}>
+    {working&&<span className="agent-at-work" role="status"><i aria-hidden="true"/>Agente trabajando</span>}
     <Artwork project={p} edit={edit}/>
     <div className="project-info">
       <h2><button onClick={open}>{p.name}</button></h2>
@@ -104,14 +105,22 @@ function EditCover({project,close,save}){
   </Modal>
 }
 
-function Modal({children,onClose,className,showClose=true,label="modal-title"}){
+function Modal({children,onClose,className,showClose=true,label="modal-title",from}){
   const ref=useRef(null)
   useEffect(()=>{
     const el=ref.current
     el.showModal()
+    // Transición desde la tarjeta: el estudio crece desde el rectángulo de la obra pulsada.
+    if(from&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const {top,left,right,bottom}=from
+      el.style.setProperty('--grow-from',`inset(${top}px ${innerWidth-right}px ${innerHeight-bottom}px ${left}px round 18px)`)
+      el.classList.add('grow')
+      const done=()=>el.classList.remove('grow')
+      el.addEventListener('animationend',done,{once:true})
+    }
     return ()=>el.close()
   },[])
-  return <dialog aria-labelledby={label} className={className} ref={ref} onCancel={onClose}
+  return <dialog aria-labelledby={label} className={className} ref={ref} onCancel={e=>{if(e.defaultPrevented)return;onClose()}}
     onClick={e=>{if(e.target===ref.current) onClose()}}>
     <div className="modal-body">
       {showClose&&<button className="close-dialog" type="button" onClick={onClose} aria-label="Cerrar"><X size={21}/></button>}
@@ -131,10 +140,20 @@ function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
   const [live,setLive]=useState(()=>server&&{mode:server.mode,feed:server.feed,activity:server.activity,
     running:server.running,reading:server.reading,cases:server.cases,online:true})
   const handlers=useRef({})
+  const lingering=useRef(new Map())
   handlers.current={
-    activity:item=>setLive(prev=>({...prev,
-      running:item.phase==='start'?[...prev.running.filter(r=>r.id!==item.id),item]:prev.running.filter(r=>r.id!==item.id),
-      activity:item.phase==='end'?[item,...prev.activity.filter(a=>a.id!==item.id)].slice(0,60):prev.activity})),
+    activity:item=>{
+      // En replay el agente responde en milisegundos: la tarea sigue a la vista al menos 1,8 s para que se note.
+      if(item.phase==='end'){
+        const started=lingering.current.get(item.id)??Date.now()
+        lingering.current.delete(item.id)
+        setTimeout(()=>setLive(prev=>({...prev,running:prev.running.filter(r=>r.id!==item.id)})),Math.max(0,1800-(Date.now()-started)))
+      }
+      if(item.phase==='start')lingering.current.set(item.id,Date.now())
+      setLive(prev=>item.phase==='step'?{...prev,running:prev.running.map(r=>r.id===item.id?{...r,steps:[...(r.steps||[]),item.step]}:r)}:({...prev,
+      running:item.phase==='start'?[...prev.running.filter(r=>r.id!==item.id),item]:prev.running.map(r=>r.id===item.id?{...r,done:true}:r),
+      activity:item.phase==='end'?[item,...prev.activity.filter(a=>a.id!==item.id)].slice(0,60):prev.activity}))
+    },
     inbox:item=>setLive(prev=>({...prev,reading:[...prev.reading.filter(r=>r.id!==item.id),item]})),
     notice:notice=>{
       setLive(prev=>({...prev,reading:prev.reading.filter(r=>r.id!==notice.id)}))
@@ -199,7 +218,11 @@ function Portfolio({server}){
   const input=useRef(null)
   const filtered=matchProjects(projects,search,stage,starred)
   const active=projects.find(p=>p.id===modal?.project)
-  const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active}/></>
+  const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active} act={startFromNotice}/></>
+  const working=new Set(live?[...live.running.map(r=>r.project),...live.reading.map(r=>r.project)]:[])
+  const origin=useRef(null)
+  const from=e=>{origin.current=e?.currentTarget?.closest?.('article')?.getBoundingClientRect()||null}
+  useEffect(()=>{if(!active)origin.current=null},[active])
   const editing=projects.find(p=>p.id===modal?.editing)
   function tab(value){
     setStarred(value);setStage('');setSearch('')
@@ -243,7 +266,7 @@ function Portfolio({server}){
         </div>
       </div>
       {filtered.length ? <div className={list?'results list':'results tiles'}>
-        {filtered.map(p=><Project key={p.id} project={p} count={casesFor(p).filter(c=>!c.closed).length} open={()=>setModal({project:p.id})} openCases={()=>setModal({project:p.id,page:'cases'})} edit={()=>setModal({editing:p.id})}
+        {filtered.map(p=><Project key={p.id} project={p} working={working.has(p.id)} count={casesFor(p).filter(c=>!c.closed).length} open={e=>{from(e);setModal({project:p.id})}} openCases={e=>{from(e);setModal({project:p.id,page:'cases'})}} edit={()=>setModal({editing:p.id})}
           unread={inboxFor(feed.items,p.id).unread} showNotices={()=>monitor.open(null,p.id)}
           toggle={()=>setProjects(old=>old.map(item=>item.id===p.id?{...item,favorite:!item.favorite}:item))}/>)}
       </div>:<div className="empty"><SearchX size={36}/>
@@ -259,7 +282,7 @@ function Portfolio({server}){
       setProjects(old=>old.map(p=>p.id===editing.id?{...p,cover}:p))
       setModal(null)
     }}/>}
-    {active&&<Modal className="cases" showClose={false} onClose={()=>setModal(null)}>
+    {active&&<Modal className="cases" showClose={false} onClose={()=>{origin.current=null;setModal(null)}} from={origin.current}>
       <Studio key={modal.launch||active.id} project={active} save={updateProject} exit={()=>setModal(null)}
         storageError={storageError||projectError||caseError} deliveries={deliveries[active.id]||[]}
         discardDelivery={id=>setDeliveries(prev=>({...prev,[active.id]:prev[active.id].filter(d=>d.id!==id||d.caseId||d.revision)}))}
