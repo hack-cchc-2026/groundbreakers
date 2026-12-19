@@ -1,9 +1,25 @@
 import csv
 import io
 import json
+import re
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _convertir_valor(valor):
+    if valor is None:
+        return ""
+    if not isinstance(valor, str):
+        return valor
+    texto = valor.strip()
+    if re.fullmatch(r"-?\d+", texto):
+        return int(texto)
+    if re.fullmatch(r"-?\d+\.\d+", texto):
+        return float(texto)
+    if re.fullmatch(r"-?\d+,\d+", texto):
+        return float(texto.replace(",", "."))
+    return texto
 
 
 def _construir_registro(
@@ -13,21 +29,53 @@ def _construir_registro(
     revision: str,
     fecha_defecto: str,
 ) -> dict:
+    fila_norm = {k: _convertir_valor(v) for k, v in fila.items()}
     campos_faltantes = [
-        k for k, v in fila.items() if v is None or str(v).strip() == ""
+        k for k, v in fila_norm.items() if v is None or str(v).strip() == ""
     ]
     return {
-        "datos": fila,
+        "datos": fila_norm,
         "estado_dato": "PENDIENTE" if campos_faltantes else "CONFIRMADO",
         "campos_faltantes": campos_faltantes,
-        "unidad": fila.get("unidad") or None,
+        "unidad": fila_norm.get("unidad") or None,
+        "historial_correcciones": [],
         "trazabilidad": {
             "fuente": fuente,
             "ubicacion": ubicacion,
-            "fecha": fila.get("fecha") or fecha_defecto,
+            "fecha": str(fila_norm.get("fecha") or fecha_defecto),
             "revision": revision,
         },
     }
+
+
+def corregir_registro(
+    registro: dict,
+    campo: str,
+    nuevo_valor,
+    responsable: str,
+    motivo: str,
+    fecha_correccion: str = "2026-12-19",
+) -> dict:
+    """Devuelve una copia corregida conservando el valor original y el motivo."""
+    copia = json.loads(json.dumps(registro))
+    valor_anterior = copia["datos"].get(campo)
+    copia["datos"][campo] = _convertir_valor(nuevo_valor)
+    copia.setdefault("historial_correcciones", []).append(
+        {
+            "campo": campo,
+            "valor_anterior": valor_anterior,
+            "valor_nuevo": copia["datos"][campo],
+            "responsable": responsable,
+            "motivo": motivo,
+            "fecha": fecha_correccion,
+        }
+    )
+    faltantes = [
+        k for k, v in copia["datos"].items() if v is None or str(v).strip() == ""
+    ]
+    copia["campos_faltantes"] = faltantes
+    copia["estado_dato"] = "PENDIENTE" if faltantes else "CONFIRMADO"
+    return copia
 
 
 def ingestar_csv(
@@ -95,7 +143,7 @@ def ingestar_xlsx(
             if all(c.value is None or str(c.value).strip() == "" for c in row):
                 continue
             fila = {
-                headers[i]: ("" if cell.value is None else str(cell.value).strip())
+                headers[i]: ("" if cell.value is None else cell.value)
                 for i, cell in enumerate(row)
                 if i < len(headers)
             }
@@ -160,6 +208,7 @@ def ingestar_archivo(
                 "estado_dato": "CONFIRMADO",
                 "campos_faltantes": [],
                 "unidad": None,
+                "historial_correcciones": [],
                 "trazabilidad": {
                     "fuente": ruta.name,
                     "ubicacion": "raíz",

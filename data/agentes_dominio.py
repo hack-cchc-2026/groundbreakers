@@ -1,62 +1,27 @@
 import json
-from pathlib import Path
 
-from agente_match import cargar_datos, ejecutar_match
-
-
-def evaluar_normativa(alternativa: dict, ubicacion: dict) -> dict:
-    """Cruza pisos y altura contra el límite base de la zona EA5 de Providencia."""
-    limite = ubicacion["limite_base"]
-    pisos_excedidos = max(0, alternativa["pisos"] - limite["pisos_max"])
-    altura_excedida = max(0, alternativa["altura_m"] - limite["altura_max_m"])
-    cumple = pisos_excedidos == 0 and altura_excedida == 0
-
-    return {
-        "agente": "Normativa",
-        "alternativa_id": alternativa["id"],
-        "estado": "CUMPLE" if cumple else "CONFLICTO",
-        "resumen": (
-            "Dentro del límite base de altura y pisos."
-            if cumple
-            else f"Excede límite base en {pisos_excedidos} piso(s) y {altura_excedida} m."
-        ),
-        "detalle": {
-            "pisos": alternativa["pisos"],
-            "pisos_max": limite["pisos_max"],
-            "altura_m": alternativa["altura_m"],
-            "altura_max_m": limite["altura_max_m"],
-        },
-        "fuente": ubicacion["norma_referencia"],
-    }
+try:
+    from .agente_match import cargar_datos, ejecutar_match
+except ImportError:
+    from agente_match import cargar_datos, ejecutar_match
 
 
-def evaluar_costos_y_plazos(
-    alternativa: dict,
-    parametros_comerciales: dict,
-    externalidad: dict,
-    costo_acopio_uf: int | None = None,
-    semanas_cierre_override: list[int] | None = None,
-    plazo_max_semanas: int = 8,
+def _evaluar_opcion_logistica(
+    costo_directo: int,
+    costo_extra: int,
+    plazo_base: int,
+    semanas_extra: int,
+    precio_venta: int,
+    margen_minimo: float,
+    costo_max_permitido: int,
+    plazo_max_semanas: int,
+    hay_conflicto_fechas: bool,
 ) -> dict:
-    precio_venta = parametros_comerciales["precio_venta_fijo_uf"]
-    margen_minimo = parametros_comerciales["margen_minimo_pct"]
-    costo_max_permitido = parametros_comerciales["costo_maximo_permitido_uf"]
-
-    semanas_cierre = semanas_cierre_override or externalidad["semanas_cierre"]
-    semanas_entrega = externalidad["semanas_entrega"]
-    hay_conflicto_fechas = bool(set(semanas_cierre) & set(semanas_entrega))
-
-    acopio_aplicado = (
-        (costo_acopio_uf if costo_acopio_uf is not None else 300)
-        if hay_conflicto_fechas
-        else 0
-    )
-    semanas_extra = 1 if hay_conflicto_fechas else 0
-
-    costo_total = alternativa["costo_directo_uf"] + acopio_aplicado
-    margen_pct = round(((precio_venta - costo_total) / precio_venta) * 100, 2)
+    costo_total = costo_directo + costo_extra
+    margen_uf = precio_venta - costo_total
+    margen_pct = round((margen_uf / precio_venta) * 100, 2)
     holgura_uf = costo_max_permitido - costo_total
-    plazo_total = alternativa["plazo_semanas"] + semanas_extra
+    plazo_total = plazo_base + semanas_extra
 
     if margen_pct < margen_minimo or plazo_total > plazo_max_semanas:
         accion = (
@@ -76,22 +41,197 @@ def evaluar_costos_y_plazos(
         semaforo = "AMARILLO"
 
     return {
-        "agente": "Costos y Plazos",
-        "alternativa_id": alternativa["id"],
+        "costo_extra_uf": costo_extra,
+        "costo_total_uf": costo_total,
+        "holgura_uf": holgura_uf,
+        "margen_uf": margen_uf,
+        "margen_venta_pct": margen_pct,
+        "plazo_total_semanas": plazo_total,
         "estado_semaforo": semaforo,
         "accion_agente": accion,
+    }
+
+
+def evaluar_normativa(
+    alternativa: dict,
+    ubicacion: dict,
+    linea_base: dict | None = None,
+) -> dict:
+    """Cruza pisos y altura contra EA5 y levanta pendientes urbanísticos si crece la planta."""
+    limite = ubicacion["limite_base"]
+    pisos_excedidos = max(0, alternativa["pisos"] - limite["pisos_max"])
+    altura_excedida = max(0, alternativa["altura_m"] - limite["altura_max_m"])
+    cumple = pisos_excedidos == 0 and altura_excedida == 0
+
+    base_planta = (linea_base or {}).get("superficie_planta_m2", 400)
+    pendientes_urbanisticos = (
+        list(ubicacion.get("verificaciones_urbanisticas_pendientes", []))
+        if cumple and alternativa.get("superficie_planta_m2", 0) > base_planta
+        else []
+    )
+
+    return {
+        "agente": "Normativa",
+        "alternativa_id": alternativa["id"],
+        "estado": "CUMPLE" if cumple else "CONFLICTO",
+        "resumen": (
+            "Dentro del límite base de altura y pisos."
+            if cumple
+            else f"Excede límite base en {pisos_excedidos} piso(s) y {altura_excedida} m."
+        ),
+        "pendientes_urbanisticos": pendientes_urbanisticos,
+        "detalle": {
+            "pisos": alternativa["pisos"],
+            "pisos_max": limite["pisos_max"],
+            "altura_m": alternativa["altura_m"],
+            "altura_max_m": limite["altura_max_m"],
+        },
+        "fuente": ubicacion["norma_referencia"],
+        "pagina_referencia": ubicacion.get("pagina_referencia"),
+        "norma_url": ubicacion.get("norma_url"),
+    }
+
+
+def evaluar_costos_y_plazos(
+    alternativa: dict,
+    parametros_comerciales: dict,
+    externalidad: dict,
+    costo_acopio_uf: int | None = None,
+    semanas_cierre_override: list[int] | None = None,
+    plazo_max_semanas: int = 8,
+    estrategia: str = "anticipar_acopio",
+    ubicacion_confirmada_override: bool | None = None,
+) -> dict:
+    """
+    Calcula costo, margen y plazo.
+    Compara 'anticipar_acopio' vs 'esperar_desvio' cuando hay cierre vial,
+    evita falsas alarmas sin cruce de fechas y pausa si la ubicación no es precisa.
+    """
+    precio_venta = parametros_comerciales["precio_venta_fijo_uf"]
+    margen_minimo = parametros_comerciales["margen_minimo_pct"]
+    costo_max_permitido = parametros_comerciales["costo_maximo_permitido_uf"]
+
+    semanas_cierre = (
+        semanas_cierre_override
+        if semanas_cierre_override is not None
+        else externalidad["semanas_cierre"]
+    )
+    semanas_entrega = externalidad["semanas_entrega"]
+    ubicacion_confirmada = (
+        ubicacion_confirmada_override
+        if ubicacion_confirmada_override is not None
+        else externalidad.get("ubicacion_confirmada", True)
+    )
+
+    if not ubicacion_confirmada:
+        base = _evaluar_opcion_logistica(
+            alternativa["costo_directo_uf"],
+            0,
+            alternativa["plazo_semanas"],
+            0,
+            precio_venta,
+            margen_minimo,
+            costo_max_permitido,
+            plazo_max_semanas,
+            hay_conflicto_fechas=False,
+        )
+        return {
+            "agente": "Costos y Plazos",
+            "alternativa_id": alternativa["id"],
+            "estado_semaforo": "AMARILLO",
+            "accion_agente": "Confirmar ubicación exacta del aviso antes de modificar la estimación",
+            "requiere_confirmacion_ubicacion": True,
+            "estrategia_aplicada": "sin_modificar_por_aviso_ambiguo",
+            "hay_conflicto_vial": None,
+            "semanas_cierre": semanas_cierre,
+            "semanas_entrega": semanas_entrega,
+            "costo_directo_uf": alternativa["costo_directo_uf"],
+            "costo_acopio_uf": 0,
+            "costo_total_uf": base["costo_total_uf"],
+            "costo_maximo_permitido_uf": costo_max_permitido,
+            "holgura_uf": base["holgura_uf"],
+            "margen_uf": base["margen_uf"],
+            "margen_venta_pct": base["margen_venta_pct"],
+            "margen_minimo_pct": margen_minimo,
+            "plazo_total_semanas": base["plazo_total_semanas"],
+            "plazo_max_semanas": plazo_max_semanas,
+            "comparativa_respuestas": {},
+            "fuente": externalidad["fuente"],
+        }
+
+    hay_conflicto_fechas = bool(set(semanas_cierre) & set(semanas_entrega))
+    opciones = externalidad.get("opciones_respuesta", {})
+    cfg_acopio = opciones.get("anticipar_acopio", {"costo_extra_uf": 300, "semanas_extra": 1})
+    cfg_desvio = opciones.get("esperar_desvio", {"costo_extra_uf": 600, "semanas_extra": 3})
+
+    if hay_conflicto_fechas:
+        acopio_val = costo_acopio_uf if costo_acopio_uf is not None else cfg_acopio["costo_extra_uf"]
+        res_acopio = _evaluar_opcion_logistica(
+            alternativa["costo_directo_uf"],
+            acopio_val,
+            alternativa["plazo_semanas"],
+            cfg_acopio["semanas_extra"],
+            precio_venta,
+            margen_minimo,
+            costo_max_permitido,
+            plazo_max_semanas,
+            hay_conflicto_fechas=True,
+        )
+        res_desvio = _evaluar_opcion_logistica(
+            alternativa["costo_directo_uf"],
+            cfg_desvio["costo_extra_uf"],
+            alternativa["plazo_semanas"],
+            cfg_desvio["semanas_extra"],
+            precio_venta,
+            margen_minimo,
+            costo_max_permitido,
+            plazo_max_semanas,
+            hay_conflicto_fechas=True,
+        )
+        comparativa = {
+            "anticipar_acopio": res_acopio,
+            "esperar_desvio": res_desvio,
+        }
+        elegida = res_desvio if estrategia == "esperar_desvio" else res_acopio
+        estrategia_aplicada = estrategia if estrategia in comparativa else "anticipar_acopio"
+    else:
+        comparativa = {}
+        elegida = _evaluar_opcion_logistica(
+            alternativa["costo_directo_uf"],
+            0,
+            alternativa["plazo_semanas"],
+            0,
+            precio_venta,
+            margen_minimo,
+            costo_max_permitido,
+            plazo_max_semanas,
+            hay_conflicto_fechas=False,
+        )
+        estrategia_aplicada = "sin_conflicto_vial"
+
+    return {
+        "agente": "Costos y Plazos",
+        "alternativa_id": alternativa["id"],
+        "estado_semaforo": elegida["estado_semaforo"],
+        "accion_agente": elegida["accion_agente"],
+        "requiere_confirmacion_ubicacion": False,
+        "estrategia_aplicada": estrategia_aplicada,
         "hay_conflicto_vial": hay_conflicto_fechas,
         "semanas_cierre": semanas_cierre,
         "semanas_entrega": semanas_entrega,
         "costo_directo_uf": alternativa["costo_directo_uf"],
-        "costo_acopio_uf": acopio_aplicado,
-        "costo_total_uf": costo_total,
+        "costo_acopio_uf": (
+            elegida["costo_extra_uf"] if estrategia_aplicada == "anticipar_acopio" else 0
+        ),
+        "costo_total_uf": elegida["costo_total_uf"],
         "costo_maximo_permitido_uf": costo_max_permitido,
-        "holgura_uf": holgura_uf,
-        "margen_venta_pct": margen_pct,
+        "holgura_uf": elegida["holgura_uf"],
+        "margen_uf": elegida["margen_uf"],
+        "margen_venta_pct": elegida["margen_venta_pct"],
         "margen_minimo_pct": margen_minimo,
-        "plazo_total_semanas": plazo_total,
+        "plazo_total_semanas": elegida["plazo_total_semanas"],
         "plazo_max_semanas": plazo_max_semanas,
+        "comparativa_respuestas": comparativa,
         "fuente": externalidad["fuente"],
     }
 
@@ -99,42 +239,96 @@ def evaluar_costos_y_plazos(
 def evaluar_ingenieria(
     match_resultado: dict,
     borradores: list[dict],
-    hay_conflicto_vial: bool = True,
+    hay_conflicto_vial: bool | None = True,
+    estrategia: str = "anticipar_acopio",
+    requiere_revision_estructural: bool = True,
 ) -> dict:
+    """Entrega hallazgos sanitarios detallados, estado de excavación y borrador ajustado."""
     if match_resultado["estado"] == "PENDIENTE":
         return {
             "agente": "Ingeniería",
             "estado": "FALTAN_DATOS",
             "resumen": match_resultado["motivo"],
             "consulta_sugerida": match_resultado["consulta_sugerida"],
+            "costo_excavacion_estado": "PENDIENTE",
+            "revision_estructural_pendiente": requiere_revision_estructural,
             "alertas_altas": 0,
+            "hallazgos_a_revisar": [],
             "borradores_consulta": [],
         }
+
+    if match_resultado["estado"] == "SIN_HISTORIAL":
+        return {
+            "agente": "Ingeniería",
+            "estado": "SIN_RESPALDO_HISTORICO",
+            "resumen": match_resultado["motivo"],
+            "costo_excavacion_estado": "PENDIENTE_COTIZACION",
+            "revision_estructural_pendiente": requiere_revision_estructural,
+            "alertas_altas": 0,
+            "hallazgos_a_revisar": [],
+            "borradores_consulta": [],
+        }
+
+    prioridad = {"ALTO": 0, "MEDIO": 1, "BAJO": 2}
+    hallazgos = sorted(
+        [
+            {
+                "id": c["id"],
+                "obra": c["obra"],
+                "riesgo": c["riesgo"],
+                "hallazgo": c["hallazgo"],
+                "version_plano": c.get("version_plano"),
+                "partida_afectada": c.get("partida_afectada"),
+                "documento_costo": c.get("documento_costo"),
+                "sobrecosto_uf": c.get("sobrecosto_uf", 0),
+                "trazabilidad": c["trazabilidad"],
+            }
+            for c in match_resultado["antecedentes_comparables"]
+            if c.get("modificacion_sanitaria")
+        ],
+        key=lambda h: prioridad.get(h["riesgo"], 9),
+    )
 
     borradores_ajustados = []
     for b in borradores:
         copia = dict(b)
-        if not hay_conflicto_vial:
+        if hay_conflicto_vial is True and estrategia == "anticipar_acopio":
             copia["cuerpo"] = (
-                "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 3–4."
+                "Necesitamos cotizar el suministro de 120 m de tubería según la especificación "
+                "sanitaria adjunta, con entrega en Providencia durante la segunda semana por "
+                "cierre vial en acceso principal. ¿Pueden confirmar precio unitario, flete, "
+                "plazo de despacho y vigencia de la oferta?"
+            )
+        elif hay_conflicto_vial is True and estrategia == "esperar_desvio":
+            copia["cuerpo"] = (
+                "Necesitamos cotizar el suministro de 120 m de tubería según la especificación "
+                "sanitaria adjunta, con entrega en Providencia reprogramada tras el desvío vial. "
+                "¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?"
+            )
+        else:
+            copia["cuerpo"] = (
+                "Necesitamos cotizar el suministro de 120 m de tubería según la especificación "
+                "sanitaria adjunta, con entrega en Providencia en semanas 3–4. ¿Pueden confirmar "
+                "precio unitario, flete, plazo de despacho y vigencia de la oferta?"
             )
         borradores_ajustados.append(copia)
 
-    altas = [
-        c
-        for c in match_resultado["antecedentes_comparables"]
-        if c["riesgo"] == "ALTO"
-    ]
+    altas = sum(1 for h in hallazgos if h["riesgo"] == "ALTO")
     return {
         "agente": "Ingeniería",
         "estado": "REVISAR_INTERFERENCIAS" if altas else "SIN_OBSERVACIONES",
         "resumen": (
-            f"Se detectaron {len(altas)} antecedentes sanitarios de riesgo ALTO "
+            f"Se detectaron {altas} antecedentes sanitarios de riesgo ALTO "
             "para validar con el proyectista."
         ),
-        "alertas_altas": len(altas),
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": requiere_revision_estructural,
+        "alertas_altas": altas,
+        "estadistica_historial": match_resultado.get("estadistica_historial"),
+        "hallazgos_a_revisar": hallazgos,
         "borradores_consulta": borradores_ajustados,
     }
+
 
 def evaluar_todo(
     datos: dict,
@@ -142,45 +336,147 @@ def evaluar_todo(
     costo_acopio_uf: int = 300,
     semanas_cierre_override: list[int] | None = None,
     incluir_plano_sanitario: bool = True,
-    superficie_minima_m2: int = 800,
+    superficie_minima_m2: int | None = None,
+    estrategia: str = "anticipar_acopio",
+    ubicacion_confirmada_override: bool | None = None,
+    antecedentes_override: list[dict] | None = None,
 ) -> dict:
+    reglas = datos.get("reglas_oferta", {})
+    sup_min = (
+        superficie_minima_m2
+        if superficie_minima_m2 is not None
+        else reglas.get("superficie_minima_adicional_m2", 800)
+    )
+    plazo_max = reglas.get("plazo_max_semanas", 8)
+
     alternativa = next(
         a for a in datos["alternativas_ampliacion"] if a["id"] == alternativa_id
     )
-    match_res = ejecutar_match(datos, incluir_plano_sanitario=incluir_plano_sanitario)
+    linea_base = datos.get("linea_base", {})
+    match_res = ejecutar_match(
+        datos,
+        incluir_plano_sanitario=incluir_plano_sanitario,
+        antecedentes_override=antecedentes_override,
+    )
+    norm_res = evaluar_normativa(alternativa, datos["ubicacion"], linea_base=linea_base)
     costos_res = evaluar_costos_y_plazos(
         alternativa,
         datos["parametros_comerciales"],
         datos["externalidad_cierre_vial"],
         costo_acopio_uf=costo_acopio_uf,
         semanas_cierre_override=semanas_cierre_override,
+        plazo_max_semanas=plazo_max,
+        estrategia=estrategia,
+        ubicacion_confirmada_override=ubicacion_confirmada_override,
     )
+    ing_res = evaluar_ingenieria(
+        match_res,
+        datos.get("borradores_consulta_proveedores", []),
+        hay_conflicto_vial=costos_res["hay_conflicto_vial"],
+        estrategia=costos_res["estrategia_aplicada"],
+        requiere_revision_estructural=(
+            alternativa["pisos"] > linea_base.get("pisos", 4)
+            or alternativa["superficie_adicional_m2"] > 0
+        ),
+    )
+
+    if match_res["estado"] in ("PENDIENTE", "SIN_HISTORIAL"):
+        costos_res["estimacion_completa"] = False
+        costos_res["costo_excavacion_estado"] = (
+            "PENDIENTE_PLANO_SANITARIO"
+            if match_res["estado"] == "PENDIENTE"
+            else "PENDIENTE_SIN_HISTORIAL"
+        )
+    else:
+        costos_res["estimacion_completa"] = True
+        costos_res["costo_excavacion_estado"] = "PRELIMINAR_CON_ANTECEDENTES"
 
     return {
         "project_id": datos["project_id"],
+        "version_base": linea_base.get("version"),
+        "version_evaluada": alternativa.get("version"),
         "alternativa_evaluada": alternativa["id"],
-        "cumple_superficie_solicitada": (
-            alternativa["superficie_adicional_m2"] >= superficie_minima_m2
-        ),
+        "cumple_superficie_solicitada": alternativa["superficie_adicional_m2"] >= sup_min,
         "superficie_adicional_m2": alternativa["superficie_adicional_m2"],
-        "normativa": evaluar_normativa(alternativa, datos["ubicacion"]),
+        "normativa": norm_res,
         "costos_y_plazos": costos_res,
-        "ingenieria": evaluar_ingenieria(
-            match_res,
-            datos.get("borradores_consulta_proveedores", []),
-            hay_conflicto_vial=costos_res["hay_conflicto_vial"],
-        ),
+        "ingenieria": ing_res,
+    }
+
+
+def comparar_alternativas(
+    datos: dict,
+    costo_acopio_uf: int = 300,
+    semanas_cierre_override: list[int] | None = None,
+    incluir_plano_sanitario: bool = True,
+    estrategia: str = "anticipar_acopio",
+) -> dict:
+    """
+    Filtra por superficie, norma, plazo, margen y evidencia; separa pendientes;
+    ordena admisibles por mayor margen y menor plazo como desempate.
+    """
+    admisibles = []
+    pendientes = []
+    descartadas = []
+
+    for alt in datos["alternativas_ampliacion"]:
+        ev = evaluar_todo(
+            datos,
+            alternativa_id=alt["id"],
+            costo_acopio_uf=costo_acopio_uf,
+            semanas_cierre_override=semanas_cierre_override,
+            incluir_plano_sanitario=incluir_plano_sanitario,
+            estrategia=estrategia,
+        )
+        motivos = []
+        if not ev["cumple_superficie_solicitada"]:
+            motivos.append("No alcanza superficie adicional mínima")
+        if ev["normativa"]["estado"] != "CUMPLE":
+            motivos.append(ev["normativa"]["resumen"])
+        if ev["costos_y_plazos"]["margen_venta_pct"] < ev["costos_y_plazos"]["margen_minimo_pct"]:
+            motivos.append("Margen bajo el mínimo comercial")
+        if ev["costos_y_plazos"]["plazo_total_semanas"] > ev["costos_y_plazos"]["plazo_max_semanas"]:
+            motivos.append("Plazo excede el máximo")
+
+        resumen_alt = {
+            "id": alt["id"],
+            "etiqueta": alt["etiqueta"],
+            "costo_total_uf": ev["costos_y_plazos"]["costo_total_uf"],
+            "margen_venta_pct": ev["costos_y_plazos"]["margen_venta_pct"],
+            "plazo_total_semanas": ev["costos_y_plazos"]["plazo_total_semanas"],
+            "estado_semaforo": ev["costos_y_plazos"]["estado_semaforo"],
+            "motivos_descarte": motivos,
+            "pendientes_verificacion": (
+                ev["normativa"]["pendientes_urbanisticos"]
+                + (["revision_estructural"] if ev["ingenieria"]["revision_estructural_pendiente"] else [])
+            ),
+        }
+
+        if motivos:
+            descartadas.append(resumen_alt)
+        elif not ev["costos_y_plazos"]["estimacion_completa"]:
+            pendientes.append(resumen_alt)
+        else:
+            admisibles.append(resumen_alt)
+
+    admisibles.sort(key=lambda x: (-x["margen_venta_pct"], x["plazo_total_semanas"]))
+    return {
+        "project_id": datos["project_id"],
+        "admisibles_para_revision": admisibles,
+        "pendientes_evidencia": pendientes,
+        "descartadas": descartadas,
+        "recomendacion_id": admisibles[0]["id"] if admisibles else None,
     }
 
 
 if __name__ == "__main__":
     datos_demo = cargar_datos()
-    print("--- ESCENARIO BASE (B, acopio 300 UF, cierre sem 3-4) ---")
+    print("--- ESCENARIO B (acopio 300 UF, cierre sem 3-4) ---")
     print(json.dumps(evaluar_todo(datos_demo, "B", 300), indent=2, ensure_ascii=False))
-    print("\n--- PRUEBA FALSA ALARMA (cierre sem 7-8) ---")
+    print("\n--- ESCENARIO B (esperar desvío, cierre sem 3-4) ---")
     print(
         json.dumps(
-            evaluar_todo(datos_demo, "B", 300, semanas_cierre_override=[7, 8]),
+            evaluar_todo(datos_demo, "B", estrategia="esperar_desvio"),
             indent=2,
             ensure_ascii=False,
         )
