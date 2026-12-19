@@ -113,7 +113,7 @@ function CaseNotices({events,open,title}){
   </section>
 }
 
-export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice}){
+export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0}}){
   const [closed,setClosed]=useState(!!launch?.closed)
   const [selected,select]=useState(launch?.caseId??null)
   const [writing,write]=useState(!!launch?.option||!!launch?.newCase)
@@ -129,6 +129,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
   const hasDesign=!!item&&item.id===designId
   const list=!writing&&!item
   const visible=items.filter(c=>c.closed===closed)
+  const alertList=alerts?alerts(closed):[]
   const title=list?'Casos':writing?(option?.custom?'Proponer otra alternativa':item?'Ajustar propuesta':'Nuevo caso'):item.pending?'Mesa de revisión':numberOf(item.id)+(hasDesign?' · '+subject(item):'')
   useEffect(()=>{
     const target=heading.current
@@ -166,10 +167,12 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
       {list&&<>
         <div role="group" aria-label="Estado de los casos" className="case-tabs">
           {[false,true].map(value=><button key={String(value)} aria-pressed={closed===value}
-            onClick={()=>setClosed(value)}>{value?'Cerrados':'Abiertos'} <span>{items.filter(c=>c.closed===value).length}</span></button>)}
+            onClick={()=>setClosed(value)}>{value?'Cerrados':'Abiertos'} <span>{items.filter(c=>c.closed===value).length+(value?alertCount.closed:alertCount.open)}</span></button>)}
         </div>
+        {!closed&&monitorBar}
         <CaseNotices events={notices.get(null)} open={openNotice} title="Notificaciones del proyecto"/>
-        {visible.length?<div className="case-list">
+        {visible.length||alertList.length?<div className="case-list">
+          {alertList}
           {visible.map(c=><div className="case-row" key={c.id}>
             <button className="case-summary" onClick={()=>select(c.id)}>
             <div><small>{numberOf(c.id)}{c.report&&' · '+c.report.topic}</small>
@@ -183,7 +186,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
         </div>:<div className="no-cases">
           <FolderOpen size={34}/>
           <p>{closed?'No hay casos cerrados':'No hay casos abiertos'}</p>
-          <small>{closed?'Aquí aparecerán las revisiones finalizadas.':'Inicia un caso para evaluar un cambio en esta obra.'}</small>
+          <small>{closed?'Aquí aparecerán las revisiones y alertas cerradas.':'Inicia un caso para evaluar un cambio en esta obra. Las alertas del monitoreo también aparecerán aquí.'}</small>
         </div>}
       </>}
       {writing&&<Evaluation project={p} source={item} submit={submit} option={option}/>}

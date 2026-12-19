@@ -52,7 +52,7 @@ export function ProjectReport({p,items,notices,versions,go,showCases}){
       </button>)}
     </section>}
     <section className="panel"><div className="intro-line"><h3><AlertTriangle/>Riesgos pendientes ({r.active.length})</h3>
-      <button className="textlink" onClick={()=>go('monitor')}>Abrir monitoreo <ArrowRight size={16}/></button></div>
+      <button className="textlink" onClick={()=>go('monitor')}>Ver alertas en Casos <ArrowRight size={16}/></button></div>
       {!r.active.length&&<p>Sin alertas activas.</p>}
       {r.active.map(n=><button className="row risk-row" key={n.id} onClick={()=>go('monitor',n.id)}>
         <span><small>{n.category} · {weekLabel(n.weeks)}</small><b>{n.title}</b><small>{n.impact}</small></span>

@@ -3,6 +3,7 @@ import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio
 import {templates,stages} from '../projectData'
 import {seedStudy,version,checks,fmt,uf,pct,date,maxCost,evaluate} from './study'
 import {Comparisons,Alternatives,Matches,Documents,Monitoring,StudyReview} from './Views'
+import {MonitorBar,alertRows} from './MonitorPanel'
 import {ProjectReport,CaseReport} from './Reports.jsx'
 import {Numeric} from './Numeric'
 import Model from './Model'
@@ -17,14 +18,15 @@ import {stale} from '../deliveries/engine'
 
 const sections=[
  ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],['docs','Documentos',Files],['versions','Versiones',GitCompareArrows],
- ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['monitor','Monitoreo',Radio],['report','Informe general',ClipboardCheck],['deliveries','Generación de documentos',FileOutput]
+ ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['report','Informe general',ClipboardCheck],['deliveries','Generación de documentos',FileOutput]
 ]
 const pages={summary:Overview,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,docs:Documents,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
 export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
   const [initial]=useState(()=>seedStudy(p))
   const versions=p.versions||initial
   const current=versions.at(-1),d=current.data
-  const [page,setPage]=useState(initialPage||'summary')
+  const [page,setPage]=useState(initialPage==='monitor'&&!initialEvent?'cases':initialPage||'summary')
+  const [week,setWeek]=useState(null)
   const [launch,setLaunch]=useState(initialCase)
   const [comparison,setComparison]=useState(null)
   const [caseView,resetCaseView]=useState(0)
@@ -33,6 +35,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const top=useRef(null)
   const result=evaluate(d)
   const go=(key,id=null)=>{
+    if(key==='monitor'&&id==null)key='cases'
     if(key==='alternatives'&&page!=='cases')setComparison(null)
     if(page==='cases'&&key==='cases')resetCaseView(n=>n+1)
     setLaunch(null)
@@ -76,6 +79,12 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const scopedCurrent=design?{...current,actions:current.actions.filter(a=>(a.revision??0)===design.history.length)}:current
   const props={p,d,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,showCases,profile:page==='profile',design}
   const oldCount=deliveries.filter(a=>stale(a,props)).length
+  const groups=groupByCase(notices,p,items)
+  const loose=groups.get(null)||[]
+  const alertEvents=loose.filter(n=>!n.version)
+  groups.set(null,loose.filter(n=>n.version))
+  const openAlerts=alertEvents.filter(n=>!n.resolvedAt).length
+  const alertCount={open:openAlerts,closed:alertEvents.length-openAlerts}
   return <div className="studio">
     <header className="studio-top">
       <button className="studio-logo" onClick={exit}><img src="/mark.svg" alt=""/>GroundZero</button>
@@ -87,8 +96,8 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
       <nav aria-label="Secciones del proyecto" className="side">
         {sections.map(([key,label,Icon],i)=><React.Fragment key={key}>
           {(i===0||i===4||key==='deliveries')&&<small>{i===0?'Proyecto':i===4?'Evaluación':'Entregables'}</small>}
-          <button aria-current={page===key||page==='caseReport'&&key==='cases'||page==='studyReview'&&key==='alternatives'||editing&&key===(page==='edit'&&design?'cases':'summary')?'page':undefined} onClick={()=>key==='alternatives'?compareCase(comparison):go(key)}>
-            <Icon size={18}/><span>{label}</span>{key==='deliveries'&&oldCount>0&&<b title="Entregas desactualizadas">{oldCount}</b>}{key==='cases'&&<b>{items.filter(c=>!c.closed).length}</b>}
+          <button aria-current={page===key||(page==='caseReport'||page==='monitor')&&key==='cases'||page==='studyReview'&&key==='alternatives'||editing&&key===(page==='edit'&&design?'cases':'summary')?'page':undefined} onClick={()=>key==='alternatives'?compareCase(comparison):go(key)}>
+            <Icon size={18}/><span>{label}</span>{key==='deliveries'&&oldCount>0&&<b title="Entregas desactualizadas">{oldCount}</b>}{key==='cases'&&<b>{items.filter(c=>!c.closed).length+openAlerts}</b>}
           </button>
         </React.Fragment>)}
         <div className="demo-label"><Radio size={16}/>Simulación local</div>
@@ -96,10 +105,12 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
       <main className="studio-main" ref={top}>
         {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
           designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
-          notices={groupByCase(notices,p,items)} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}/>:<>
+          notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
+          monitorBar={<MonitorBar p={p} d={d} events={notices.filter(n=>!n.version)} shown={alertEvents} monitor={monitor} week={week} setWeek={setWeek}/>}
+          alerts={closed=>alertRows({d,events:alertEvents,closed,week,go})} alertCount={alertCount}/>:<>
           <div className="studio-title">
             <div>{context}
-              <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':sections.find(s=>s[0]===page)[1]}</h2>
+              <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':page==='monitor'?'Alerta de monitoreo':sections.find(s=>s[0]===page)[1]}</h2>
               {(page==='report'||page==='deliveries')&&<p className="place">{p.name}</p>}
               {page==='summary'&&<p className="place"><MapPin size={15}/>{p.location}</p>}</div>
             {page==='deliveries'||page==='docs'?null:page==='report'?<button className="primary" onClick={()=>go('deliveries')}><FileOutput size={17}/>Generar documentos</button>:page==='caseReport'?null:page==='monitor'?<button className="soft" onClick={()=>openNotice(null)}><Bell size={16}/>Notificaciones</button>:!editing&&<div className="tools">

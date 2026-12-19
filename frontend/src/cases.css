@@ -125,3 +125,7 @@
 .case-options .own-option:hover,.case-options .own-option:focus-visible {background:#edf2ff;border-color:var(--blue)}
 .assessment .proposal-limit {margin-top:7px;color:#2448bb;font-weight:560;white-space:pre-line}
 .selected-option p {white-space:pre-line}
+.case-monitor {display:grid;gap:12px;margin:0 0 6px}
+.alert-row small {display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.alert-row small svg {color:#3557df}
+.alert-new {margin-left:4px;padding:1px 7px;border-radius:99px;background:#edf2ff;color:#2349c6;font-size:.75rem;font-weight:620}

@@ -159,7 +159,7 @@ export default function Notices({monitor:m,projects,records,act,openStudy}){
         <NoticeSource notice={event}/>
         <div className="notice-section"><ScanSearch size={21}/><div><h3>Qué encontró el agente</h3><p>{event.finding}</p></div></div>
         <div className="notice-section impact"><CalendarClock size={21}/><div><h3>Cómo afecta a la obra</h3><p>{event.impact}</p></div></div>
-        {event.resolvedAt&&<p className="notice-origin">Evento resuelto · Puedes reabrirlo desde Monitoreo.</p>}
+        {event.resolvedAt&&<p className="notice-origin">Evento resuelto · Puedes reabrirlo desde Casos.</p>}
         {(!event.caseId||event.resolvedAt)&&<button className="linked-case" onClick={()=>openStudy(event)}><FolderOpen size={18}/>{event.version?'Comparar versiones':!event.resolvedAt&&event.key==='access'?'Simular impacto en la oferta':'Ver en Monitoreo'}</button>}
         {!event.resolvedAt&&<><h3>Alternativas recomendadas</h3>
         <Alternatives description={event.description} options={solutions(event)} choose={option=>act(event,related,option)} disabled={related?.pending}/></>}
