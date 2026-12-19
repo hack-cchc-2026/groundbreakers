@@ -235,27 +235,29 @@ def storage_scenario(fixture: dict, storage_uf: int, alternative_id: str = "B") 
 WITHDRAWABLE_DOCUMENTS = {"plano_sanitario": "Plano sanitario"}
 
 
-def sanitary_pending_finding(version: dict, fixture: dict) -> dict:
+def sanitary_pending_finding(version: dict, history: dict | None) -> dict:
     """Prueba en vivo del PDF (p. 11): sin plano sanitario, Ingeniería no puede cerrar la revisión.
 
     No inventa el trazado: deja la revisión pendiente y dice qué dato necesita para resolverla.
     """
-    history = fixture["match_output"]["history_summary"]
+    detail = "Se retiró el plano sanitario del expediente. "
+    if history:
+        detail += (
+            f"{history['sanitary_adjustment_count']} de {history['eligible_count']} comparables "
+            "tuvieron ajustes en la red sanitaria, pero sin el plano "
+        )
+    detail += "Ingeniería no puede contrastar el trazado con la nueva planta. La revisión queda pendiente."
     return {
         "id": f"{version['version_id']}-sanitario-pendiente",
         "agent": "engineering",
         "kind": "missing_info",
         "severity": "medium",
         "title": "Revisión sanitaria pendiente: falta el plano sanitario",
-        "detail": (
-            f"Se retiró el plano sanitario del expediente. {history['sanitary_adjustment_count']} de "
-            f"{history['eligible_count']} comparables tuvieron ajustes en la red sanitaria, pero sin el plano "
-            "Ingeniería no puede contrastar el trazado con la nueva planta. La revisión queda pendiente."
-        ),
+        "detail": detail,
         "needs": ["Plano sanitario vigente con el trazado de la red", "Cota de conexión al colector"],
         "target": "plano_sanitario",
         "compliance": "no_verificable",
-        "evidence": history["evidence"][:1],
+        "evidence": history["evidence"][:1] if history else [],
         "data_origin": "simulado",
         "confidence": 1.0,
         "requires_human": True,

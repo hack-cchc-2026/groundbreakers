@@ -27,6 +27,7 @@ from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
 from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, sheet_response
+from .matching import match_sheet
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -266,13 +267,51 @@ def version_diff(first: dict, second: dict) -> dict:
 
 
 @api.get("/projects/{project_id}/matches")
-async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3):
+async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3, version_id: str | None = None):
     require_project(project_id)
-    return state.fixture["match_output"]["matches"][:k]
+    version = version_by_id(version_id) if version_id is not None else state.versions[0]
+    return match_sheet(version, state.fixture, state.dataset)["matches"][:k]
 
 
 class EvaluationRequest(BaseModel):
     version: int = Field(default=1, ge=1)
+
+
+def run_match(run: Run, version: dict, fixture: dict, dataset: dict, replay: bool) -> dict | None:
+    evaluation_id = run.result["id"]
+    run_id = f"{evaluation_id}-match"
+    reason = "Comparar la ficha evaluada con los antecedentes históricos."
+    run.emit("agent_started", {"agent": "match", "agent_run_id": run_id, "reason": reason})
+    started = monotonic()
+    error = None
+    output = None
+    try:
+        output = {
+            "agent": "match", "agent_run_id": run_id, "evaluation_id": evaluation_id, "status": "ok",
+            "project_id": version["project_id"], "version": version["version"], "version_id": version["version_id"],
+            **match_sheet(version, fixture, dataset),
+        }
+        run.result["matches"] = output["matches"][:3]
+        run.result["findings"].extend(output["findings"])
+    except (KeyError, TypeError, ValueError):
+        log.exception("Falló Match para la evaluación %s", evaluation_id)
+        error = "No se pudieron calcular los comparables de la ficha."
+        run.emit("error", {"code": "match_unavailable", "message": error, "agent": "match"})
+
+    status = "failed" if error else "ok"
+    latency_ms = round((monotonic() - started) * 1000)
+    run.traces[run_id] = {
+        "id": run_id, "evaluation_id": evaluation_id, "agent": "match", "activation_reason": reason,
+        "status": status, "model": None, "replay": replay, "input_hash": sha256(
+            json.dumps(version, sort_keys=True).encode()).hexdigest(),
+        "tokens_in": None, "tokens_out": None, "latency_ms": latency_ms, "error": error,
+        "input": version, "output": output,
+    }
+    run.emit("agent_finished", {
+        "agent": "match", "agent_run_id": run_id, "status": status, "latency_ms": latency_ms,
+        "findings_count": len(output["findings"]) if output else 0,
+    })
+    return output["history_summary"] if output else None
 
 
 async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dict, origin: str) -> None:
@@ -284,13 +323,11 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
     run.emit("evaluation_started", {"evaluation_id": evaluation_id, "version": version["version"], "mode": mode})
     if "impact_plan" in evaluation:
         run.emit("impact_plan", evaluation["impact_plan"])
+    history = None
     if baseline:
-        match = fixture["match_output"]
-        evaluation["matches"] = match["matches"]
-        evaluation["findings"] = match["findings"].copy()
-        run.emit("agent_skipped", {"agent": "match", "reason": "Se cargaron los comparables del contrato de demo."})
+        history = run_match(run, version, fixture, dataset, replay)
     else:
-        run.emit("agent_skipped", {"agent": "match", "reason": "Fixture de Match disponible para la ficha base."})
+        run.emit("agent_skipped", {"agent": "match", "reason": "Match se ejecuta en la evaluación inicial."})
 
     run_id = f"{evaluation_id}-regulatory"
     reason = "Comparar la ficha con los límites generales EA5 del ejercicio."
@@ -307,7 +344,7 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
     finding = regulatory_finding(version, dataset)
     evaluation["findings"].append(finding)
     if "plano_sanitario" in state.withdrawn:
-        pending = sanitary_pending_finding(version, fixture)
+        pending = sanitary_pending_finding(version, history)
         evaluation["findings"].append(pending)
         run.emit("agent_skipped", {"agent": "engineering", "reason": pending["title"], "needs": pending["needs"]})
     status, status_reason = agent.consolidate(evaluation["findings"], dataset)
