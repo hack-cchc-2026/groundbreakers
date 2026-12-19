@@ -1,0 +1,167 @@
+from io import BytesIO
+import os
+from pathlib import Path
+import sys
+from unittest import TestCase
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from openpyxl import Workbook
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from domino.api.main import app
+
+
+def excel() -> bytes:
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Ficha"
+    sheet.append(["nombre", "pisos", "altura_m", "estacionamientos", "superficie_planta_m2", "fecha"])
+    sheet.append(["Edificio de ensayo", 6, None, 0, 410, "2026-12-18"])
+    costs = book.create_sheet("Presupuesto")
+    costs.append(["código", "partida", "unidad", "cantidad", "precio_unitario_uf"])
+    for index in range(12):
+        costs.append([f"P-{index + 1}", f"Partida {index + 1}", "m3", index + 1, 2.5])
+    output = BytesIO()
+    book.save(output)
+    return output.getvalue()
+
+
+def pdf(*pages: list[str]) -> bytes:
+    writer = PdfWriter()
+    for lines in pages:
+        page = writer.add_blank_page(width=300, height=300)
+        font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                                 NameObject("/Subtype"): NameObject("/Type1"),
+                                 NameObject("/BaseFont"): NameObject("/Helvetica")})
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): font}),
+        })
+        stream = DecodedStreamObject()
+        commands = " T* ".join(f"({line}) Tj" for line in lines)
+        stream.set_data(f"BT /F1 12 Tf 16 TL 24 260 Td {commands} ET".encode("ascii"))
+        page.replace_contents(stream)
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
+class IngestionTest(TestCase):
+    project = "/api/projects/PRJ-PROV-001"
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"DEMO_REPLAY": "1", "INGEST_FALLBACK": "0", "MAIL_AUTO": "0"}))
+        self.http = self.enterContext(TestClient(app))
+        self.http.post("/api/demo/reset").raise_for_status()
+
+    def upload(self, filename, content, **form):
+        return self.http.post(f"{self.project}/documents/upload", files={"file": (filename, content)}, data=form)
+
+    def get_sheet(self, **params):
+        return self.http.get(f"{self.project}/sheet", params=params).raise_for_status().json()
+
+    def evaluate(self):
+        result = self.http.post(f"{self.project}/evaluations", json={"version": 1}).raise_for_status().json()
+        evaluation_id = result["evaluation_id"]
+        self.http.get(f"/api/evaluations/{evaluation_id}/stream").raise_for_status()
+        evaluation = self.http.get(f"/api/evaluations/{evaluation_id}").raise_for_status().json()
+        trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").raise_for_status().json()
+        return evaluation, trace
+
+    def test_excel_sets_version_one_with_exact_cells_and_twelve_budget_items(self):
+        content = excel()
+        upload = self.upload("expediente.xlsx", content, revision="rev_X", fecha="2026-12-19", data_origin="simulado")
+        result = upload.raise_for_status().json()
+        self.assertFalse(result.pop("fallback"))
+        self.assertEqual(self.get_sheet(), result)
+        self.assertEqual(result["version"], 1)
+        self.assertRegex(result["version_id"], r"^rev_[A-Z]+$")
+        sheet = result["sheet"]
+        self.assertEqual(sheet["name"], "Edificio de ensayo")
+        self.assertEqual(sheet["pisos"], 6)
+        self.assertEqual(sheet["estacionamientos"], 0)
+        self.assertIn("altura_m", result["campos_faltantes"])
+        self.assertNotIn("estacionamientos", result["campos_faltantes"])
+        self.assertIsNone(sheet["altura_m"])
+        evidence = sheet["field_evidence"]
+        self.assertEqual(evidence["pisos"], [{
+            "source_type": "document", "ref": "expediente.xlsx@rev_X", "locator": "Ficha!B2",
+            "data_origin": "simulado", "date": "2026-12-18",
+        }])
+        self.assertEqual(evidence["altura_m"][0]["locator"], "Ficha!C2")
+        self.assertEqual(evidence["budget_items.11.qty"][0]["locator"], "Presupuesto!D13")
+        self.assertEqual(len(sheet["budget_items"]), 12)
+        self.assertEqual(sheet["budget_items"][-1]["unit_cost_uf"], 2.5)
+        retry = self.upload("expediente.xlsx", content, revision="rev_X", fecha="2026-12-19", data_origin="simulado")
+        self.assertEqual(retry.json()["version_id"], result["version_id"])
+
+        evaluation, trace = self.evaluate()
+        self.assertEqual(evaluation["version_id"], result["version_id"])
+        self.assertEqual(trace["input"]["sheet"], sheet)
+        self.assertIn("altura_m", trace["output"]["findings"][0]["needs"])
+        self.assertIn("Excede", trace["output"]["findings"][0]["title"])
+        self.assertEqual(self.http.get(self.project).json()["approved_version_id"], "rev_A")
+
+    def test_pdf_page_locations_corrections_and_previous_versions(self):
+        eett = pdf(["Nombre: Torre de ensayo", "Pisos: 4"], [
+            "Altura: 12 m", "Superficie de planta: 400 m2", "Superficie total: 1600 m2", "Unidades:",
+        ])
+        first = self.upload("eett.pdf", eett, revision="02", fecha="2026-12-17").raise_for_status().json()
+        expected = {"name": "Torre de ensayo", "pisos": 4, "altura_m": 12,
+                    "superficie_planta_m2": 400, "superficie_total_m2": 1600}
+        self.assertEqual({field: first["sheet"][field] for field in expected}, expected)
+        sources = first["sheet"]["field_evidence"]
+        self.assertEqual(sources["pisos"][0]["locator"], "pág. 1")
+        self.assertEqual(sources["altura_m"][0]["locator"], "pág. 2")
+        self.assertEqual(sources["altura_m"][0]["ref"], "eett.pdf@02")
+        self.assertIn("unidades", first["campos_faltantes"])
+        self.assertEqual(sources["unidades"][0]["locator"], "pág. 2")
+
+        path = f"{self.project}/sheet/corrections"
+        correction = {"campo": "altura_m", "nuevo_valor": "13,5 m", "version_id": first["version_id"],
+                      "responsable": "Oficina técnica", "motivo": "Cota revisada"}
+        updated = self.http.post(path, json=correction)
+        self.assertEqual(updated.status_code, 201, updated.text)
+        current = updated.json()
+        self.assertNotEqual(current["version_id"], first["version_id"])
+        self.assertEqual(current["version"], 1)
+        self.assertEqual(current["sheet"]["altura_m"], 13.5)
+        self.assertEqual(current["sheet"]["field_evidence"]["altura_m"][-1], sources["altura_m"][0])
+        entry = current["historial_correcciones"][0]
+        self.assertEqual((entry["valor_anterior"], entry["valor_nuevo"]), (12, 13.5))
+        self.assertEqual((entry["responsable"], entry["motivo"]), ("Oficina técnica", "Cota revisada"))
+        self.assertEqual(entry["version_anterior_id"], first["version_id"])
+        self.assertTrue(entry["fecha"])
+        self.assertEqual(self.http.post(path, json=correction).status_code, 409)
+        self.assertEqual(self.get_sheet(version_id=first["version_id"])["sheet"]["altura_m"], 12)
+
+        correction.update(campo="unidades", nuevo_valor=0, version_id=current["version_id"])
+        current = self.http.post(path, json=correction).raise_for_status().json()
+        self.assertNotIn("unidades", current["campos_faltantes"])
+        self.assertEqual(current["historial_correcciones"][1]["valor_nuevo"], 0)
+        correction.update(nuevo_valor=-1, version_id=current["version_id"])
+        self.assertEqual(self.http.post(path, json=correction).status_code, 422)
+        self.assertEqual(self.get_sheet(), current)
+        _, trace = self.evaluate()
+        self.assertEqual(trace["input"]["sheet"]["altura_m"], 13.5)
+
+    def test_failed_upload_reactivates_mock_and_preserves_the_previous_sheet(self):
+        fallback = self.get_sheet()
+        active = self.upload("expediente.xlsx", excel()).raise_for_status().json()
+        for filename, content in (("roto.xlsx", b"corrupto"), ("roto.pdf", pdf(["Texto sin campos"])),
+                                  ("no-admitido.txt", b"texto")):
+            with self.subTest(filename=filename):
+                result = self.upload(filename, content).raise_for_status().json()
+                self.assertTrue(result["fallback"])
+                self.assertTrue(result["aviso"])
+                self.assertEqual(self.get_sheet(), fallback)
+        self.assertEqual(self.get_sheet(version_id=active["version_id"])["sheet"]["pisos"], 6)
+        _, trace = self.evaluate()
+        self.assertEqual(trace["input"]["sheet"], fallback["sheet"])
+        with patch.dict(os.environ, {"INGEST_FALLBACK": "1"}):
+            self.assertTrue(self.upload("expediente.xlsx", excel()).raise_for_status().json()["fallback"])
+        self.http.post("/api/demo/reset").raise_for_status()
+        self.assertEqual(self.http.get(f"{self.project}/sheet", params={"version_id": active["version_id"]}).status_code, 404)

@@ -17,7 +17,7 @@ Convenciones: ids `str` (UUID o slug legible en la demo), fechas ISO 8601 UTC, m
 
 ## Superficie HTTP disponible
 
-La API actual vive bajo `/api` y usa el fixture compartido. Expone proyectos y versiones, evaluaciones y SSE, comparables, cambios, alternativas, revisión humana y eventos externos. `GET /api/health` informa el modo de ejecución. `POST /api/demo/reset` restaura el fixture. La carga web de documentos y el adaptador para los registros de `data/ingesta.py` quedan pendientes. Para ver rutas y payloads actuales, abre `/docs` en la instancia local o consulta [`main.py`](../backend/domino/api/main.py).
+La API actual vive bajo `/api` y usa el fixture compartido. Expone proyectos y versiones, evaluaciones y SSE, comparables, cambios, alternativas, revisión humana y eventos externos. La carga del expediente alimenta la ficha base desde los registros de `data/ingesta.py`. `GET /api/health` informa el modo de ejecución. `POST /api/demo/reset` restaura el fixture. Para ver rutas y payloads actuales, abre `/docs` en la instancia local o consulta [`main.py`](../backend/domino/api/main.py).
 
 ### Rutas y campos del agente
 
@@ -400,12 +400,28 @@ Base `http://localhost:8000/api`. OpenAPI en `/docs`. Errores con `{"error": {"c
 | POST | `/projects/{id}/change-requests` | `{changes: ParamChange[], reason, offer_constraints?}` | `202 {version, evaluation_id, impact_plan}` | API-04 |
 | GET | `/evaluations/{id}/alternatives` | — | `Alternative[]` | API-04 |
 | POST | `/alternatives/{id}/select` | `{reviewer}` | `Evaluation` en `pendiente_validacion` | API-04 |
-| POST | `/evaluations/{id}/reviews` | `HumanReview` sin id | `HumanReview` | API-04 |
+| POST | `/evaluations/{id}/reviews` | `HumanReview` sin id; `comment` obligatorio si `decision` es `rechazada` o `requiere_cambios` (si falta, `422`) | `HumanReview` con `version_id`, `previous_approved_version_id` y `created_at` | API-04 |
+| GET | `/projects/{id}/reviews` | — | `{approved_version_id, reviews: HumanReview[]}`: quién decidió qué, sobre qué versión y cuándo | API-04 |
+| GET | `/projects/{id}/closure/storage` | `acopio_uf` (0–5000), `alternative_id=B` | `{metrics, reference, max_acopio_uf, verdict, action, query, inputs, formula}`. `verdict`: `revisar_con_equipo`, `limite_exacto` o `pedir_otra_alternativa`. `query` es la consulta a la oficina técnica (`null` si hay holgura). `inputs` trae cada dato con su fuente y `reference`, el cálculo con el primer acopio del caso (300 UF) para compararlo con el nuevo | Control en vivo del PDF, p. 19 |
+| GET | `/projects/{id}/documents` | — | `[{id, label, present}]` (por ahora solo `plano_sanitario`) | Prueba en vivo del PDF, p. 11 |
+| PUT | `/projects/{id}/documents/{doc}` | `{present: bool}` | `202 {document_id, present, evaluation_id}`. Reevalúa la última versión; sin plano, la evaluación agrega un hallazgo `missing_info` de `engineering` con `needs[]` y emite `agent_skipped` | Prueba en vivo del PDF, p. 11 |
+| POST | `/projects/{id}/documents/upload` | multipart `file` (XLSX o PDF de hasta 10 MiB), `revision?` (por defecto `rev_A`), `fecha?` (ISO YYYY-MM-DD, por defecto el día UTC), `data_origin?` (por defecto `sintetico`) | `200` con la ficha versionada, faltantes, historial y `fallback`. Si falla la extracción, `fallback: true` y `aviso` explican el uso de la ficha del mock | DATA-06 |
+| GET | `/projects/{id}/sheet` | `version_id?` | `200` con la ficha vigente o la revisión indicada, `campos_faltantes[]` e `historial_correcciones[]`. `404` si la revisión indicada no existe | DATA-06 |
+| POST | `/projects/{id}/sheet/corrections` | `{campo, nuevo_valor, responsable, motivo, version_id?}` | `201` con una nueva revisión de la ficha y el historial actualizado. `409` si el `version_id` enviado quedó desactualizado. `422` si el campo o valor es inválido | DATA-06 |
 | GET | `/projects/{id}/events` | — | `Event[]` (timeline) | API-04 |
 | POST | `/events/external` | `Event` sin id (simulado en la demo) | `202 {evaluation_id?}` | API-04 / EXT-01 |
 | POST | `/monitor/tick` | — | fuerza `periodic_check` | AGT-16 (P1) |
 | POST | `/demo/reset` | — | estado inicial determinista | API-05 |
 | GET | `/evaluations/{id}/report.md` | — | informe Markdown | API-06 (P1) |
+
+### Ficha de expediente
+
+La ficha versionada conserva los campos de `ProjectVersion` y agrega `campos_faltantes` e `historial_correcciones` fuera de `sheet`. La ficha activa se evalúa con `version: 1` y la evaluación guarda el `version_id` exacto. Cada carga o corrección nueva reemplaza la ficha activa y deja la revisión anterior disponible por su identificador original. El respaldo se activa automáticamente si el archivo no se puede procesar o se puede forzar con `INGEST_FALLBACK=1`. Las revisiones y el historial se conservan durante la sesión de la API y se borran al reiniciar o al ejecutar `POST /api/demo/reset`.
+
+- **XLSX.** Usa encabezados con campos del contrato (`pisos`, `altura_m`, `location.zona_prc`) o filas `campo` y `valor`. Las partidas usan `code`, `name`, `unit`, `qty` y `unit_cost_uf`; también se aceptan `código`, `partida`, `unidad`, `cantidad` y `precio_unitario_uf`.
+- **PDF digital.** Usa un campo por línea con `campo: valor` o `campo = valor`. Por ejemplo, `Pisos: 4` y `Altura: 12 m`. Los PDF de imagen requieren una versión con texto seleccionable.
+- **Evidencia.** Cada campo extraído tiene `source_type: document`, `ref: archivo@revisión`, `locator` de página o celda y `data_origin`. La fecha de la fila prevalece si está disponible. Los parámetros escalares ausentes se entregan como `null` y se listan en `campos_faltantes`. Los datos de identificación obligatorios que falten se completan desde el mock, con referencia al fixture.
+- **Correcciones.** `campo` admite claves como `altura_m`, `location.zona_prc` o `budget_items.0.unit_cost_uf`. Cada entrada del historial conserva campo, valor anterior, valor nuevo, responsable, motivo, fecha UTC y los IDs de revisión anterior y nueva. `field_evidence` conserva el documento de origen y agrega la referencia a la corrección.
 
 ## 8. Eventos SSE (`/evaluations/{id}/stream`)
 

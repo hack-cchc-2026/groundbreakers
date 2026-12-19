@@ -7,7 +7,7 @@ Contratos exactos en `API_CONTRACTS.md`; tablas en `DATA_MODEL.md`; decisiones e
 - La interfaz de Providencia lee versiones desde la API, sigue evaluaciones por SSE y recupera el resultado por HTTP. La API opera sobre fixtures en memoria y calcula alternativas e impacto vial de forma determinista.
 - El agente (`backend/domino/agent`) resume evaluaciones, interpreta solicitudes y avisos escritos, propone la alternativa y responde a un cierre vial. Las tareas simples van a Mistral y las complejas a OpenRouter, cada una con respaldo. El modelo pide herramientas que llaman a los agentes de dominio de `data/`; el código valida la respuesta, la contrasta con las herramientas y rechaza cifras que no salgan de ellas. Las tareas complejas corren en segundo plano y se consultan en `/api/agent/jobs/{id}`. Ver el [README del agente](../backend/domino/agent/README.md).
 - La app de cartera (`/#/proyectos`) usa el espacio de trabajo vivo (`/api/workspace`): el agente revisa los casos de cada obra (`revisar_caso`), lee los avisos que llegan a una bandeja simulada (`clasificar_aviso`) y publica su actividad por SSE. El costo y el plazo de Providencia los calcula Costos y plazos. Sin API, la interfaz usa su simulación local. Ver el contrato en [API_CONTRACTS.md](API_CONTRACTS.md).
-- La capa `data/` procesa archivos y conserva registros trazables, versiones y comparables en flujos locales. El agente usa sus cálculos; la ingesta todavía no está conectada a la API, que no expone un endpoint de carga de expedientes.
+- La capa `data/` procesa archivos y conserva registros trazables, versiones y comparables en flujos locales. La API recibe XLSX y PDF digitales para alimentar la ficha base y mantiene las revisiones y correcciones en el estado de la demo.
 - El servidor MCP de correo arma el resumen desde la API o el caso local. La herramienta de envío requiere confirmación. El despachador automático de D-015 está implementado y apagado por defecto (`MAIL_AUTO=0`).
 
 El diseño de las secciones siguientes describe la arquitectura objetivo y sus integraciones previstas.
@@ -288,7 +288,7 @@ Puntaje final = 0,7 × atributos + 0,3 × texto (pesos configurables y visibles)
 - `MISTRAL_API_KEY` y `OPENROUTER_API_KEY` solo en el entorno del backend. El archivo `.env` está ignorado y `.env.example` contiene las claves vacías. Usar `DEMO_REPLAY=1` para el ensayo local.
 - Nunca commitear `.env`, credenciales ni datos reales de constructoras. Los datos de la demo son sintéticos.
 - La API escucha en loopback y permite los orígenes locales de la interfaz en el puerto 5173. `DOMINO_WEB_ORIGINS` permite ajustar esos orígenes.
-- Para la futura carga web se propone validar tipo, tamaño y nombre, y guardar por hash. La ingesta local ya admite CSV y, con sus dependencias, XLSX y PDF.
+- La carga web admite XLSX y PDF de hasta 10 MiB. El archivo se procesa en una ruta temporal y la API conserva la ficha extraída con sus referencias por campo.
 - Los documentos de usuario se tratan como datos en los prompts (delimitados), nunca como instrucciones.
 - Sin autenticación de usuarios en la demo (un solo usuario local); en producción, SSO por cliente y datos aislados por empresa.
 

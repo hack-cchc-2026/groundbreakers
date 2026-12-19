@@ -29,8 +29,8 @@ def trigger(kind: str, payload: dict, relevant: bool | None = None) -> str | Non
     """Tabla de disparadores. Devuelve la descripción del evento si corresponde notificar."""
     action = payload.get("action")
     if kind == "evaluation_finished":
-        if payload.get("origin") == "closure":
-            return None  # el aviso externo ya se notificó
+        if payload.get("origin") in ("closure", "document"):
+            return None  # el aviso externo o el cambio de documento ya quedaron en la línea de tiempo
         if payload.get("mode") == "reevaluation":
             return "Terminó la reevaluación del proyecto con la solicitud de cambio; hay alternativas para revisar."
         return "Terminó la evaluación inicial del proyecto; hay hallazgos que requieren revisión."
@@ -82,9 +82,9 @@ def dispatch(event_id: str, kind: str, payload: dict, relevant: bool | None = No
     description = trigger(kind, payload, relevant)
     if description is None:
         return None
-    # Imports diferidos: el servidor MCP y el agente solo se cargan si el despacho está activo.
+    # Import diferido: el agente solo se carga si el despacho está activo. `compose` no requiere MCP.
     from ..agent.service import mail_note
-    from .server import compose
+    from .summary import compose
 
     with _lock:
         ledger = load_ledger()

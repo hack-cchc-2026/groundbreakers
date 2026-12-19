@@ -127,35 +127,39 @@ def ingestar_xlsx(
 ) -> list[dict]:
     try:
         from openpyxl import load_workbook
+        from openpyxl.utils import get_column_letter
     except ImportError as exc:
         raise ImportError(
             "Para leer .xlsx instala openpyxl: pip install openpyxl"
         ) from exc
 
-    wb = load_workbook(ruta_xlsx, data_only=True)
+    wb = load_workbook(ruta_xlsx, data_only=True, read_only=True)
     registros = []
-    for ws in wb.worksheets:
-        headers = [
-            str(c.value).strip() if c.value is not None else f"col_{i}"
-            for i, c in enumerate(ws[1], start=1)
-        ]
-        for row_idx, row in enumerate(ws.iter_rows(min_row=2), start=2):
-            if all(c.value is None or str(c.value).strip() == "" for c in row):
-                continue
-            fila = {
-                headers[i]: ("" if cell.value is None else cell.value)
-                for i, cell in enumerate(row)
-                if i < len(headers)
-            }
-            registros.append(
-                _construir_registro(
+    try:
+        for ws in wb.worksheets:
+            rows = ws.values
+            headers = [
+                str(value).strip() if value is not None else f"col_{i}"
+                for i, value in enumerate(next(rows, ()), start=1)
+            ]
+            for row_idx, row in enumerate(rows, start=2):
+                if all(value is None or str(value).strip() == "" for value in row):
+                    continue
+                fila = dict(zip(headers, row))
+                registro = _construir_registro(
                     fila=fila,
                     fuente=ruta_xlsx.name,
                     ubicacion=f"{ws.title}!A{row_idx}",
                     revision=revision,
                     fecha_defecto=fecha_defecto,
                 )
-            )
+                registro["trazabilidad"]["ubicaciones_campos"] = {
+                    campo: f"{ws.title}!{get_column_letter(col)}{row_idx}"
+                    for col, campo in enumerate(headers[:len(row)], start=1)
+                }
+                registros.append(registro)
+    finally:
+        wb.close()
     return registros
 
 

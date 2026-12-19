@@ -32,8 +32,8 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from ..runtime.env import load_dotenv
-from .mailer import MailError, build_message, deliver, env, load_workers, resolve
-from .summary import load_snapshot, render
+from .mailer import MailError, deliver, load_workers
+from .summary import compose, load_snapshot, render
 
 Recipients = Annotated[list[str], Field(
     description="Ids de trabajadores, nombres de grupo o 'todos', según destinatarios.json. No direcciones de correo.",
@@ -52,24 +52,6 @@ mcp = MCPServer(
     ),
 )
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
-
-
-def compose(selectors: list[str], note: str | None) -> tuple[list, dict]:
-    workers = resolve(selectors)
-    snapshot = load_snapshot()
-    general = render(snapshot, note=note)
-    messages = [
-        (worker, build_message(worker, general["subject"], render(snapshot, greeting=worker.name, note=note)["body"]))
-        for worker in workers
-    ]
-    preview = {
-        "asunto": general["subject"],
-        "cuerpo": messages[0][1].get_content() if messages else general["body"],
-        "destinatarios": [{"id": w.id, "nombre": w.name, "correo": w.email} for w in workers],
-        "transporte": env("MAIL_TRANSPORT", "outbox"),
-        "fuente": snapshot["source"],
-    }
-    return messages, preview
 
 
 @mcp.tool(title="Trabajadores registrados", annotations=READ_ONLY)
