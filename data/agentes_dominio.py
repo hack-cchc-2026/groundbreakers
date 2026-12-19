@@ -36,11 +36,8 @@ def evaluar_costos_y_plazos(
     externalidad: dict,
     costo_acopio_uf: int | None = None,
     semanas_cierre_override: list[int] | None = None,
+    plazo_max_semanas: int = 8,
 ) -> dict:
-    """
-    Calcula el costo total, margen y plazo.
-    Incluye control de falsas alarmas si el cierre vial no coincide con las entregas.
-    """
     precio_venta = parametros_comerciales["precio_venta_fijo_uf"]
     margen_minimo = parametros_comerciales["margen_minimo_pct"]
     costo_max_permitido = parametros_comerciales["costo_maximo_permitido_uf"]
@@ -49,7 +46,6 @@ def evaluar_costos_y_plazos(
     semanas_entrega = externalidad["semanas_entrega"]
     hay_conflicto_fechas = bool(set(semanas_cierre) & set(semanas_entrega))
 
-    # Si no hay conflicto de fechas, se retira el costo de acopio (control de falsa alarma)
     acopio_aplicado = (
         (costo_acopio_uf if costo_acopio_uf is not None else 300)
         if hay_conflicto_fechas
@@ -60,19 +56,24 @@ def evaluar_costos_y_plazos(
     costo_total = alternativa["costo_directo_uf"] + acopio_aplicado
     margen_pct = round(((precio_venta - costo_total) / precio_venta) * 100, 2)
     holgura_uf = costo_max_permitido - costo_total
+    plazo_total = alternativa["plazo_semanas"] + semanas_extra
 
-    if not hay_conflicto_fechas:
-        accion = "Sin alerta de acceso: se recupera cálculo original"
-        semaforo = "VERDE"
-    elif margen_pct > margen_minimo:
-        accion = "Revisar con el equipo"
-        semaforo = "AMARILLO"
+    if margen_pct < margen_minimo or plazo_total > plazo_max_semanas:
+        accion = (
+            "Pedir otra alternativa (baja del margen mínimo o excede el plazo)"
+            if not hay_conflicto_fechas
+            else "Pedir otra alternativa"
+        )
+        semaforo = "ROJO"
     elif margen_pct == margen_minimo:
         accion = "Advertir límite exacto"
         semaforo = "NARANJA"
+    elif not hay_conflicto_fechas:
+        accion = "Sin alerta de acceso: se recupera cálculo original"
+        semaforo = "VERDE"
     else:
-        accion = "Pedir otra alternativa"
-        semaforo = "ROJO"
+        accion = "Revisar con el equipo"
+        semaforo = "AMARILLO"
 
     return {
         "agente": "Costos y Plazos",
@@ -89,16 +90,17 @@ def evaluar_costos_y_plazos(
         "holgura_uf": holgura_uf,
         "margen_venta_pct": margen_pct,
         "margen_minimo_pct": margen_minimo,
-        "plazo_total_semanas": alternativa["plazo_semanas"] + semanas_extra,
+        "plazo_total_semanas": plazo_total,
+        "plazo_max_semanas": plazo_max_semanas,
         "fuente": externalidad["fuente"],
     }
 
 
-def evaluar_ingenieria(match_resultado: dict, borradores: list[dict]) -> dict:
-    """
-    Contrasta el resultado del Agente de Match con las revisiones sanitarias
-    y adjunta el borrador de consulta cuando hay antecedentes pendientes o críticos.
-    """
+def evaluar_ingenieria(
+    match_resultado: dict,
+    borradores: list[dict],
+    hay_conflicto_vial: bool = True,
+) -> dict:
     if match_resultado["estado"] == "PENDIENTE":
         return {
             "agente": "Ingeniería",
@@ -106,8 +108,17 @@ def evaluar_ingenieria(match_resultado: dict, borradores: list[dict]) -> dict:
             "resumen": match_resultado["motivo"],
             "consulta_sugerida": match_resultado["consulta_sugerida"],
             "alertas_altas": 0,
-            "borradores_consulta": borradores,
+            "borradores_consulta": [],
         }
+
+    borradores_ajustados = []
+    for b in borradores:
+        copia = dict(b)
+        if not hay_conflicto_vial:
+            copia["cuerpo"] = (
+                "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 3–4."
+            )
+        borradores_ajustados.append(copia)
 
     altas = [
         c
@@ -122,9 +133,8 @@ def evaluar_ingenieria(match_resultado: dict, borradores: list[dict]) -> dict:
             "para validar con el proyectista."
         ),
         "alertas_altas": len(altas),
-        "borradores_consulta": borradores,
+        "borradores_consulta": borradores_ajustados,
     }
-
 
 def evaluar_todo(
     datos: dict,
@@ -132,25 +142,33 @@ def evaluar_todo(
     costo_acopio_uf: int = 300,
     semanas_cierre_override: list[int] | None = None,
     incluir_plano_sanitario: bool = True,
+    superficie_minima_m2: int = 800,
 ) -> dict:
     alternativa = next(
         a for a in datos["alternativas_ampliacion"] if a["id"] == alternativa_id
     )
     match_res = ejecutar_match(datos, incluir_plano_sanitario=incluir_plano_sanitario)
+    costos_res = evaluar_costos_y_plazos(
+        alternativa,
+        datos["parametros_comerciales"],
+        datos["externalidad_cierre_vial"],
+        costo_acopio_uf=costo_acopio_uf,
+        semanas_cierre_override=semanas_cierre_override,
+    )
 
     return {
         "project_id": datos["project_id"],
         "alternativa_evaluada": alternativa["id"],
-        "normativa": evaluar_normativa(alternativa, datos["ubicacion"]),
-        "costos_y_plazos": evaluar_costos_y_plazos(
-            alternativa,
-            datos["parametros_comerciales"],
-            datos["externalidad_cierre_vial"],
-            costo_acopio_uf=costo_acopio_uf,
-            semanas_cierre_override=semanas_cierre_override,
+        "cumple_superficie_solicitada": (
+            alternativa["superficie_adicional_m2"] >= superficie_minima_m2
         ),
+        "superficie_adicional_m2": alternativa["superficie_adicional_m2"],
+        "normativa": evaluar_normativa(alternativa, datos["ubicacion"]),
+        "costos_y_plazos": costos_res,
         "ingenieria": evaluar_ingenieria(
-            match_res, datos.get("borradores_consulta_proveedores", [])
+            match_res,
+            datos.get("borradores_consulta_proveedores", []),
+            hay_conflicto_vial=costos_res["hay_conflicto_vial"],
         ),
     }
 

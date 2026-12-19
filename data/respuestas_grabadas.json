@@ -1,0 +1,583 @@
+{
+  "project_id": "PRJ-PROV-001",
+  "match_normal": {
+    "project_id": "PRJ-PROV-001",
+    "estado": "OK",
+    "total_comparables": 7,
+    "total_excluidos": 1,
+    "antecedentes_comparables": [
+      {
+        "id": "HIST-SAN-01",
+        "obra": "Edificio Los Leones 2024",
+        "similitud": 0.91,
+        "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+        "riesgo": "ALTO",
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D14",
+          "fecha": "2024-06-12"
+        }
+      },
+      {
+        "id": "HIST-SAN-02",
+        "obra": "Condominio Bilbao 2023",
+        "similitud": 0.88,
+        "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+        "riesgo": "ALTO",
+        "trazabilidad": {
+          "fuente": "rdi_historicos.pdf",
+          "ubicacion": "pág. 4",
+          "fecha": "2023-11-03"
+        }
+      },
+      {
+        "id": "HIST-SAN-03",
+        "obra": "Torre Lyon 2024",
+        "similitud": 0.85,
+        "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+        "riesgo": "MEDIO",
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D22",
+          "fecha": "2024-08-19"
+        }
+      },
+      {
+        "id": "HIST-SAN-04",
+        "obra": "Edificio Pocuro 2025",
+        "similitud": 0.84,
+        "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+        "riesgo": "ALTO",
+        "trazabilidad": {
+          "fuente": "observaciones_dom.pdf",
+          "ubicacion": "pág. 7",
+          "fecha": "2025-02-10"
+        }
+      },
+      {
+        "id": "HIST-SAN-05",
+        "obra": "Residencial Holanda 2023",
+        "similitud": 0.82,
+        "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+        "riesgo": "MEDIO",
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D31",
+          "fecha": "2023-09-28"
+        }
+      },
+      {
+        "id": "HIST-SAN-06",
+        "obra": "Edificio Manuel Montt 2024",
+        "similitud": 0.79,
+        "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+        "riesgo": "MEDIO",
+        "trazabilidad": {
+          "fuente": "ordenes_cambio.xlsx",
+          "ubicacion": "OC!B9",
+          "fecha": "2024-04-15"
+        }
+      },
+      {
+        "id": "HIST-SAN-07",
+        "obra": "Proyecto Tobalaba 2025",
+        "similitud": 0.76,
+        "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+        "riesgo": "BAJO",
+        "trazabilidad": {
+          "fuente": "rdi_historicos.pdf",
+          "ubicacion": "pág. 11",
+          "fecha": "2025-05-22"
+        }
+      }
+    ],
+    "casos_excluidos": [
+      {
+        "id": "HIST-EXC-01",
+        "obra": "Galpón Industrial Quilicura 2024",
+        "similitud": 0.21,
+        "motivo_exclusion": "Distinta tipología (industrial vs residencial), distinta comuna y sin excavación sanitaria comparable.",
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D45",
+          "fecha": "2024-10-02"
+        }
+      }
+    ]
+  },
+  "match_sin_plano": {
+    "project_id": "PRJ-PROV-001",
+    "estado": "PENDIENTE",
+    "motivo": "Falta plano sanitario actual para validar interferencias y cotas.",
+    "consulta_sugerida": "Favor adjuntar el plano sanitario vigente para cruzar con el historial y confirmar cotas de excavación.",
+    "antecedentes_comparables": [],
+    "casos_excluidos": []
+  },
+  "escenarios": {
+    "alternativa_A_conflicto_altura": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "A",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "A",
+        "estado": "CONFLICTO",
+        "resumen": "Excede límite base en 1 piso(s) y 2 m.",
+        "detalle": {
+          "pisos": 6,
+          "pisos_max": 5,
+          "altura_m": 18,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "A",
+        "estado_semaforo": "VERDE",
+        "accion_agente": "Sin alerta de acceso: se recupera cálculo original",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 16000,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 16000,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 1850,
+        "margen_venta_pct": 23.81,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 8,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 3–4.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_sin_cierre_falsa_alarma": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "VERDE",
+        "accion_agente": "Sin alerta de acceso: se recupera cálculo original",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 17500,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 350,
+        "margen_venta_pct": 16.67,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 6,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 3–4.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_acopio_300_uf": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "AMARILLO",
+        "accion_agente": "Revisar con el equipo",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 300,
+        "costo_total_uf": 17800,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 50,
+        "margen_venta_pct": 15.24,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 2, considerando acopio anticipado por cierre vial en acceso principal.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_acopio_350_uf": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "NARANJA",
+        "accion_agente": "Advertir límite exacto",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 350,
+        "costo_total_uf": 17850,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 0,
+        "margen_venta_pct": 15.0,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 2, considerando acopio anticipado por cierre vial en acceso principal.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_acopio_400_uf": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "ROJO",
+        "accion_agente": "Pedir otra alternativa",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 400,
+        "costo_total_uf": 17900,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": -50,
+        "margen_venta_pct": 14.76,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 2, considerando acopio anticipado por cierre vial en acceso principal.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_sin_plano_sanitario": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "AMARILLO",
+        "accion_agente": "Revisar con el equipo",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 300,
+        "costo_total_uf": 17800,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 50,
+        "margen_venta_pct": 15.24,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "FALTAN_DATOS",
+        "resumen": "Falta plano sanitario actual para validar interferencias y cotas.",
+        "consulta_sugerida": "Favor adjuntar el plano sanitario vigente para cruzar con el historial y confirmar cotas de excavación.",
+        "alertas_altas": 0,
+        "borradores_consulta": []
+      }
+    },
+    "alternativa_C_redistribucion": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "C",
+      "cumple_superficie_solicitada": false,
+      "superficie_adicional_m2": 0,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "C",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 4,
+          "pisos_max": 5,
+          "altura_m": 12,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "C",
+        "estado_semaforo": "VERDE",
+        "accion_agente": "Sin alerta de acceso: se recupera cálculo original",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 12000,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 12000,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 5850,
+        "margen_venta_pct": 42.86,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 5,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 3–4.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_D_horizontal": {
+      "project_id": "PRJ-PROV-001",
+      "alternativa_evaluada": "D",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "D",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "detalle": {
+          "pisos": 4,
+          "pisos_max": 5,
+          "altura_m": 12,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "D",
+        "estado_semaforo": "ROJO",
+        "accion_agente": "Pedir otra alternativa (baja del margen mínimo o excede el plazo)",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 19000,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 19000,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": -1150,
+        "margen_venta_pct": 9.52,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 9,
+        "plazo_max_semanas": 8,
+        "fuente": "aviso_municipal_simulado.pdf"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "alertas_altas": 3,
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 3–4.",
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    }
+  }
+}
