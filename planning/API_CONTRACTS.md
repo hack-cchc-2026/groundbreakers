@@ -400,7 +400,11 @@ Base `http://localhost:8000/api`. OpenAPI en `/docs`. Errores con `{"error": {"c
 | POST | `/projects/{id}/change-requests` | `{changes: ParamChange[], reason, offer_constraints?}` | `202 {version, evaluation_id, impact_plan}` | API-04 |
 | GET | `/evaluations/{id}/alternatives` | — | `Alternative[]` | API-04 |
 | POST | `/alternatives/{id}/select` | `{reviewer}` | `Evaluation` en `pendiente_validacion` | API-04 |
-| POST | `/evaluations/{id}/reviews` | `HumanReview` sin id | `HumanReview` | API-04 |
+| POST | `/evaluations/{id}/reviews` | `HumanReview` sin id; `comment` obligatorio si `decision` es `rechazada` o `requiere_cambios` (si falta, `422`) | `HumanReview` con `version_id`, `previous_approved_version_id` y `created_at` | API-04 |
+| GET | `/projects/{id}/reviews` | — | `{approved_version_id, reviews: HumanReview[]}`: quién decidió qué, sobre qué versión y cuándo | API-04 |
+| GET | `/projects/{id}/closure/storage` | `acopio_uf` (0–5000), `alternative_id=B` | `{metrics, reference, max_acopio_uf, verdict, action, query, inputs, formula}`. `verdict`: `revisar_con_equipo`, `limite_exacto` o `pedir_otra_alternativa`. `query` es la consulta a la oficina técnica (`null` si hay holgura). `inputs` trae cada dato con su fuente y `reference`, el cálculo con el primer acopio del caso (300 UF) para compararlo con el nuevo | Control en vivo del PDF, p. 19 |
+| GET | `/projects/{id}/documents` | — | `[{id, label, present}]` (por ahora solo `plano_sanitario`) | Prueba en vivo del PDF, p. 11 |
+| PUT | `/projects/{id}/documents/{doc}` | `{present: bool}` | `202 {document_id, present, evaluation_id}`. Reevalúa la última versión; sin plano, la evaluación agrega un hallazgo `missing_info` de `engineering` con `needs[]` y emite `agent_skipped` | Prueba en vivo del PDF, p. 11 |
 | GET | `/projects/{id}/events` | — | `Event[]` (timeline) | API-04 |
 | POST | `/events/external` | `Event` sin id (simulado en la demo) | `202 {evaluation_id?}` | API-04 / EXT-01 |
 | POST | `/monitor/tick` | — | fuerza `periodic_check` | AGT-16 (P1) |

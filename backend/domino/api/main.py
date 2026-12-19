@@ -23,7 +23,8 @@ from ..agent.tools import ScenarioArgs, check_configuration, compare_alternative
 from ..notify import agent as mail_agent
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
-from .demo import DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding
+from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
+                   sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -69,6 +70,7 @@ class DemoState:
         self.selected: dict[str, str] = {}
         self.reviews: list[dict] = []
         self.jobs: dict[str, dict] = {}
+        self.withdrawn: set[str] = set()
         self.approved_version_id = self.fixture["approved_version_id"]
         return self.project()
 
@@ -281,6 +283,10 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
     start = monotonic()
     finding = regulatory_finding(version, dataset)
     evaluation["findings"].append(finding)
+    if "plano_sanitario" in state.withdrawn:
+        pending = sanitary_pending_finding(version, fixture)
+        evaluation["findings"].append(pending)
+        run.emit("agent_skipped", {"agent": "engineering", "reason": pending["title"], "needs": pending["needs"]})
     status, status_reason = agent.consolidate(evaluation["findings"], dataset)
     summary = await asyncio.to_thread(agent.summarize_evaluation, version, evaluation["findings"], status_reason)
     if summary.status == "fallback" and not replay:
@@ -522,7 +528,13 @@ class ReviewRequest(SelectRequest):
     evaluation_id: str | None = None
     alternative_id: str | None = None
     decision: Literal["aprobada", "rechazada", "requiere_cambios"]
-    comment: str | None = None
+    comment: str | None = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def justify(self):
+        if self.decision != "aprobada" and not (self.comment or "").strip():
+            raise ValueError("Explica el motivo al rechazar o pedir cambios.")
+        return self
 
 
 @api.post("/evaluations/{evaluation_id}/reviews", status_code=201)
@@ -533,17 +545,63 @@ async def review(evaluation_id: str, request: ReviewRequest):
         raise HTTPException(409, "Selecciona la alternativa antes de registrar la revisión.")
     if request.evaluation_id not in (None, evaluation_id):
         raise HTTPException(422, "El identificador de evaluación debe coincidir con la ruta.")
-    item = {**request.model_dump(), "id": str(uuid4()), "evaluation_id": evaluation_id}
+    scenario_id = selected.rsplit("-", 1)[1]
+    scenario = next(item for item in state.fixture["case_inputs"]["alternatives"] if item["id"] == scenario_id)
+    item = {**request.model_dump(), "id": str(uuid4()), "evaluation_id": evaluation_id,
+            "version_id": scenario["version_id"], "previous_approved_version_id": state.approved_version_id,
+            "created_at": now()}
     state.reviews.append(item)
     append_event(result["project_id"], "external_event", "usuario", {"action": "review", **item})
     if request.decision == "aprobada":
-        scenario_id = selected.rsplit("-", 1)[1]
-        scenario = next(item for item in state.fixture["case_inputs"]["alternatives"] if item["id"] == scenario_id)
         state.approved_version_id = scenario["version_id"]
         result.update(status="monitoreo", status_reason="Alternativa aprobada por revisión humana en la demo.")
     else:
         result.update(status="requiere_correcciones", status_reason="La revisión humana pidió corregir la propuesta.")
     return item
+
+
+@api.get("/projects/{project_id}/reviews")
+async def project_reviews(project_id: str):
+    """Decisiones humanas registradas: quién decidió qué, sobre qué versión y cuándo."""
+    require_project(project_id)
+    return {"approved_version_id": state.approved_version_id, "reviews": state.reviews}
+
+
+class DocumentRequest(BaseModel):
+    present: bool
+
+
+@api.get("/projects/{project_id}/documents")
+async def project_documents(project_id: str):
+    require_project(project_id)
+    return [{"id": key, "label": label, "present": key not in state.withdrawn}
+            for key, label in WITHDRAWABLE_DOCUMENTS.items()]
+
+
+@api.put("/projects/{project_id}/documents/{document_id}", status_code=202)
+async def set_document(project_id: str, document_id: str, request: DocumentRequest):
+    """Retira o repone un documento del expediente y reevalúa la última versión evaluada."""
+    require_project(project_id)
+    if document_id not in WITHDRAWABLE_DOCUMENTS:
+        raise not_found("el documento")
+    (state.withdrawn.discard if request.present else state.withdrawn.add)(document_id)
+    last = next(reversed(state.runs.values()), None)
+    version = version_by_id(last.result["version"] if last else 1)
+    evaluation_id = start_evaluation(version, origin="document")
+    append_event(project_id, "external_event", "usuario", {
+        "action": "document_restored" if request.present else "document_withdrawn",
+        "document_id": document_id, "evaluation_id": evaluation_id,
+    })
+    return {"document_id": document_id, "present": request.present, "evaluation_id": evaluation_id}
+
+
+@api.get("/projects/{project_id}/closure/storage")
+async def closure_storage(project_id: str, acopio_uf: int = Query(ge=0, le=5000), alternative_id: str = "B"):
+    """Recalcula «anticipar y acopiar» con cualquier costo de acopio (control en vivo del jurado)."""
+    require_project(project_id)
+    if alternative_id not in {item["id"] for item in state.fixture["case_inputs"]["alternatives"]}:
+        raise not_found("la alternativa")
+    return storage_scenario(state.fixture, acopio_uf, alternative_id)
 
 
 class Closure(BaseModel):

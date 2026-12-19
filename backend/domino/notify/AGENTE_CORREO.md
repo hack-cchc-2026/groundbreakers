@@ -27,7 +27,7 @@ El servidor MCP se puede ensayar con `MAIL_TRANSPORT=outbox make mail-mcp` despu
 2. El despachador (`dispatch()`) revisa la tabla de disparadores. Es código, no el modelo. Si el evento no está en la tabla, no hace nada.
 3. Antes de llamar al modelo, reserva el id del evento en `.outbox/despachos.json`. Un evento repetido no genera otro correo, y si ya hubo 10 envíos automáticos en la última hora, el evento queda registrado sin enviar.
 4. Mistral redacta la nota por *function calling* con la herramienta `entregar_respuesta`. La nota se valida: de 1 a 3 oraciones y sin cifras.
-5. El despachador arma el correo con las mismas funciones del servidor MCP (`compose`, `render` y `deliver`) y lo envía solo al grupo `MAIL_AUTO_GROUP` (por defecto `equipo`). El resultado queda en `.outbox/despachos.json` y cada envío en `.outbox/envios.jsonl`.
+5. El despachador arma el correo con las mismas funciones que el servidor MCP (`compose` y `render` de `summary.py`, `deliver` de `mailer.py`, sin requerir el paquete `mcp`) y lo envía solo al grupo `MAIL_AUTO_GROUP` (por defecto `equipo`). El resultado queda en `.outbox/despachos.json` y cada envío en `.outbox/envios.jsonl`.
 
 ### Disparadores de la demo
 

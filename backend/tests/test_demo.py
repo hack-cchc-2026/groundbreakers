@@ -152,3 +152,64 @@ class DemoTest(TestCase):
             self.assertEqual(trace["status"], "partial")
             self.assertIn("CIP", trace["output"]["summary"])
             self.assertNotIn("token-de-prueba", json.dumps(trace))
+
+
+class LiveControlsTest(TestCase):
+    """Controles en vivo del PDF: acopio libre, decisión humana justificada y plano sanitario retirado."""
+
+    project = DemoTest.project
+    setUp = DemoTest.setUp
+    evaluate = DemoTest.evaluate
+
+    def storage(self, cost, **params):
+        response = self.http.get(f"{self.project}/closure/storage", params={"acopio_uf": cost, **params})
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()
+
+    def test_any_storage_cost_matches_the_pdf_table_and_drafts_a_query(self):
+        rows = {cost: self.storage(cost) for cost in (300, 350, 375, 400)}
+        self.assertEqual([round(rows[c]["metrics"]["margen_ratio"] * 100, 2) for c in (300, 350, 400)],
+                         [15.24, 15.0, 14.76])
+        self.assertEqual([rows[c]["verdict"] for c in (300, 350, 375)],
+                         ["revisar_con_equipo", "limite_exacto", "pedir_otra_alternativa"])
+        self.assertEqual(rows[375]["metrics"]["costo_extra_uf"], 17875)
+        self.assertEqual(rows[375]["max_acopio_uf"], 350)
+        self.assertIsNone(rows[300]["query"])
+        self.assertIn("350 UF", rows[375]["query"]["cuerpo"])
+        self.assertEqual(rows[375]["reference"]["acopio_uf"], 300)
+        self.assertTrue(all(item["source"] for item in rows[375]["inputs"]))
+        self.assertEqual(self.http.get(f"{self.project}/closure/storage", params={"acopio_uf": -1}).status_code, 422)
+        self.assertEqual(self.http.get(f"{self.project}/closure/storage",
+                                       params={"acopio_uf": 300, "alternative_id": "Z"}).status_code, 404)
+
+    def test_rejection_needs_a_reason_and_decisions_keep_the_version(self):
+        candidate_id, _ = self.evaluate(f"{self.project}/evaluations", {"version": 2})
+        option_id = f"{candidate_id}-B"
+        self.http.post(f"/api/alternatives/{option_id}/select", json={"reviewer": "OT"}).raise_for_status()
+        reviews = f"/api/evaluations/{candidate_id}/reviews"
+        bare = {"reviewer": "OT", "alternative_id": option_id, "decision": "rechazada"}
+        self.assertEqual(self.http.post(reviews, json=bare).status_code, 422)
+        self.http.post(reviews, json={**bare, "comment": "Falta el plano sanitario."}).raise_for_status()
+        listed = self.http.get(f"{self.project}/reviews").json()
+        self.assertEqual(listed["approved_version_id"], "rev_A")
+        self.assertEqual(listed["reviews"][0]["version_id"], "rev_C")
+        self.assertEqual(listed["reviews"][0]["previous_approved_version_id"], "rev_A")
+
+    def test_withdrawing_the_sanitary_plan_leaves_the_review_pending(self):
+        self.evaluate(f"{self.project}/evaluations", {"version": 1})
+        response = self.http.put(f"{self.project}/documents/plano_sanitario", json={"present": False})
+        self.assertEqual(response.status_code, 202, response.text)
+        evaluation_id = response.json()["evaluation_id"]
+        self.http.get(f"/api/evaluations/{evaluation_id}/stream").raise_for_status()
+        result = self.http.get(f"/api/evaluations/{evaluation_id}").json()
+        pending = [item for item in result["findings"] if item["target"] == "plano_sanitario" and item["kind"] == "missing_info"]
+        self.assertEqual(len(pending), 1)
+        self.assertTrue(pending[0]["needs"])
+        self.assertEqual(result["status"], "info_insuficiente")
+        self.assertEqual(self.http.get(f"{self.project}/documents").json()[0]["present"], False)
+
+        restored = self.http.put(f"{self.project}/documents/plano_sanitario", json={"present": True}).json()
+        self.http.get(f"/api/evaluations/{restored['evaluation_id']}/stream").raise_for_status()
+        again = self.http.get(f"/api/evaluations/{restored['evaluation_id']}").json()
+        self.assertFalse([item for item in again["findings"] if item["kind"] == "missing_info"])
+        self.assertEqual(self.http.put(f"{self.project}/documents/otro", json={"present": False}).status_code, 404)

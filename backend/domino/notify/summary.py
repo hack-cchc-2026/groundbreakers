@@ -9,6 +9,7 @@ from urllib.request import urlopen
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from ..api.demo import alternatives, closure_impact, load_case
+from .mailer import build_message, env, resolve
 
 PRODUCT = "GroundZero"
 STATUS = {
@@ -149,3 +150,22 @@ def render(snapshot: dict, *, greeting: str | None = None, note: str | None = No
     lines += ["", "—", f"Enviado por el servicio de correo de {PRODUCT}. Fuente: {snapshot['source']}.",
               "Las alternativas pendientes requieren revisión profesional antes de comprometer la oferta."]
     return {"subject": " ".join(subject.split()), "body": "\n".join(lines) + "\n"}
+
+
+# Sin dependencias de MCP: lo usan el servidor y el despachador automático (agent.py).
+def compose(selectors: list[str], note: str | None) -> tuple[list, dict]:
+    workers = resolve(selectors)
+    snapshot = load_snapshot()
+    general = render(snapshot, note=note)
+    messages = [
+        (worker, build_message(worker, general["subject"], render(snapshot, greeting=worker.name, note=note)["body"]))
+        for worker in workers
+    ]
+    preview = {
+        "asunto": general["subject"],
+        "cuerpo": messages[0][1].get_content() if messages else general["body"],
+        "destinatarios": [{"id": w.id, "nombre": w.name, "correo": w.email} for w in workers],
+        "transporte": env("MAIL_TRANSPORT", "outbox"),
+        "fuente": snapshot["source"],
+    }
+    return messages, preview

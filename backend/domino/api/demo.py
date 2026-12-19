@@ -145,3 +145,108 @@ def closure_impact(fixture: dict, closure: dict) -> dict:
             ],
         ],
     }
+
+
+def storage_scenario(fixture: dict, storage_uf: int, alternative_id: str = "B") -> dict:
+    """Recalcula la respuesta «anticipar y acopiar» con un costo de acopio cualquiera.
+
+    Es el control en vivo del PDF (p. 19): el jurado cambia el costo del acopio y la pantalla
+    muestra el dato nuevo, su fuente, el cálculo y la acción que requiere revisión humana.
+    Las cifras salen de `offer_metrics`, las mismas que usa el cierre vial.
+    """
+    case = fixture["case_inputs"]
+    limits, logistics = case["constraints"], case["logistics"]
+    scenario = next(item for item in alternatives(fixture, "simulacion") if item["id"] == f"simulacion-{alternative_id}")
+    base = scenario["offer_metrics"]
+    area, cost, days = (base[key] for key in ("area_extra_m2", "costo_extra_uf", "plazo_extra_dias"))
+
+    def metrics(storage: int) -> dict:
+        return offer_metrics(case, area, cost + storage, days + logistics["storage_extra_days"])
+
+    result = metrics(storage_uf)
+    reference_uf = logistics["storage_costs_uf"][0]
+    sale = Decimal(str(limits["precio_venta_uf"]))
+    max_storage = float(sale * (1 - Decimal(str(limits["margen_min_ratio"]))) - cost)
+    if result["incumple"]:
+        verdict, action = "pedir_otra_alternativa", "Pedir otra alternativa"
+    elif result["holgura_uf"] == 0:
+        verdict, action = "limite_exacto", "Advertir límite exacto"
+    else:
+        verdict, action = "revisar_con_equipo", "Revisar con el equipo"
+    constraint_evidence = fixture["agent_input"]["offer_constraints"]["evidence"]
+    path = "planning/contracts/mock_data.json"
+    inputs = [
+        {"field": "acopio_uf", "label": "Costo del acopio", "value": storage_uf, "unit": "UF",
+         "source": {"source_type": "usuario", "ref": "ingreso en pantalla", "data_origin": "simulado"}},
+        {"field": "costo_alternativa_uf", "label": f"Costo de la alternativa {alternative_id}", "value": cost, "unit": "UF",
+         "source": {"source_type": "fixture", "ref": path, "locator": f"case_inputs.alternatives[{alternative_id}].costo_uf",
+                    "data_origin": "simulado"}},
+        {"field": "precio_venta_uf", "label": "Precio de venta", "value": limits["precio_venta_uf"], "unit": "UF",
+         "source": {**constraint_evidence[0], "path": f"{path} · case_inputs.constraints.precio_venta_uf"}},
+        {"field": "margen_min_ratio", "label": "Margen mínimo", "value": limits["margen_min_ratio"], "unit": "ratio",
+         "source": {**constraint_evidence[0], "path": f"{path} · case_inputs.constraints.margen_min_ratio"}},
+        {"field": "plazo_extra_acopio_dias", "label": "Plazo extra por anticipar", "value": logistics["storage_extra_days"],
+         "unit": "días", "source": {"source_type": "fixture", "ref": path,
+                                    "locator": "case_inputs.logistics.storage_extra_days", "data_origin": "simulado"}},
+    ]
+    query = None
+    if verdict != "revisar_con_equipo":
+        margin = Decimal(str(result["margen_ratio"])) * 100
+        query = {
+            "destinatario": "Oficina técnica",
+            "asunto": f"Acopio de {storage_uf} UF: la alternativa {alternative_id} "
+                      + ("queda en el margen mínimo" if verdict == "limite_exacto" else "deja de cumplir el margen mínimo"),
+            "cuerpo": (
+                f"Con un acopio de {storage_uf} UF, la alternativa {alternative_id} cuesta {result['costo_extra_uf']} UF "
+                f"y deja un margen de {margin:.2f} % sobre {limits['precio_venta_uf']} UF de venta "
+                f"(mínimo {Decimal(str(limits['margen_min_ratio'])) * 100:.0f} %). "
+                f"El acopio máximo que conserva el margen es {max_storage:.0f} UF. "
+                + ("Confirmar si se acepta operar sin holgura." if verdict == "limite_exacto"
+                   else "Negociar el acopio, ajustar el precio con el mandante o evaluar otra alternativa.")
+            ),
+            "estado": "pendiente_aprobacion_humana",
+        }
+    return {
+        "alternative_id": alternative_id,
+        "acopio_uf": storage_uf,
+        "formula": "margen = (precio de venta − costo del cambio) / precio de venta",
+        "metrics": result,
+        "reference": {"acopio_uf": reference_uf, **metrics(reference_uf)},
+        "max_acopio_uf": max_storage,
+        "verdict": verdict,
+        "action": action,
+        "requires_human_review": True,
+        "query": query,
+        "inputs": inputs,
+        "data_origin": "simulado",
+    }
+
+
+WITHDRAWABLE_DOCUMENTS = {"plano_sanitario": "Plano sanitario"}
+
+
+def sanitary_pending_finding(version: dict, fixture: dict) -> dict:
+    """Prueba en vivo del PDF (p. 11): sin plano sanitario, Ingeniería no puede cerrar la revisión.
+
+    No inventa el trazado: deja la revisión pendiente y dice qué dato necesita para resolverla.
+    """
+    history = fixture["match_output"]["history_summary"]
+    return {
+        "id": f"{version['version_id']}-sanitario-pendiente",
+        "agent": "engineering",
+        "kind": "missing_info",
+        "severity": "medium",
+        "title": "Revisión sanitaria pendiente: falta el plano sanitario",
+        "detail": (
+            f"Se retiró el plano sanitario del expediente. {history['sanitary_adjustment_count']} de "
+            f"{history['eligible_count']} comparables tuvieron ajustes en la red sanitaria, pero sin el plano "
+            "Ingeniería no puede contrastar el trazado con la nueva planta. La revisión queda pendiente."
+        ),
+        "needs": ["Plano sanitario vigente con el trazado de la red", "Cota de conexión al colector"],
+        "target": "plano_sanitario",
+        "compliance": "no_verificable",
+        "evidence": history["evidence"][:1],
+        "data_origin": "simulado",
+        "confidence": 1.0,
+        "requires_human": True,
+    }
