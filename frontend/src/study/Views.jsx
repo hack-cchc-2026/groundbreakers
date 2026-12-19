@@ -115,8 +115,13 @@ export function Matches({p,d,go}){
   const [sample,setSample]=useState(isDemo)
   return <>
     {!isDemo&&<section className="panel"><h3><ScanSearch/>Historial de la obra</h3>
-      {p.previous?.length?p.previous.map((ref,i)=><details className="study-details" key={i}><summary>{ref.name||'Referencia '+(i+1)} · {ref.files.length} archivos</summary>{ref.files.map((s,j)=><p key={j}>{s}</p>)}</details>):<p>Sin antecedentes comparables verificados.</p>}
-      <p>El prototipo registra nombres de archivos. Puedes explorar el ejemplo de Providencia por separado.</p>
+      {p.previous?.length?p.previous.map((ref,i)=><details className="study-details" key={i}><summary>{ref.name||'Referencia '+(i+1)} · {ref.files.length} archivos</summary>
+        {ref.id&&<><p>{ref.score!=null?'Similitud '+fmt(ref.score*100)+' %':'Excluido · '+ref.reason}</p>
+          <p>{[ref.floors!=null&&ref.floors+' pisos',ref.area!=null&&fmt(ref.area)+' m²',ref.days!=null&&ref.days+' días',
+            ref.adjustment!=null&&'Ajuste sanitario '+uf(ref.adjustment)].filter(Boolean).join(' · ')}</p>
+          {ref.source&&<small>{ref.source.ref} · {ref.source.locator}</small>}</>}
+        {ref.files.map((s,j)=><p key={j}>{s}</p>)}</details>):<p>Sin antecedentes comparables verificados.</p>}
+      <p>La comparación usa los datos disponibles de cada ficha. El ejemplo de Providencia se muestra por separado.</p>
       <button className="textlink" onClick={()=>setSample(!sample)}>{sample?'Ocultar ejemplo':'Explorar ejemplo de Providencia'}</button></section>}
     {sample&&<>
       <section className="panel match-panel">

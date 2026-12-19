@@ -88,8 +88,12 @@ export async function followEvaluation(id, onEvent, onConnection) {
 
 // Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
 // La API no guarda nada: la persona valida los datos antes de crear el proyecto.
-export async function previewFiles(files, { timeoutMs = 30000 } = {}) {
+export async function previewFiles(files, { timeoutMs = 30000, compareWith } = {}) {
   const data = new FormData()
+  if (compareWith) {
+    data.append('data_origin', 'historico')
+    data.append('comparar_con', JSON.stringify(compareWith))
+  }
   for (const file of files) data.append('files', file, file.name)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -97,7 +101,7 @@ export async function previewFiles(files, { timeoutMs = 30000 } = {}) {
     const response = await fetch(apiBase + '/ingest/preview', { method: 'POST', body: data, signal: controller.signal })
     if (!response.ok) {
       const payload = await response.json().catch(() => null)
-      throw new Error(payload?.error?.message || `La API respondió con HTTP ${response.status}.`)
+      throw Object.assign(new Error(payload?.error?.message || 'No se pudo leer el expediente.'), {status:response.status})
     }
     return response.json()
   } finally {

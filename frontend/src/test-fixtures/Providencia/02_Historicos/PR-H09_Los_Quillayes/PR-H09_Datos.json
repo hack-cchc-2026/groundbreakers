@@ -1,0 +1,459 @@
+{
+  "id": "PR-H09",
+  "nombre": "Los Quillayes",
+  "comuna": "Providencia",
+  "estado": "Histórico",
+  "tipologia": "Residencial",
+  "fecha": "2020-03-07",
+  "base": {
+    "pisos": 4,
+    "altura_m": 12,
+    "planta_m2": 380,
+    "superficie_m2": 1520
+  },
+  "propuesta": {
+    "pisos": 5,
+    "altura_m": 15,
+    "planta_m2": 380,
+    "superficie_m2": 1900
+  },
+  "terreno_m2": 1650,
+  "zona": "EA5",
+  "superficie_solicitada_m2": 380,
+  "superficie_intervenida_m2": 380,
+  "precio_contrato_uf": 11130,
+  "costo_base_uf": 9120,
+  "ajuste_sanitario_uf": 1050,
+  "otras_variaciones_uf": 175,
+  "variacion_total_uf": 1225,
+  "costo_total_uf": 10345,
+  "margen_minimo_pct": 15,
+  "inicio": "2020-01-12",
+  "plazo_dias": 56,
+  "plazo_maximo_dias": 48,
+  "termino": "2020-03-07",
+  "solicitud": "Incorporación de un nivel residencial sobre el volumen original. Se cerró el alcance adicional manteniendo la huella de la planta inferior.",
+  "hallazgo": "Falta de cota de empalme",
+  "accion": "Un levantamiento previo permitió redefinir el tramo exterior y su presupuesto.",
+  "documentos": {
+    "ARQ": true,
+    "EST": true,
+    "SAN": true,
+    "ELE": true,
+    "EETT": true,
+    "PRE": true
+  },
+  "cota_m": null,
+  "pendiente_pct": null,
+  "edificios_entorno": null,
+  "precio_mercado_uf_m2": null,
+  "predio_minimo_m2": 1584,
+  "plazo_real_dias": 56,
+  "costo_real_uf": 10345,
+  "ajuste_sanitario": true,
+  "simulado": true,
+  "partidas": [
+    {
+      "item": "01",
+      "glosa": "Instalación y protección de áreas",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 547.2,
+      "subtotal_uf": 547.2
+    },
+    {
+      "item": "02",
+      "glosa": "Desarmes, replanteo y empalmes",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 820.8,
+      "subtotal_uf": 820.8
+    },
+    {
+      "item": "03",
+      "glosa": "Obra gruesa y refuerzos",
+      "unidad": "m²",
+      "cantidad": 380,
+      "precio_unitario_uf": 5.04,
+      "subtotal_uf": 1915.2
+    },
+    {
+      "item": "04",
+      "glosa": "Envolvente y cierres",
+      "unidad": "m²",
+      "cantidad": 213,
+      "precio_unitario_uf": 5.57,
+      "subtotal_uf": 1186.41
+    },
+    {
+      "item": "05",
+      "glosa": "Tabiques y puertas",
+      "unidad": "m²",
+      "cantidad": 296,
+      "precio_unitario_uf": 2.46,
+      "subtotal_uf": 728.16
+    },
+    {
+      "item": "06",
+      "glosa": "Redes sanitarias",
+      "unidad": "pto",
+      "cantidad": 32,
+      "precio_unitario_uf": 22.8,
+      "subtotal_uf": 729.6
+    },
+    {
+      "item": "07",
+      "glosa": "Electricidad y corrientes débiles",
+      "unidad": "pto",
+      "cantidad": 63,
+      "precio_unitario_uf": 10.13,
+      "subtotal_uf": 638.19
+    },
+    {
+      "item": "08",
+      "glosa": "Terminaciones de recintos",
+      "unidad": "m²",
+      "cantidad": 380,
+      "precio_unitario_uf": 3.12,
+      "subtotal_uf": 1185.6
+    },
+    {
+      "item": "09",
+      "glosa": "Pruebas y entrega",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 364.8,
+      "subtotal_uf": 364.8
+    },
+    {
+      "item": "10",
+      "glosa": "Gastos generales del cambio",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1004.04,
+      "subtotal_uf": 1004.04
+    },
+    {
+      "item": "11",
+      "glosa": "Adicional sanitario aprobado",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1050,
+      "subtotal_uf": 1050
+    },
+    {
+      "item": "12",
+      "glosa": "Otros ajustes netos al cierre",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 175,
+      "subtotal_uf": 175
+    }
+  ],
+  "programa": [
+    {
+      "id": "01",
+      "actividad": "Revisión de antecedentes",
+      "inicio": "2020-01-12",
+      "fin": "2020-01-19",
+      "predecesoras": "Sin predecesora"
+    },
+    {
+      "id": "02",
+      "actividad": "Compras y reservas",
+      "inicio": "2020-01-20",
+      "fin": "2020-01-27",
+      "predecesoras": "01"
+    },
+    {
+      "id": "03",
+      "actividad": "Logística y recepción",
+      "inicio": "2020-01-20",
+      "fin": "2020-01-27",
+      "predecesoras": "01"
+    },
+    {
+      "id": "04",
+      "actividad": "Obra gruesa y refuerzos",
+      "inicio": "2020-01-28",
+      "fin": "2020-02-10",
+      "predecesoras": "02 / 03"
+    },
+    {
+      "id": "05",
+      "actividad": "Coordinación sanitaria",
+      "inicio": "2020-02-11",
+      "fin": "2020-02-20",
+      "predecesoras": "04"
+    },
+    {
+      "id": "06",
+      "actividad": "Montaje eléctrico",
+      "inicio": "2020-02-11",
+      "fin": "2020-02-19",
+      "predecesoras": "04"
+    },
+    {
+      "id": "07",
+      "actividad": "Cierres y terminaciones",
+      "inicio": "2020-02-21",
+      "fin": "2020-03-01",
+      "predecesoras": "05 / 06"
+    },
+    {
+      "id": "08",
+      "actividad": "Pruebas y entrega",
+      "inicio": "2020-03-02",
+      "fin": "2020-03-07",
+      "predecesoras": "07"
+    }
+  ],
+  "archivos": [
+    "PR-H09_00_Ficha.pdf",
+    "PR-H09_ACT-01_Cierre.pdf",
+    "PR-H09_ARQ-01_Arquitectura.pdf",
+    "PR-H09_ARQ_R01_Modelo.ifc",
+    "PR-H09_EETT-01_Especificaciones.pdf",
+    "PR-H09_ELE-01_Eléctrico.pdf",
+    "PR-H09_EST-01_Estructura.pdf",
+    "PR-H09_PRE-01_Presupuesto.pdf",
+    "PR-H09_PRO-01_Carta_Gantt.pdf",
+    "PR-H09_SAN-01_Sanitario.pdf"
+  ],
+  "origen": {
+    "id": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "nombre": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "comuna": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "estado": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "tipologia": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "fecha": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "base": {
+      "archivo": "PR-H09_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "propuesta": {
+      "archivo": "PR-H09_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "terreno_m2": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "zona": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "superficie_solicitada_m2": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "superficie_intervenida_m2": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "precio_contrato_uf": {
+      "archivo": "PR-H09_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "costo_base_uf": {
+      "archivo": "PR-H09_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario_uf": {
+      "archivo": "PR-H09_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "otras_variaciones_uf": {
+      "archivo": "PR-H09_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "variacion_total_uf": {
+      "archivo": "PR-H09_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "costo_total_uf": {
+      "archivo": "PR-H09_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "margen_minimo_pct": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "inicio": {
+      "archivo": "PR-H09_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "plazo_dias": {
+      "archivo": "PR-H09_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "plazo_maximo_dias": {
+      "archivo": "PR-H09_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "termino": {
+      "archivo": "PR-H09_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "solicitud": {
+      "archivo": "PR-H09_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 01",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "hallazgo": {
+      "archivo": "PR-H09_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 02",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "accion": {
+      "archivo": "PR-H09_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 03",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "documentos": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Control de antecedentes",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "cota_m": {
+      "archivo": "PR-H09_Datos.json",
+      "localizador": "$.cota_m",
+      "fecha": "2020-03-07",
+      "naturaleza": "desconocido"
+    },
+    "pendiente_pct": {
+      "archivo": "PR-H09_Datos.json",
+      "localizador": "$.pendiente_pct",
+      "fecha": "2020-03-07",
+      "naturaleza": "desconocido"
+    },
+    "edificios_entorno": {
+      "archivo": "PR-H09_Datos.json",
+      "localizador": "$.edificios_entorno",
+      "fecha": "2020-03-07",
+      "naturaleza": "desconocido"
+    },
+    "precio_mercado_uf_m2": {
+      "archivo": "PR-H09_Datos.json",
+      "localizador": "$.precio_mercado_uf_m2",
+      "fecha": "2020-03-07",
+      "naturaleza": "desconocido"
+    },
+    "predio_minimo_m2": {
+      "archivo": "PR-H09_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies · cálculo EA5 en LEEME.md",
+      "fecha": "2020-03-07",
+      "naturaleza": "derivado"
+    },
+    "plazo_real_dias": {
+      "archivo": "PR-H09_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "costo_real_uf": {
+      "archivo": "PR-H09_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario": {
+      "archivo": "PR-H09_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "simulado": {
+      "archivo": "PR-H09_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "partidas": {
+      "archivo": "PR-H09_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "programa": {
+      "archivo": "PR-H09_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2020-03-07",
+      "naturaleza": "simulado"
+    },
+    "archivos": {
+      "archivo": "PR-H09_Datos.json",
+      "localizador": "$.archivos",
+      "fecha": "2020-03-07",
+      "naturaleza": "inventario"
+    }
+  }
+}

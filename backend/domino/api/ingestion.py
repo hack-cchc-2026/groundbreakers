@@ -11,7 +11,7 @@ from unicodedata import combining, normalize
 
 from data.ingesta import corregir_registro, ingestar_archivo
 
-from .layout import layout_records
+from .layout import dossier_details, layout_records
 
 log = logging.getLogger(__name__)
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
@@ -156,7 +156,7 @@ def records_to_sheet(records: list[dict], baseline: dict, filename: str, data_or
     missing = set()
     # Las láminas PDF sin «campo: valor» se leen por su formato (encabezado, cuadros y partidas).
     records = [item for record in records for item in (
-        [record, *layout_records(record)] if "texto" in record["datos"] else [record])]
+        [record, *layout_records(record, historical=data_origin == "historico")] if "texto" in record["datos"] else [record])]
     for record in records:
         cells = record_cells(record)
         budget_row = {"code", "qty"}.issubset(field for field, _, _ in cells)
@@ -209,7 +209,7 @@ def records_to_sheet(records: list[dict], baseline: dict, filename: str, data_or
 
 
 def extract_sheet(content: bytes, filename: str, revision: str, document_date: date,
-                  data_origin: str, baseline: dict) -> tuple[dict, set[str]]:
+                  data_origin: str, baseline: dict, *, details: dict | None = None) -> tuple[dict, set[str]]:
     with TemporaryDirectory() as directory:
         path = Path(directory) / f"expediente{Path(filename).suffix.lower()}"
         path.write_bytes(content)
@@ -218,6 +218,8 @@ def extract_sheet(content: bytes, filename: str, revision: str, document_date: d
         except Exception as error:
             log.warning("Falló la lectura del expediente: %s", type(error).__name__)
             raise ValueError("No se pudo leer el expediente.") from error
+        if details is not None:
+            details.update(dossier_details(result["registros"], filename))
         return records_to_sheet(result["registros"], baseline, filename, data_origin)
 
 

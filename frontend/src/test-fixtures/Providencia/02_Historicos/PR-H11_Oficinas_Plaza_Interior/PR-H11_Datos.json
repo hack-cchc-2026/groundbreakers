@@ -1,0 +1,451 @@
+{
+  "id": "PR-H11",
+  "nombre": "Oficinas Plaza Interior",
+  "comuna": "Providencia",
+  "estado": "Histórico",
+  "tipologia": "Oficinas",
+  "fecha": "2019-04-12",
+  "base": {
+    "pisos": 4,
+    "altura_m": 12,
+    "planta_m2": 360,
+    "superficie_m2": 1440
+  },
+  "propuesta": {
+    "pisos": 5,
+    "altura_m": 15,
+    "planta_m2": 360,
+    "superficie_m2": 1800
+  },
+  "terreno_m2": 1650,
+  "zona": "EA5",
+  "superficie_solicitada_m2": 360,
+  "superficie_intervenida_m2": 360,
+  "precio_contrato_uf": 13660,
+  "costo_base_uf": 11200,
+  "ajuste_sanitario_uf": 0,
+  "otras_variaciones_uf": 910,
+  "variacion_total_uf": 910,
+  "costo_total_uf": 12110,
+  "margen_minimo_pct": 15,
+  "inicio": "2019-02-14",
+  "plazo_dias": 58,
+  "plazo_maximo_dias": 49,
+  "termino": "2019-04-12",
+  "solicitud": "Habilitación de una planta administrativa adicional. Se cerró el alcance adicional manteniendo la huella de la planta inferior.",
+  "hallazgo": "Aumento de carga de climatización",
+  "accion": "Se trasladó un equipo al nivel superior y se actualizó la recepción del sistema.",
+  "documentos": {
+    "ARQ": true,
+    "EST": true,
+    "SAN": true,
+    "ELE": true,
+    "EETT": true,
+    "PRE": true
+  },
+  "cota_m": null,
+  "pendiente_pct": null,
+  "edificios_entorno": null,
+  "precio_mercado_uf_m2": null,
+  "predio_minimo_m2": 1500,
+  "plazo_real_dias": 58,
+  "costo_real_uf": 12110,
+  "ajuste_sanitario": false,
+  "simulado": true,
+  "partidas": [
+    {
+      "item": "01",
+      "glosa": "Instalación y protección de áreas",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 672.0,
+      "subtotal_uf": 672.0
+    },
+    {
+      "item": "02",
+      "glosa": "Desarmes, replanteo y empalmes",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1008.0,
+      "subtotal_uf": 1008.0
+    },
+    {
+      "item": "03",
+      "glosa": "Obra gruesa y refuerzos",
+      "unidad": "m²",
+      "cantidad": 360,
+      "precio_unitario_uf": 6.53,
+      "subtotal_uf": 2350.8
+    },
+    {
+      "item": "04",
+      "glosa": "Envolvente y cierres",
+      "unidad": "m²",
+      "cantidad": 202,
+      "precio_unitario_uf": 7.21,
+      "subtotal_uf": 1456.42
+    },
+    {
+      "item": "05",
+      "glosa": "Tabiques y puertas",
+      "unidad": "m²",
+      "cantidad": 281,
+      "precio_unitario_uf": 3.19,
+      "subtotal_uf": 896.39
+    },
+    {
+      "item": "06",
+      "glosa": "Redes sanitarias",
+      "unidad": "pto",
+      "cantidad": 30,
+      "precio_unitario_uf": 29.87,
+      "subtotal_uf": 896.1
+    },
+    {
+      "item": "07",
+      "glosa": "Electricidad y corrientes débiles",
+      "unidad": "pto",
+      "cantidad": 60,
+      "precio_unitario_uf": 13.07,
+      "subtotal_uf": 784.2
+    },
+    {
+      "item": "08",
+      "glosa": "Terminaciones de recintos",
+      "unidad": "m²",
+      "cantidad": 360,
+      "precio_unitario_uf": 4.04,
+      "subtotal_uf": 1454.4
+    },
+    {
+      "item": "09",
+      "glosa": "Pruebas y entrega",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 448.0,
+      "subtotal_uf": 448.0
+    },
+    {
+      "item": "10",
+      "glosa": "Gastos generales del cambio",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1233.69,
+      "subtotal_uf": 1233.69
+    },
+    {
+      "item": "12",
+      "glosa": "Otros ajustes netos al cierre",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 910,
+      "subtotal_uf": 910
+    }
+  ],
+  "programa": [
+    {
+      "id": "01",
+      "actividad": "Revisión de antecedentes",
+      "inicio": "2019-02-14",
+      "fin": "2019-02-21",
+      "predecesoras": "Sin predecesora"
+    },
+    {
+      "id": "02",
+      "actividad": "Compras y reservas",
+      "inicio": "2019-02-22",
+      "fin": "2019-03-01",
+      "predecesoras": "01"
+    },
+    {
+      "id": "03",
+      "actividad": "Logística y recepción",
+      "inicio": "2019-02-22",
+      "fin": "2019-03-01",
+      "predecesoras": "01"
+    },
+    {
+      "id": "04",
+      "actividad": "Obra gruesa y refuerzos",
+      "inicio": "2019-03-02",
+      "fin": "2019-03-16",
+      "predecesoras": "02 / 03"
+    },
+    {
+      "id": "05",
+      "actividad": "Coordinación sanitaria",
+      "inicio": "2019-03-17",
+      "fin": "2019-03-27",
+      "predecesoras": "04"
+    },
+    {
+      "id": "06",
+      "actividad": "Montaje eléctrico",
+      "inicio": "2019-03-17",
+      "fin": "2019-03-26",
+      "predecesoras": "04"
+    },
+    {
+      "id": "07",
+      "actividad": "Cierres y terminaciones",
+      "inicio": "2019-03-28",
+      "fin": "2019-04-06",
+      "predecesoras": "05 / 06"
+    },
+    {
+      "id": "08",
+      "actividad": "Pruebas y entrega",
+      "inicio": "2019-04-07",
+      "fin": "2019-04-12",
+      "predecesoras": "07"
+    }
+  ],
+  "archivos": [
+    "PR-H11_00_Ficha.pdf",
+    "PR-H11_ACT-01_Cierre.pdf",
+    "PR-H11_ARQ-01_Arquitectura.pdf",
+    "PR-H11_ARQ_R01_Modelo.ifc",
+    "PR-H11_EETT-01_Especificaciones.pdf",
+    "PR-H11_ELE-01_Eléctrico.pdf",
+    "PR-H11_EST-01_Estructura.pdf",
+    "PR-H11_PRE-01_Presupuesto.pdf",
+    "PR-H11_PRO-01_Carta_Gantt.pdf",
+    "PR-H11_SAN-01_Sanitario.pdf"
+  ],
+  "origen": {
+    "id": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "nombre": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "comuna": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "estado": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "tipologia": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "fecha": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "base": {
+      "archivo": "PR-H11_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "propuesta": {
+      "archivo": "PR-H11_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "terreno_m2": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "zona": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "superficie_solicitada_m2": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "superficie_intervenida_m2": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "precio_contrato_uf": {
+      "archivo": "PR-H11_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "costo_base_uf": {
+      "archivo": "PR-H11_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario_uf": {
+      "archivo": "PR-H11_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "otras_variaciones_uf": {
+      "archivo": "PR-H11_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "variacion_total_uf": {
+      "archivo": "PR-H11_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "costo_total_uf": {
+      "archivo": "PR-H11_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "margen_minimo_pct": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "inicio": {
+      "archivo": "PR-H11_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "plazo_dias": {
+      "archivo": "PR-H11_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "plazo_maximo_dias": {
+      "archivo": "PR-H11_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "termino": {
+      "archivo": "PR-H11_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "solicitud": {
+      "archivo": "PR-H11_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 01",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "hallazgo": {
+      "archivo": "PR-H11_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 02",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "accion": {
+      "archivo": "PR-H11_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 03",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "documentos": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Control de antecedentes",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "cota_m": {
+      "archivo": "PR-H11_Datos.json",
+      "localizador": "$.cota_m",
+      "fecha": "2019-04-12",
+      "naturaleza": "desconocido"
+    },
+    "pendiente_pct": {
+      "archivo": "PR-H11_Datos.json",
+      "localizador": "$.pendiente_pct",
+      "fecha": "2019-04-12",
+      "naturaleza": "desconocido"
+    },
+    "edificios_entorno": {
+      "archivo": "PR-H11_Datos.json",
+      "localizador": "$.edificios_entorno",
+      "fecha": "2019-04-12",
+      "naturaleza": "desconocido"
+    },
+    "precio_mercado_uf_m2": {
+      "archivo": "PR-H11_Datos.json",
+      "localizador": "$.precio_mercado_uf_m2",
+      "fecha": "2019-04-12",
+      "naturaleza": "desconocido"
+    },
+    "predio_minimo_m2": {
+      "archivo": "PR-H11_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies · cálculo EA5 en LEEME.md",
+      "fecha": "2019-04-12",
+      "naturaleza": "derivado"
+    },
+    "plazo_real_dias": {
+      "archivo": "PR-H11_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "costo_real_uf": {
+      "archivo": "PR-H11_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario": {
+      "archivo": "PR-H11_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "simulado": {
+      "archivo": "PR-H11_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "partidas": {
+      "archivo": "PR-H11_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "programa": {
+      "archivo": "PR-H11_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2019-04-12",
+      "naturaleza": "simulado"
+    },
+    "archivos": {
+      "archivo": "PR-H11_Datos.json",
+      "localizador": "$.archivos",
+      "fecha": "2019-04-12",
+      "naturaleza": "inventario"
+    }
+  }
+}

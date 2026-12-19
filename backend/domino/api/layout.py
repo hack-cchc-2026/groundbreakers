@@ -21,6 +21,8 @@ DOCUMENT_CODES = {
     # Láminas que no respaldan una etapa de ingeniería, pero sí deben quedar registradas como presentes.
     "00": ("ficha_proyecto", None),
     "PRO": ("carta_gantt", None),
+    "ACT": ("acta_cierre", None),
+    "ALT": ("alternativas", None),
     "RDI": ("solicitud_cambio", None),
 }
 TYPOLOGIES = {"residencial", "oficinas", "mixto", "equipamiento"}
@@ -29,12 +31,12 @@ NUMBER = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?"
 
 HEADER = re.compile(r"OFICINA\s+T[ÉE]CNICA\b.*?/\s*([A-ZÑ]+(?:-\d+)?|\d+)\s*$", re.IGNORECASE)
 DATE = re.compile(r"\b(\d{2})\.(\d{2})\.(\d{4})\b")
-BASE_ROW = re.compile(
-    rf"^Base(?:\s*·\s*\S+)?\s+(\d+)\s+({NUMBER})(?:\s*m)?\s+({NUMBER})(?:\s*m²)?\s+({NUMBER})(?:\s*m²)?$")
+GEOMETRY_ROW = re.compile(
+    rf"^(Base|Ejecutado|Cambio)(?:\s*·\s*\S+)?\s+(\d+)\s+({NUMBER})(?:\s*m)?\s+({NUMBER})(?:\s*m²)?\s+({NUMBER})(?:\s*m²)?$")
 LABELS = {
     "location.zona_prc": re.compile(r"\bZona(?:\s+de\s+estudio|\s+PRC)?\s+([A-Z]{1,4}\d{0,3}[A-Z]?)\b"),
     "terreno_m2": re.compile(rf"\bTerreno\s+({NUMBER})\s*m²"),
-    "plazo_dias": re.compile(rf"\bPlazo\s+propuesto\s+({NUMBER})\s*d[ií]as"),
+    "plazo_dias": re.compile(rf"\bPlazo\s+(?:propuesto|real)\s+({NUMBER})\s*d[ií]as"),
 }
 STACKED = {  # etiqueta en una línea y valor en la siguiente (los indicadores de la lámina)
     "plazo_dias": (re.compile(r"^(DURACI[ÓO]N|PLAZO DEL CAMBIO)$"), re.compile(rf"^({NUMBER})\s*d[ií]as$")),
@@ -56,7 +58,7 @@ def header(lines: list[str]) -> tuple[str | None, int | None]:
     return None, None
 
 
-def read_layout(text: str, page: str) -> tuple[dict, dict, list[dict], str | None]:
+def read_layout(text: str, page: str, *, historical: bool = False) -> tuple[dict, dict, list[dict], str | None]:
     """Campos de la ficha, sus localizadores, partidas del presupuesto y fecha de la lámina."""
     lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
     code, at = header(lines)
@@ -82,11 +84,20 @@ def read_layout(text: str, page: str) -> tuple[dict, dict, list[dict], str | Non
             break
     sheet_date = next((f"{m.group(3)}-{m.group(2)}-{m.group(1)}" for line in lines[:6] for m in [DATE.search(line)] if m), None)
 
+    # Una ficha vigente describe la base. Un cierre tiene prioridad solo en el historial.
+    rows = {m[1]: m for line in lines if (m := GEOMETRY_ROW.match(line))}
+    selected = "Base"
+    if historical:
+        if "Ejecutado" in rows:
+            selected = "Ejecutado"
+        elif "Cambio" in rows and any("alcance ejecutado" in line.casefold() for line in lines[:6]):
+            selected = "Cambio"
+    if selected in rows:
+        for field, raw in zip(("pisos", "altura_m", "superficie_planta_m2", "superficie_total_m2"),
+                              rows[selected].groups()[1:]):
+            put(field, number(raw), f"fila {selected}")
+
     for line in lines:
-        base = BASE_ROW.match(line)
-        if base:
-            for field, raw in zip(("pisos", "altura_m", "superficie_planta_m2", "superficie_total_m2"), base.groups()):
-                put(field, number(raw), "fila Base")
         for field, pattern in LABELS.items():
             match = pattern.search(line)
             if match:
@@ -120,10 +131,10 @@ def read_layout(text: str, page: str) -> tuple[dict, dict, list[dict], str | Non
     return fields, where, items, sheet_date
 
 
-def layout_records(record: dict) -> list[dict]:
+def layout_records(record: dict, *, historical: bool = False) -> list[dict]:
     """Convierte la página de un PDF con formato de lámina en registros como los de una planilla."""
     trace = record["trazabilidad"]
-    fields, where, items, sheet_date = read_layout(str(record["datos"].get("texto", "")), trace["ubicacion"])
+    fields, where, items, sheet_date = read_layout(str(record["datos"].get("texto", "")), trace["ubicacion"], historical=historical)
     if not fields and not items:
         return []
     base_trace = deepcopy(trace)
@@ -141,3 +152,45 @@ def layout_records(record: dict) -> list[dict]:
         records.append({"datos": item, "campos_faltantes": [],
                         "trazabilidad": {**base_trace, "ubicaciones_campos": dict.fromkeys(item, locator), "lamina": True}})
     return records
+
+
+def dossier_details(records: list[dict], filename: str) -> dict:
+    """Metadatos del cambio. No forman parte del presupuesto de la obra base."""
+    details = {}
+    for record in records:
+        lines = [" ".join(line.split()) for line in str(record["datos"].get("texto", "")).splitlines() if line.strip()]
+        code, at = header(lines)
+        if not code:
+            continue
+        page = record["trazabilidad"]["ubicacion"]
+        stamp = next((DATE.search(row) for row in lines if "SIMULACIÓN" in row and DATE.search(row)), None)
+        issued = f"{stamp[3]}-{stamp[2]}-{stamp[1]}" if stamp else None
+
+        rev = re.search(r"/ (R\d+) /", " ".join(lines[:6]))
+        def add(key, value, label):
+            details[key] = {"valor": value, "fuente": {"archivo": filename, "ubicacion": f"{page} · {label}",
+                                                       "fecha": issued, "revision": rev[1] if rev else None}}
+
+        project = re.search(r"\b([A-Z]{2}-[HA]\d+)\s*/", lines[at])
+        if project:
+            add("codigo", project[1], "encabezado")
+        if code == "ACT-01":
+            text = " ".join(lines)
+            change = re.search(rf"Ajuste sanitario de ({NUMBER}) UF\b", text)
+            if change:
+                add("ajuste_sanitario_uf", number(change[1]), "Desglose de variaciones")
+            issue = re.search(r"02 Incidencia registrada (.+?) 03 Acuerdo ejecutado", text)
+            if issue:
+                add("hallazgo", issue[1].rstrip("."), "Incidencia registrada")
+        if code == "PRE-01":
+            # Los abonos son ajustes firmados aparte. El contrato de precio unitario exige >= 0.
+            for line in lines:
+                credit = re.fullmatch(rf"(\d{{2}}) (.+?) ({UNITS}) ({NUMBER}) -({NUMBER}) -({NUMBER})", line)
+                if credit:
+                    add("abono_" + credit[1], -number(credit[6]), "partida " + credit[1])
+        for i, line in enumerate(lines[:-1]):
+            if (code, line) in {("00", "COSTO DEL CAMBIO"), ("PRE-01", "COSTO TOTAL")}:
+                amount = re.fullmatch(rf"({NUMBER}) UF", lines[i+1])
+                if amount:
+                    add("costo_cambio_uf", number(amount[1]), line)
+    return details

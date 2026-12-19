@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { followJob, request, uploadFile } from './demo-api'
+import { groupHistory } from './historyFiles.js'
 
 const number = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2, useGrouping: 'always' })
 const percent = new Intl.NumberFormat('es-CL', { style: 'percent', maximumFractionDigits: 1 })
@@ -209,14 +210,16 @@ export function HistoryPanel({ path, busy, act }) {
   const refresh = () => request(path + '/history').then(setHistory, problem => setError(failed(problem)))
   useEffect(() => { refresh() }, [path])
 
-  // Cada archivo es una obra terminada distinta: se lee y se guarda uno por uno.
+  const groups = groupHistory(files)
   async function upload() {
-    setSaved(files.map(file => ({ archivo: file.name, estado: 'esperando' })))
-    for (const [index, file] of files.entries()) {
+    setSaved(groups.map(file => ({ archivo: file.name, estado: 'esperando' })))
+    for (const [index, file] of groups.entries()) {
       const patch = update => setSaved(previous => previous.map((item, position) => position === index ? { ...item, ...update } : item))
       patch({ estado: 'leyendo' })
       try {
-        const reply = await uploadFile(path + '/documents/upload', file, { data_origin: 'historico', revision: 'rev_A' })
+        const form = new FormData()
+        for (const part of file.files) form.append('files', part)
+        const reply = await request(path + '/history/import', { form })
         patch({ estado: 'leido', reply })
       } catch (problem) {
         patch({ estado: 'error', detalle: failed(problem) })
@@ -235,13 +238,13 @@ export function HistoryPanel({ path, busy, act }) {
   const rows = history ? [...history.subidos.map(item => ({ ...item, uploaded: true })), ...history.demo] : []
   return <>
     <p className="demo-muted">Match solo se activa si hay proyectos antiguos. Sube un expediente de una obra terminada para sumarlo
-      al historial; no reemplaza la ficha actual.</p>
+      al historial. Los PDF con el mismo código histórico se agrupan en una obra. Las fichas sin código se toman por separado.</p>
     {error && <p className="demo-error">{error}</p>}
     <div className="demo-form">
       <input key={inputKey} type="file" accept=".xlsx,.pdf" multiple disabled={busy}
         onChange={event => setFiles([...event.target.files])} />
       <button className="demo-button" type="button" disabled={busy || !files.length} onClick={() => act(upload)}>
-        {files.length > 1 ? `Subir ${files.length} proyectos antiguos` : 'Subir proyecto antiguo'}
+        {groups.length > 1 ? `Subir ${groups.length} proyectos antiguos` : 'Subir proyecto antiguo'}
       </button>
     </div>
     {saved.length > 0 && <ol className="demo-files">{saved.map((item, index) =>
@@ -250,7 +253,7 @@ export function HistoryPanel({ path, busy, act }) {
           <strong>{item.archivo}</strong><span className="demo-tag">{fileState[item.estado] || item.estado}</span>
         </div>
         {item.reply && <p className="demo-muted">
-          {item.reply.historico.nombre || item.reply.historico.id} quedó guardado en {item.reply.guardado_en === 'neon' ? 'Neon' : 'la copia local (Neon no respondió)'}.
+          {item.reply.historico.nombre || item.reply.historico.id} quedó guardado en {item.reply.guardado_en === 'neon' ? 'Neon' : 'la copia local'}.
           {item.reply.campos_faltantes.length > 0 && ` Sin dato: ${item.reply.campos_faltantes.join(', ')}.`}
         </p>}
         {item.detalle && <p className="demo-muted">{item.detalle}</p>}

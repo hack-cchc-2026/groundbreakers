@@ -1,0 +1,451 @@
+{
+  "id": "PR-H10",
+  "nombre": "Umbral Oriente",
+  "comuna": "Providencia",
+  "estado": "Histórico",
+  "tipologia": "Residencial",
+  "fecha": "2023-07-30",
+  "base": {
+    "pisos": 4,
+    "altura_m": 12,
+    "planta_m2": 398,
+    "superficie_m2": 1592
+  },
+  "propuesta": {
+    "pisos": 5,
+    "altura_m": 15,
+    "planta_m2": 398,
+    "superficie_m2": 1990
+  },
+  "terreno_m2": 1800,
+  "zona": "EA5",
+  "superficie_solicitada_m2": 398,
+  "superficie_intervenida_m2": 398,
+  "precio_contrato_uf": 11480,
+  "costo_base_uf": 9410,
+  "ajuste_sanitario_uf": 0,
+  "otras_variaciones_uf": -155,
+  "variacion_total_uf": -155,
+  "costo_total_uf": 9255,
+  "margen_minimo_pct": 15,
+  "inicio": "2023-06-13",
+  "plazo_dias": 48,
+  "plazo_maximo_dias": 49,
+  "termino": "2023-07-30",
+  "solicitud": "Incorporación de un nivel residencial sobre el volumen original. Se cerró el alcance adicional manteniendo la huella de la planta inferior.",
+  "hallazgo": "Cambio de ventana de montaje",
+  "accion": "Se dividió el despacho en dos lotes. La cuadrilla liberó la fachada un día antes.",
+  "documentos": {
+    "ARQ": true,
+    "EST": true,
+    "SAN": true,
+    "ELE": true,
+    "EETT": true,
+    "PRE": true
+  },
+  "cota_m": null,
+  "pendiente_pct": null,
+  "edificios_entorno": null,
+  "precio_mercado_uf_m2": null,
+  "predio_minimo_m2": 1659,
+  "plazo_real_dias": 48,
+  "costo_real_uf": 9255,
+  "ajuste_sanitario": false,
+  "simulado": true,
+  "partidas": [
+    {
+      "item": "01",
+      "glosa": "Instalación y protección de áreas",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 564.6,
+      "subtotal_uf": 564.6
+    },
+    {
+      "item": "02",
+      "glosa": "Desarmes, replanteo y empalmes",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 846.9,
+      "subtotal_uf": 846.9
+    },
+    {
+      "item": "03",
+      "glosa": "Obra gruesa y refuerzos",
+      "unidad": "m²",
+      "cantidad": 398,
+      "precio_unitario_uf": 4.97,
+      "subtotal_uf": 1978.06
+    },
+    {
+      "item": "04",
+      "glosa": "Envolvente y cierres",
+      "unidad": "m²",
+      "cantidad": 223,
+      "precio_unitario_uf": 5.49,
+      "subtotal_uf": 1224.27
+    },
+    {
+      "item": "05",
+      "glosa": "Tabiques y puertas",
+      "unidad": "m²",
+      "cantidad": 310,
+      "precio_unitario_uf": 2.43,
+      "subtotal_uf": 753.3
+    },
+    {
+      "item": "06",
+      "glosa": "Redes sanitarias",
+      "unidad": "pto",
+      "cantidad": 33,
+      "precio_unitario_uf": 22.81,
+      "subtotal_uf": 752.73
+    },
+    {
+      "item": "07",
+      "glosa": "Electricidad y corrientes débiles",
+      "unidad": "pto",
+      "cantidad": 66,
+      "precio_unitario_uf": 9.98,
+      "subtotal_uf": 658.68
+    },
+    {
+      "item": "08",
+      "glosa": "Terminaciones de recintos",
+      "unidad": "m²",
+      "cantidad": 398,
+      "precio_unitario_uf": 3.07,
+      "subtotal_uf": 1221.86
+    },
+    {
+      "item": "09",
+      "glosa": "Pruebas y entrega",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 376.4,
+      "subtotal_uf": 376.4
+    },
+    {
+      "item": "10",
+      "glosa": "Gastos generales del cambio",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1033.2,
+      "subtotal_uf": 1033.2
+    },
+    {
+      "item": "12",
+      "glosa": "Otros ajustes netos al cierre",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": -155,
+      "subtotal_uf": -155
+    }
+  ],
+  "programa": [
+    {
+      "id": "01",
+      "actividad": "Revisión de antecedentes",
+      "inicio": "2023-06-13",
+      "fin": "2023-06-19",
+      "predecesoras": "Sin predecesora"
+    },
+    {
+      "id": "02",
+      "actividad": "Compras y reservas",
+      "inicio": "2023-06-20",
+      "fin": "2023-06-25",
+      "predecesoras": "01"
+    },
+    {
+      "id": "03",
+      "actividad": "Logística y recepción",
+      "inicio": "2023-06-20",
+      "fin": "2023-06-25",
+      "predecesoras": "01"
+    },
+    {
+      "id": "04",
+      "actividad": "Obra gruesa y refuerzos",
+      "inicio": "2023-06-26",
+      "fin": "2023-07-07",
+      "predecesoras": "02 / 03"
+    },
+    {
+      "id": "05",
+      "actividad": "Coordinación sanitaria",
+      "inicio": "2023-07-08",
+      "fin": "2023-07-17",
+      "predecesoras": "04"
+    },
+    {
+      "id": "06",
+      "actividad": "Montaje eléctrico",
+      "inicio": "2023-07-08",
+      "fin": "2023-07-16",
+      "predecesoras": "04"
+    },
+    {
+      "id": "07",
+      "actividad": "Cierres y terminaciones",
+      "inicio": "2023-07-18",
+      "fin": "2023-07-25",
+      "predecesoras": "05 / 06"
+    },
+    {
+      "id": "08",
+      "actividad": "Pruebas y entrega",
+      "inicio": "2023-07-26",
+      "fin": "2023-07-30",
+      "predecesoras": "07"
+    }
+  ],
+  "archivos": [
+    "PR-H10_00_Ficha.pdf",
+    "PR-H10_ACT-01_Cierre.pdf",
+    "PR-H10_ARQ-01_Arquitectura.pdf",
+    "PR-H10_ARQ_R01_Modelo.ifc",
+    "PR-H10_EETT-01_Especificaciones.pdf",
+    "PR-H10_ELE-01_Eléctrico.pdf",
+    "PR-H10_EST-01_Estructura.pdf",
+    "PR-H10_PRE-01_Presupuesto.pdf",
+    "PR-H10_PRO-01_Carta_Gantt.pdf",
+    "PR-H10_SAN-01_Sanitario.pdf"
+  ],
+  "origen": {
+    "id": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "nombre": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "comuna": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "estado": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "tipologia": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "fecha": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "base": {
+      "archivo": "PR-H10_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "propuesta": {
+      "archivo": "PR-H10_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "terreno_m2": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "zona": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "superficie_solicitada_m2": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "superficie_intervenida_m2": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "precio_contrato_uf": {
+      "archivo": "PR-H10_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "costo_base_uf": {
+      "archivo": "PR-H10_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario_uf": {
+      "archivo": "PR-H10_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "otras_variaciones_uf": {
+      "archivo": "PR-H10_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "variacion_total_uf": {
+      "archivo": "PR-H10_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "costo_total_uf": {
+      "archivo": "PR-H10_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "margen_minimo_pct": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "inicio": {
+      "archivo": "PR-H10_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "plazo_dias": {
+      "archivo": "PR-H10_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "plazo_maximo_dias": {
+      "archivo": "PR-H10_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "termino": {
+      "archivo": "PR-H10_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "solicitud": {
+      "archivo": "PR-H10_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 01",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "hallazgo": {
+      "archivo": "PR-H10_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 02",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "accion": {
+      "archivo": "PR-H10_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · 03",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "documentos": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Control de antecedentes",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "cota_m": {
+      "archivo": "PR-H10_Datos.json",
+      "localizador": "$.cota_m",
+      "fecha": "2023-07-30",
+      "naturaleza": "desconocido"
+    },
+    "pendiente_pct": {
+      "archivo": "PR-H10_Datos.json",
+      "localizador": "$.pendiente_pct",
+      "fecha": "2023-07-30",
+      "naturaleza": "desconocido"
+    },
+    "edificios_entorno": {
+      "archivo": "PR-H10_Datos.json",
+      "localizador": "$.edificios_entorno",
+      "fecha": "2023-07-30",
+      "naturaleza": "desconocido"
+    },
+    "precio_mercado_uf_m2": {
+      "archivo": "PR-H10_Datos.json",
+      "localizador": "$.precio_mercado_uf_m2",
+      "fecha": "2023-07-30",
+      "naturaleza": "desconocido"
+    },
+    "predio_minimo_m2": {
+      "archivo": "PR-H10_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies · cálculo EA5 en LEEME.md",
+      "fecha": "2023-07-30",
+      "naturaleza": "derivado"
+    },
+    "plazo_real_dias": {
+      "archivo": "PR-H10_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "costo_real_uf": {
+      "archivo": "PR-H10_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario": {
+      "archivo": "PR-H10_ACT-01_Cierre.pdf",
+      "localizador": "p. 1 · Desglose de variaciones",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "simulado": {
+      "archivo": "PR-H10_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "partidas": {
+      "archivo": "PR-H10_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "programa": {
+      "archivo": "PR-H10_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2023-07-30",
+      "naturaleza": "simulado"
+    },
+    "archivos": {
+      "archivo": "PR-H10_Datos.json",
+      "localizador": "$.archivos",
+      "fecha": "2023-07-30",
+      "naturaleza": "inventario"
+    }
+  }
+}

@@ -1,0 +1,559 @@
+{
+  "id": "PR-A01",
+  "nombre": "Edificio Providencia",
+  "comuna": "Providencia",
+  "estado": "Actual",
+  "tipologia": "Residencial",
+  "fecha": "2026-12-19",
+  "base": {
+    "pisos": 4,
+    "altura_m": 12,
+    "planta_m2": 400,
+    "superficie_m2": 1600
+  },
+  "propuesta": {
+    "pisos": 5,
+    "altura_m": 15,
+    "planta_m2": 480,
+    "superficie_m2": 2400
+  },
+  "terreno_m2": null,
+  "zona": "EA5",
+  "superficie_solicitada_m2": 800,
+  "superficie_intervenida_m2": 800,
+  "precio_contrato_uf": 21000,
+  "costo_base_uf": 17500,
+  "ajuste_sanitario_uf": null,
+  "otras_variaciones_uf": null,
+  "variacion_total_uf": 300,
+  "costo_total_uf": 17800,
+  "margen_minimo_pct": 15,
+  "inicio": "2027-01-04",
+  "plazo_dias": 49,
+  "plazo_maximo_dias": 56,
+  "termino": "2027-02-21",
+  "solicitud": "El mandante pide sumar 800 m² mediante dos pisos. Estudiar cuatro alternativas sin comprometer la oferta.",
+  "hallazgo": "Una intervención vecina cierra el acceso norte en semanas 3 y 4. Las entregas de acero coinciden con el corte.",
+  "accion": "Contrastar el desvío con la recepción anticipada. Pedir la superficie del predio y confirmar un área de acopio.",
+  "documentos": {
+    "ARQ": true,
+    "EST": true,
+    "SAN": true,
+    "ELE": true,
+    "EETT": true,
+    "PRE": true
+  },
+  "cota_m": null,
+  "pendiente_pct": null,
+  "edificios_entorno": null,
+  "precio_mercado_uf_m2": null,
+  "predio_minimo_m2": 2000,
+  "alternativa_presupuestada": "B",
+  "semanas_cierre": [
+    3,
+    4
+  ],
+  "semanas_despacho": [
+    3,
+    4
+  ],
+  "acopio_uf": 300,
+  "alternativas": [
+    {
+      "codigo": "A",
+      "pisos": 6,
+      "altura_m": 18,
+      "planta_m2": 400,
+      "superficie_m2": 2400,
+      "costo_uf": 16000,
+      "plazo_dias": 56,
+      "terreno_minimo_m2": 2000
+    },
+    {
+      "codigo": "B",
+      "pisos": 5,
+      "altura_m": 15,
+      "planta_m2": 480,
+      "superficie_m2": 2400,
+      "costo_uf": 17800,
+      "plazo_dias": 49,
+      "terreno_minimo_m2": 2000
+    },
+    {
+      "codigo": "C",
+      "pisos": 4,
+      "altura_m": 12,
+      "planta_m2": 400,
+      "superficie_m2": 1600,
+      "costo_uf": 12000,
+      "plazo_dias": 35,
+      "terreno_minimo_m2": 1334
+    },
+    {
+      "codigo": "D",
+      "pisos": 4,
+      "altura_m": 12,
+      "planta_m2": 600,
+      "superficie_m2": 2400,
+      "costo_uf": 19000,
+      "plazo_dias": 63,
+      "terreno_minimo_m2": 2000
+    }
+  ],
+  "simulado": true,
+  "partidas": [
+    {
+      "item": "01",
+      "glosa": "Instalación y protección de áreas",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1050.0,
+      "subtotal_uf": 1050.0
+    },
+    {
+      "item": "02",
+      "glosa": "Desarmes, replanteo y empalmes",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1575.0,
+      "subtotal_uf": 1575.0
+    },
+    {
+      "item": "03",
+      "glosa": "Obra gruesa y refuerzos",
+      "unidad": "m²",
+      "cantidad": 800,
+      "precio_unitario_uf": 4.59,
+      "subtotal_uf": 3672.0
+    },
+    {
+      "item": "04",
+      "glosa": "Envolvente y cierres",
+      "unidad": "m²",
+      "cantidad": 448,
+      "precio_unitario_uf": 5.08,
+      "subtotal_uf": 2275.84
+    },
+    {
+      "item": "05",
+      "glosa": "Tabiques y puertas",
+      "unidad": "m²",
+      "cantidad": 624,
+      "precio_unitario_uf": 2.24,
+      "subtotal_uf": 1397.76
+    },
+    {
+      "item": "06",
+      "glosa": "Redes sanitarias",
+      "unidad": "pto",
+      "cantidad": 67,
+      "precio_unitario_uf": 20.9,
+      "subtotal_uf": 1400.3
+    },
+    {
+      "item": "07",
+      "glosa": "Electricidad y corrientes débiles",
+      "unidad": "pto",
+      "cantidad": 133,
+      "precio_unitario_uf": 9.21,
+      "subtotal_uf": 1224.93
+    },
+    {
+      "item": "08",
+      "glosa": "Terminaciones de recintos",
+      "unidad": "m²",
+      "cantidad": 800,
+      "precio_unitario_uf": 2.84,
+      "subtotal_uf": 2272.0
+    },
+    {
+      "item": "09",
+      "glosa": "Pruebas y entrega",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 700.0,
+      "subtotal_uf": 700.0
+    },
+    {
+      "item": "10",
+      "glosa": "Gastos generales del cambio",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 1932.17,
+      "subtotal_uf": 1932.17
+    },
+    {
+      "item": "11",
+      "glosa": "Recepción anticipada y acopio",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 300,
+      "subtotal_uf": 300
+    }
+  ],
+  "programa": [
+    {
+      "id": "01",
+      "actividad": "Revisión de antecedentes",
+      "inicio": "2027-01-04",
+      "fin": "2027-01-10",
+      "predecesoras": "Sin predecesora"
+    },
+    {
+      "id": "02",
+      "actividad": "Compras y reservas",
+      "inicio": "2027-01-11",
+      "fin": "2027-01-17",
+      "predecesoras": "01"
+    },
+    {
+      "id": "03",
+      "actividad": "Acopio anticipado",
+      "inicio": "2027-01-04",
+      "fin": "2027-01-17",
+      "predecesoras": "Sin predecesora"
+    },
+    {
+      "id": "04",
+      "actividad": "Obra gruesa y refuerzos",
+      "inicio": "2027-01-18",
+      "fin": "2027-01-29",
+      "predecesoras": "02 / 03"
+    },
+    {
+      "id": "05",
+      "actividad": "Coordinación sanitaria",
+      "inicio": "2027-01-30",
+      "fin": "2027-02-07",
+      "predecesoras": "04"
+    },
+    {
+      "id": "06",
+      "actividad": "Montaje eléctrico",
+      "inicio": "2027-01-30",
+      "fin": "2027-02-06",
+      "predecesoras": "04"
+    },
+    {
+      "id": "07",
+      "actividad": "Cierres y terminaciones",
+      "inicio": "2027-02-08",
+      "fin": "2027-02-16",
+      "predecesoras": "05 / 06"
+    },
+    {
+      "id": "08",
+      "actividad": "Pruebas y entrega",
+      "inicio": "2027-02-17",
+      "fin": "2027-02-21",
+      "predecesoras": "07"
+    }
+  ],
+  "archivos": [
+    "PR-A01_00_Ficha.pdf",
+    "PR-A01_ALT-01_Alternativas.pdf",
+    "PR-A01_ARQ-01_Arquitectura.pdf",
+    "PR-A01_ARQ_R00_Base.ifc",
+    "PR-A01_ARQ_R01_Modelo.ifc",
+    "PR-A01_AV-01_Aviso.eml",
+    "PR-A01_EETT-01_Especificaciones.pdf",
+    "PR-A01_ELE-01_Eléctrico.pdf",
+    "PR-A01_EST-01_Estructura.pdf",
+    "PR-A01_PRE-01_Presupuesto.pdf",
+    "PR-A01_PRO-01_Carta_Gantt.pdf",
+    "PR-A01_RDI-01_Solicitud.pdf",
+    "PR-A01_SAN-01_Sanitario.pdf"
+  ],
+  "escenarios_B": [
+    {
+      "nombre": "Sin cierre",
+      "extra_uf": 0,
+      "costo_uf": 17500,
+      "dias": 42
+    },
+    {
+      "nombre": "Esperar el desvío",
+      "extra_uf": 600,
+      "costo_uf": 18100,
+      "dias": 63
+    },
+    {
+      "nombre": "Acopio · 300 UF",
+      "extra_uf": 300,
+      "costo_uf": 17800,
+      "dias": 49
+    },
+    {
+      "nombre": "Acopio · 350 UF",
+      "extra_uf": 350,
+      "costo_uf": 17850,
+      "dias": 49
+    },
+    {
+      "nombre": "Acopio · 350,01 UF",
+      "extra_uf": 350.01,
+      "costo_uf": 17850.01,
+      "dias": 49
+    },
+    {
+      "nombre": "Acopio · 400 UF",
+      "extra_uf": 400,
+      "costo_uf": 17900,
+      "dias": 49
+    }
+  ],
+  "origen": {
+    "id": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "nombre": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "comuna": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "estado": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "tipologia": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "fecha": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "base": {
+      "archivo": "PR-A01_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "propuesta": {
+      "archivo": "PR-A01_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "terreno_m2": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.terreno_m2",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "zona": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "superficie_solicitada_m2": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "superficie_intervenida_m2": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "precio_contrato_uf": {
+      "archivo": "PR-A01_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "costo_base_uf": {
+      "archivo": "PR-A01_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario_uf": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.ajuste_sanitario_uf",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "otras_variaciones_uf": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.otras_variaciones_uf",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "variacion_total_uf": {
+      "archivo": "PR-A01_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "costo_total_uf": {
+      "archivo": "PR-A01_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "margen_minimo_pct": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "inicio": {
+      "archivo": "PR-A01_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "plazo_dias": {
+      "archivo": "PR-A01_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "plazo_maximo_dias": {
+      "archivo": "PR-A01_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "termino": {
+      "archivo": "PR-A01_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "solicitud": {
+      "archivo": "PR-A01_RDI-01_Solicitud.pdf",
+      "localizador": "p. 1 · 01",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "hallazgo": {
+      "archivo": "PR-A01_RDI-01_Solicitud.pdf",
+      "localizador": "p. 1 · 02",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "accion": {
+      "archivo": "PR-A01_RDI-01_Solicitud.pdf",
+      "localizador": "p. 1 · 03",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "documentos": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Control de antecedentes",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "cota_m": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.cota_m",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "pendiente_pct": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.pendiente_pct",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "edificios_entorno": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.edificios_entorno",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "precio_mercado_uf_m2": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.precio_mercado_uf_m2",
+      "fecha": "2026-12-19",
+      "naturaleza": "desconocido"
+    },
+    "predio_minimo_m2": {
+      "archivo": "PR-A01_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies · cálculo EA5 en LEEME.md",
+      "fecha": "2026-12-19",
+      "naturaleza": "derivado"
+    },
+    "alternativa_presupuestada": {
+      "archivo": "PR-A01_ALT-01_Alternativas.pdf",
+      "localizador": "p. 1 · Cuadro de estrategias y escenarios de B",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "semanas_cierre": {
+      "archivo": "PR-A01_ALT-01_Alternativas.pdf",
+      "localizador": "p. 1 · Cuadro de estrategias y escenarios de B",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "semanas_despacho": {
+      "archivo": "PR-A01_ALT-01_Alternativas.pdf",
+      "localizador": "p. 1 · Cuadro de estrategias y escenarios de B",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "acopio_uf": {
+      "archivo": "PR-A01_ALT-01_Alternativas.pdf",
+      "localizador": "p. 1 · Cuadro de estrategias y escenarios de B",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "alternativas": {
+      "archivo": "PR-A01_ALT-01_Alternativas.pdf",
+      "localizador": "p. 1 · Cuadro de estrategias y escenarios de B",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "simulado": {
+      "archivo": "PR-A01_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "partidas": {
+      "archivo": "PR-A01_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "programa": {
+      "archivo": "PR-A01_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    },
+    "archivos": {
+      "archivo": "PR-A01_Datos.json",
+      "localizador": "$.archivos",
+      "fecha": "2026-12-19",
+      "naturaleza": "inventario"
+    },
+    "escenarios_B": {
+      "archivo": "PR-A01_ALT-01_Alternativas.pdf",
+      "localizador": "p. 1 · Cuadro de estrategias y escenarios de B",
+      "fecha": "2026-12-19",
+      "naturaleza": "simulado"
+    }
+  }
+}
