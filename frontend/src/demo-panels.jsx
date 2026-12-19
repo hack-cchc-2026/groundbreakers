@@ -72,21 +72,78 @@ export function AgentFindings({ result }) {
   )}</div>
 }
 
-// Expediente: subir la ficha del proyecto y retirar o reponer el plano sanitario.
+const fileState = {
+  esperando: 'En espera', leyendo: 'Leyendo…', leido: 'Leído', sin_datos: 'Sin datos reconocibles',
+  sin_lectura: 'No se pudo leer', repetido: 'Repetido', error: 'Error',
+}
+const show = value => Array.isArray(value) ? value.join(', ') : typeof value === 'number' ? number.format(value) : String(value)
+
+function FileReport({ item }) {
+  const fields = Object.entries(item.campos || {})
+  return <li className={`demo-file demo-file-${item.estado}`}>
+    <div className="demo-file-head">
+      <strong>{item.archivo}</strong>
+      <span className="demo-tag">{fileState[item.estado] || item.estado}</span>
+      {item.estado === 'leido' && <span className="demo-muted">{fields.length} dato(s){item.partidas ? ` · ${item.partidas} partida(s)` : ''}</span>}
+    </div>
+    {item.detalle && <p className="demo-muted">{item.detalle}</p>}
+    {fields.length > 0 && <details>
+      <summary>Datos extraídos</summary>
+      <ul className="demo-evidence">{fields.map(([field, { valor, fuente }]) =>
+        <li key={field}><strong>{field}</strong>: {show(valor)} · {fuente.ubicacion}</li>)}</ul>
+    </details>}
+    {item.conflictos?.length > 0 && <ul className="demo-conflicts">{item.conflictos.map(conflict =>
+      <li key={conflict.campo}>
+        {conflict.campo}: este archivo dice {show(conflict.valor_descartado)} ({conflict.ubicacion}); se mantiene {show(conflict.valor_usado)} de {conflict.archivo_usado}.
+      </li>)}</ul>}
+  </li>
+}
+
+// Expediente: varios archivos que el agente lee uno por uno y luego une en una sola ficha versionada.
 export function DocumentPanel({ path, busy, act, onSheet, onEvaluation }) {
-  const [file, setFile] = useState(null)
+  const [files, setFiles] = useState([])
   const [origin, setOrigin] = useState('sintetico')
   const [revision, setRevision] = useState('rev_A')
+  const [queue, setQueue] = useState([])
   const [result, setResult] = useState(null)
   const [documents, setDocuments] = useState([])
+  const [inputKey, setInputKey] = useState(0)
 
   const refresh = () => request(path + '/documents').then(setDocuments)
-  useEffect(() => { refresh().catch(() => setDocuments([])) }, [path])
+  useEffect(() => {
+    refresh().catch(() => setDocuments([]))
+    request(path + '/documents/staged').then(setQueue).catch(() => setQueue([]))
+  }, [path])
 
-  async function upload() {
-    const reply = await uploadFile(path + '/documents/upload', file, { revision, data_origin: origin })
+  // Un archivo a la vez: cada respuesta aparece apenas el agente termina de leerlo.
+  async function readAll() {
+    setResult(null)
+    const pending = files.map((file, index) => ({ key: `${Date.now()}-${index}`, archivo: file.name, estado: 'esperando' }))
+    setQueue(previous => [...previous.filter(item => item.estado === 'leido'), ...pending])
+    for (const [index, file] of files.entries()) {
+      const key = pending[index].key
+      const patch = update => setQueue(previous => previous.map(item => item.key === key ? { ...item, ...update } : item))
+      patch({ estado: 'leyendo' })
+      try {
+        patch(await uploadFile(path + '/documents/extract', file, { revision, data_origin: origin }))
+      } catch (problem) {
+        patch({ estado: 'error', detalle: failed(problem) })
+      }
+    }
+    setFiles([])
+    setInputKey(value => value + 1)
+  }
+
+  async function commit() {
+    const reply = await request(path + '/documents/commit', { method: 'POST' })
     setResult(reply)
+    setQueue([])
     await onSheet()
+  }
+
+  async function discard() {
+    await request(path + '/documents/staged/clear', { method: 'POST' })
+    setQueue([])
   }
 
   async function toggle(document) {
@@ -95,24 +152,40 @@ export function DocumentPanel({ path, busy, act, onSheet, onEvaluation }) {
     await onEvaluation('document', reply.evaluation_id)
   }
 
+  const ready = queue.filter(item => item.estado === 'leido')
+  const reading = queue.some(item => ['esperando', 'leyendo'].includes(item.estado))
   return <>
-    <p className="demo-muted">Sube la ficha del proyecto (XLSX o PDF). Sus campos reemplazan la ficha base y quedan con su fuente.</p>
+    <p className="demo-muted">Sube todos los archivos del expediente (ficha, levantamiento, presupuesto, EETT…). El agente los lee
+      uno por uno; si dos archivos traen el mismo dato con valores distintos, gana el primero y te avisa.</p>
     <div className="demo-form">
-      <input type="file" accept=".xlsx,.pdf" disabled={busy} onChange={event => setFile(event.target.files[0] ?? null)} />
-      <label>Revisión <input className="demo-input" value={revision} pattern="[\w.\-]{1,64}" disabled={busy}
+      <input key={inputKey} type="file" accept=".xlsx,.pdf" multiple disabled={busy || reading}
+        onChange={event => setFiles([...event.target.files])} />
+      <label>Revisión <input className="demo-input" value={revision} pattern="[\w.\-]{1,64}" disabled={busy || reading}
         onChange={event => setRevision(event.target.value)} /></label>
-      <label>Origen <select className="demo-input" value={origin} disabled={busy} onChange={event => setOrigin(event.target.value)}>
+      <label>Origen <select className="demo-input" value={origin} disabled={busy || reading || ready.length > 0}
+        onChange={event => setOrigin(event.target.value)}>
         <option value="sintetico">Sintético</option><option value="simulado">Simulado</option><option value="real">Real</option>
       </select></label>
-      <button className="demo-button" type="button" disabled={busy || !file} onClick={() => act(upload)}>Subir expediente</button>
+      <button className="demo-button" type="button" disabled={busy || reading || !files.length} onClick={() => act(readAll)}>
+        {files.length > 1 ? `Leer ${files.length} archivos` : 'Leer archivo'}
+      </button>
     </div>
-    {result && <div className={result.fallback ? 'demo-error' : 'demo-agent'}>
-      <strong>{result.fallback ? 'Se mantuvo la ficha anterior' : `Ficha cargada · ${revision}`}</strong>
-      {!result.fallback && <p className="demo-muted">Nueva versión {result.version_id}. Evalúa la ficha base para correr los agentes sobre ella.</p>}
-      {result.aviso && <p>{result.aviso}</p>}
-      {!result.fallback && <p>{result.campos_faltantes?.length
+    {queue.length > 0 && <>
+      <ol className="demo-files">{queue.map(item => <FileReport key={item.key || item.id} item={item} />)}</ol>
+      <div className="demo-actions">
+        <button className="demo-button" type="button" disabled={busy || reading || !ready.length} onClick={() => act(commit)}>
+          Crear ficha con {ready.length} archivo(s)
+        </button>
+        <button className="demo-button secondary" type="button" disabled={busy || reading} onClick={() => act(discard)}>Descartar</button>
+      </div>
+    </>}
+    {result && <div className="demo-agent">
+      <strong>Ficha cargada · {result.archivos.length} archivo(s) · {revision}</strong>
+      <p className="demo-muted">Nueva versión {result.version_id}. Evalúa la ficha base para correr los agentes sobre ella.</p>
+      {result.conflictos.length > 0 && <p>{result.conflictos.length} dato(s) con valores distintos entre archivos; se usó el del primer archivo.</p>}
+      <p>{result.campos_faltantes?.length
         ? `Campos sin dato: ${result.campos_faltantes.join(', ')}. Los agentes los informan como faltantes.`
-        : 'La ficha trae todos los campos.'}</p>}
+        : 'La ficha trae todos los campos.'}</p>
     </div>}
     {documents.length > 0 && <ul className="demo-documents">{documents.map(document =>
       <li key={document.id}>
@@ -128,17 +201,30 @@ export function DocumentPanel({ path, busy, act, onSheet, onEvaluation }) {
 // Proyectos antiguos que usa Match: los de la demo y los subidos (guardados en Neon).
 export function HistoryPanel({ path, busy, act }) {
   const [history, setHistory] = useState(null)
-  const [file, setFile] = useState(null)
-  const [saved, setSaved] = useState(null)
+  const [files, setFiles] = useState([])
+  const [saved, setSaved] = useState([])
   const [error, setError] = useState('')
+  const [inputKey, setInputKey] = useState(0)
 
   const refresh = () => request(path + '/history').then(setHistory, problem => setError(failed(problem)))
   useEffect(() => { refresh() }, [path])
 
+  // Cada archivo es una obra terminada distinta: se lee y se guarda uno por uno.
   async function upload() {
-    const reply = await uploadFile(path + '/documents/upload', file, { data_origin: 'historico', revision: 'rev_A' })
-    setSaved(reply)
-    await refresh()
+    setSaved(files.map(file => ({ archivo: file.name, estado: 'esperando' })))
+    for (const [index, file] of files.entries()) {
+      const patch = update => setSaved(previous => previous.map((item, position) => position === index ? { ...item, ...update } : item))
+      patch({ estado: 'leyendo' })
+      try {
+        const reply = await uploadFile(path + '/documents/upload', file, { data_origin: 'historico', revision: 'rev_A' })
+        patch({ estado: 'leido', reply })
+      } catch (problem) {
+        patch({ estado: 'error', detalle: failed(problem) })
+      }
+      await refresh()
+    }
+    setFiles([])
+    setInputKey(value => value + 1)
   }
 
   async function remove(id) {
@@ -152,13 +238,23 @@ export function HistoryPanel({ path, busy, act }) {
       al historial; no reemplaza la ficha actual.</p>
     {error && <p className="demo-error">{error}</p>}
     <div className="demo-form">
-      <input type="file" accept=".xlsx,.pdf" disabled={busy} onChange={event => setFile(event.target.files[0] ?? null)} />
-      <button className="demo-button" type="button" disabled={busy || !file} onClick={() => act(upload)}>Subir proyecto antiguo</button>
+      <input key={inputKey} type="file" accept=".xlsx,.pdf" multiple disabled={busy}
+        onChange={event => setFiles([...event.target.files])} />
+      <button className="demo-button" type="button" disabled={busy || !files.length} onClick={() => act(upload)}>
+        {files.length > 1 ? `Subir ${files.length} proyectos antiguos` : 'Subir proyecto antiguo'}
+      </button>
     </div>
-    {saved && <p role="status" className="demo-review">
-      {saved.historico.nombre || saved.historico.id} quedó guardado en {saved.guardado_en === 'neon' ? 'Neon' : 'la copia local (Neon no respondió)'}.
-      {saved.campos_faltantes.length > 0 && ` Sin dato: ${saved.campos_faltantes.join(', ')}.`}
-    </p>}
+    {saved.length > 0 && <ol className="demo-files">{saved.map((item, index) =>
+      <li key={`${item.archivo}-${index}`} className={`demo-file demo-file-${item.estado}`}>
+        <div className="demo-file-head">
+          <strong>{item.archivo}</strong><span className="demo-tag">{fileState[item.estado] || item.estado}</span>
+        </div>
+        {item.reply && <p className="demo-muted">
+          {item.reply.historico.nombre || item.reply.historico.id} quedó guardado en {item.reply.guardado_en === 'neon' ? 'Neon' : 'la copia local (Neon no respondió)'}.
+          {item.reply.campos_faltantes.length > 0 && ` Sin dato: ${item.reply.campos_faltantes.join(', ')}.`}
+        </p>}
+        {item.detalle && <p className="demo-muted">{item.detalle}</p>}
+      </li>)}</ol>}
     {history && <div className="demo-scroll"><table>
       <caption>{history.total} proyectos antiguos · subidos leídos de {history.subidos_guardados_en === 'neon' ? 'Neon' : 'la copia local'}</caption>
       <thead><tr><th scope="col">Proyecto</th><th scope="col">Comuna</th><th scope="col">Tipología</th><th scope="col">Pisos</th>

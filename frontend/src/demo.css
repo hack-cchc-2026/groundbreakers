@@ -94,3 +94,11 @@ main.demo {
 .demo-review-form legend { font-weight: 700; padding: 0 4px; }
 .demo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .demo-agent-group tbody th { min-width: 12rem; }
+.demo-files { list-style: none; padding: 0; display: grid; gap: 8px; margin: 10px 0; }
+.demo-file { border: 1px solid #e3e9f6; border-left: 4px solid #c9d3ea; border-radius: 10px; padding: 8px 12px; }
+.demo-file-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.demo-file-leido { border-left-color: #2e9a5a; }
+.demo-file-leyendo { border-left-color: var(--blue); }
+.demo-file-sin_datos, .demo-file-sin_lectura, .demo-file-error { border-left-color: #d64545; }
+.demo-file-repetido { border-left-color: #e0a030; }
+.demo-conflicts { margin: 6px 0 0; padding-left: 18px; color: #8a5a00; }

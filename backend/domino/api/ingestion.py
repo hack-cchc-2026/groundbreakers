@@ -279,3 +279,64 @@ def correct_sheet(version: dict, field: str, value, responsible: str, reason: st
         "data_origin": sheet["data_origin"], "date": timestamp[:10],
     })
     return sheet, entry, missing
+
+
+def from_document(sheet: dict, field: str) -> dict | None:
+    """Fuente del campo cuando salió del archivo subido (no de la ficha del mock)."""
+    return next((item for item in sheet["field_evidence"].get(field, [])
+                 if item.get("source_type") == "document" and item.get("ref") != "mock_data.json"), None)
+
+
+def merge_sheets(parts: list[tuple[dict, set[str], str]]) -> tuple[dict, set[str], list[dict]]:
+    """Une las fichas leídas de varios archivos de un mismo expediente, en el orden en que se subieron.
+
+    Gana el primer archivo que trae el dato; si otro archivo trae un valor distinto, queda como conflicto
+    para que la persona lo revise. Las listas se suman sin repetir y las partidas de presupuesto se acumulan.
+    """
+    if not parts:
+        raise ValueError("No hay archivos para unir.")
+    first = parts[0][0]
+    sheet = {"location": {}, "field_evidence": {}, "budget_items": [], "data_origin": first["data_origin"]}
+    evidence, conflicts = sheet["field_evidence"], []
+    for field in SHEET_FIELDS:
+        if field in LIST_FIELDS:
+            values, sources = [], []
+            for part, _, _ in parts:
+                items = read_field(part, field) or []
+                if items:
+                    values.extend(item for item in items if item not in values)
+                    sources.extend(part["field_evidence"].get(field, []))
+            write_field(sheet, field, values)
+            if sources:
+                evidence[field] = sources
+            continue
+        chosen = None
+        for part, _, filename in parts:
+            value, source = read_field(part, field), from_document(part, field)
+            if value is None or source is None:
+                continue
+            if chosen is None:
+                chosen = (value, filename)
+                write_field(sheet, field, value)
+                evidence[field] = part["field_evidence"][field]
+            elif value != chosen[0]:
+                conflicts.append({"campo": field, "valor_usado": chosen[0], "archivo_usado": chosen[1],
+                                  "valor_descartado": value, "archivo": filename, "ubicacion": source["locator"]})
+        if chosen is None:
+            # Nadie trajo el dato: se conserva lo del primer archivo (identidad del mock o vacío con su fuente).
+            write_field(sheet, field, read_field(first, field))
+            if field in first["field_evidence"]:
+                evidence[field] = first["field_evidence"][field]
+    for part, _, _ in parts:
+        offset = len(sheet["budget_items"])
+        sheet["budget_items"].extend(part["budget_items"])
+        evidence.setdefault("budget_items", []).extend(part["field_evidence"].get("budget_items", []))
+        for key, source in part["field_evidence"].items():
+            index, dot, rest = key.removeprefix("budget_items.").partition(".")
+            if key.startswith("budget_items.") and dot and index.isdigit():
+                evidence[f"budget_items.{int(index) + offset}.{rest}"] = source
+    if not evidence.get("budget_items"):
+        evidence.pop("budget_items", None)
+    missing = set().union(*(found for _, found, _ in parts))
+    missing = {field for field in missing if read_field(sheet, field) in (None, [])}
+    return sheet, missing, conflicts

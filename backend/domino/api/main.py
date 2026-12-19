@@ -30,7 +30,7 @@ from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
-from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, preview_fields, sheet_response
+from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -80,6 +80,8 @@ class DemoState:
         self.sheets: dict[str, tuple[dict, list[dict], set[str]]] = {base["version_id"]: (base, [], set())}
         self.corrections: list[dict] = []
         self.upload_signature: tuple | None = None
+        # Archivos del expediente leídos uno por uno, a la espera de unirse en una sola ficha.
+        self.staged: list[dict] = []
         self.runs: dict[str, Run] = {}
         self.timeline: list[dict] = []
         self.selected: dict[str, str] = {}
@@ -745,6 +747,87 @@ async def upload_document(
 
 
 PREVIEW_MAX_FILES = 12
+StagedOrigin = Literal["sintetico", "simulado", "real"]
+
+
+def staged_parts() -> list[tuple[dict, set[str], str]]:
+    return [(item["sheet"], item["missing"], item["archivo"]) for item in state.staged]
+
+
+def staged_report(item: dict) -> dict:
+    return {key: item[key] for key in ("id", "archivo", "estado", "campos", "partidas", "conflictos", "data_origin")}
+
+
+@api.post("/projects/{project_id}/documents/extract")
+async def extract_document(
+    project_id: str,
+    file: Annotated[UploadFile, File()],
+    revision: Annotated[str, Form(pattern=r"^[\w.-]{1,64}$")] = "rev_A",
+    fecha: Annotated[date | None, Form()] = None,
+    data_origin: Annotated[StagedOrigin, Form()] = "sintetico",
+):
+    """Lee un archivo del expediente y lo deja en cola. Se llama una vez por archivo; la ficha se crea al confirmar."""
+    require_project(project_id)
+    session = state.sheets
+    filename = PureWindowsPath(file.filename or "").name
+    if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
+        return {"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."}
+    if len(state.staged) >= PREVIEW_MAX_FILES:
+        raise HTTPException(422, f"Un expediente admite hasta {PREVIEW_MAX_FILES} archivos.")
+    if state.staged and state.staged[0]["data_origin"] != data_origin:
+        raise HTTPException(422, "Todos los archivos del expediente deben tener el mismo origen de datos.")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        return {"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB."}
+    digest = sha256(content).hexdigest()
+    if any(item["sha256"] == digest for item in state.staged):
+        return {"archivo": filename, "estado": "repetido", "detalle": "Este archivo ya está en el expediente."}
+    document_date = fecha or datetime.now(timezone.utc).date()
+    try:
+        sheet, missing = await asyncio.to_thread(
+            extract_sheet, content, filename, revision, document_date, data_origin, state.fixture["project_version"]["sheet"],
+        )
+    except (ValueError, OSError) as error:
+        detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
+        return {"archivo": filename, "estado": "sin_datos", "detalle": detail}
+    if session is not state.sheets:
+        raise HTTPException(409, "La demo se reinició durante la lectura.")
+    item = {"id": digest[:12], "archivo": filename, "sha256": digest, "estado": "leido", "data_origin": data_origin,
+            "sheet": sheet, "missing": missing,
+            # Solo lo que salió del archivo: la identidad que rellena el mock no cuenta como dato extraído.
+            "campos": {key: value for key, value in preview_fields(sheet, filename).items() if from_document(sheet, key)},
+            "partidas": len(sheet["budget_items"])}
+    _, _, conflicts = merge_sheets([*staged_parts(), (sheet, missing, filename)])
+    item["conflictos"] = [conflict for conflict in conflicts if conflict["archivo"] == filename]
+    state.staged.append(item)
+    return {**staged_report(item), "en_cola": len(state.staged)}
+
+
+@api.get("/projects/{project_id}/documents/staged")
+async def staged_documents(project_id: str):
+    require_project(project_id)
+    return [staged_report(item) for item in state.staged]
+
+
+@api.post("/projects/{project_id}/documents/staged/clear")
+async def clear_staged(project_id: str):
+    require_project(project_id)
+    state.staged = []
+    return {"en_cola": 0}
+
+
+@api.post("/projects/{project_id}/documents/commit")
+async def commit_documents(project_id: str):
+    """Une los archivos en cola en una sola ficha versionada. La versión anterior se conserva."""
+    require_project(project_id)
+    if not state.staged:
+        raise HTTPException(409, "Sube y lee al menos un archivo antes de crear la ficha.")
+    sheet, missing, conflicts = merge_sheets(staged_parts())
+    files = [item["archivo"] for item in state.staged]
+    response = state.activate_sheet(sheet, new_sheet_version_id(), now(), missing)
+    state.staged = []
+    state.upload_signature = None
+    return {**response, "archivos": files, "conflictos": conflicts, "fallback": False}
 
 
 @api.post("/ingest/preview")
