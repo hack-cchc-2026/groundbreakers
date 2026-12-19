@@ -12,7 +12,7 @@ Setup, from the repository root:
 MCP client entry (stdio): command "python", args ["-m", "domino.notify.server"],
 env {"PYTHONPATH": "<repo>/backend"}. Variables are read from the environment and from the
 repository .env (never committed):
-    MAIL_TRANSPORT        outbox (default, writes .eml files), smtp or api
+    MAIL_TRANSPORT        outbox (default, writes .eml files), smtp, api or resend
     MAIL_OUTBOX_DIR       folder for .eml files and envios.jsonl (default .outbox/)
     MAIL_RECIPIENTS_FILE  worker list (default backend/domino/notify/destinatarios.json)
     MAIL_API_URL          demo API, e.g. http://127.0.0.1:8000, for live status and events
@@ -20,6 +20,9 @@ repository .env (never committed):
     GMAIL_SENDER          Gmail account that sends (smtp and api)
     GMAIL_APP_PASSWORD    app password of that account (smtp)
     GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN   OAuth with gmail.send scope (api)
+    RESEND_API_KEY        Resend API key (resend)
+    RESEND_FROM           sender on a domain verified in Resend (default onboarding@resend.dev,
+                          which only delivers to the Resend account owner)
 """
 
 import os

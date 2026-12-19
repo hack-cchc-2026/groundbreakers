@@ -10,6 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 from unittest.mock import MagicMock, patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -126,6 +127,48 @@ class NotifyTest(MailEnv):
         raw = json.loads(requests[1].data)["raw"]
         message = message_from_bytes(base64.urlsafe_b64decode(raw), policy=policy.default)
         self.assertEqual(message["To"], "Beto Técnico <beto@example.com>")
+
+    def test_resend_transport_sends_text_with_user_agent(self):
+        os.environ.update(MAIL_TRANSPORT="resend", RESEND_API_KEY="re_test", MAIL_REPLY_TO="equipo@example.com")
+        requests = []
+
+        def fake_urlopen(request, timeout):
+            requests.append(request)
+            response = MagicMock()
+            response.__enter__.return_value = BytesIO(json.dumps({"id": f"resend-{len(requests)}"}).encode())
+            return response
+
+        with patch.object(mailer, "urlopen", fake_urlopen):
+            sent = mailer.deliver(self.messages(["obra"]))
+        self.assertEqual([item["ref"] for item in sent], ["resend-1", "resend-2"])
+        request = requests[0]
+        self.assertEqual(request.full_url, mailer.RESEND_URL)
+        self.assertEqual(request.get_header("Authorization"), "Bearer re_test")
+        self.assertTrue(request.get_header("User-agent"))
+        self.assertTrue(request.get_header("Idempotency-key"))
+        payload = json.loads(request.data)
+        self.assertEqual(payload["to"], ["ana@example.com"])
+        self.assertEqual(payload["from"], "GroundZero <onboarding@resend.dev>")
+        self.assertEqual(payload["reply_to"], ["equipo@example.com"])
+        self.assertIn("Hola Ana Obra,", payload["text"])
+
+    def test_resend_error_explains_partial_delivery(self):
+        os.environ.update(MAIL_TRANSPORT="resend", RESEND_API_KEY="re_test")
+        calls = []
+
+        def fake_urlopen(request, timeout):
+            calls.append(request)
+            if len(calls) == 2:
+                body = BytesIO(json.dumps({"message": "You can only send testing emails to your own email address"})
+                               .encode())
+                raise HTTPError(request.full_url, 403, "Forbidden", {}, body)
+            response = MagicMock()
+            response.__enter__.return_value = BytesIO(b'{"id": "ok"}')
+            return response
+
+        with patch.object(mailer, "urlopen", fake_urlopen):
+            with self.assertRaisesRegex(mailer.MailError, "HTTP 403: You can only send.*salir 1 de 2"):
+                mailer.deliver(self.messages(["obra"]))
 
     def test_live_status_and_events_come_from_the_api(self):
         from fastapi.testclient import TestClient

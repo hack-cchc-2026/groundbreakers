@@ -5,6 +5,8 @@ Transports (MAIL_TRANSPORT):
 - smtp: Gmail SMTP with an app password (GMAIL_SENDER, GMAIL_APP_PASSWORD).
 - api: Gmail API users.messages.send with an OAuth refresh token for the gmail.send scope
   (GMAIL_SENDER, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN).
+- resend: Resend API (RESEND_API_KEY, RESEND_FROM). With the onboarding@resend.dev test sender,
+  Resend only delivers to the account owner's address; other recipients need a verified domain.
 """
 
 import base64
@@ -28,6 +30,7 @@ MAX_RECIPIENTS = 50
 EMAIL = re.compile(r"^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]+$")
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
+RESEND_URL = "https://api.resend.com/emails"
 
 
 class MailError(Exception):
@@ -106,8 +109,14 @@ def resolve(selectors: list[str]) -> list[Worker]:
 
 
 def sender() -> str:
+    transport = env("MAIL_TRANSPORT", "outbox").lower()
+    if transport == "resend":
+        address = env("RESEND_FROM") or "onboarding@resend.dev"
+        if not EMAIL.match(address):
+            raise MailError("RESEND_FROM debe ser una dirección de un dominio verificado en Resend.")
+        return address
     address = env("GMAIL_SENDER")
-    if env("MAIL_TRANSPORT", "outbox") != "outbox" and not EMAIL.match(address):
+    if transport in ("smtp", "api") and not EMAIL.match(address):
         raise MailError("Configura GMAIL_SENDER con la cuenta de Gmail que envía.")
     return address or "groundzero@localhost"
 
@@ -134,8 +143,10 @@ def deliver(messages: list[tuple[Worker, EmailMessage]]) -> list[dict]:
         refs = by_smtp(messages)
     elif transport == "api":
         refs = by_api(messages)
+    elif transport == "resend":
+        refs = by_resend(messages)
     else:
-        raise MailError("MAIL_TRANSPORT debe ser outbox, smtp o api.")
+        raise MailError("MAIL_TRANSPORT debe ser outbox, smtp, api o resend.")
     sent = [{"id": worker.id, "correo": worker.email, "ref": ref} for (worker, _), ref in zip(messages, refs)]
     log(transport, messages[0][1]["Subject"], sent)
     return sent
@@ -173,14 +184,30 @@ def by_smtp(messages: list[tuple[Worker, EmailMessage]]) -> list[str]:
     return refs
 
 
-def post_json(request: Request) -> dict:
+def post_json(request: Request, service: str) -> dict:
     try:
         with urlopen(request, timeout=20) as response:
             return json.load(response)
     except HTTPError as error:
-        raise MailError(f"Google respondió HTTP {error.code}.") from error
+        try:
+            detail = json.load(error)
+            detail = detail.get("message") or detail.get("error_description") or detail.get("error") or ""
+        except (ValueError, AttributeError, OSError):
+            detail = ""
+        detail = f": {str(detail)[:200]}" if detail else ""
+        raise MailError(f"{service} respondió HTTP {error.code}{detail}") from error
     except (URLError, TimeoutError, ValueError) as error:
-        raise MailError("No se pudo conectar con Google.") from error
+        raise MailError(f"No se pudo conectar con {service}.") from error
+
+
+def send_each(messages: list[tuple[Worker, EmailMessage]], send) -> list[str]:
+    refs = []
+    for worker, message in messages:
+        try:
+            refs.append(send(worker, message))
+        except MailError as error:
+            raise MailError(f"{error} Alcanzaron a salir {len(refs)} de {len(messages)}.") from error
+    return refs
 
 
 def by_api(messages: list[tuple[Worker, EmailMessage]]) -> list[str]:
@@ -193,17 +220,35 @@ def by_api(messages: list[tuple[Worker, EmailMessage]]) -> list[str]:
         "client_secret": env(names[1]), "refresh_token": env(names[2]),
     }).encode()
     token = post_json(Request(TOKEN_URL, data=form, method="POST",
-                              headers={"Content-Type": "application/x-www-form-urlencoded"}))
+                              headers={"Content-Type": "application/x-www-form-urlencoded"}), "Google")
     if "access_token" not in token:
         raise MailError("Google no entregó un token de acceso.")
-    refs = []
-    for _, message in messages:
+
+    def send(_, message):
         raw = base64.urlsafe_b64encode(bytes(message)).decode("ascii")
-        result = post_json(Request(SEND_URL, data=json.dumps({"raw": raw}).encode(), method="POST", headers={
+        return post_json(Request(SEND_URL, data=json.dumps({"raw": raw}).encode(), method="POST", headers={
             "Authorization": f"Bearer {token['access_token']}", "Content-Type": "application/json",
-        }))
-        refs.append(result.get("id", ""))
-    return refs
+        }), "Google").get("id", "")
+
+    return send_each(messages, send)
+
+
+def by_resend(messages: list[tuple[Worker, EmailMessage]]) -> list[str]:
+    key = env("RESEND_API_KEY")
+    if not key:
+        raise MailError("Configura RESEND_API_KEY con una clave de la cuenta de Resend.")
+
+    def send(worker, message):
+        payload = {"from": str(message["From"]), "to": [worker.email], "subject": str(message["Subject"]),
+                   "text": message.get_content()}
+        if message["Reply-To"]:
+            payload["reply_to"] = [str(message["Reply-To"])]
+        return post_json(Request(RESEND_URL, data=json.dumps(payload).encode(), method="POST", headers={
+            "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+            "User-Agent": "groundzero-mail/0.1", "Idempotency-Key": str(message["Message-ID"]).strip("<>"),
+        }), "Resend").get("id", "")
+
+    return send_each(messages, send)
 
 
 def log(transport: str, subject: str, sent: list[dict]) -> None:
