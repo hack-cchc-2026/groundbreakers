@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8">
+    <title>Conectando con OneDrive</title>
+  </head>
+  <body>
+    <p role="status">Completando la autorización de Microsoft…</p>
+    <script type="module">
+      import {broadcastResponseToMainFrame} from '@azure/msal-browser/redirect-bridge'
+      broadcastResponseToMainFrame().catch(() => {
+        document.querySelector('p').textContent = 'No se pudo completar la autorización. Cierra esta ventana y vuelve a intentar.'
+      })
+    </script>
+  </body>
+</html>

@@ -6,6 +6,7 @@ import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, Shiel
 import {stages, templates} from './projectData.js'
 import {previewFiles} from './demo-api.js'
 import Meeting from './Meeting'
+import CloudFilePickers, {cloudSourceName} from './drive/CloudFilePickers'
 import './wizard.css'
 
 const guide = [
@@ -58,7 +59,7 @@ function summary(fields,model,change){
   return parts.join(' ')+'.'+(money.length?' Los archivos indican '+money.join(' y ')+'.':'')
 }
 
-function FilePicker({files,update,label,load}){
+function FilePicker({files,update,label,load,cloudBusy,setCloudBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
   const [loading,setLoading]=useState(false)
@@ -83,29 +84,31 @@ function FilePicker({files,update,label,load}){
   }
   return <div className="picker">
     <label className={'drop'+(drag?' dragging':'')}
-      onDragOver={e=>{e.preventDefault();setDrag(true)}}
+      onDragOver={e=>{e.preventDefault();if(!loading)setDrag(true)}}
       onDragLeave={()=>setDrag(false)}
-      onDrop={e=>{e.preventDefault();setDrag(false);add(e.dataTransfer.files)}}>
-      <input type="file" multiple aria-label={label} onChange={e=>{add(e.target.files);e.target.value=''}}/>
+      onDrop={e=>{e.preventDefault();setDrag(false);if(!loading)add(e.dataTransfer.files)}}>
+      <input type="file" multiple disabled={loading} aria-label={label} onChange={e=>{add(e.target.files);e.target.value=''}}/>
       <CloudUpload size={26}/>
       <span>Arrastra archivos o <b>selecciónalos aquí</b></span>
       <small>PDF, DWG, IFC, RVT, Excel, MPP, ZIP y otros</small>
     </label>
+    {setCloudBusy&&<CloudFilePickers busy={cloudBusy} setBusy={setCloudBusy} disabled={loading}
+      onImport={(items,source)=>add(items,{source})}/>}
     {duplicates&&<small role="alert">Se omitieron los nombres repetidos. Asigna un nombre distinto a cada revisión.</small>}
     {files.length>0 && <div className="chosen" aria-label={label}>
       {files.map(f=><div key={f.key}>
-        <FileText size={16}/><span title={f.name}>{f.name}</span>
+        <FileText size={16}/><span title={f.name}>{f.name}{cloudSourceName[f.source]&&' · '+cloudSourceName[f.source]}</span>
         <button type="button" aria-label={'Quitar '+f.name} onClick={()=>update(files.filter(item=>item!==f))}><X size={16}/></button>
       </div>)}
     </div>}
     <div className="file-meta">
       <small aria-live="polite">{files.length?count(files.length):'Selecciona al menos un archivo.'}</small>
-      {load&&!files.length&&<button type="button" className="text-action" disabled={loading} onClick={()=>examples(load)}>{loading?'Cargando ejemplos…':'Usar archivos de ejemplo'}</button>}
+      {load&&!files.length&&<button type="button" className="text-action" disabled={loading||Boolean(cloudBusy)} onClick={()=>examples(load)}>{loading?'Cargando ejemplos…':'Usar archivos de ejemplo'}</button>}
     </div>
     {sampleError&&<small role="alert">{sampleError}</small>}
     {samples.length>0&&!files.length&&<div className="file-meta">Ensayo local
       {samples.filter(code=>code.includes(load?'-A':'-H')).map(code=>
-        <button className="text-action" type="button" disabled={loading} key={code}
+        <button className="text-action" type="button" disabled={loading||Boolean(cloudBusy)} key={code}
           onClick={()=>examples(()=>loadFixture(code))}>{code}</button>)}
     </div>}
   </div>
@@ -214,6 +217,7 @@ export default function ProjectWizard({create,close}){
   const [cover,setCover]=useState(null)
   const [files,setFiles]=useState([])
   const [reading,setReading]=useState({status:'idle',signature:null,result:null,error:''})
+  const [cloudBusy,setCloudBusy]=useState('')
   const [previous,setPrevious]=useState([])
   const [compare,setCompare]=useState(false)
   const [checking,setChecking]=useState(false)
@@ -327,7 +331,7 @@ export default function ProjectWizard({create,close}){
     <small>Resultado de demostración. No acredita una revisión técnica.</small>
     <button className="primary" onClick={close}>Ver mis proyectos</button>
   </div>
-  const disabled=step===0?!files.length:step===1?reading.status==='loading'||reading.blocked||!!reading.result?.conflictos?.length||!details.name.trim()||!details.location.trim():checking||compare&&historic.length!==previous.length
+  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||reading.blocked||!!reading.result?.conflictos?.length||!details.name.trim()||!details.location.trim():checking||compare&&historic.length!==previous.length
   function next(){
     if(disabled)return
     fail('')
@@ -348,7 +352,8 @@ export default function ProjectWizard({create,close}){
           <p className="wizard-copy">Sube los antecedentes. El agente leerá el nombre, la ubicación y los datos técnicos para que no tengas que escribirlos.</p></div>
         <div className="guide">{guide.map(([Icon,title,desc])=><div key={title}>
           <Icon size={18}/><div><b>{title}</b><small>{desc}</small></div></div>)}</div>
-        <FilePicker files={files} update={setFiles} label="Archivos del proyecto actual" load={loadExamples}/>
+        <FilePicker files={files} update={setFiles} label="Archivos del proyecto actual" load={loadExamples}
+          cloudBusy={cloudBusy} setCloudBusy={setCloudBusy}/>
       </>}
       {step===1&&<Extracted reading={reading} files={files} details={details} setDetails={setDetails}
         request={request} setRequest={setRequest} cover={cover} setCover={setCover}/>}

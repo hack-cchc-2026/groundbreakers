@@ -8,6 +8,7 @@ import {Numeric} from './Numeric'
 import Model from './Model'
 import Comparison from './Comparison'
 import {designInfo} from './provenance'
+import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
 
 function show(d,k){
   if(k==='profile')return d.profile||'Descripción inicial'
@@ -151,16 +152,17 @@ export function Documents({d,p,commit,go,incoming}){
   const [docs,set]=useState(d.docs)
   const [pending,queue]=useState([])
   const [busy,working]=useState(false)
+  const [cloudBusy,setCloudBusy]=useState('')
   const [error,fail]=useState('')
   const dirty=JSON.stringify(docs)!==JSON.stringify(d.docs)
   const saved=p.projectFiles||[]
-  function add(files){
+  function add(files,source){
     const names=new Set(docs)
     const added=[]
     for(const file of files){
       if(names.has(file.name)||d.docs.includes(file.name))continue
       names.add(file.name)
-      added.push({name:file.name,file})
+      added.push({name:file.name,file,source})
     }
     fail(added.length===files.length?'':'Se omitieron nombres repetidos. Identifica cada revisión con un nombre distinto.')
     set([...names]);queue([...pending,...added])
@@ -192,10 +194,16 @@ export function Documents({d,p,commit,go,incoming}){
     </section>}
     <section className="panel"><h3><Upload/>Archivos de la obra</h3>
       <p>{remote?'Al guardar se subirán los originales al servicio configurado.':'Los originales quedan en este navegador. Usa archivos de prueba.'} Cada cambio genera una versión. Usa nombres distintos para cada revisión.</p>
-      {docs.map((name,i)=><div className="row" key={name}><span>{name}<br/><small>{pending.some(f=>f.name===name)?'Por guardar':saved.some(f=>f.name===name)?'Original guardado':'Solo referencia'}</small></span><button disabled={busy} aria-label={'Quitar '+name} onClick={()=>{set(docs.filter((_,index)=>index!==i));queue(pending.filter(f=>f.name!==name))}}><Trash2 size={16}/></button></div>)}
+      {docs.map((name,i)=>{
+        const draft=pending.find(f=>f.name===name)
+        const original=saved.find(f=>f.name===name)
+        const source=cloudSourceName[(draft||original)?.source]
+        return <div className="row" key={name}><span>{name}<br/><small>{draft?'Por guardar':original?'Original guardado':'Solo referencia'}{source&&' · '+source}</small></span><button disabled={busy} aria-label={'Quitar '+name} onClick={()=>{set(docs.filter((_,index)=>index!==i));queue(pending.filter(f=>f.name!==name))}}><Trash2 size={16}/></button></div>
+      })}
       {error&&<p className="bad" role="alert">{error}</p>}
       <div className="tools"><label className="file-add soft">Agregar archivos<input disabled={busy} type="file" multiple onChange={e=>{add(Array.from(e.target.files));e.target.value=''}}/></label>
-        <button className="primary" disabled={!dirty||busy} onClick={store}>{busy?'Guardando…':'Guardar archivos'}</button>
+        <CloudFilePickers disabled={busy} busy={cloudBusy} setBusy={setCloudBusy} onImport={add}/>
+        <button className="primary" disabled={!dirty||busy||Boolean(cloudBusy)} onClick={store}>{busy?'Guardando…':'Guardar archivos'}</button>
         <button className="textlink" onClick={()=>go('coordination')}>Abrir centro documental</button></div>
       {dirty&&<p>Guarda antes de salir para conservar los cambios.</p>}
     </section>

@@ -43,7 +43,10 @@ export async function getFile(project,ref){
   return file
 }
 export async function originals(project,entries){
-  return Promise.all(entries.filter(f=>f.file).map(async f=>({...f,file:await putFile(project,f.file)}))).then(list=>list.map(f=>f.file))
+  return Promise.all(entries.filter(entry=>entry.file).map(async entry=>{
+    const original=await putFile(project,entry.file)
+    return entry.source ? {...original,source:entry.source} : original
+  }))
 }
 export async function generate(a,ctx){
   if(a.project!==ctx.p.id||a.version!==ctx.current.id||issues(a).length)throw new Error('Revisa los controles pendientes.')

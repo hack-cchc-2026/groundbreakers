@@ -32,6 +32,30 @@ Siguen siendo locales en ambos modos: el estudio de alternativas de la ampliaci�
 
 El código de esta capa está en `src/live/` (`client.js`, `LiveContext.js`, `Activity.jsx`).
 
+## Importar desde Google Drive
+
+El botón aparece en **Nuevo proyecto → Archivos** y en **Archivos de la obra** cuando se configura Google Cloud. El selector admite varios archivos, incluidos PDF y XLSX, y permite combinar archivos de Drive con archivos locales. Importar guarda una copia con el flujo habitual de originales. La extracción de la ficha se realiza en el flujo de ingesta.
+
+1. En un proyecto de Google Cloud del equipo, habilita Google Drive API y Google Picker API. Configura el consentimiento OAuth y agrega las cuentas de prueba si la aplicación está en modo **Pruebas**.
+2. Crea un cliente OAuth de tipo **Aplicación web** y una clave de API restringida al origen de GroundZero y a Google Picker API. Agrega el origen exacto de la app a los orígenes de JavaScript autorizados del cliente OAuth, por ejemplo `http://127.0.0.1:5173`. Consulta la [configuración oficial de Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker).
+3. En `frontend/.env.local`, configura estos valores y reinicia Vite. Para un despliegue, deben estar disponibles al compilar.
+
+   ```dotenv
+   VITE_GOOGLE_DRIVE_CLIENT_ID=
+   VITE_GOOGLE_DRIVE_API_KEY=
+   VITE_GOOGLE_DRIVE_PROJECT_NUMBER=
+   ```
+
+El número de proyecto es el identificador numérico de Google Cloud. El navegador recibe estas tres variables. El cliente usa un token temporal con el permiso `drive.file` para importar los archivos seleccionados. Usa datos sintéticos para el ensayo y conserva los archivos locales como respaldo sin conexión.
+
+## Importar desde OneDrive
+
+OneDrive aparece en los mismos puntos de carga que Google Drive. El selector abre **Mis archivos** de la cuenta Microsoft, permite navegar por carpetas y seleccionar varios originales. El guardado conserva la etiqueta **OneDrive**.
+
+1. Registra una aplicación en Microsoft Entra ID. Para admitir cuentas personales y de trabajo o escuela, selecciona **Cuentas en cualquier directorio organizativo y cuentas personales de Microsoft**.
+2. En **Autenticación**, agrega la plataforma **Aplicación de página única (SPA)**. Registra la URL exacta de `onedrive-redirect.html` en el origen de GroundZero, por ejemplo `http://127.0.0.1:5173/onedrive-redirect.html`. Configura el permiso delegado de Microsoft Graph `Files.Read`. En producción, sirve la página de retorno por HTTPS y sin el encabezado `Cross-Origin-Opener-Policy`. Consulta la [configuración de la página de retorno de MSAL](https://learn.microsoft.com/en-us/entra/msal/javascript/browser/redirect-bridge).
+3. Configura `VITE_ONEDRIVE_CLIENT_ID` con el identificador de la aplicación en `frontend/.env.local` y reinicia Vite. Para un despliegue, proporciona la variable al compilar. El cliente usa MSAL y conserva el token en memoria durante la sesión.
+
 ## Compilación
 
 ```sh
