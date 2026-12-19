@@ -3,6 +3,7 @@
 .env.*
 *.env
 *.env.*
+!.env.example
 .mistral/
 .openrouter/
 .aws/
@@ -32,11 +33,5 @@ backend/domino/notify/destinatarios.json
 .DS_Store
 *.log
 
-# Materiales de trabajo locales (los .md sí se versionan)
-/contexto/*
-!/contexto/*.md
-/planning/*
-!/planning/*.md
-!/planning/contracts/
-/planning/contracts/*
-!/planning/contracts/mock_data.json
+# Transcripción de la mentoría: conversación privada, no se publica en el repositorio público
+/contexto/*transcripci*

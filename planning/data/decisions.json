@@ -1,0 +1,247 @@
+{
+  "decisions": [
+    {
+      "id": "D-001",
+      "title": "Foco del MVP: viabilidad y efecto dominó para la oficina técnica",
+      "status": "propuesta",
+      "owner": "javi",
+      "date": "2026-12-18",
+      "context": "Tres propuestas (efecto dominó, información faltante, externalidades) y un fin de semana. El mentor sugirió enfocarse en viabilidad ligada a la comuna y a datos públicos, con la oficina técnica como cliente.",
+      "decision": "El MVP P0 integra ingesta, Match explicable, evaluación de cuatro alternativas, cierre vial simulado y revisión humana de la oferta. Conectores territoriales y mapas quedan en P2.",
+      "alternatives": [
+        "Cubrir las tres propuestas con la misma profundidad",
+        "Solo detección de inconsistencias"
+      ],
+      "justification": "Una historia completa y demostrable vale más que tres funcionalidades a medias; la Propuesta 2 aparece dentro del flujo (hallazgos de información faltante).",
+      "consequences": "La Propuesta 3 se muestra como evento externo simulado o como visión si no hay tiempo."
+    },
+    {
+      "id": "D-002",
+      "title": "El proyecto se representa como ficha paramétrica + documentos",
+      "status": "propuesta",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "Parsear planos CAD/BIM en un fin de semana es inviable y no es el diferenciador.",
+      "decision": "ProjectSheet (JSON) con parámetros, partidas y documentos presentes; la ingesta la extrae de EETT y presupuesto. IFC/DXF quedan en visión (P3).",
+      "alternatives": [
+        "Parsear IFC con IfcOpenShell",
+        "Leer DXF con ezdxf"
+      ],
+      "justification": "Los parámetros de la ficha son los que mueven normativa, costo y plazo.",
+      "consequences": "La demo no muestra planos 3D; sí muestra qué láminas deben actualizarse."
+    },
+    {
+      "id": "D-003",
+      "title": "Cálculos deterministas, LLM para extraer, explicar y sintetizar",
+      "status": "propuesta",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "El jurado y la oficina técnica deben confiar en cifras y cumplimiento normativo.",
+      "decision": "Propagación de impacto, costos, plazos, reglas normativas y estado del proyecto se calculan en código. El LLM extrae fichas, redacta explicaciones, detecta inconsistencias textuales y genera alternativas dentro de operadores válidos.",
+      "alternatives": [
+        "Que cada agente sea un prompt libre"
+      ],
+      "justification": "Reproducible, testeable y explicable; evita cifras inventadas.",
+      "consequences": "Más trabajo de modelado (DDG, reglas), menos riesgo en la demo."
+    },
+    {
+      "id": "D-004",
+      "title": "Orquestador propio con asyncio en lugar de framework multiagente",
+      "status": "propuesta",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "El flujo es un DAG pequeño con activación selectiva y trazabilidad a medida.",
+      "decision": "Orquestador propio (~300 líneas) con interfaz Agent.run(AgentInput) → AgentOutput.",
+      "alternatives": [
+        "LangGraph",
+        "Pydantic AI",
+        "CrewAI",
+        "Microsoft Agent Framework (sucesor de AutoGen)"
+      ],
+      "justification": "Menos curva de aprendizaje y control total del replay y del SSE; migrable a LangGraph después.",
+      "consequences": "Si Lucho ya domina LangGraph puede usarlo respetando los mismos contratos."
+    },
+    {
+      "id": "D-005",
+      "title": "LLM: Mistral AI directo y modelos Mistral por OpenRouter",
+      "status": "propuesta",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "Se necesita extracción estructurada confiable en español y razonamiento sobre documentos largos.",
+      "decision": "Usar Chat Completions con Mistral AI o OpenRouter. Elegir proveedor y modelo mediante variables del backend, y ejecutar la demo local con DEMO_REPLAY=1.",
+      "alternatives": [
+        "OpenAI API",
+        "Gemini (free tier; usa los datos para mejorar productos)",
+        "Ollama local"
+      ],
+      "justification": "La interfaz común permite ensayar con un proveedor y cambiarlo por configuración. La demo local conserva la explicación determinista.",
+      "consequences": "Las llamadas en vivo requieren la clave del proveedor elegido. El adaptador de la demo genera explicaciones; la integración de salidas estructuradas y modelos por agente queda en AGT-01."
+    },
+    {
+      "id": "D-006",
+      "title": "PostgreSQL + pgvector + full-text como única persistencia",
+      "status": "propuesta",
+      "owner": "camilo",
+      "date": "2026-12-18",
+      "context": "Se necesitan datos relacionales, JSON, texto y vectores.",
+      "decision": "PostgreSQL en Docker Compose con pgvector; SQLite como modo degradado; Neon como opción en la nube.",
+      "alternatives": [
+        "Qdrant/Chroma + Postgres",
+        "Solo SQLite",
+        "Supabase"
+      ],
+      "justification": "Una sola pieza de infraestructura y búsqueda híbrida en SQL.",
+      "consequences": "Docker en las 3 máquinas."
+    },
+    {
+      "id": "D-007",
+      "title": "La evaluación temporal es una capacidad, no un agente",
+      "status": "propuesta",
+      "owner": "camilo",
+      "date": "2026-12-18",
+      "context": "El brief pide evaluar si lo temporal es agente independiente o capacidad transversal.",
+      "decision": "Agente 'Costos y Plazos' calcula plazo; todo hallazgo puede declarar schedule_impact_days.",
+      "alternatives": [
+        "Agente de Plazos independiente"
+      ],
+      "justification": "Plazo y costo comparten insumos (cantidades, ratios históricos); un agente extra suma latencia y coordinación sin información nueva.",
+      "consequences": "Si en el futuro se integra un cronograma real (MS Project/P6), se separa en su propio agente."
+    },
+    {
+      "id": "D-008",
+      "title": "Frontend React + Vite, backend FastAPI, progreso por SSE",
+      "status": "propuesta",
+      "owner": "vicho",
+      "date": "2026-12-18",
+      "context": "Ver a los agentes trabajar en vivo es clave para la demo.",
+      "decision": "React + Vite + TypeScript + Tailwind + shadcn/ui + React Flow; FastAPI con SSE y fallback a polling.",
+      "alternatives": [
+        "Next.js",
+        "WebSockets",
+        "Streamlit"
+      ],
+      "justification": "SSE es unidireccional y simple; Vite evita la complejidad de SSR.",
+      "consequences": "Dos procesos en desarrollo (api y web)."
+    },
+    {
+      "id": "D-009",
+      "title": "Datos sintéticos etiquetados y resultados nunca hardcodeados",
+      "status": "propuesta",
+      "owner": "javi",
+      "date": "2026-12-18",
+      "context": "La demo debe mostrar trabajo real de los agentes, con datos que se pueden simular.",
+      "decision": "Todo dato lleva data_origin (real, histórico, simulado, sintético) visible en la UI. La UI nunca contiene resultados escritos a mano: muestra lo que devuelven los agentes, en vivo o desde la caché de replay producida por ellos.",
+      "alternatives": [
+        "Demo guionada con resultados fijos"
+      ],
+      "justification": "Credibilidad ante el jurado.",
+      "consequences": "Hay que regenerar la caché de replay si cambian prompts o datos."
+    },
+    {
+      "id": "D-010",
+      "title": "Caso de demo en Providencia, zona EA5",
+      "status": "propuesta",
+      "owner": "javi",
+      "date": "2026-12-18",
+      "context": "El PDF completo define el caso central y su umbral económico. Ñuñoa fue una alternativa preinvestigada.",
+      "decision": "Planificar la demo P0 sobre un predio ficticio EA5, con 5 pisos y 16 m como límites base citados; confirmar el paquete documental en RES-01.",
+      "alternatives": [
+        "Ñuñoa Z-1D (preinvestigada)",
+        "Usar reglas simuladas si no se puede respaldar la fuente en el kit offline"
+      ],
+      "justification": "Unifica el expediente, restricciones y cierre vial del PDF con la historia del jurado.",
+      "consequences": "NORM-01 incorpora artículo 4.3.11, cuadro 16, p. 49. Ocupación y demás condiciones prediales quedan pendientes hasta acreditar evidencia."
+    },
+    {
+      "id": "D-011",
+      "title": "División del trabajo por capas con dueño de contrato",
+      "status": "reemplazada",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "Hipótesis inicial: Lucho agentes, Vicho frontend, Camilo datos. Lucho quedaba sobrecargado y el frontend bloqueado por la API.",
+      "decision": "Lucho = cerebro (contratos, runtime, orquestador, DDG, alternativas, monitoreo, agente Arquitectura). Camilo = conocimiento y agentes de dominio (DB, ingesta, Match, Normativo, Costos y Plazos, Ingeniería, replay). Vicho = experiencia y API (FastAPI, SSE, frontend, E2E). Javi = negocio y datos de dominio (normativa verificada, proyecto demo, pitch).",
+      "alternatives": [
+        "Hipótesis inicial por capa",
+        "Slices verticales por propuesta"
+      ],
+      "justification": "Balancea ~21–23 h P0 por persona y deja la cadena crítica visible en el Gantt; Javi produce contenido de dominio que desbloquea a Camilo.",
+      "consequences": "Los contratos (CORE-03) se congelan en la hora 2; cambios solo por PR revisado. Camilo, Lucho y Vicho revisan primero el contrato común y el fixture de Providencia en CORE-01/03. Reemplazada por D-016 (Lucho lleva el frontend)."
+    },
+    {
+      "id": "D-012",
+      "title": "Sin cotización automática a proveedores en el MVP",
+      "status": "propuesta",
+      "owner": "javi",
+      "date": "2026-12-18",
+      "context": "El mentor indicó que los proveedores no publican precios y la cotización toma semanas.",
+      "decision": "Costos desde históricos propios de la constructora e índices públicos; la cotización queda como visión.",
+      "alternatives": [
+        "Scraping de precios de retail"
+      ],
+      "justification": "Datos disponibles y defendibles.",
+      "consequences": "Las cifras son rangos con método explícito, no cotizaciones."
+    },
+    {
+      "id": "D-013",
+      "title": "Centro de operaciones estático con JSON canónico en git",
+      "status": "aceptada",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "Se necesita una herramienta de planificación compartida sin montar backend.",
+      "decision": "planning/tasks.json y planning/data/*.json son la fuente de verdad; el centro de operaciones guarda cambios en el navegador y exporta JSON para commitear; los .md se regeneran con node scripts/build.mjs.",
+      "alternatives": [
+        "GitHub Projects",
+        "Notion",
+        "Artifact con base de datos compartida"
+      ],
+      "justification": "Cero infraestructura, versionado con el código y sin planes contradictorios.",
+      "consequences": "Los cambios no se sincronizan solos entre dispositivos: exportar y commitear."
+    },
+    {
+      "id": "D-014",
+      "title": "Monitoreo por eventos con activación selectiva",
+      "status": "propuesta",
+      "owner": "lucho",
+      "date": "2026-12-18",
+      "context": "No ejecutar todos los agentes ante cualquier cambio.",
+      "decision": "Cada evento pasa por el DDG; solo se activan los agentes cuyos parámetros vigilados cambian, y se registra el motivo.",
+      "alternatives": [
+        "Reevaluación completa ante cada evento",
+        "Reevaluación periódica fija"
+      ],
+      "justification": "Costo y latencia acotados; explicable en la UI.",
+      "consequences": "El DDG debe cubrir los parámetros que mueven a cada agente."
+    },
+    {
+      "id": "D-015",
+      "title": "Entregas por correo automatizadas por el agente Mistral",
+      "status": "aceptada",
+      "owner": "vicho",
+      "date": "2026-12-19",
+      "context": "Los trabajadores necesitan recibir por correo la información general del proyecto cuando cambia algo relevante, sin que alguien lo envíe a mano.",
+      "decision": "El servidor MCP groundzero-correo (backend/domino/notify) arma el resumen desde la API y envía por Gmail SMTP desde la cuenta emisora del proyecto. El agente Orquestador con Mistral decide cuándo enviar y redacta la nota; el backend valida destinatarios y confirma el envío. En la demo solo se envía al grupo equipo.",
+      "alternatives": [
+        "Resend: sin dominio verificado solo entrega al dueño de la cuenta",
+        "Gmail API con OAuth: más configuración para la demo",
+        "Envío manual desde un cliente de correo"
+      ],
+      "justification": "Gmail SMTP llega a varios destinatarios sin dominio propio. El modelo no escribe cifras y la lista de destinatarios es cerrada.",
+      "consequences": "Falta integrar el despachador con function calling (backend/domino/notify/AGENTE_CORREO.md). La contraseña de aplicación y destinatarios.json quedan fuera de Git."
+    },
+    {
+      "id": "D-016",
+      "title": "Lucho lleva el frontend; Vicho, API, contratos e integración",
+      "status": "aceptada",
+      "owner": "vicho",
+      "date": "2026-12-19",
+      "context": "El equipo definió en DIVISION_DE_TAREAS.md que Lucho desarrolla el frontend y la orquestación, y Vicho la API, los contratos y la integración. Con el frontend completo (14 h P0), Lucho no alcanzaba a hacer también todo el motor de agentes dentro de 28 h.",
+      "decision": "Lucho = frontend (FE-01…FE-12, tipos TypeScript CORE-04), orquestador (AGT-06), grafo de dependencias, propagación y activación selectiva (AGT-04, AGT-05, AGT-10). Vicho = API (API-01…API-05), contratos (CORE-03), integración y E2E (INT-01, INT-03, INT-04, INT-05), runtime LLM (AGT-01), trazas (AGT-03), consolidación (AGT-07), agente de Arquitectura (AGT-08), alternativas (AGT-11), monitoreo (AGT-13) y correo del proyecto. Camilo y Javi sin cambios.",
+      "alternatives": [
+        "Mantener D-011 con Vicho en el frontend",
+        "Lucho con frontend y todo el motor de agentes (no cabe en 28 h)"
+      ],
+      "justification": "Es el reparto factible que menos se aleja de DIVISION_DE_TAREAS.md: cargas P0 de 21,25 / 22 / 23,75 / 21,25 h, plan completo en H27,25 y todos los hitos a tiempo.",
+      "consequences": "Lucho prepara la interfaz en su rama de frontend y la integra él mismo. Vicho revisa los PR de frontend/ y Lucho los de api/ y notify/. Los tipos TypeScript (CORE-04) se derivan del JSON Schema que publica Vicho en CORE-03."
+    }
+  ]
+}

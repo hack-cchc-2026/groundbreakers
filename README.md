@@ -78,7 +78,7 @@ cd planning
 npm run serve
 ```
 
-Abrir `http://localhost:8765`. El servidor usa Python 3. En la rama `codex/integracion-demo-providencia` solo se versionan los `.md` de `planning/` y `planning/contracts/mock_data.json`. El centro de operaciones, `tasks.json`, `data/` y los scripts son locales; quien no los tenga puede pedirlos al equipo o tomarlos de la rama `codex/vicente-api-providencia`. Para regenerar y comprobar la planificación, usar Node.js 20 o superior desde `planning/`.
+Abrir `http://localhost:8765`. El servidor usa Python 3. Todo `planning/` está versionado: centro de operaciones, `tasks.json`, `data/`, scripts y pruebas. Para regenerar y comprobar la planificación, usar Node.js 20 o superior desde `planning/`.
 
 ```bash
 npm run build
@@ -101,7 +101,8 @@ El centro guarda los cambios en el navegador. Para compartirlos, exportar `tasks
 | [Contratos](planning/API_CONTRACTS.md) | Interfaces compartidas, evidencia y responsables |
 | [Guion de la demo](planning/DEMO_SCRIPT.md) | Caso Providencia EA5, 90 segundos, pruebas y respaldo |
 | [Correo automatizado](backend/domino/notify/AGENTE_CORREO.md) | MCP de correo, entregas a cargo del agente Mistral y reglas de envío |
-| [Contexto original](contexto/README.md) | PDF completo, diagramas, brief, mentoría y JSON de referencia |
+| [División de tareas](planning/DIVISION_DE_TAREAS.md) | Qué hace cada integrante (Lucho lleva el frontend) |
+| [Contexto original](contexto/README.md) | PDF completo, diagramas, brief, resumen de la mentoría y JSON de referencia |
 
 ## Caso de prueba
 

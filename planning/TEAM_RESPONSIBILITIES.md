@@ -1,12 +1,14 @@
 # Responsabilidades del equipo
 
-## División recomendada: por capas, con dueño de contrato
+## División vigente: por capas, con dueño de contrato
+
+Lucho lleva el frontend desde D-016; el reparto sigue [DIVISION_DE_TAREAS.md](DIVISION_DE_TAREAS.md).
 
 | Integrante | Rol | Es dueño de | No hace |
 |---|---|---|---|
-| **Lucho** | Cerebro del sistema | Contratos, runtime LLM, trazas, orquestador, consolidación y estado, grafo de dependencias y propagación (efecto dominó), alternativas, monitoreo, agente de Arquitectura | Frontend, ingesta |
+| **Lucho** | Frontend y orquestación | Frontend completo (agentes en vivo, evaluación, cambio, comparación, alternativas, monitoreo), tipos TypeScript y mocks, orquestador, grafo de dependencias, propagación (efecto dominó) y activación selectiva | API, ingesta |
 | **Camilo** | Conocimiento y agentes de dominio | Base de datos, versionamiento, ingesta, indexación, Match, agentes Normativo, Costos y Plazos e Ingeniería, caché de replay, tests de lógica | API, UI |
-| **Vicho** | Experiencia y API | FastAPI + SSE, seed/reset, frontend completo (agentes en vivo, evaluación, cambio, comparación, alternativas, monitoreo), prueba E2E, ensayo técnico | Lógica de agentes |
+| **Vicho** | API e integración técnica | FastAPI + SSE, contratos compartidos, seed/reset, runtime LLM, trazas, consolidación y estado, agente de Arquitectura, alternativas, monitoreo, correo del proyecto, integraciones, prueba E2E, ensayo técnico | Frontend |
 | **Javi** | Investigación, negocio y pitch | Normativa real de la zona demo, proyecto demo con fallas plantadas, rangos para el dataset, entrevistas, evidencia, competencia, mercado, modelo de negocio, deck, guiones, preguntas del jurado, video de respaldo | Código de producción |
 
 ### Por qué esta división y no la hipótesis inicial
@@ -15,12 +17,12 @@
 |---|---|---|
 | Hipótesis inicial (Lucho: todo lo multiagente; Vicho: frontend; Camilo: datos y API) | Simulada con el mismo backlog: Lucho ~30 h de P0, Vicho 17 h esperando API, plan termina en ~H34 (capacidad 28 h) | Descartada |
 | Slices verticales por propuesta (cada dev una propuesta de punta a punta) | Tres implementaciones de ingesta, orquestación y UI; integración en la hora 20 | Descartada |
-| **Capas con dueño de contrato** (recomendada) | Requiere contratos estables en H2 y disciplina de PR | ~22–23 h P0 por persona; Javi desbloquea a Camilo con datos de dominio |
+| **Capas con dueño de contrato** (D-011) | Requiere contratos estables en H2 y disciplina de PR | ~22–23 h P0 por persona; Javi desbloquea a Camilo con datos de dominio. Reemplazada por D-016 |
 
 Claves:
 
-1. **Vicho es dueño de la API** además del frontend: así no espera a nadie para avanzar, y los mocks generados desde los contratos (CORE-04) le permiten construir la UI desde H3.
-2. **Los agentes de dominio son de Camilo**, que ya tiene los datos que esos agentes leen (ficha, históricos, reglas). Lucho se queda con lo transversal (orquestación, efecto dominó) y con un agente (Arquitectura) para probar la interfaz.
+1. **Lucho es dueño del frontend** y Vicho de la API y los contratos: los mocks generados desde los contratos (CORE-04) permiten construir la UI desde H3 sin esperar la API.
+2. **Los agentes de dominio son de Camilo**, que ya tiene los datos que esos agentes leen (ficha, históricos, reglas). Lucho se queda con la orquestación y el efecto dominó; Vicho, con el runtime, las trazas, la consolidación, las alternativas, el monitoreo y el agente de Arquitectura, para que el plan quepa en 28 h (D-016).
 3. **Javi produce insumos técnicos reales**: la base normativa con cita (NORM-01) y el proyecto demo con fallas plantadas (DATA-05) no son tareas de "negocio" sino de dominio, y son las que más desbloquean.
 
 ## Entregables de Javi que desbloquean tareas técnicas
@@ -38,12 +40,12 @@ Claves:
 
 | Punto | Quiénes | Qué se verifica |
 |---|---|---|
-| CORE-03 contratos (M0) | Lucho + Camilo + Vicho | Aprobación de ProjectVersion, AgentInput y MatchOutput con el mismo mock; tipos en CORE-04 |
-| INT-01 (M1) | Lucho + Vicho + Camilo | Esqueleto E2E con stubs y SSE |
+| CORE-03 contratos (M0) | Vicho + Camilo + Lucho | Aprobación de ProjectVersion, AgentInput y MatchOutput con el mismo mock; tipos en CORE-04 |
+| INT-01 (M1) | Vicho + Lucho + Camilo | Esqueleto E2E con stubs y SSE |
 | INT-02 (M2) | Camilo + Lucho + Vicho | Evaluación real con las 3 fallas plantadas |
-| INT-03 (M3) | Lucho + Vicho + Camilo | Ciclo +2 pisos completo |
+| INT-03 (M3) | Vicho + Lucho + Camilo | Ciclo +2 pisos completo |
 | INT-04/05 (M4) | Vicho + Lucho + todos | E2E con y sin red, cierre relevante, control negativo y frontera de margen |
-| DEMO-01/03 (M5) | Javi + Vicho | Narrativa = clicks reales |
+| DEMO-01/03 (M5) | Javi + Lucho + Vicho | Narrativa = clicks reales |
 
 ## Tareas
 

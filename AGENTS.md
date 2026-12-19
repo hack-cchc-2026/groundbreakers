@@ -10,7 +10,7 @@
 ## Fuentes de verdad
 
 - `planning/tasks.json` fija tareas, responsables, dependencias, estimaciones e hitos. `planning/data/*.json` mantiene los datos del plan.
-- `planning/contracts/schema_demo.json` y `planning/contracts/mock_data.json` son la referencia compartida de la demo. Coordinar cambios de forma, unidades y semántica con Camilo, Lucho y Vicho. Vicho deriva tipos y mocks de los mismos contratos que consume el backend.
+- `planning/contracts/schema_demo.json` y `planning/contracts/mock_data.json` son la referencia compartida de la demo. Coordinar cambios de forma, unidades y semántica con Camilo, Lucho y Vicho. Lucho deriva tipos y mocks de los mismos contratos que consume el backend.
 - Los archivos marcados como generados y las secciones `AUTOGEN` se actualizan con `npm run build` desde `planning/`.
 - `contexto/` conserva los insumos de referencia. La aplicación integra los datos de `planning/contracts/`.
 

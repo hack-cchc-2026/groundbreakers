@@ -15,20 +15,20 @@ Fuente única de verdad: `planning/tasks.json`. El centro de operaciones (`plann
 | P2 | Deseable | 4 | 5,25 h |
 | P3 | Visión | 4 | 36 h |
 
-Alcance comprometido (P0): termina en **H27,25** con capacidad de 28 h por persona. Si se agrega todo P1 (stretch): H27,75, con P1 después del feature freeze; por eso P1 se toma solo con holgura real.
+Alcance comprometido (P0): termina en **H27,25** con capacidad de 28 h por persona. Si se agrega todo P1 (stretch): H27,25, con P1 después del feature freeze; por eso P1 se toma solo con holgura real.
 
 > Horas relativas desde el inicio (H0); no hay horario oficial cargado. Alcance comprometido = P0. P1 es stretch: tomarla solo si tu siguiente P0 está bloqueada o vas adelantado, y nunca después del feature freeze (M4).
 
 | Integrante | Rol | Horas P0 | Termina | Holgura |
 |---|---|---|---|---|
-| Lucho | Cerebro del sistema | 22 h (16 tareas) | H24,25 | 3,75 h |
+| Lucho | Frontend y orquestación | 21,25 h (16 tareas) | H21,75 | 6,25 h |
 | Camilo | Conocimiento y agentes de dominio | 22 h (16 tareas) | H25,75 | 2,25 h |
-| Vicho | Experiencia y API | 23 h (18 tareas) | H25,25 | 2,75 h |
+| Vicho | API e integración técnica | 23,75 h (18 tareas) | H25,25 | 2,75 h |
 | Javi | Investigación, negocio y pitch | 21,25 h (18 tareas) | H27,25 | 0,75 h |
 
 ### Cadena crítica
 
-`CORE-01` → `CORE-03` → `CORE-04` → `API-01` → `FE-04` → `API-02` → `API-03` → `FE-05` → `FE-03` → `API-05` → `FE-02` → `FE-12` → `API-04` → `FE-07` → `FE-06` → `FE-08` → `INT-03` → `INT-04` → `INT-05` → `DEMO-03` → `PITCH-05` → `PITCH-06`
+`CORE-01` → `CORE-03` → `CORE-04` → `FE-04` → `AGT-06` → `AGT-04` → `AGT-05` → `FE-05` → `FE-03` → `FE-02` → `FE-12` → `AGT-10` → `AGT-11` → `FE-08` → `INT-03` → `INT-04` → `INT-05` → `DEMO-03` → `PITCH-05` → `PITCH-06`
 
 Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
@@ -36,42 +36,42 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 | Tarea | Responsable | Plan | Desbloquea |
 |---|---|---|---|
-| CORE-03 Definir contratos compartidos (Pydantic) y exportar JSON Schema | Lucho | H0,75–H2,25 | CORE-04, AGT-01, AGT-04, AGT-06, DATA-01, DATA-04, DATA-05, NORM-01, API-01 |
-| AGT-07 Consolidación: deduplicar, contradicciones, prioridad y estado | Lucho | H11,75–H13,75 | AGT-10, AGT-15, AGT-17, AGT-19, FE-07, API-06, INT-02, VIS-02 |
+| CORE-03 Definir contratos compartidos (Pydantic) y exportar JSON Schema | Vicho | H0,75–H2,25 | CORE-04, AGT-01, AGT-04, AGT-06, DATA-01, DATA-04, DATA-05, NORM-01, API-01 |
+| AGT-07 Consolidación: deduplicar, contradicciones, prioridad y estado | Vicho | H10,5–H12,5 | AGT-10, AGT-15, AGT-17, AGT-19, FE-07, API-06, INT-02, VIS-02 |
 | CORE-01 Kickoff: congelar alcance P0, caso demo y roles | Lucho | H0–H0,75 | CORE-02, CORE-03, FE-01, RES-01, RES-03, RES-07, RES-08 |
-| AGT-06 Orquestador v1: plan, ejecución paralela y agentes stub | Lucho | H4,5–H6,5 | AGT-07, AGT-08, NORM-02, COST-01, AGT-09, API-03, INT-01 |
+| AGT-06 Orquestador v1: plan, ejecución paralela y agentes stub | Lucho | H5,25–H7,25 | AGT-07, AGT-08, NORM-02, COST-01, AGT-09, API-03, INT-01 |
 | DATA-02 Repositorios de datos y versionamiento documental | Camilo | H3,75–H4,75 | AGT-03, AGT-13, DATA-06, DATA-07, API-02, INT-01 |
-| AGT-01 Runtime LLM con structured outputs y modelo por agente | Lucho | H2,5–H4,5 | AGT-02, AGT-03, AGT-06, DATA-06, MATCH-02 |
-| AGT-13 Monitor de eventos y reevaluación | Lucho | H18,75–H20,25 | AGT-16, EXT-01, NORM-03, FE-09, INT-05 |
-| FE-01 Scaffold web: Vite + React + TypeScript + Tailwind + shadcn/ui | Vicho | H0,75–H1,75 | CORE-04, FE-02, FE-03, FE-04, FE-05 |
-| FE-05 Vista Evaluación: estado, hallazgos y evidencias | Vicho | H9,25–H11,25 | FE-12, FE-06, FE-07, FE-09, INT-02 |
+| AGT-01 Runtime LLM con structured outputs y modelo por agente | Vicho | H2,5–H4,5 | AGT-02, AGT-03, AGT-06, DATA-06, MATCH-02 |
+| AGT-13 Monitor de eventos y reevaluación | Vicho | H19,25–H20,75 | AGT-16, EXT-01, NORM-03, FE-09, INT-05 |
+| FE-01 Scaffold web: Vite + React + TypeScript + Tailwind + shadcn/ui | Lucho | H0,75–H1,75 | CORE-04, FE-02, FE-03, FE-04, FE-05 |
+| FE-05 Vista Evaluación: estado, hallazgos y evidencias | Lucho | H10,25–H12,25 | FE-12, FE-06, FE-07, FE-09, INT-02 |
 | CORE-02 Crear monorepo, estructura de carpetas y comandos make | Camilo | H0,75–H1,75 | CORE-05, CORE-06, CORE-07, API-01 |
 
 ### Dependencias entre integrantes
 
 | Entrega → recibe | Cantidad | Ejemplos |
 |---|---|---|
-| Lucho → Camilo | 16 | CORE-01→CORE-02, AGT-01→AGT-02, AGT-05→AGT-15, AGT-07→AGT-15, CORE-03→DATA-01 |
-| Lucho → Vicho | 10 | CORE-03→CORE-04, CORE-01→FE-01, CORE-03→API-01, AGT-06→API-03, AGT-03→API-03 |
-| Lucho → Javi | 9 | CORE-03→DATA-05, CORE-03→NORM-01, CORE-01→RES-01, CORE-01→RES-03, CORE-01→RES-07 |
-| Vicho → Lucho | 8 | API-03→API-06, API-03→INT-01, FE-04→INT-01, FE-06→INT-03, FE-08→INT-03 |
-| Camilo → Lucho | 7 | CORE-02→CORE-07, DATA-02→AGT-03, COST-01→AGT-11, NORM-02→AGT-11, DATA-02→AGT-13 |
-| Camilo → Vicho | 5 | CORE-02→API-01, DATA-02→API-02, DATA-04→API-05, EXT-01→FE-10, AGT-02→INT-04 |
+| Vicho → Lucho | 17 | CORE-03→CORE-04, CORE-03→AGT-04, AGT-01→AGT-06, CORE-03→AGT-06, AGT-07→AGT-10 |
+| Lucho → Vicho | 14 | CORE-01→CORE-03, AGT-06→AGT-07, AGT-06→AGT-08, AGT-05→AGT-08, AGT-10→AGT-11 |
+| Vicho → Camilo | 12 | AGT-01→AGT-02, AGT-07→AGT-15, CORE-03→DATA-01, CORE-03→DATA-04, AGT-01→DATA-06 |
+| Camilo → Vicho | 11 | CORE-02→CORE-07, DATA-02→AGT-03, COST-01→AGT-11, NORM-02→AGT-11, DATA-02→AGT-13 |
+| Lucho → Camilo | 8 | CORE-01→CORE-02, AGT-05→AGT-15, AGT-06→NORM-02, AGT-06→COST-01, AGT-05→COST-01 |
+| Vicho → Javi | 5 | CORE-03→DATA-05, CORE-03→NORM-01, INT-03→DEMO-01, INT-05→DEMO-02, DEMO-03→PITCH-05 |
+| Lucho → Javi | 5 | CORE-01→RES-01, CORE-01→RES-03, CORE-01→RES-07, CORE-01→RES-08, AGT-04→RES-02 |
 | Javi → Camilo | 4 | RES-03→DATA-04, DATA-05→DATA-06, NORM-01→NORM-02, DEMO-02→DEMO-04 |
-| Vicho → Camilo | 4 | FE-03→INT-02, FE-05→INT-02, API-05→INT-02, DEMO-03→DEMO-04 |
 | Camilo → Javi | 2 | INT-02→PITCH-02, DEMO-04→PITCH-06 |
 | Javi → Vicho | 1 | DATA-05→API-05 |
-| Vicho → Javi | 1 | DEMO-03→PITCH-05 |
+| Camilo → Lucho | 1 | EXT-01→FE-10 |
 
 ### Puntos de integración
 
 | Tarea | Responsable | Plan | Verificación |
 |---|---|---|---|
-| INT-01 Integración M1: esqueleto E2E con agentes stub | Lucho | H9,25–H10,25 | Flujo completo con stubs en las 3 máquinas; Bugs de contrato registrados como tareas |
+| INT-01 Integración M1: esqueleto E2E con agentes stub | Vicho | H9,5–H10,5 | Flujo completo con stubs en las 3 máquinas; Bugs de contrato registrados como tareas |
 | INT-02 Integración M2: evaluación inicial real con datos demo | Camilo | H19,25–H20,25 | Las 3 fallas plantadas aparecen; Match ordena como se espera; Tiempo de evaluación < 90 s con red |
-| INT-03 Integración M3: ciclo completo +2 pisos | Lucho | H20,75–H21,75 | Paso 3 de la demo pasa con A–D, revisión y fuentes |
+| INT-03 Integración M3: ciclo completo +2 pisos | Vicho | H20,75–H21,75 | Paso 3 de la demo pasa con A–D, revisión y fuentes |
 | INT-04 Prueba E2E automatizada y replay offline verificado | Vicho | H21,75–H23,25 | make e2e pasa con red y replay sin red; Verifica 17.850 UF de costo máximo, 50 UF de holgura, fechas sin cruce y versión aprobada intacta |
-| INT-05 Feature freeze y bug bash | Lucho | H23,25–H24,25 | 0 bugs P0 abiertos |
+| INT-05 Feature freeze y bug bash | Vicho | H23,25–H24,25 | 0 bugs P0 abiertos |
 
 ### Contingencias por tarea
 
@@ -90,7 +90,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 | Hito | Nombre | Meta | Fin según plan | Verificación |
 |---|---|---|---|---|
 | M0 | Contratos congelados | H4 | H3 | Camilo, Lucho y Vicho aprueban ProjectVersion, AgentInput y MatchOutput; fixture común exportable a tipos. |
-| M1 | Esqueleto E2E con stubs | H10,5 | H10,25 | Click en 'Evaluar' muestra los nodos de agentes cambiando de estado y un consolidado persistido. |
+| M1 | Esqueleto E2E con stubs | H10,5 | H10,5 | Click en 'Evaluar' muestra los nodos de agentes cambiando de estado y un consolidado persistido. |
 | M2 | Evaluación inicial real | H20,5 | H20,25 | Proyecto demo recibe estado preliminar con hallazgos reales, evidencias y origen de datos. |
 | M3 | Ciclo de modificación +2 pisos | H22,5 | H22,25 | A–D calculadas con objetivos y límites; B queda en revisión con evidencia pendiente. |
 | M4 | Feature freeze | H24,5 | H24,25 | E2E con red y replay offline: cierre relevante, control sin cruce y frontera 300/350/400 UF. |
@@ -104,33 +104,35 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 ### Lucho
 
-**Cerebro del sistema.** Contratos, runtime LLM, orquestador, motor de impacto (efecto dominó), alternativas y monitoreo.
+**Frontend y orquestación.** Frontend (React), visualización del flujo de agentes, comparación de versiones y alternativas, orquestador y grafo de dependencias (efecto dominó).
 
-**Módulos:** Motor de impacto (DDG), Agente Orquestador, Runtime LLM y trazas, Arquitectura, Alternativas, Monitoreo continuo, Contratos compartidos
+**Módulos:** Motor de impacto (DDG), Agente Orquestador, Frontend
 
 | Tarea | Prioridad | Hito | Horas | Plan |
 |---|---|---|---|---|
 | [CORE-01](#core-01) · Kickoff: congelar alcance P0, caso demo y roles | P0 | M0 | 0,75 | H0–H0,75 |
-| [CORE-03](#core-03) · Definir contratos compartidos (Pydantic) y exportar JSON Schema | P0 | M0 | 1,5 | H0,75–H2,25 |
-| [CORE-07](#core-07) · Manejo de secretos y credenciales del LLM | P0 | M0 | 0,25 | H2,25–H2,5 |
-| [AGT-01](#agt-01) · Runtime LLM con structured outputs y modelo por agente | P0 | M1 | 2 | H2,5–H4,5 |
-| [AGT-06](#agt-06) · Orquestador v1: plan, ejecución paralela y agentes stub | P0 | M1 | 2 | H4,5–H6,5 |
-| [AGT-03](#agt-03) · Trazabilidad de AgentRun y eventos de progreso | P0 | M1 | 1 | H6,5–H7,5 |
-| [AGT-04](#agt-04) · Grafo de dependencias de diseño (DDG) en YAML | P0 | M2 | 1,5 | H7,5–H9 |
-| [INT-01](#int-01) · Integración M1: esqueleto E2E con agentes stub | P0 | M1 | 1 | H9,25–H10,25 |
-| [AGT-05](#agt-05) · Motor de propagación de cambios (efecto dominó) | P0 | M2 | 1,5 | H10,25–H11,75 |
-| [AGT-07](#agt-07) · Consolidación: deduplicar, contradicciones, prioridad y estado | P0 | M2 | 2 | H11,75–H13,75 |
-| [AGT-08](#agt-08) · Agente de Arquitectura | P0 | M2 | 1,5 | H13,75–H15,25 |
-| [AGT-10](#agt-10) · Activación selectiva de agentes por impacto | P0 | M3 | 1 | H15,25–H16,25 |
-| [AGT-11](#agt-11) · Generador de alternativas y comparación de escenarios | P0 | M3 | 2,5 | H16,25–H18,75 |
-| [AGT-13](#agt-13) · Monitor de eventos y reevaluación | P0 | M4 | 1,5 | H18,75–H20,25 |
-| [INT-03](#int-03) · Integración M3: ciclo completo +2 pisos | P0 | M3 | 1 | H20,75–H21,75 |
-| [INT-05](#int-05) · Feature freeze y bug bash | P0 | M4 | 1 | H23,25–H24,25 |
+| [FE-01](#fe-01) · Scaffold web: Vite + React + TypeScript + Tailwind + shadcn/ui | P0 | M0 | 1 | H0,75–H1,75 |
+| [CORE-04](#core-04) · Generar tipos TypeScript y fixtures mock para el frontend | P0 | M0 | 0,5 | H2,25–H2,75 |
+| [FE-04](#fe-04) · Vista Agentes en vivo (grafo + SSE) | P0 | M1 | 2,5 | H2,75–H5,25 |
+| [AGT-06](#agt-06) · Orquestador v1: plan, ejecución paralela y agentes stub | P0 | M1 | 2 | H5,25–H7,25 |
+| [AGT-04](#agt-04) · Grafo de dependencias de diseño (DDG) en YAML | P0 | M2 | 1,5 | H7,25–H8,75 |
+| [AGT-05](#agt-05) · Motor de propagación de cambios (efecto dominó) | P0 | M2 | 1,5 | H8,75–H10,25 |
+| [FE-05](#fe-05) · Vista Evaluación: estado, hallazgos y evidencias | P0 | M2 | 2 | H10,25–H12,25 |
+| [FE-03](#fe-03) · Vista Match: ranking con desglose explicable | P0 | M2 | 1,5 | H12,25–H13,75 |
+| [FE-02](#fe-02) · Vista Proyecto: carga de documentos y ficha extraída | P0 | M2 | 1,5 | H13,75–H15,25 |
+| [FE-12](#fe-12) · Etiquetas de origen de datos y avisos de validación humana | P0 | M2 | 0,5 | H15,25–H15,75 |
+| [AGT-10](#agt-10) · Activación selectiva de agentes por impacto | P0 | M3 | 1 | H15,75–H16,75 |
+| [FE-07](#fe-07) · Comparación de versiones y de evaluaciones | P0 | M3 | 1,5 | H16,75–H18,25 |
+| [FE-06](#fe-06) · Solicitud del mandante (+2 pisos) y efecto dominó | P0 | M3 | 1 | H18,25–H19,25 |
+| [FE-08](#fe-08) · Comparador de alternativas y envío a revisión profesional | P0 | M3 | 1,5 | H19,25–H20,75 |
+| [FE-09](#fe-09) · Timeline de monitoreo y estado del proyecto | P0 | M4 | 1 | H20,75–H21,75 |
 | [AGT-16](#agt-16) · Revisión periódica programada | P1 | M4 | 0,75 | fuera del plan |
 | [AGT-17](#agt-17) · Borradores de solicitudes de información (RFI) | P1 | M4 | 1 | fuera del plan |
 | [AGT-19](#agt-19) · Verificador de correcciones sobre hallazgos abiertos | P1 | M4 | 1 | fuera del plan |
 | [API-06](#api-06) · Exportar informe de evaluación (Markdown/PDF) | P1 | M4 | 1 | fuera del plan |
+| [FE-11](#fe-11) · Modo presentación y pulido visual | P1 | M4 | 1,5 | fuera del plan |
 | [AGT-18](#agt-18) · Observabilidad externa de agentes (Langfuse u OpenTelemetry) | P2 | M4 | 1 | fuera del plan |
+| [FE-10](#fe-10) · Mapa con proyecto y externalidades | P2 | M4 | 1,5 | fuera del plan |
 | [VIS-02](#vis-02) · Aprendizaje organizacional: decisiones validadas como conocimiento histórico | P3 | VIS | 6 | fuera del plan |
 
 #### CORE-01
@@ -152,62 +154,58 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Riesgos:** Discusión larga de stack: máximo 10 minutos por tema, decide el dueño del módulo
 - **Archivos/módulos:** `planning/data/decisions.json`
 
-#### CORE-03
+#### FE-01
 
-**Definir contratos compartidos (Pydantic) y exportar JSON Schema**
-
-- **Responsable:** Lucho (colabora: Camilo, Vicho)
-- **Hito:** M0 · Contratos congelados
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H0,75–H2,25 · **cadena crítica**
-- **Depende de:** CORE-01 · **Desbloquea:** CORE-04, AGT-01, AGT-04, AGT-06, DATA-01, DATA-04, DATA-05, NORM-01, API-01
-- **Descripción:** Lucho implementa modelos compartidos y exporta JSON Schema Draft 2020-12; Camilo valida ProjectVersion y MatchOutput; Vicho consume el mismo fixture y exporta tipos en CORE-04. Usar primero el recorrido válido y variantes sin comparables y con evidencia pendiente.
-- **Objetivo:** Que agentes, API y frontend hablen el mismo idioma desde la hora 2.
-- **Entradas:** planning/API_CONTRACTS.md; planning/contracts/schema_demo.json; planning/contracts/mock_data.json
-- **Entregable:** Paquete domino.contracts + contracts/schema/*.json + datasets/demo/fixtures/*.json.
-- **Criterios de aceptación:**
-  - [ ] Los modelos del producto validan los payloads del fixture y rechazan versión cruzada, unidades incorrectas y calificadores fuera de 0–1
-  - [ ] Match devuelve matches, findings y evidencia usando el sobre AgentOutput
-  - [ ] Camilo, Lucho y Vicho aprueban v1 antes de integrar sus módulos; nuevos campos compatibles requieren revisión
-- **Riesgos:** Contrato demasiado grande: partir con campos mínimos y extender con campos opcionales
-- **Archivos/módulos:** `backend/domino/contracts/`, `backend/domino/contracts/schema/`, `datasets/demo/fixtures/`
-
-#### CORE-07
-
-**Manejo de secretos y credenciales del LLM**
+**Scaffold web: Vite + React + TypeScript + Tailwind + shadcn/ui**
 
 - **Responsable:** Lucho
 - **Hito:** M0 · Contratos congelados
-- **Prioridad:** P0 · **Estimación:** 0,25 h · **Estado:** Backlog · **Plan:** H2,25–H2,5
-- **Depende de:** CORE-02 · **Desbloquea:** —
-- **Descripción:** Credenciales solo en el entorno local (MISTRAL_API_KEY u OPENROUTER_API_KEY en .env no versionado). .env en .gitignore, variables documentadas en .env.example, logs sin claves ni documentos completos.
-- **Objetivo:** Cero secretos en el repo y demo sin sustos.
-- **Entradas:** ARCHITECTURE.md › Seguridad y secretos
-- **Entregable:** .env.example completo y regla en README.
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H0,75–H1,75
+- **Depende de:** CORE-01 · **Desbloquea:** CORE-04, FE-02, FE-03, FE-04, FE-05
+- **Descripción:** Layout con navegación (Proyecto, Match, Agentes, Evaluación, Cambios, Alternativas, Monitoreo), cliente API tipado con modo fixtures (VITE_USE_FIXTURES=1) y tema claro/oscuro.
+- **Objetivo:** UI navegable desde la hora 2, sin esperar backend.
+- **Entregable:** web/ funcionando con npm run dev.
 - **Criterios de aceptación:**
-  - [ ] git grep de claves no encuentra nada
-  - [ ] Cada dev puede llamar al LLM desde su máquina
-- **Riesgos:** Clave compartida por chat: rotarla después de la hackathon
-- **Archivos/módulos:** `.env.example`, `.gitignore`, `README.md`
+  - [ ] Navegación entre vistas vacías
+  - [ ] Modo fixtures activable
+- **Archivos/módulos:** `web/`
 
-#### AGT-01
+#### CORE-04
 
-**Runtime LLM con structured outputs y modelo por agente**
+**Generar tipos TypeScript y fixtures mock para el frontend**
 
 - **Responsable:** Lucho
+- **Hito:** M0 · Contratos congelados
+- **Prioridad:** P0 · **Estimación:** 0,5 h · **Estado:** Backlog · **Plan:** H2,25–H2,75 · **cadena crítica**
+- **Depende de:** CORE-03, FE-01 · **Desbloquea:** FE-02, FE-03, FE-04, FE-05
+- **Descripción:** Script npm que convierte los JSON Schema en tipos TypeScript (json-schema-to-typescript) y carga la fixture de evaluación completa para desarrollar la UI sin backend.
+- **Objetivo:** Desacoplar el frontend del avance del backend.
+- **Entradas:** backend/domino/contracts/schema/*.json; datasets/demo/fixtures/*.json
+- **Entregable:** web/src/types/contracts.ts generado y modo VITE_USE_FIXTURES=1.
+- **Criterios de aceptación:**
+  - [ ] npm run gen:types regenera los tipos
+  - [ ] Fixture de evaluación renderiza en la UI
+  - [ ] npm run typecheck sin errores
+- **Archivos/módulos:** `web/scripts/gen-types.mjs`, `web/src/types/contracts.ts`, `web/src/api/fixtures.ts`
+
+#### FE-04
+
+**Vista Agentes en vivo (grafo + SSE)**
+
+- **Responsable:** Lucho (colabora: Vicho)
 - **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H2,5–H4,5
-- **Depende de:** CORE-03 · **Desbloquea:** AGT-02, AGT-03, AGT-06, DATA-06, MATCH-02
-- **Descripción:** Ampliar el adaptador de Mistral AI y OpenRouter con call_structured(agent, system, payload, schema), validación Pydantic y modelo configurable por agente. Registrar latencia, tokens y respuestas incompletas. Acotar los reintentos y los tiempos de espera.
-- **Objetivo:** Que todos los agentes llamen al LLM igual, con salida validada y trazable.
-- **Entradas:** Contratos v1; TECH_STACK.md › LLM
-- **Entregable:** backend/domino/runtime/llm.py + tests.
+- **Prioridad:** P0 · **Estimación:** 2,5 h · **Estado:** Backlog · **Plan:** H2,75–H5,25 · **cadena crítica**
+- **Depende de:** FE-01, CORE-04 · **Desbloquea:** INT-01
+- **Descripción:** Grafo Match → Orquestador → 4 agentes → Consolidación con React Flow; estados pending, running, done, failed y skipped por SSE; motivo de activación u omisión; click en nodo abre la traza del AgentRun (modelo, tokens, latencia, evidencias, replay).
+- **Objetivo:** Pasos 3 y 6 de la demo: ver el trabajo real de los agentes.
+- **Entradas:** Fixtures de eventos SSE; API-03
+- **Entregable:** Vista Agentes.
 - **Criterios de aceptación:**
-  - [ ] Test con schema simple devuelve objeto Pydantic válido
-  - [ ] Errores del proveedor manejados y trazados
-  - [ ] Modelo por agente configurable en .env
-- **Riesgos:** Latencia alta en la demo: replay (AGT-02) y esfuerzo bajo para agentes simples
-- **Archivos/módulos:** `backend/domino/runtime/llm.py`, `backend/domino/runtime/config.py`
-- **Contingencia:** Si la API falla durante el desarrollo, los agentes devuelven fixtures y se sigue integrando.
+  - [ ] Reproduce una secuencia de eventos de fixture
+  - [ ] Con API real refleja estados en menos de 1 s
+  - [ ] Nodos omitidos muestran el motivo
+- **Riesgos:** Animación que distrae: estados claros y sobrios
+- **Archivos/módulos:** `web/src/views/Agents.tsx`
 
 #### AGT-06
 
@@ -215,7 +213,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 - **Responsable:** Lucho
 - **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H4,5–H6,5
+- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H5,25–H7,25 · **cadena crítica**
 - **Depende de:** AGT-01, CORE-03 · **Desbloquea:** AGT-07, AGT-08, NORM-02, COST-01, AGT-09, API-03, INT-01
 - **Descripción:** Cargar una versión inmutable por project_id/version → Match → planificar → ejecutar especialistas en paralelo → consolidar. Inyectar MatchOutput.matches como match_context y añadir sus findings al consolidado. Probar stubs con los mismos contratos y caso sin comparables.
 - **Objetivo:** Tener temprano el esqueleto que todos completan.
@@ -228,31 +226,13 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Riesgos:** Bloquear el event loop con llamadas síncronas: usar cliente async
 - **Archivos/módulos:** `backend/domino/orchestrator/`, `backend/domino/agents/base.py`
 
-#### AGT-03
-
-**Trazabilidad de AgentRun y eventos de progreso**
-
-- **Responsable:** Lucho (colabora: Vicho)
-- **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H6,5–H7,5
-- **Depende de:** AGT-01, DATA-02 · **Desbloquea:** AGT-18, API-03
-- **Descripción:** Persistir AgentRun (agente, input_hash, referencias de entrada, salida, modelo, tokens, latencia, estado, error, replayed) y publicar eventos agent.started, agent.finished, agent.failed, agent.skipped y finding.created en un bus asyncio que API-03 expone por SSE.
-- **Objetivo:** Que cada recomendación pueda rastrearse hasta su agente, datos y evidencia.
-- **Entradas:** DATA-02; API_CONTRACTS.md › Eventos SSE
-- **Entregable:** backend/domino/runtime/tracing.py + bus de eventos.
-- **Criterios de aceptación:**
-  - [ ] Cada hallazgo referencia agent_run_id
-  - [ ] Un evento SSE por cada cambio de estado de agente
-  - [ ] GET /agent-runs/{id} devuelve la traza completa
-- **Archivos/módulos:** `backend/domino/runtime/tracing.py`, `backend/domino/runtime/bus.py`
-
 #### AGT-04
 
 **Grafo de dependencias de diseño (DDG) en YAML**
 
 - **Responsable:** Lucho (colabora: Javi)
 - **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H7,5–H9
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H7,25–H8,75 · **cadena crítica**
 - **Depende de:** CORE-03 · **Desbloquea:** AGT-05, RES-02
 - **Descripción:** Definir 20–30 parámetros (n_pisos, altura_m, sup_construida_m2, sup_util_m2, n_unidades, densidad_hab_ha, estacionamientos_req, carga_sismica_rel, dotacion_agua, n_ascensores, presupuesto_uf, plazo_dias…) y aristas con fórmula o regla y disciplina afectada. Ej.: n_pisos → altura_m → cumplimiento de altura; n_pisos → sup_construida → presupuesto (UF/m²) → plazo (días/piso); n_unidades → estacionamientos exigidos.
 - **Objetivo:** Hacer explícito y calculable el efecto dominó: el diferenciador central.
@@ -265,29 +245,13 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Riesgos:** Reglas simplistas: validar con un profesional (RES-02)
 - **Archivos/módulos:** `backend/domino/impact/ddg.yaml`, `backend/domino/impact/README.md`
 
-#### INT-01
-
-**Integración M1: esqueleto E2E con agentes stub**
-
-- **Responsable:** Lucho (colabora: Vicho, Camilo)
-- **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H9,25–H10,25
-- **Depende de:** API-03, FE-04, AGT-06, DATA-02 · **Desbloquea:** —
-- **Descripción:** Sesión de integración de los 3 devs: merge a main, levantar todo con make dev y recorrer Evaluar → grafo en vivo → consolidado persistido.
-- **Objetivo:** Detectar temprano problemas de contrato.
-- **Entregable:** Tag v0.1-m1 en main.
-- **Criterios de aceptación:**
-  - [ ] Flujo completo con stubs en las 3 máquinas
-  - [ ] Bugs de contrato registrados como tareas
-- **Riesgos:** Integración tardía: es el hito que más protege el camino crítico
-
 #### AGT-05
 
 **Motor de propagación de cambios (efecto dominó)**
 
 - **Responsable:** Lucho
 - **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H10,25–H11,75
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H8,75–H10,25 · **cadena crítica**
 - **Depende de:** AGT-04 · **Desbloquea:** AGT-08, AGT-10, AGT-15, COST-01
 - **Descripción:** Dado un ChangeSet (p. ej. n_pisos 10→12) recorrer el DDG con NetworkX, recalcular parámetros derivados y devolver un ImpactPlan: parámetros afectados con antes/después, disciplinas, agentes a activar, documentos a actualizar y cadena causal explicable.
 - **Objetivo:** Decidir qué evaluar y explicar por qué, sin depender del LLM.
@@ -300,41 +264,71 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Riesgos:** Ciclos en el grafo: validar DAG al cargar
 - **Archivos/módulos:** `backend/domino/impact/propagate.py`
 
-#### AGT-07
+#### FE-05
 
-**Consolidación: deduplicar, contradicciones, prioridad y estado**
-
-- **Responsable:** Lucho
-- **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H11,75–H13,75
-- **Depende de:** AGT-06 · **Desbloquea:** AGT-10, AGT-15, AGT-17, AGT-19, FE-07, API-06, INT-02, VIS-02
-- **Descripción:** Unir hallazgos; deduplicar por (disciplina, parámetro, tipo); detectar contradicciones entre agentes; prioridad = severidad × impacto × confianza; estado por reglas (riesgo crítico, información insuficiente, requiere correcciones, listo para revisión); diff contra la evaluación anterior (nuevos, resueltos, agravados); resumen ejecutivo LLM que cita IDs de hallazgos.
-- **Objetivo:** Una sola respuesta clara y priorizada para la oficina técnica.
-- **Entradas:** AGT-06; ARCHITECTURE.md › Reglas de estado
-- **Entregable:** backend/domino/orchestrator/consolidate.py.
-- **Criterios de aceptación:**
-  - [ ] El estado lo calculan reglas documentadas, no el LLM
-  - [ ] Diff con la evaluación anterior disponible
-  - [ ] El resumen cita IDs de hallazgos existentes
-- **Riesgos:** Resumen que inventa: validar que cada ID citado exista
-- **Archivos/módulos:** `backend/domino/orchestrator/consolidate.py`
-
-#### AGT-08
-
-**Agente de Arquitectura**
+**Vista Evaluación: estado, hallazgos y evidencias**
 
 - **Responsable:** Lucho
 - **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H13,75–H15,25
-- **Depende de:** AGT-06, AGT-05 · **Desbloquea:** INT-02
-- **Descripción:** Compara versiones de la ficha (diff), ubica cambios por piso y recinto, recalcula superficies y mix de unidades, lista planos y láminas a actualizar y recomienda ajustes de distribución.
-- **Objetivo:** Traducir el cambio a su consecuencia arquitectónica concreta.
-- **Entradas:** ImpactPlan; ProjectSheet antes/después
-- **Entregable:** backend/domino/agents/architecture/.
+- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H10,25–H12,25 · **cadena crítica**
+- **Depende de:** FE-01, CORE-04 · **Desbloquea:** FE-12, FE-06, FE-07, FE-09, INT-02
+- **Descripción:** Estado general con semáforo, viabilidad preliminar, hallazgos filtrables por disciplina y severidad, impactos de costo y plazo con rango, evidencia expandible y acciones pendientes.
+- **Objetivo:** Paso 4 de la demo.
+- **Entradas:** Fixtures; AGT-07
+- **Entregable:** Vista Evaluación.
 - **Criterios de aceptación:**
-  - [ ] Para +2 pisos lista superficies nuevas, unidades y láminas afectadas
-  - [ ] Cada hallazgo trae evidencia (diff de versión)
-- **Archivos/módulos:** `backend/domino/agents/architecture/`
+  - [ ] Estado y top 5 riesgos visibles sin scroll en 1080p
+  - [ ] Evidencia accesible en 1 click
+- **Archivos/módulos:** `web/src/views/Evaluation.tsx`
+
+#### FE-03
+
+**Vista Match: ranking con desglose explicable**
+
+- **Responsable:** Lucho
+- **Hito:** M2 · Evaluación inicial real
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H12,25–H13,75 · **cadena crítica**
+- **Depende de:** FE-01, CORE-04 · **Desbloquea:** INT-02
+- **Descripción:** Mostrar ranking top 3 con desglose, más denominador y siete referencias del agregado histórico simulado. Mostrar exclusión razonada y caso sin comparables.
+- **Objetivo:** Paso 2 de la demo: inteligencia histórica visible.
+- **Entradas:** Fixtures; MATCH-02
+- **Entregable:** Vista Match.
+- **Criterios de aceptación:**
+  - [ ] Desglose por atributo legible en proyector
+  - [ ] Cada recomendación enlaza a su proyecto o lección
+- **Archivos/módulos:** `web/src/views/Match.tsx`
+
+#### FE-02
+
+**Vista Proyecto: carga de documentos y ficha extraída**
+
+- **Responsable:** Lucho
+- **Hito:** M2 · Evaluación inicial real
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H13,75–H15,25 · **cadena crítica**
+- **Depende de:** FE-01, CORE-04 · **Desbloquea:** —
+- **Descripción:** Arrastrar documentos, ver extracción en curso, ficha paramétrica resultante, documentos presentes y faltantes, versión actual.
+- **Objetivo:** Paso 1 de la demo.
+- **Entradas:** Fixtures; API-02
+- **Entregable:** Vista Proyecto.
+- **Criterios de aceptación:**
+  - [ ] Funciona con fixtures y con API real
+  - [ ] Documentos faltantes destacados
+- **Archivos/módulos:** `web/src/views/Project.tsx`
+
+#### FE-12
+
+**Etiquetas de origen de datos y avisos de validación humana**
+
+- **Responsable:** Lucho
+- **Hito:** M2 · Evaluación inicial real
+- **Prioridad:** P0 · **Estimación:** 0,5 h · **Estado:** Backlog · **Plan:** H15,25–H15,75 · **cadena crítica**
+- **Depende de:** FE-05 · **Desbloquea:** —
+- **Descripción:** Badges real, histórico, simulado y sintético en cada cifra; banner 'Datos sintéticos de demostración'; texto fijo: el sistema no reemplaza la aprobación de profesionales ni de la DOM.
+- **Objetivo:** Honestidad visible frente al jurado.
+- **Entregable:** Componentes DataOriginBadge y Disclaimer.
+- **Criterios de aceptación:**
+  - [ ] Ninguna cifra sin badge de origen
+- **Archivos/módulos:** `web/src/components/`
 
 #### AGT-10
 
@@ -342,7 +336,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 - **Responsable:** Lucho
 - **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H15,25–H16,25
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H15,75–H16,75 · **cadena crítica**
 - **Depende de:** AGT-05, AGT-07 · **Desbloquea:** AGT-11, AGT-13
 - **Descripción:** Cada agente declara los parámetros que vigila (watches). Ante un ChangeSet el orquestador ejecuta solo los agentes cuyo watch intersecta el ImpactPlan y registra por qué activó u omitió cada uno (visible en la UI).
 - **Objetivo:** No correr todo ante cualquier cambio: evaluación continua barata y explicable.
@@ -354,71 +348,71 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] Motivo de activación u omisión persistido
 - **Archivos/módulos:** `backend/domino/orchestrator/planner.py`
 
-#### AGT-11
+#### FE-07
 
-**Generador de alternativas y comparación de escenarios**
+**Comparación de versiones y de evaluaciones**
 
-- **Responsable:** Lucho (colabora: Camilo)
+- **Responsable:** Lucho
 - **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 2,5 h · **Estado:** Backlog · **Plan:** H16,25–H18,75
-- **Depende de:** AGT-10, COST-01, NORM-02 · **Desbloquea:** FE-08, INT-03
-- **Descripción:** Evaluar cuatro plantillas de ChangeSet del caso canónico A–D. Separar incumple, pendiente de evidencia y apta para revisión con fuentes. Filtrar superficie, plazo, margen y restricciones verificadas; ordenar admisibles por margen descendente y plazo ascendente.
-- **Objetivo:** Pasar de detectar problemas a proponer decisiones.
-- **Entradas:** COST-01; NORM-02; AGT-10
-- **Entregable:** backend/domino/orchestrator/alternatives.py.
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H16,75–H18,25
+- **Depende de:** FE-05, AGT-07 · **Desbloquea:** FE-08, VIS-04
+- **Descripción:** Diff de ficha (antes/después), hallazgos nuevos, resueltos y agravados, delta de costo y plazo con rango.
+- **Objetivo:** Paso 7 de la demo.
+- **Entradas:** AGT-07
+- **Entregable:** Vista Comparar.
 - **Criterios de aceptación:**
-  - [ ] A se descarta por altura, C por superficie y D por plazo; B queda pendiente
-  - [ ] La comparación de escenarios se calcula desde entradas; la selección no aprueba ni sustituye la versión validada
-  - [ ] Sin alternativa admisible, devolver restricciones y consultas pendientes
-- **Riesgos:** Alternativas absurdas del LLM: restringir a operadores válidos del DDG
-- **Archivos/módulos:** `backend/domino/orchestrator/alternatives.py`
-- **Contingencia:** Usar las cuatro plantillas de mock_data.json y calcular sus resultados en el flujo normal.
+  - [ ] Delta de costo, plazo y normativa en la primera pantalla
+- **Archivos/módulos:** `web/src/views/Compare.tsx`
 
-#### AGT-13
+#### FE-06
 
-**Monitor de eventos y reevaluación**
+**Solicitud del mandante (+2 pisos) y efecto dominó**
+
+- **Responsable:** Lucho
+- **Hito:** M3 · Ciclo de modificación +2 pisos
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H18,25–H19,25
+- **Depende de:** FE-05, API-04 · **Desbloquea:** INT-03
+- **Descripción:** Modal con cambios estructurados (pisos, superficie, materialidad, distribución) o texto libre; muestra la cadena causal del ImpactPlan antes de reevaluar.
+- **Objetivo:** Paso 5 de la demo.
+- **Entradas:** API-04
+- **Entregable:** ChangeRequestModal.
+- **Criterios de aceptación:**
+  - [ ] La cadena causal se ve antes de que los agentes terminen
+- **Archivos/módulos:** `web/src/views/ChangeRequest.tsx`
+
+#### FE-08
+
+**Comparador de alternativas y envío a revisión profesional**
+
+- **Responsable:** Lucho
+- **Hito:** M3 · Ciclo de modificación +2 pisos
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H19,25–H20,75 · **cadena crítica**
+- **Depende de:** FE-07, API-04, AGT-11 · **Desbloquea:** FE-11, INT-03
+- **Descripción:** Mostrar A–D con m², costo, días, margen, restricción y fuentes. Separar escenarios descartados y candidatos pendientes. Selección abre revisión profesional.
+- **Objetivo:** Pasos 8 y 9 de la demo.
+- **Entradas:** AGT-11; API-04
+- **Entregable:** Vista Alternativas.
+- **Criterios de aceptación:**
+  - [ ] Comparación legible en 10 segundos
+  - [ ] Selección deja estado pendiente de validación humana
+- **Archivos/módulos:** `web/src/views/Alternatives.tsx`
+
+#### FE-09
+
+**Timeline de monitoreo y estado del proyecto**
 
 - **Responsable:** Lucho
 - **Hito:** M4 · Feature freeze
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H18,75–H20,25
-- **Depende de:** AGT-10, DATA-02 · **Desbloquea:** AGT-16, EXT-01, NORM-03, FE-09, INT-05
-- **Descripción:** Procesar el aviso vial simulado con tramo y fechas. Exigir coincidencia de tramo y solapamiento entre cierre y entregas; si falta ubicación, abrir consulta sin modificar estimación. Activar Costos y Plazos para comparar espera y acopio. Ante un aviso corregido sin cruce, retirar la alerta y recuperar el cálculo base. Registrar fuente, versión y motivo.
-- **Objetivo:** Evaluación continua y proactiva, no una auditoría estática.
-- **Entradas:** AGT-10; DATA-02
-- **Entregable:** backend/domino/monitor/.
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H20,75–H21,75
+- **Depende de:** FE-05, AGT-13 · **Desbloquea:** FE-10, INT-04, INT-05
+- **Descripción:** Mostrar timeline y fuente; cargar aviso simulado, editar plazo del cierre o costo de acopio y comparar informe previo/nuevo. El detalle se concentra en el recorrido de 90 s. Vicho consume los límites, valores de acopio y trazas del mock compartido para probar el slider antes de conectar la API.
+- **Objetivo:** Paso 10 de la demo: el sistema sigue vigilando.
+- **Entradas:** AGT-13
+- **Entregable:** Vista Monitoreo.
 - **Criterios de aceptación:**
-  - [ ] Cierre semanas 3–4 sobre entregas 3–4 → reevaluación acotada
-  - [ ] Cierre semanas 7–8 o tramo distinto → sin impacto; conserva trazas
-  - [ ] Un aviso sin tramo verificable abre consulta y no altera el costo
-- **Archivos/módulos:** `backend/domino/monitor/`
-
-#### INT-03
-
-**Integración M3: ciclo completo +2 pisos**
-
-- **Responsable:** Lucho (colabora: Vicho, Camilo)
-- **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H20,75–H21,75 · **cadena crítica**
-- **Depende de:** AGT-11, FE-06, FE-08, API-04, INT-02 · **Desbloquea:** INT-04, DEMO-01
-- **Descripción:** Probar que +2 pisos excede altura y A–D calculan sus límites; B queda pendiente. Verificar que seleccionar B conserva la versión aprobada.
-- **Objetivo:** El corazón de la demo funcionando.
-- **Entregable:** Tag v0.3-m3 + respuestas grabadas en la caché de replay.
-- **Criterios de aceptación:**
-  - [ ] Paso 3 de la demo pasa con A–D, revisión y fuentes
-
-#### INT-05
-
-**Feature freeze y bug bash**
-
-- **Responsable:** Lucho (colabora: Vicho, Camilo, Javi)
-- **Hito:** M4 · Feature freeze
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H23,25–H24,25 · **cadena crítica**
-- **Depende de:** INT-04, AGT-13, FE-09 · **Desbloquea:** DEMO-03, DEMO-02
-- **Descripción:** Desde aquí solo se corrigen bugs. Los 4 recorren la demo buscando fallas; cada bug con dueño y prioridad.
-- **Objetivo:** Estabilidad sobre novedades.
-- **Entregable:** Tag v1.0-demo.
-- **Criterios de aceptación:**
-  - [ ] 0 bugs P0 abiertos
+  - [ ] Evento sin cruce y evento relevante tienen motivo visible
+  - [ ] El cambio de 300 a 400 UF reactiva el cálculo y muestra la consulta
+- **Archivos/módulos:** `web/src/views/Monitoring.tsx`
 
 #### AGT-16
 
@@ -481,6 +475,21 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] Informe abre bien en Word/Google Docs
 - **Archivos/módulos:** `backend/domino/api/routers/reports.py`
 
+#### FE-11
+
+**Modo presentación y pulido visual**
+
+- **Responsable:** Lucho (colabora: Javi)
+- **Hito:** M4 · Feature freeze
+- **Prioridad:** P1 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** fuera del plan
+- **Depende de:** FE-08 · **Desbloquea:** —
+- **Descripción:** Tipografía grande para proyector, atajos de teclado por paso de la demo, estados vacíos y de error cuidados.
+- **Objetivo:** Demo fluida y legible desde el fondo de la sala.
+- **Entregable:** Modo ?present=1.
+- **Criterios de aceptación:**
+  - [ ] Toda la demo navegable con teclado
+- **Archivos/módulos:** `web/src/`
+
 #### AGT-18
 
 **Observabilidad externa de agentes (Langfuse u OpenTelemetry)**
@@ -496,6 +505,23 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] Una evaluación aparece como traza con spans por agente
 - **Riesgos:** Tiempo de setup: no vale la pena antes de M3
 - **Archivos/módulos:** `backend/domino/runtime/tracing.py`
+
+#### FE-10
+
+**Mapa con proyecto y externalidades**
+
+- **Responsable:** Lucho
+- **Hito:** M4 · Feature freeze
+- **Prioridad:** P2 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** fuera del plan
+- **Depende de:** EXT-01, FE-09 · **Desbloquea:** —
+- **Descripción:** MapLibre con el terreno del proyecto, radio de influencia y obras cercanas coloreadas por relevancia.
+- **Objetivo:** Contexto territorial visual.
+- **Entradas:** EXT-01
+- **Entregable:** Componente ProjectMap.
+- **Criterios de aceptación:**
+  - [ ] Obra cercana clickeable abre el evento
+- **Riesgos:** Tiles externos bloqueados: usar estilo OSM con atribución
+- **Archivos/módulos:** `web/src/components/ProjectMap.tsx`
 
 #### VIS-02
 
@@ -946,67 +972,88 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 ### Vicho
 
-**Experiencia y API.** API FastAPI + SSE, frontend, visualización del flujo de agentes, comparación de versiones y alternativas, demo.
+**API e integración técnica.** API FastAPI + SSE, contratos compartidos, integración y E2E, runtime LLM, trazas, consolidación, agente de Arquitectura, alternativas, monitoreo, correo del proyecto y ensayo técnico.
 
-**Módulos:** Validación humana, API + SSE, Frontend
+**Módulos:** Runtime LLM y trazas, Arquitectura, Alternativas, Monitoreo continuo, Validación humana, API + SSE, Contratos compartidos
 
 | Tarea | Prioridad | Hito | Horas | Plan |
 |---|---|---|---|---|
-| [FE-01](#fe-01) · Scaffold web: Vite + React + TypeScript + Tailwind + shadcn/ui | P0 | M0 | 1 | H0,75–H1,75 |
-| [CORE-04](#core-04) · Generar tipos TypeScript y fixtures mock para el frontend | P0 | M0 | 0,5 | H2,25–H2,75 |
-| [API-01](#api-01) · Esqueleto FastAPI: routers, CORS, health y OpenAPI | P0 | M1 | 1 | H2,75–H3,75 |
-| [FE-04](#fe-04) · Vista Agentes en vivo (grafo + SSE) | P0 | M1 | 2,5 | H3,75–H6,25 |
-| [API-02](#api-02) · Endpoints de proyectos, documentos y versiones | P0 | M1 | 1,5 | H6,25–H7,75 |
-| [API-03](#api-03) · Endpoints de evaluación y stream SSE de progreso | P0 | M1 | 1,5 | H7,75–H9,25 |
-| [FE-05](#fe-05) · Vista Evaluación: estado, hallazgos y evidencias | P0 | M2 | 2 | H9,25–H11,25 |
-| [FE-03](#fe-03) · Vista Match: ranking con desglose explicable | P0 | M2 | 1,5 | H11,25–H12,75 |
-| [API-05](#api-05) · Seed y reset de la demo en un comando | P0 | M2 | 0,5 | H12,75–H13,25 |
-| [FE-02](#fe-02) · Vista Proyecto: carga de documentos y ficha extraída | P0 | M2 | 1,5 | H13,25–H14,75 |
-| [FE-12](#fe-12) · Etiquetas de origen de datos y avisos de validación humana | P0 | M2 | 0,5 | H14,75–H15,25 |
-| [API-04](#api-04) · Endpoints de cambios, alternativas, revisión humana y eventos | P0 | M3 | 1,5 | H15,25–H16,75 |
-| [FE-07](#fe-07) · Comparación de versiones y de evaluaciones | P0 | M3 | 1,5 | H16,75–H18,25 |
-| [FE-06](#fe-06) · Solicitud del mandante (+2 pisos) y efecto dominó | P0 | M3 | 1 | H18,25–H19,25 |
-| [FE-08](#fe-08) · Comparador de alternativas y envío a revisión profesional | P0 | M3 | 1,5 | H19,25–H20,75 |
-| [FE-09](#fe-09) · Timeline de monitoreo y estado del proyecto | P0 | M4 | 1 | H20,75–H21,75 |
+| [CORE-03](#core-03) · Definir contratos compartidos (Pydantic) y exportar JSON Schema | P0 | M0 | 1,5 | H0,75–H2,25 |
+| [CORE-07](#core-07) · Manejo de secretos y credenciales del LLM | P0 | M0 | 0,25 | H2,25–H2,5 |
+| [AGT-01](#agt-01) · Runtime LLM con structured outputs y modelo por agente | P0 | M1 | 2 | H2,5–H4,5 |
+| [API-01](#api-01) · Esqueleto FastAPI: routers, CORS, health y OpenAPI | P0 | M1 | 1 | H4,5–H5,5 |
+| [AGT-03](#agt-03) · Trazabilidad de AgentRun y eventos de progreso | P0 | M1 | 1 | H5,5–H6,5 |
+| [API-02](#api-02) · Endpoints de proyectos, documentos y versiones | P0 | M1 | 1,5 | H6,5–H8 |
+| [API-03](#api-03) · Endpoints de evaluación y stream SSE de progreso | P0 | M1 | 1,5 | H8–H9,5 |
+| [INT-01](#int-01) · Integración M1: esqueleto E2E con agentes stub | P0 | M1 | 1 | H9,5–H10,5 |
+| [AGT-07](#agt-07) · Consolidación: deduplicar, contradicciones, prioridad y estado | P0 | M2 | 2 | H10,5–H12,5 |
+| [AGT-08](#agt-08) · Agente de Arquitectura | P0 | M2 | 1,5 | H12,5–H14 |
+| [API-05](#api-05) · Seed y reset de la demo en un comando | P0 | M2 | 0,5 | H14–H14,5 |
+| [API-04](#api-04) · Endpoints de cambios, alternativas, revisión humana y eventos | P0 | M3 | 1,5 | H14,5–H16 |
+| [AGT-11](#agt-11) · Generador de alternativas y comparación de escenarios | P0 | M3 | 2,5 | H16,75–H19,25 |
+| [AGT-13](#agt-13) · Monitor de eventos y reevaluación | P0 | M4 | 1,5 | H19,25–H20,75 |
+| [INT-03](#int-03) · Integración M3: ciclo completo +2 pisos | P0 | M3 | 1 | H20,75–H21,75 |
 | [INT-04](#int-04) · Prueba E2E automatizada y replay offline verificado | P0 | M4 | 1,5 | H21,75–H23,25 |
+| [INT-05](#int-05) · Feature freeze y bug bash | P0 | M4 | 1 | H23,25–H24,25 |
 | [DEMO-03](#demo-03) · Ensayo técnico en la máquina de presentación (con y sin red) | P0 | M5 | 1 | H24,25–H25,25 |
-| [FE-11](#fe-11) · Modo presentación y pulido visual | P1 | M4 | 1,5 | fuera del plan |
-| [FE-10](#fe-10) · Mapa con proyecto y externalidades | P2 | M4 | 1,5 | fuera del plan |
 | [VIS-04](#vis-04) · Visor BIM/IFC con elementos afectados por el cambio | P3 | VIS | 10 | fuera del plan |
 
-#### FE-01
+#### CORE-03
 
-**Scaffold web: Vite + React + TypeScript + Tailwind + shadcn/ui**
+**Definir contratos compartidos (Pydantic) y exportar JSON Schema**
+
+- **Responsable:** Vicho (colabora: Camilo, Lucho)
+- **Hito:** M0 · Contratos congelados
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H0,75–H2,25 · **cadena crítica**
+- **Depende de:** CORE-01 · **Desbloquea:** CORE-04, AGT-01, AGT-04, AGT-06, DATA-01, DATA-04, DATA-05, NORM-01, API-01
+- **Descripción:** Vicho implementa modelos compartidos y exporta JSON Schema Draft 2020-12; Camilo valida ProjectVersion y MatchOutput; Lucho consume el mismo fixture y exporta tipos en CORE-04. Usar primero el recorrido válido y variantes sin comparables y con evidencia pendiente.
+- **Objetivo:** Que agentes, API y frontend hablen el mismo idioma desde la hora 2.
+- **Entradas:** planning/API_CONTRACTS.md; planning/contracts/schema_demo.json; planning/contracts/mock_data.json
+- **Entregable:** Paquete domino.contracts + contracts/schema/*.json + datasets/demo/fixtures/*.json.
+- **Criterios de aceptación:**
+  - [ ] Los modelos del producto validan los payloads del fixture y rechazan versión cruzada, unidades incorrectas y calificadores fuera de 0–1
+  - [ ] Match devuelve matches, findings y evidencia usando el sobre AgentOutput
+  - [ ] Camilo, Lucho y Vicho aprueban v1 antes de integrar sus módulos; nuevos campos compatibles requieren revisión
+- **Riesgos:** Contrato demasiado grande: partir con campos mínimos y extender con campos opcionales
+- **Archivos/módulos:** `backend/domino/contracts/`, `backend/domino/contracts/schema/`, `datasets/demo/fixtures/`
+
+#### CORE-07
+
+**Manejo de secretos y credenciales del LLM**
 
 - **Responsable:** Vicho
 - **Hito:** M0 · Contratos congelados
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H0,75–H1,75
-- **Depende de:** CORE-01 · **Desbloquea:** CORE-04, FE-02, FE-03, FE-04, FE-05
-- **Descripción:** Layout con navegación (Proyecto, Match, Agentes, Evaluación, Cambios, Alternativas, Monitoreo), cliente API tipado con modo fixtures (VITE_USE_FIXTURES=1) y tema claro/oscuro.
-- **Objetivo:** UI navegable desde la hora 2, sin esperar backend.
-- **Entregable:** web/ funcionando con npm run dev.
+- **Prioridad:** P0 · **Estimación:** 0,25 h · **Estado:** Backlog · **Plan:** H2,25–H2,5
+- **Depende de:** CORE-02 · **Desbloquea:** —
+- **Descripción:** Credenciales solo en el entorno local (MISTRAL_API_KEY u OPENROUTER_API_KEY en .env no versionado). .env en .gitignore, variables documentadas en .env.example, logs sin claves ni documentos completos.
+- **Objetivo:** Cero secretos en el repo y demo sin sustos.
+- **Entradas:** ARCHITECTURE.md › Seguridad y secretos
+- **Entregable:** .env.example completo y regla en README.
 - **Criterios de aceptación:**
-  - [ ] Navegación entre vistas vacías
-  - [ ] Modo fixtures activable
-- **Archivos/módulos:** `web/`
+  - [ ] git grep de claves no encuentra nada
+  - [ ] Cada dev puede llamar al LLM desde su máquina
+- **Riesgos:** Clave compartida por chat: rotarla después de la hackathon
+- **Archivos/módulos:** `.env.example`, `.gitignore`, `README.md`
 
-#### CORE-04
+#### AGT-01
 
-**Generar tipos TypeScript y fixtures mock para el frontend**
+**Runtime LLM con structured outputs y modelo por agente**
 
 - **Responsable:** Vicho
-- **Hito:** M0 · Contratos congelados
-- **Prioridad:** P0 · **Estimación:** 0,5 h · **Estado:** Backlog · **Plan:** H2,25–H2,75 · **cadena crítica**
-- **Depende de:** CORE-03, FE-01 · **Desbloquea:** FE-02, FE-03, FE-04, FE-05
-- **Descripción:** Script npm que convierte los JSON Schema en tipos TypeScript (json-schema-to-typescript) y carga la fixture de evaluación completa para desarrollar la UI sin backend.
-- **Objetivo:** Desacoplar el frontend del avance del backend.
-- **Entradas:** backend/domino/contracts/schema/*.json; datasets/demo/fixtures/*.json
-- **Entregable:** web/src/types/contracts.ts generado y modo VITE_USE_FIXTURES=1.
+- **Hito:** M1 · Esqueleto E2E con stubs
+- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H2,5–H4,5
+- **Depende de:** CORE-03 · **Desbloquea:** AGT-02, AGT-03, AGT-06, DATA-06, MATCH-02
+- **Descripción:** Ampliar el adaptador de Mistral AI y OpenRouter con call_structured(agent, system, payload, schema), validación Pydantic y modelo configurable por agente. Registrar latencia, tokens y respuestas incompletas. Acotar los reintentos y los tiempos de espera.
+- **Objetivo:** Que todos los agentes llamen al LLM igual, con salida validada y trazable.
+- **Entradas:** Contratos v1; TECH_STACK.md › LLM
+- **Entregable:** backend/domino/runtime/llm.py + tests.
 - **Criterios de aceptación:**
-  - [ ] npm run gen:types regenera los tipos
-  - [ ] Fixture de evaluación renderiza en la UI
-  - [ ] npm run typecheck sin errores
-- **Archivos/módulos:** `web/scripts/gen-types.mjs`, `web/src/types/contracts.ts`, `web/src/api/fixtures.ts`
+  - [ ] Test con schema simple devuelve objeto Pydantic válido
+  - [ ] Errores del proveedor manejados y trazados
+  - [ ] Modelo por agente configurable en .env
+- **Riesgos:** Latencia alta en la demo: replay (AGT-02) y esfuerzo bajo para agentes simples
+- **Archivos/módulos:** `backend/domino/runtime/llm.py`, `backend/domino/runtime/config.py`
+- **Contingencia:** Si la API falla durante el desarrollo, los agentes devuelven fixtures y se sigue integrando.
 
 #### API-01
 
@@ -1014,7 +1061,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 - **Responsable:** Vicho
 - **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H2,75–H3,75 · **cadena crítica**
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H4,5–H5,5
 - **Depende de:** CORE-02, CORE-03 · **Desbloquea:** API-02, API-03, API-05
 - **Descripción:** App FastAPI con routers vacíos según API_CONTRACTS.md, CORS para web, GET /health, OpenAPI publicado en /docs.
 - **Objetivo:** Contrato HTTP visible para todos.
@@ -1025,24 +1072,23 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] /health responde con versión y modo replay
 - **Archivos/módulos:** `backend/domino/api/`
 
-#### FE-04
+#### AGT-03
 
-**Vista Agentes en vivo (grafo + SSE)**
+**Trazabilidad de AgentRun y eventos de progreso**
 
 - **Responsable:** Vicho (colabora: Lucho)
 - **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 2,5 h · **Estado:** Backlog · **Plan:** H3,75–H6,25 · **cadena crítica**
-- **Depende de:** FE-01, CORE-04 · **Desbloquea:** INT-01
-- **Descripción:** Grafo Match → Orquestador → 4 agentes → Consolidación con React Flow; estados pending, running, done, failed y skipped por SSE; motivo de activación u omisión; click en nodo abre la traza del AgentRun (modelo, tokens, latencia, evidencias, replay).
-- **Objetivo:** Pasos 3 y 6 de la demo: ver el trabajo real de los agentes.
-- **Entradas:** Fixtures de eventos SSE; API-03
-- **Entregable:** Vista Agentes.
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H5,5–H6,5
+- **Depende de:** AGT-01, DATA-02 · **Desbloquea:** AGT-18, API-03
+- **Descripción:** Persistir AgentRun (agente, input_hash, referencias de entrada, salida, modelo, tokens, latencia, estado, error, replayed) y publicar eventos agent.started, agent.finished, agent.failed, agent.skipped y finding.created en un bus asyncio que API-03 expone por SSE.
+- **Objetivo:** Que cada recomendación pueda rastrearse hasta su agente, datos y evidencia.
+- **Entradas:** DATA-02; API_CONTRACTS.md › Eventos SSE
+- **Entregable:** backend/domino/runtime/tracing.py + bus de eventos.
 - **Criterios de aceptación:**
-  - [ ] Reproduce una secuencia de eventos de fixture
-  - [ ] Con API real refleja estados en menos de 1 s
-  - [ ] Nodos omitidos muestran el motivo
-- **Riesgos:** Animación que distrae: estados claros y sobrios
-- **Archivos/módulos:** `web/src/views/Agents.tsx`
+  - [ ] Cada hallazgo referencia agent_run_id
+  - [ ] Un evento SSE por cada cambio de estado de agente
+  - [ ] GET /agent-runs/{id} devuelve la traza completa
+- **Archivos/módulos:** `backend/domino/runtime/tracing.py`, `backend/domino/runtime/bus.py`
 
 #### API-02
 
@@ -1050,7 +1096,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 - **Responsable:** Vicho (colabora: Camilo)
 - **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H6,25–H7,75 · **cadena crítica**
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H6,5–H8
 - **Depende de:** API-01, DATA-02 · **Desbloquea:** —
 - **Descripción:** POST/GET /projects, POST /projects/{id}/documents (multipart), POST /projects/{id}/ingest, GET /projects/{id}/versions y GET /projects/{id}/versions/{a}/diff/{b}.
 - **Objetivo:** Cargar y versionar proyectos desde la UI.
@@ -1067,7 +1113,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 - **Responsable:** Vicho (colabora: Lucho)
 - **Hito:** M1 · Esqueleto E2E con stubs
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H7,75–H9,25 · **cadena crítica**
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H8–H9,5
 - **Depende de:** API-01, AGT-06, AGT-03 · **Desbloquea:** API-04, API-06, INT-01
 - **Descripción:** POST /projects/{id}/evaluations (202 + evaluation_id), GET /evaluations/{id}, GET /evaluations/{id}/stream (SSE con id de evento y reconexión por Last-Event-ID), GET /agent-runs/{id}.
 - **Objetivo:** Ver a los agentes trabajar en vivo.
@@ -1081,39 +1127,57 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Archivos/módulos:** `backend/domino/api/routers/evaluations.py`, `backend/domino/api/sse.py`
 - **Contingencia:** Polling a GET /evaluations/{id} si SSE falla.
 
-#### FE-05
+#### INT-01
 
-**Vista Evaluación: estado, hallazgos y evidencias**
+**Integración M1: esqueleto E2E con agentes stub**
+
+- **Responsable:** Vicho (colabora: Lucho, Camilo)
+- **Hito:** M1 · Esqueleto E2E con stubs
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H9,5–H10,5
+- **Depende de:** API-03, FE-04, AGT-06, DATA-02 · **Desbloquea:** —
+- **Descripción:** Sesión de integración de los 3 devs: merge a main, levantar todo con make dev y recorrer Evaluar → grafo en vivo → consolidado persistido.
+- **Objetivo:** Detectar temprano problemas de contrato.
+- **Entregable:** Tag v0.1-m1 en main.
+- **Criterios de aceptación:**
+  - [ ] Flujo completo con stubs en las 3 máquinas
+  - [ ] Bugs de contrato registrados como tareas
+- **Riesgos:** Integración tardía: es el hito que más protege el camino crítico
+
+#### AGT-07
+
+**Consolidación: deduplicar, contradicciones, prioridad y estado**
 
 - **Responsable:** Vicho
 - **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H9,25–H11,25 · **cadena crítica**
-- **Depende de:** FE-01, CORE-04 · **Desbloquea:** FE-12, FE-06, FE-07, FE-09, INT-02
-- **Descripción:** Estado general con semáforo, viabilidad preliminar, hallazgos filtrables por disciplina y severidad, impactos de costo y plazo con rango, evidencia expandible y acciones pendientes.
-- **Objetivo:** Paso 4 de la demo.
-- **Entradas:** Fixtures; AGT-07
-- **Entregable:** Vista Evaluación.
+- **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H10,5–H12,5
+- **Depende de:** AGT-06 · **Desbloquea:** AGT-10, AGT-15, AGT-17, AGT-19, FE-07, API-06, INT-02, VIS-02
+- **Descripción:** Unir hallazgos; deduplicar por (disciplina, parámetro, tipo); detectar contradicciones entre agentes; prioridad = severidad × impacto × confianza; estado por reglas (riesgo crítico, información insuficiente, requiere correcciones, listo para revisión); diff contra la evaluación anterior (nuevos, resueltos, agravados); resumen ejecutivo LLM que cita IDs de hallazgos.
+- **Objetivo:** Una sola respuesta clara y priorizada para la oficina técnica.
+- **Entradas:** AGT-06; ARCHITECTURE.md › Reglas de estado
+- **Entregable:** backend/domino/orchestrator/consolidate.py.
 - **Criterios de aceptación:**
-  - [ ] Estado y top 5 riesgos visibles sin scroll en 1080p
-  - [ ] Evidencia accesible en 1 click
-- **Archivos/módulos:** `web/src/views/Evaluation.tsx`
+  - [ ] El estado lo calculan reglas documentadas, no el LLM
+  - [ ] Diff con la evaluación anterior disponible
+  - [ ] El resumen cita IDs de hallazgos existentes
+- **Riesgos:** Resumen que inventa: validar que cada ID citado exista
+- **Archivos/módulos:** `backend/domino/orchestrator/consolidate.py`
 
-#### FE-03
+#### AGT-08
 
-**Vista Match: ranking con desglose explicable**
+**Agente de Arquitectura**
 
 - **Responsable:** Vicho
 - **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H11,25–H12,75 · **cadena crítica**
-- **Depende de:** FE-01, CORE-04 · **Desbloquea:** INT-02
-- **Descripción:** Mostrar ranking top 3 con desglose, más denominador y siete referencias del agregado histórico simulado. Mostrar exclusión razonada y caso sin comparables.
-- **Objetivo:** Paso 2 de la demo: inteligencia histórica visible.
-- **Entradas:** Fixtures; MATCH-02
-- **Entregable:** Vista Match.
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H12,5–H14
+- **Depende de:** AGT-06, AGT-05 · **Desbloquea:** INT-02
+- **Descripción:** Compara versiones de la ficha (diff), ubica cambios por piso y recinto, recalcula superficies y mix de unidades, lista planos y láminas a actualizar y recomienda ajustes de distribución.
+- **Objetivo:** Traducir el cambio a su consecuencia arquitectónica concreta.
+- **Entradas:** ImpactPlan; ProjectSheet antes/después
+- **Entregable:** backend/domino/agents/architecture/.
 - **Criterios de aceptación:**
-  - [ ] Desglose por atributo legible en proyector
-  - [ ] Cada recomendación enlaza a su proyecto o lección
-- **Archivos/módulos:** `web/src/views/Match.tsx`
+  - [ ] Para +2 pisos lista superficies nuevas, unidades y láminas afectadas
+  - [ ] Cada hallazgo trae evidencia (diff de versión)
+- **Archivos/módulos:** `backend/domino/agents/architecture/`
 
 #### API-05
 
@@ -1121,7 +1185,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 
 - **Responsable:** Vicho (colabora: Camilo)
 - **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 0,5 h · **Estado:** Backlog · **Plan:** H12,75–H13,25 · **cadena crítica**
+- **Prioridad:** P0 · **Estimación:** 0,5 h · **Estado:** Backlog · **Plan:** H14–H14,5
 - **Depende de:** DATA-04, DATA-05, API-01 · **Desbloquea:** INT-02
 - **Descripción:** make seed y POST /demo/reset: borra el estado, carga históricos, proyecto actual y normativa, y deja el proyecto listo para el paso 1.
 - **Objetivo:** Repetir la demo idéntica cuantas veces haga falta.
@@ -1132,45 +1196,13 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] Dos resets seguidos dejan el mismo estado
 - **Archivos/módulos:** `backend/domino/api/routers/demo.py`
 
-#### FE-02
-
-**Vista Proyecto: carga de documentos y ficha extraída**
-
-- **Responsable:** Vicho
-- **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H13,25–H14,75 · **cadena crítica**
-- **Depende de:** FE-01, CORE-04 · **Desbloquea:** —
-- **Descripción:** Arrastrar documentos, ver extracción en curso, ficha paramétrica resultante, documentos presentes y faltantes, versión actual.
-- **Objetivo:** Paso 1 de la demo.
-- **Entradas:** Fixtures; API-02
-- **Entregable:** Vista Proyecto.
-- **Criterios de aceptación:**
-  - [ ] Funciona con fixtures y con API real
-  - [ ] Documentos faltantes destacados
-- **Archivos/módulos:** `web/src/views/Project.tsx`
-
-#### FE-12
-
-**Etiquetas de origen de datos y avisos de validación humana**
-
-- **Responsable:** Vicho
-- **Hito:** M2 · Evaluación inicial real
-- **Prioridad:** P0 · **Estimación:** 0,5 h · **Estado:** Backlog · **Plan:** H14,75–H15,25 · **cadena crítica**
-- **Depende de:** FE-05 · **Desbloquea:** —
-- **Descripción:** Badges real, histórico, simulado y sintético en cada cifra; banner 'Datos sintéticos de demostración'; texto fijo: el sistema no reemplaza la aprobación de profesionales ni de la DOM.
-- **Objetivo:** Honestidad visible frente al jurado.
-- **Entregable:** Componentes DataOriginBadge y Disclaimer.
-- **Criterios de aceptación:**
-  - [ ] Ninguna cifra sin badge de origen
-- **Archivos/módulos:** `web/src/components/`
-
 #### API-04
 
 **Endpoints de cambios, alternativas, revisión humana y eventos**
 
 - **Responsable:** Vicho (colabora: Lucho)
 - **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H15,25–H16,75 · **cadena crítica**
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H14,5–H16
 - **Depende de:** API-03 · **Desbloquea:** FE-06, FE-08, INT-03
 - **Descripción:** Recibir solicitud estructurada con objetivo comercial → ImpactPlan + nueva versión + reevaluación. Exponer alternativas, revisiones, timeline y POST /events/external para el aviso simulado. El tick programado se implementa en AGT-16 (P1).
 - **Objetivo:** Cerrar el ciclo cambio → decisión → monitoreo.
@@ -1182,71 +1214,57 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] Evento externo simulado con tramo y fechas aparece en el timeline
 - **Archivos/módulos:** `backend/domino/api/routers/`
 
-#### FE-07
+#### AGT-11
 
-**Comparación de versiones y de evaluaciones**
+**Generador de alternativas y comparación de escenarios**
 
-- **Responsable:** Vicho
+- **Responsable:** Vicho (colabora: Camilo)
 - **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H16,75–H18,25 · **cadena crítica**
-- **Depende de:** FE-05, AGT-07 · **Desbloquea:** FE-08, VIS-04
-- **Descripción:** Diff de ficha (antes/después), hallazgos nuevos, resueltos y agravados, delta de costo y plazo con rango.
-- **Objetivo:** Paso 7 de la demo.
-- **Entradas:** AGT-07
-- **Entregable:** Vista Comparar.
+- **Prioridad:** P0 · **Estimación:** 2,5 h · **Estado:** Backlog · **Plan:** H16,75–H19,25 · **cadena crítica**
+- **Depende de:** AGT-10, COST-01, NORM-02 · **Desbloquea:** FE-08, INT-03
+- **Descripción:** Evaluar cuatro plantillas de ChangeSet del caso canónico A–D. Separar incumple, pendiente de evidencia y apta para revisión con fuentes. Filtrar superficie, plazo, margen y restricciones verificadas; ordenar admisibles por margen descendente y plazo ascendente.
+- **Objetivo:** Pasar de detectar problemas a proponer decisiones.
+- **Entradas:** COST-01; NORM-02; AGT-10
+- **Entregable:** backend/domino/orchestrator/alternatives.py.
 - **Criterios de aceptación:**
-  - [ ] Delta de costo, plazo y normativa en la primera pantalla
-- **Archivos/módulos:** `web/src/views/Compare.tsx`
+  - [ ] A se descarta por altura, C por superficie y D por plazo; B queda pendiente
+  - [ ] La comparación de escenarios se calcula desde entradas; la selección no aprueba ni sustituye la versión validada
+  - [ ] Sin alternativa admisible, devolver restricciones y consultas pendientes
+- **Riesgos:** Alternativas absurdas del LLM: restringir a operadores válidos del DDG
+- **Archivos/módulos:** `backend/domino/orchestrator/alternatives.py`
+- **Contingencia:** Usar las cuatro plantillas de mock_data.json y calcular sus resultados en el flujo normal.
 
-#### FE-06
+#### AGT-13
 
-**Solicitud del mandante (+2 pisos) y efecto dominó**
-
-- **Responsable:** Vicho
-- **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H18,25–H19,25 · **cadena crítica**
-- **Depende de:** FE-05, API-04 · **Desbloquea:** INT-03
-- **Descripción:** Modal con cambios estructurados (pisos, superficie, materialidad, distribución) o texto libre; muestra la cadena causal del ImpactPlan antes de reevaluar.
-- **Objetivo:** Paso 5 de la demo.
-- **Entradas:** API-04
-- **Entregable:** ChangeRequestModal.
-- **Criterios de aceptación:**
-  - [ ] La cadena causal se ve antes de que los agentes terminen
-- **Archivos/módulos:** `web/src/views/ChangeRequest.tsx`
-
-#### FE-08
-
-**Comparador de alternativas y envío a revisión profesional**
-
-- **Responsable:** Vicho
-- **Hito:** M3 · Ciclo de modificación +2 pisos
-- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H19,25–H20,75 · **cadena crítica**
-- **Depende de:** FE-07, API-04, AGT-11 · **Desbloquea:** FE-11, INT-03
-- **Descripción:** Mostrar A–D con m², costo, días, margen, restricción y fuentes. Separar escenarios descartados y candidatos pendientes. Selección abre revisión profesional.
-- **Objetivo:** Pasos 8 y 9 de la demo.
-- **Entradas:** AGT-11; API-04
-- **Entregable:** Vista Alternativas.
-- **Criterios de aceptación:**
-  - [ ] Comparación legible en 10 segundos
-  - [ ] Selección deja estado pendiente de validación humana
-- **Archivos/módulos:** `web/src/views/Alternatives.tsx`
-
-#### FE-09
-
-**Timeline de monitoreo y estado del proyecto**
+**Monitor de eventos y reevaluación**
 
 - **Responsable:** Vicho
 - **Hito:** M4 · Feature freeze
-- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H20,75–H21,75
-- **Depende de:** FE-05, AGT-13 · **Desbloquea:** FE-10, INT-04, INT-05
-- **Descripción:** Mostrar timeline y fuente; cargar aviso simulado, editar plazo del cierre o costo de acopio y comparar informe previo/nuevo. El detalle se concentra en el recorrido de 90 s. Vicho consume los límites, valores de acopio y trazas del mock compartido para probar el slider antes de conectar la API.
-- **Objetivo:** Paso 10 de la demo: el sistema sigue vigilando.
-- **Entradas:** AGT-13
-- **Entregable:** Vista Monitoreo.
+- **Prioridad:** P0 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** H19,25–H20,75
+- **Depende de:** AGT-10, DATA-02 · **Desbloquea:** AGT-16, EXT-01, NORM-03, FE-09, INT-05
+- **Descripción:** Procesar el aviso vial simulado con tramo y fechas. Exigir coincidencia de tramo y solapamiento entre cierre y entregas; si falta ubicación, abrir consulta sin modificar estimación. Activar Costos y Plazos para comparar espera y acopio. Ante un aviso corregido sin cruce, retirar la alerta y recuperar el cálculo base. Registrar fuente, versión y motivo.
+- **Objetivo:** Evaluación continua y proactiva, no una auditoría estática.
+- **Entradas:** AGT-10; DATA-02
+- **Entregable:** backend/domino/monitor/.
 - **Criterios de aceptación:**
-  - [ ] Evento sin cruce y evento relevante tienen motivo visible
-  - [ ] El cambio de 300 a 400 UF reactiva el cálculo y muestra la consulta
-- **Archivos/módulos:** `web/src/views/Monitoring.tsx`
+  - [ ] Cierre semanas 3–4 sobre entregas 3–4 → reevaluación acotada
+  - [ ] Cierre semanas 7–8 o tramo distinto → sin impacto; conserva trazas
+  - [ ] Un aviso sin tramo verificable abre consulta y no altera el costo
+- **Archivos/módulos:** `backend/domino/monitor/`
+
+#### INT-03
+
+**Integración M3: ciclo completo +2 pisos**
+
+- **Responsable:** Vicho (colabora: Lucho, Camilo)
+- **Hito:** M3 · Ciclo de modificación +2 pisos
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H20,75–H21,75 · **cadena crítica**
+- **Depende de:** AGT-11, FE-06, FE-08, API-04, INT-02 · **Desbloquea:** INT-04, DEMO-01
+- **Descripción:** Probar que +2 pisos excede altura y A–D calculan sus límites; B queda pendiente. Verificar que seleccionar B conserva la versión aprobada.
+- **Objetivo:** El corazón de la demo funcionando.
+- **Entregable:** Tag v0.3-m3 + respuestas grabadas en la caché de replay.
+- **Criterios de aceptación:**
+  - [ ] Paso 3 de la demo pasa con A–D, revisión y fuentes
 
 #### INT-04
 
@@ -1264,6 +1282,20 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] Verifica 17.850 UF de costo máximo, 50 UF de holgura, fechas sin cruce y versión aprobada intacta
 - **Archivos/módulos:** `tests/e2e/`
 
+#### INT-05
+
+**Feature freeze y bug bash**
+
+- **Responsable:** Vicho (colabora: Lucho, Camilo, Javi)
+- **Hito:** M4 · Feature freeze
+- **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H23,25–H24,25 · **cadena crítica**
+- **Depende de:** INT-04, AGT-13, FE-09 · **Desbloquea:** DEMO-03, DEMO-02
+- **Descripción:** Desde aquí solo se corrigen bugs. Los 4 recorren la demo buscando fallas; cada bug con dueño y prioridad.
+- **Objetivo:** Estabilidad sobre novedades.
+- **Entregable:** Tag v1.0-demo.
+- **Criterios de aceptación:**
+  - [ ] 0 bugs P0 abiertos
+
 #### DEMO-03
 
 **Ensayo técnico en la máquina de presentación (con y sin red)**
@@ -1280,38 +1312,6 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
   - [ ] 2 corridas seguidas sin intervención
   - [ ] Duración dentro del bloque de demo del pitch
 - **Archivos/módulos:** `planning/DEMO_SCRIPT.md`
-
-#### FE-11
-
-**Modo presentación y pulido visual**
-
-- **Responsable:** Vicho (colabora: Javi)
-- **Hito:** M4 · Feature freeze
-- **Prioridad:** P1 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** fuera del plan
-- **Depende de:** FE-08 · **Desbloquea:** —
-- **Descripción:** Tipografía grande para proyector, atajos de teclado por paso de la demo, estados vacíos y de error cuidados.
-- **Objetivo:** Demo fluida y legible desde el fondo de la sala.
-- **Entregable:** Modo ?present=1.
-- **Criterios de aceptación:**
-  - [ ] Toda la demo navegable con teclado
-- **Archivos/módulos:** `web/src/`
-
-#### FE-10
-
-**Mapa con proyecto y externalidades**
-
-- **Responsable:** Vicho
-- **Hito:** M4 · Feature freeze
-- **Prioridad:** P2 · **Estimación:** 1,5 h · **Estado:** Backlog · **Plan:** fuera del plan
-- **Depende de:** EXT-01, FE-09 · **Desbloquea:** —
-- **Descripción:** MapLibre con el terreno del proyecto, radio de influencia y obras cercanas coloreadas por relevancia.
-- **Objetivo:** Contexto territorial visual.
-- **Entradas:** EXT-01
-- **Entregable:** Componente ProjectMap.
-- **Criterios de aceptación:**
-  - [ ] Obra cercana clickeable abre el evento
-- **Riesgos:** Tiles externos bloqueados: usar estilo OSM con atribución
-- **Archivos/módulos:** `web/src/components/ProjectMap.tsx`
 
 #### VIS-04
 
@@ -1607,7 +1607,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Hito:** M4 · Feature freeze
 - **Prioridad:** P0 · **Estimación:** 1 h · **Estado:** Backlog · **Plan:** H22,25–H23,25
 - **Depende de:** PITCH-01, INT-03 · **Desbloquea:** DEMO-02
-- **Descripción:** Ensayar recorrido de 90 s y corte de 60 s, manteniendo explicables la altura, el cierre y la frontera de margen. Coordinar clics con Vicho y usar datos precargados si falla la ingesta en vivo.
+- **Descripción:** Ensayar recorrido de 90 s y corte de 60 s, manteniendo explicables la altura, el cierre y la frontera de margen. Coordinar clics con Lucho y usar datos precargados si falla la ingesta en vivo.
 - **Objetivo:** Demo como historia del jefe de oficina técnica.
 - **Entradas:** planning/DEMO_SCRIPT.md
 - **Entregable:** Guion de demo final.

@@ -13,12 +13,13 @@
 - Implementar la API que conecta la interfaz con el sistema de agentes y transmite el progreso de cada evaluación en vivo.
 - Mantener los contratos compartidos y coordinar la integración entre los módulos de datos, agentes, API e interfaz.
 - Preparar la carga y el reinicio de los datos de demo, probar el flujo de punta a punta y coordinar el ensayo técnico.
+- Implementar el runtime LLM, las trazas de ejecución, la consolidación de resultados, el agente de Arquitectura, la lógica de alternativas y el monitoreo, y el correo del proyecto.
 
 ### Lucho · Frontend y orquestación
 
 - Desarrollar el frontend y la interfaz, incluidas las pantallas para evaluar un proyecto, editarlo, comparar versiones, revisar alternativas y ver alertas de monitoreo.
-- Implementar el orquestador, las trazas de ejecución, la consolidación de resultados y el agente de Arquitectura.
-- Desarrollar el grafo de dependencias que determina qué evaluaciones se vuelven a ejecutar tras un cambio, además de la lógica de alternativas y monitoreo.
+- Generar los tipos TypeScript y los mocks del frontend a partir de los contratos.
+- Implementar el orquestador y el grafo de dependencias que determina qué evaluaciones se vuelven a ejecutar tras un cambio.
 
 ## Javi · Pitch e investigación de datos
 
@@ -28,3 +29,5 @@
 - Preparar la presentación, los guiones del pitch y la demo, las respuestas a posibles preguntas del jurado y el video de respaldo. Coordinar con Lucho el recorrido por la interfaz y con Vicente el ensayo técnico.
 
 Camilo, Vicente y Lucho revisan el contrato y los datos de ejemplo comunes al inicio para que cada módulo pueda avanzar en paralelo.
+
+Las trazas, la consolidación, el agente de Arquitectura, las alternativas y el monitoreo pasaron de Lucho a Vicente para que el frontend completo quepa en las 28 h del plan ([D-016](DECISIONS.md#d-016--lucho-lleva-el-frontend-vicho-api-contratos-e-integración)).

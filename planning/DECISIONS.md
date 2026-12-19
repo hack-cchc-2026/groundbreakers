@@ -16,11 +16,12 @@ Formato ADR liviano. Estados: propuesta → aceptada / reemplazada / descartada.
 | D-008 | Frontend React + Vite, backend FastAPI, progreso por SSE | Vicho | propuesta | 2026-12-18 |
 | D-009 | Datos sintéticos etiquetados y resultados nunca hardcodeados | Javi | propuesta | 2026-12-18 |
 | D-010 | Caso de demo en Providencia, zona EA5 | Javi | propuesta | 2026-12-18 |
-| D-011 | División del trabajo por capas con dueño de contrato | Lucho | propuesta | 2026-12-18 |
+| D-011 | División del trabajo por capas con dueño de contrato | Lucho | reemplazada | 2026-12-18 |
 | D-012 | Sin cotización automática a proveedores en el MVP | Javi | propuesta | 2026-12-18 |
 | D-013 | Centro de operaciones estático con JSON canónico en git | Lucho | aceptada | 2026-12-18 |
 | D-014 | Monitoreo por eventos con activación selectiva | Lucho | propuesta | 2026-12-18 |
 | D-015 | Entregas por correo automatizadas por el agente Mistral | Vicho | aceptada | 2026-12-19 |
+| D-016 | Lucho lleva el frontend; Vicho, API, contratos e integración | Vicho | aceptada | 2026-12-19 |
 
 ## D-001 — Foco del MVP: viabilidad y efecto dominó para la oficina técnica
 
@@ -114,12 +115,12 @@ Formato ADR liviano. Estados: propuesta → aceptada / reemplazada / descartada.
 
 ## D-011 — División del trabajo por capas con dueño de contrato
 
-- **Estado:** propuesta · **Responsable:** Lucho · **Fecha:** 2026-12-18
+- **Estado:** reemplazada · **Responsable:** Lucho · **Fecha:** 2026-12-18
 - **Contexto:** Hipótesis inicial: Lucho agentes, Vicho frontend, Camilo datos. Lucho quedaba sobrecargado y el frontend bloqueado por la API.
 - **Decisión:** Lucho = cerebro (contratos, runtime, orquestador, DDG, alternativas, monitoreo, agente Arquitectura). Camilo = conocimiento y agentes de dominio (DB, ingesta, Match, Normativo, Costos y Plazos, Ingeniería, replay). Vicho = experiencia y API (FastAPI, SSE, frontend, E2E). Javi = negocio y datos de dominio (normativa verificada, proyecto demo, pitch).
 - **Alternativas:** Hipótesis inicial por capa; Slices verticales por propuesta
 - **Justificación:** Balancea ~21–23 h P0 por persona y deja la cadena crítica visible en el Gantt; Javi produce contenido de dominio que desbloquea a Camilo.
-- **Consecuencias:** Los contratos (CORE-03) se congelan en la hora 2; cambios solo por PR revisado. Camilo, Lucho y Vicho revisan primero el contrato común y el fixture de Providencia en CORE-01/03.
+- **Consecuencias:** Los contratos (CORE-03) se congelan en la hora 2; cambios solo por PR revisado. Camilo, Lucho y Vicho revisan primero el contrato común y el fixture de Providencia en CORE-01/03. Reemplazada por D-016 (Lucho lleva el frontend).
 
 ## D-012 — Sin cotización automática a proveedores en el MVP
 
@@ -156,3 +157,12 @@ Formato ADR liviano. Estados: propuesta → aceptada / reemplazada / descartada.
 - **Alternativas:** Resend: sin dominio verificado solo entrega al dueño de la cuenta; Gmail API con OAuth: más configuración para la demo; Envío manual desde un cliente de correo
 - **Justificación:** Gmail SMTP llega a varios destinatarios sin dominio propio. El modelo no escribe cifras y la lista de destinatarios es cerrada.
 - **Consecuencias:** Falta integrar el despachador con function calling (backend/domino/notify/AGENTE_CORREO.md). La contraseña de aplicación y destinatarios.json quedan fuera de Git.
+
+## D-016 — Lucho lleva el frontend; Vicho, API, contratos e integración
+
+- **Estado:** aceptada · **Responsable:** Vicho · **Fecha:** 2026-12-19
+- **Contexto:** El equipo definió en DIVISION_DE_TAREAS.md que Lucho desarrolla el frontend y la orquestación, y Vicho la API, los contratos y la integración. Con el frontend completo (14 h P0), Lucho no alcanzaba a hacer también todo el motor de agentes dentro de 28 h.
+- **Decisión:** Lucho = frontend (FE-01…FE-12, tipos TypeScript CORE-04), orquestador (AGT-06), grafo de dependencias, propagación y activación selectiva (AGT-04, AGT-05, AGT-10). Vicho = API (API-01…API-05), contratos (CORE-03), integración y E2E (INT-01, INT-03, INT-04, INT-05), runtime LLM (AGT-01), trazas (AGT-03), consolidación (AGT-07), agente de Arquitectura (AGT-08), alternativas (AGT-11), monitoreo (AGT-13) y correo del proyecto. Camilo y Javi sin cambios.
+- **Alternativas:** Mantener D-011 con Vicho en el frontend; Lucho con frontend y todo el motor de agentes (no cabe en 28 h)
+- **Justificación:** Es el reparto factible que menos se aleja de DIVISION_DE_TAREAS.md: cargas P0 de 21,25 / 22 / 23,75 / 21,25 h, plan completo en H27,25 y todos los hitos a tiempo.
+- **Consecuencias:** Lucho prepara la interfaz en su rama de frontend y la integra él mismo. Vicho revisa los PR de frontend/ y Lucho los de api/ y notify/. Los tipos TypeScript (CORE-04) se derivan del JSON Schema que publica Vicho en CORE-03.

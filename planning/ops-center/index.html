@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centro de operaciones GroundZero</title>
+<meta name="description" content="Centro de operaciones del equipo GroundZero para la hackathon CChC, Track 1: tareas, Gantt, arquitectura, stack, investigación, pitch, demo y decisiones.">
+<meta name="claude:search" content="Centro de operaciones de un equipo de hackathon (CChC, Track 1) para su producto GroundZero. Se mueven tareas en un kanban compartido, se revisa el cronograma con su cadena crítica, la arquitectura multiagente, el stack, la investigación, el pitch, la demo del caso Providencia con un simulador de margen y el registro de decisiones. Parece una app de gestión de proyectos con barra lateral, al estilo de un tablero de tareas o un tracker de sprint.">
+<link rel="stylesheet" href="styles.css">
+<script>
+  try { var t = localStorage.getItem('hackcchc-ops-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Navegación">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="3" y="8" width="7" height="18" rx="1.5" fill="#10223a" transform="rotate(-18 6.5 17)"/>
+        <rect x="12.5" y="8" width="7" height="18" rx="1.5" fill="#4fb3e8" transform="rotate(-8 16 17)"/>
+        <rect x="22" y="8" width="7" height="18" rx="1.5" fill="#ff7a1a"/>
+      </svg>
+      <div><b>GroundZero</b><small>Centro de operaciones · Groundbreakers</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot" id="side-foot"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="btn ghost menu-btn" data-act="menu" aria-label="Abrir menú">☰</button>
+      <div class="search">
+        <input type="search" id="q" placeholder="Buscar tareas (id, título, archivo)…" aria-label="Buscar tareas" autocomplete="off">
+        <div id="qres"></div>
+      </div>
+      <span class="hide-s muted small" id="top-meta"></span>
+      <button class="btn sm" data-act="theme" title="Alternar tema claro, oscuro o del sistema">Tema</button>
+      <button class="btn sm" id="top-export" data-act="export-json" title="Descargar tasks.json con tus cambios">Exportar</button>
+    </header>
+    <div class="banner" id="banner" role="note">
+      <b>Los cambios se guardan solo en este navegador.</b>
+      <span>No se sincronizan entre dispositivos ni con el equipo: exporta <code>tasks.json</code> y haz commit en <code>planning/</code> para compartirlos.</span>
+      <a href="#ajustes">Cómo colaborar</a>
+    </div>
+    <main class="view" id="view" tabindex="-1"><p class="muted">Cargando…</p></main>
+  </div>
+</div>
+<div id="layer"></div>
+<noscript><p style="padding:20px">Este centro de operaciones necesita JavaScript.</p></noscript>
+<script src="schedule.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

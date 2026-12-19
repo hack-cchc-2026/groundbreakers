@@ -2,7 +2,7 @@
 
 Planificación, arquitectura y centro de operaciones para la hackathon CChC (Track 1). Permite que Lucho, Camilo y Vicho programen en paralelo mientras Javi valida el problema y arma el pitch. El producto ya avanza en `backend/` y `frontend/`: la API de la demo de Providencia, la interfaz y el MCP de correo (D-015).
 
-En la rama `codex/integracion-demo-providencia` solo se versionan los `.md` de esta carpeta y `contracts/mock_data.json`. El centro de operaciones, `tasks.json`, `data/` y los scripts son locales. Para regenerar los documentos con `npm run build` hace falta tener esos archivos.
+Toda la carpeta está versionada: centro de operaciones, `tasks.json`, `data/`, `scripts/`, `tests/` y `contracts/`. Los documentos marcados como generados se regeneran con `npm run build`.
 
 ## Abrir el centro de operaciones
 

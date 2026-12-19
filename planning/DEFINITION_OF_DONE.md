@@ -17,7 +17,7 @@ Una tarea pasa a **Hecho** en el centro de operaciones solo si cumple su lista g
 
 - [ ] Camilo, Lucho y Vicho validan [el contrato](contracts/schema_demo.json) y [los JSON de intercambio](contracts/mock_data.json) y registran el acuerdo.
 - [ ] Match sin comparables da salida válida. Los faltantes y consultas se mantienen pendientes.
-- [ ] Se rechaza una ficha de otra versión. Vicho genera tipos y consume el mismo mock.
+- [ ] Se rechaza una ficha de otra versión. Lucho genera tipos y consume el mismo mock.
 
 ## Todo agente
 

@@ -5,8 +5,8 @@ El contrato de la demo propuesto para **M0** se comparte como [schema_demo.json]
 | Responsable | Entrega y verifica |
 |---|---|
 | Camilo | Alimenta la ficha versionada y `MatchOutput`. Conserva archivo, revisión, página o celda, fecha y origen de cada antecedente sanitario. |
-| Lucho | Lee la misma versión en `AgentInput`, incorpora los hallazgos de Match y comparte `matches` como contexto. Calcula superficie, plazo y margen, y guarda consulta, estado y versión aprobada. |
-| Vicho | Consume el mock y luego los mismos payloads por API. Verifica comparativa, trazabilidad, información pendiente y slider de acopio desde valores compartidos. |
+| Lucho | Lee la misma versión en `AgentInput` desde el orquestador y comparte `matches` como contexto. En el frontend consume el mock y luego los mismos payloads por API, y verifica comparativa, trazabilidad, información pendiente y slider de acopio desde valores compartidos. |
+| Vicho | Mantiene los contratos y la API. Calcula superficie, plazo y margen, y guarda consulta, estado y versión aprobada. |
 | Javi | Confirma objetivos, fuentes, unidades y supuestos comerciales. |
 
 El fixture incluye `rev_A` (4 pisos, 1.600 m²), `rev_B` (6 pisos, 2.400 m²) y `rev_C` (5 pisos, 2.400 m²). Los IDs son de revisión, independientes de los identificadores de escenarios A–D. Para `rev_C` se usan los valores del caso central del PDF, +800 m², 17.500 UF y 42 días adicionales. El adjunto de inspiración trae +400 m², 8.000 UF y cuatro semanas, valores que no alcanzan el objetivo de área del PDF.
@@ -384,10 +384,10 @@ El servidor guarda los eventos por evaluación para reenviar desde `Last-Event-I
 
 | Contrato | Lo produce | Lo consume | Listo según plan P0 |
 |---|---|---|---|
-| `ProjectVersion`, `AgentInput` y `MatchOutput` | Camilo + Lucho + Vicho (CORE-01/03) | Agentes, API y frontend | H2,25 (M0) |
-| Tipos TypeScript + mocks | Vicho (CORE-04) | Vicho (frontend) | ≈H2,8 |
+| `ProjectVersion`, `AgentInput` y `MatchOutput` | Vicho + Camilo + Lucho (CORE-01/03) | Agentes, API y frontend | H2,25 (M0) |
+| Tipos TypeScript + mocks | Lucho (CORE-04) | Lucho (frontend) | ≈H2,8 |
 | `ProjectSheet` del proyecto demo | Javi (DATA-05) | Camilo (ingesta, agentes) | ≈H5 |
 | Reglas de zona con cita | Javi (NORM-01) | Camilo (NORM-02) | ≈H6 |
-| `ddg.yaml` y `ImpactPlan` | Lucho (AGT-04/05) | Camilo (agentes), Vicho (cadena causal) | ≈H9 (grafo) y ≈H11,8 (propagación) |
-| Endpoints + SSE | Vicho (API-01…05) | Vicho (web), Lucho (orquestador) | ≈H9,3 (API-01…03) y ≈H16,8 (API-04) |
+| `ddg.yaml` y `ImpactPlan` | Lucho (AGT-04/05) | Camilo (agentes), Lucho (cadena causal en la interfaz) | ≈H8,8 (grafo) y ≈H10,3 (propagación) |
+| Endpoints + SSE | Vicho (API-01…05) | Lucho (web y orquestador) | ≈H9,5 (API-01…03) y ≈H16 (API-04) |
 | Caché de replay | Camilo (AGT-02) | todos (demo) | ≈H21,3 |

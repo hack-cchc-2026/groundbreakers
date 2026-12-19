@@ -31,7 +31,7 @@ flowchart LR
     RT[Runtime LLM + trazas + replay]
   end
   subgraph Dominio[Agentes de dominio]
-    ARQ[Arquitectura · Lucho]
+    ARQ[Arquitectura · Vicho]
     ING2[Técnico e Ingeniería · Camilo]
     COST[Costos y Plazos · Camilo]
     NORM[Normativo · Camilo]
@@ -42,7 +42,7 @@ flowchart LR
     MON[Monitor de eventos]
     HR[Validación humana]
   end
-  subgraph UX[Experiencia · Vicho]
+  subgraph UX[Experiencia · API Vicho, web Lucho]
     API[FastAPI REST + SSE]
     WEB[React: agentes en vivo, comparación, alternativas]
   end
@@ -132,12 +132,12 @@ watches:
 ```mermaid
 sequenceDiagram
   actor U as Jefe de OT
-  participant W as Web (Vicho)
+  participant W as Web (Lucho)
   participant A as API (Vicho)
-  participant MON as Monitor (Lucho)
+  participant MON as Monitor (Vicho)
   participant DDG as Motor de impacto (Lucho)
   participant O as Orquestador (Lucho)
-  participant AG as Agentes (Camilo/Lucho)
+  participant AG as Agentes (Camilo/Vicho)
   participant DB as Postgres (Camilo)
   U->>W: "El mandante pide +2 pisos"
   W->>A: POST /projects/{id}/change-requests {pisos: +2}
@@ -287,10 +287,10 @@ Puntaje final = 0,7 × atributos + 0,3 × texto (pesos configurables y visibles)
 | Nivel | Qué | Herramienta | Responsable |
 |---|---|---|---|
 | Unitario | DDG y propagación, reglas normativas, cálculo de costos, reglas de estado, puntaje de Match | pytest | Camilo (AGT-15), dueños de cada módulo |
-| Contrato | Fixtures validan contra los modelos; tipos TS generados desde JSON Schema | pytest + tsc | Lucho, Vicho |
+| Contrato | Fixtures validan contra los modelos; tipos TS generados desde JSON Schema | pytest + tsc | Vicho, Lucho |
 | Integración | Orquestador con agentes stub y con replay | pytest | Lucho |
 | E2E de API | seed → evaluar → +2 pisos → alternativas → seleccionar, con y sin red | pytest + httpx | Vicho (INT-04) |
-| UI | Smoke de vistas principales | Vitest (+ Playwright P1) | Vicho |
+| UI | Smoke de vistas principales | Vitest (+ Playwright P1) | Lucho |
 | Demo | T1–T8 de `DEMO_SCRIPT.md` | manual + checklist | todos |
 
 ## 16. Estrategia de integración y despliegue
@@ -308,14 +308,14 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 ├── backend/
 │   ├── pyproject.toml
 │   └── domino/
-│       ├── contracts/        # Lucho · modelos Pydantic + JSON Schema (congelados en M0)
-│       ├── runtime/          # Lucho · llm.py, replay.py (Camilo), tracing.py, bus.py
-│       ├── orchestrator/     # Lucho · planner, consolidate, alternatives, rfi
+│       ├── contracts/        # Vicho · modelos Pydantic + JSON Schema (congelados en M0)
+│       ├── runtime/          # Vicho · llm.py, replay.py (Camilo), tracing.py, bus.py
+│       ├── orchestrator/     # Lucho · planner; Vicho · consolidate, alternatives, rfi
 │       ├── impact/           # Lucho · ddg.yaml, propagate.py
-│       ├── monitor/          # Lucho · eventos, scheduler
+│       ├── monitor/          # Vicho · eventos, scheduler
 │       ├── agents/
 │       │   ├── base.py       # Lucho · interfaz Agent
-│       │   ├── architecture/ # Lucho
+│       │   ├── architecture/ # Vicho
 │       │   ├── engineering/  # Camilo
 │       │   ├── cost_schedule/# Camilo
 │       │   ├── regulatory/   # Camilo
@@ -323,7 +323,7 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 │       ├── data/             # Camilo · db, repositories, ingestion, retrieval, integrations
 │       ├── api/              # Vicho · routers, sse
 │       └── notify/           # Vicho · MCP de correo y entregas automáticas (D-015)
-├── web/                      # Vicho · React + Vite + TS
+├── frontend/                 # Lucho · React + Vite + TS (el plan lo llama web/)
 ├── datasets/                 # Camilo + Javi · historical, current, regulatory, demo (fixtures, replay), external
 ├── tests/                    # unit, integration, e2e
 ├── research/                 # Javi · entrevistas, normativa, mercado, negocio
@@ -341,10 +341,12 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 
 | Ruta | Dueño | Revisa |
 |---|---|---|
-| `backend/domino/contracts/` | Lucho | Camilo y Vicho (obligatorio) |
-| `runtime/`, `orchestrator/`, `impact/`, `monitor/`, `agents/base.py`, `agents/architecture/` | Lucho | Camilo |
+| `backend/domino/contracts/` | Vicho | Camilo y Lucho (obligatorio) |
+| `orchestrator/` (planner), `impact/`, `agents/base.py` | Lucho | Vicho |
+| `runtime/`, `orchestrator/` (consolidate, alternatives), `monitor/`, `agents/architecture/` | Vicho | Lucho |
 | `data/`, `agents/{matching,regulatory,cost_schedule,engineering}/`, `runtime/replay.py`, `datasets/` | Camilo | Lucho |
-| `api/`, `notify/`, `web/`, `tests/e2e/` | Vicho | Lucho |
+| `api/`, `notify/`, `tests/e2e/` | Vicho | Lucho |
+| `frontend/` | Lucho | Vicho |
 | `research/`, `pitch/`, `datasets/current/`, `datasets/regulatory/` | Javi | Camilo (datos), Vicho (deck) |
 
 ### Ramas, commits e integración
@@ -394,17 +396,17 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 | Agente Match | Inteligencia | Camilo | SQL + Python + LLM para explicación | AgentInput → MatchOutput | ProjectSheet, Históricos → MatchResult[] + evidencia, Resumen y exclusiones, Hallazgos |
 | Motor de impacto (DDG) | Inteligencia | Lucho | NetworkX, YAML, código determinista | ImpactPlan | ChangeSet, ProjectSheet → ImpactPlan con cadena causal |
 | Agente Orquestador | Inteligencia | Lucho | asyncio, Pydantic, LLM para resumen | Evaluation | Versión, Matches, ImpactPlan → Evaluation |
-| Runtime LLM y trazas | Inteligencia | Lucho | Mistral AI / OpenRouter, Python, Pydantic | AgentRunTrace | Prompts + schema → Objetos validados, AgentRun, Eventos |
-| Arquitectura | Agentes especializados | Lucho | Python + LLM | AgentOutput | AgentInput → findings[] |
+| Runtime LLM y trazas | Inteligencia | Vicho | Mistral AI / OpenRouter, Python, Pydantic | AgentRunTrace | Prompts + schema → Objetos validados, AgentRun, Eventos |
+| Arquitectura | Agentes especializados | Vicho | Python + LLM | AgentOutput | AgentInput → findings[] |
 | Técnico e Ingeniería | Agentes especializados | Camilo | Reglas + LLM | AgentOutput | AgentInput, Chunks → findings[] |
 | Costos y Plazos | Agentes especializados | Camilo | Python determinista + LLM para explicación | AgentOutput | AgentInput, Matches → findings[] con impacto UF y días |
 | Normativo | Agentes especializados | Camilo | Reglas deterministas + LLM para explicación | AgentOutput | AgentInput, Reglas → findings[] con regulatory_rule_id |
-| Alternativas | Decisión | Lucho | Python + LLM | Alternative | Conflictos, DDG → Alternative[] |
-| Monitoreo continuo | Decisión | Lucho | asyncio + tabla events (+ APScheduler P1) | Event | Eventos → Nueva evaluación o 'ignorado' con motivo |
+| Alternativas | Decisión | Vicho | Python + LLM | Alternative | Conflictos, DDG → Alternative[] |
+| Monitoreo continuo | Decisión | Vicho | asyncio + tabla events (+ APScheduler P1) | Event | Eventos → Nueva evaluación o 'ignorado' con motivo |
 | Validación humana | Decisión | Vicho | API + UI | HumanReview | Alternativa seleccionada → HumanReview |
 | API + SSE | Experiencia | Vicho | FastAPI, Uvicorn | API_CONTRACTS.md | HTTP → JSON, text/event-stream |
-| Frontend | Experiencia | Vicho | React + Vite + TypeScript + Tailwind + React Flow | Tipos TS generados | API → Interfaz |
-| Contratos compartidos | Experiencia | Lucho | Pydantic v2, json-schema-to-typescript | API_CONTRACTS.md |  → Schemas |
+| Frontend | Experiencia | Lucho | React + Vite + TypeScript + Tailwind + React Flow | Tipos TS generados | API → Interfaz |
+| Contratos compartidos | Experiencia | Vicho | Pydantic v2, json-schema-to-typescript | API_CONTRACTS.md |  → Schemas |
 | Negocio y pitch | Experiencia | Javi | Investigación | RESEARCH_PLAN.md | Entrevistas, Fuentes → Pitch, Datos de demo verificados |
 
 <!-- AUTOGEN:components:end -->

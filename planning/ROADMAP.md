@@ -44,7 +44,7 @@ timeline
 | Hito | Nombre | Meta | Fin según plan | Tareas | Verificación |
 |---|---|---|---|---|---|
 | M0 | Contratos congelados | H4 | H3 | 10 | Camilo, Lucho y Vicho aprueban ProjectVersion, AgentInput y MatchOutput; fixture común exportable a tipos. |
-| M1 | Esqueleto E2E con stubs | H10,5 | H10,25 | 11 | Click en 'Evaluar' muestra los nodos de agentes cambiando de estado y un consolidado persistido. |
+| M1 | Esqueleto E2E con stubs | H10,5 | H10,5 | 11 | Click en 'Evaluar' muestra los nodos de agentes cambiando de estado y un consolidado persistido. |
 | M2 | Evaluación inicial real | H20,5 | H20,25 | 24 | Proyecto demo recibe estado preliminar con hallazgos reales, evidencias y origen de datos. |
 | M3 | Ciclo de modificación +2 pisos | H22,5 | H22,25 | 16 | A–D calculadas con objetivos y límites; B queda en revisión con evidencia pendiente. |
 | M4 | Feature freeze | H24,5 | H24,25 | 17 | E2E con red y replay offline: cierre relevante, control sin cruce y frontera 300/350/400 UF. |
@@ -52,21 +52,21 @@ timeline
 | M6 | Pitch final | H27,5 | H27,25 | 2 | 3 ensayos cronometrados dentro del tiempo; entregables subidos. |
 | VIS | Visión de producto | — | — | 4 | Aparece en la diapositiva de visión. |
 
-Alcance comprometido (P0) termina en H27,25; con todo P1 (stretch) H27,75. Capacidad: 28 h de trabajo por persona en 38 h de reloj.
+Alcance comprometido (P0) termina en H27,25; con todo P1 (stretch) H27,25. Capacidad: 28 h de trabajo por persona en 38 h de reloj.
 
 ### Secuencia por integrante
 
-**Lucho** (22 h, termina H24,25): CORE-01 (H0–0,75) → CORE-03 (H0,75–2,25) → CORE-07 (H2,25–2,5) → AGT-01 (H2,5–4,5) → AGT-06 (H4,5–6,5) → AGT-03 (H6,5–7,5) → AGT-04 (H7,5–9) → INT-01 (H9,25–10,25) → AGT-05 (H10,25–11,75) → AGT-07 (H11,75–13,75) → AGT-08 (H13,75–15,25) → AGT-10 (H15,25–16,25) → AGT-11 (H16,25–18,75) → AGT-13 (H18,75–20,25) → INT-03 (H20,75–21,75) → INT-05 (H23,25–24,25)
+**Lucho** (21,25 h, termina H21,75): CORE-01 (H0–0,75) → FE-01 (H0,75–1,75) → CORE-04 (H2,25–2,75) → FE-04 (H2,75–5,25) → AGT-06 (H5,25–7,25) → AGT-04 (H7,25–8,75) → AGT-05 (H8,75–10,25) → FE-05 (H10,25–12,25) → FE-03 (H12,25–13,75) → FE-02 (H13,75–15,25) → FE-12 (H15,25–15,75) → AGT-10 (H15,75–16,75) → FE-07 (H16,75–18,25) → FE-06 (H18,25–19,25) → FE-08 (H19,25–20,75) → FE-09 (H20,75–21,75)
 
 **Camilo** (22 h, termina H25,75): CORE-02 (H0,75–1,75) → CORE-05 (H1,75–2,25) → DATA-01 (H2,25–3,75) → DATA-02 (H3,75–4,75) → DATA-04 (H4,75–6,75) → DATA-07 (H6,75–7,75) → MATCH-01 (H7,75–9,75) → NORM-02 (H9,75–11,75) → COST-01 (H11,75–14,25) → DATA-06 (H14,25–16,75) → AGT-09 (H16,75–18,25) → MATCH-02 (H18,25–19,25) → INT-02 (H19,25–20,25) → AGT-02 (H20,25–21,25) → AGT-15 (H21,25–22,25) → DEMO-04 (H25,25–25,75)
 
-**Vicho** (23 h, termina H25,25): FE-01 (H0,75–1,75) → CORE-04 (H2,25–2,75) → API-01 (H2,75–3,75) → FE-04 (H3,75–6,25) → API-02 (H6,25–7,75) → API-03 (H7,75–9,25) → FE-05 (H9,25–11,25) → FE-03 (H11,25–12,75) → API-05 (H12,75–13,25) → FE-02 (H13,25–14,75) → FE-12 (H14,75–15,25) → API-04 (H15,25–16,75) → FE-07 (H16,75–18,25) → FE-06 (H18,25–19,25) → FE-08 (H19,25–20,75) → FE-09 (H20,75–21,75) → INT-04 (H21,75–23,25) → DEMO-03 (H24,25–25,25)
+**Vicho** (23,75 h, termina H25,25): CORE-03 (H0,75–2,25) → CORE-07 (H2,25–2,5) → AGT-01 (H2,5–4,5) → API-01 (H4,5–5,5) → AGT-03 (H5,5–6,5) → API-02 (H6,5–8) → API-03 (H8–9,5) → INT-01 (H9,5–10,5) → AGT-07 (H10,5–12,5) → AGT-08 (H12,5–14) → API-05 (H14–14,5) → API-04 (H14,5–16) → AGT-11 (H16,75–19,25) → AGT-13 (H19,25–20,75) → INT-03 (H20,75–21,75) → INT-04 (H21,75–23,25) → INT-05 (H23,25–24,25) → DEMO-03 (H24,25–25,25)
 
 **Javi** (21,25 h, termina H27,25): RES-04 (H0–0,75) → RES-03 (H0,75–2,25) → RES-01 (H2,25–3) → DATA-05 (H3–5) → NORM-01 (H5–6) → RES-11 (H6–7) → RES-07 (H7–7,75) → RES-05 (H7,75–10,75) → RES-08 (H10,75–11,5) → PITCH-01 (H11,5–12,5) → RES-06 (H12,5–13,5) → PITCH-03 (H13,5–14,5) → PITCH-04 (H14,5–15,5) → PITCH-02 (H20,25–22,25) → DEMO-01 (H22,25–23,25) → DEMO-02 (H24,25–25) → PITCH-05 (H25,25–26,75) → PITCH-06 (H26,75–27,25)
 
 ### Cadena crítica
 
-CORE-01 → CORE-03 → CORE-04 → API-01 → FE-04 → API-02 → API-03 → FE-05 → FE-03 → API-05 → FE-02 → FE-12 → API-04 → FE-07 → FE-06 → FE-08 → INT-03 → INT-04 → INT-05 → DEMO-03 → PITCH-05 → PITCH-06
+CORE-01 → CORE-03 → CORE-04 → FE-04 → AGT-06 → AGT-04 → AGT-05 → FE-05 → FE-03 → FE-02 → FE-12 → AGT-10 → AGT-11 → FE-08 → INT-03 → INT-04 → INT-05 → DEMO-03 → PITCH-05 → PITCH-06
 
 
 <!-- AUTOGEN:roadmap:end -->

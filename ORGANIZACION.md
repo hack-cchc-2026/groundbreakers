@@ -6,20 +6,20 @@ GroundZero es la propuesta de Groundbreakers para el Track 01 de Hack CChC 2026.
 
 | Persona | Responsabilidad | Primera entrega | Carga P0 |
 |---|---|---|---|
-| Lucho | Contratos, orquestador, runtime, trazas, grafo de impacto, Arquitectura, alternativas y monitor | Acuerdo de interfaces en CORE-01 y modelos compartidos en CORE-03 | 22 h |
+| Lucho | Frontend, tipos TypeScript, orquestador y grafo de impacto (DDG, propagación y activación selectiva) | Acuerdo de interfaces en CORE-01, tipos y mocks en CORE-04 e interfaz base en FE-01 | 21,25 h |
 | Camilo | Base de datos, versiones, ingesta, Match, Normativa, Ingeniería, Costos y Plazos, replay | Estructura inicial en CORE-02 y comprobación de ficha y Match en CORE-03 | 22 h |
-| Vicho | API, eventos SSE, frontend, comparativa, trazabilidad, slider de acopio e integración E2E | Interfaz base en FE-01 y tipos y mocks en CORE-04 | 23 h |
+| Vicho | API y eventos SSE, contratos, runtime LLM, trazas, consolidación, Arquitectura, alternativas, monitor, correo e integración E2E | Modelos compartidos en CORE-03 y esqueleto de API en API-01 | 23,75 h |
 | Javi | Expediente y referencia normativa, entrevistas, evidencia, competencia, piloto y pitch | RES-04, RES-03 y RES-01; dossier demo en torno a H5 y regla de zona en H6 | 21,25 h |
 
 La [lista única de tareas por integrante](planning/TASKS.md#tareas-por-integrante) reúne dependencias, entregables, estimaciones y criterios de aceptación.
 
 ## Acuerdo de integración en M0
 
-Camilo define cómo ingesta y Match producen `ProjectVersion` y `MatchOutput`. Lucho consume esas interfaces en `AgentInput`, distribuye el contexto y entrega evaluaciones y alternativas. Vicho usa los mismos datos para la API y las vistas, primero con el mock y después con el flujo integrado. Javi comprueba el objetivo de superficie, las unidades, las fuentes y los supuestos del escenario.
+Camilo define cómo ingesta y Match producen `ProjectVersion` y `MatchOutput`. Vicho publica los modelos compartidos y los expone en la API; Lucho consume `AgentInput` en el orquestador y usa los mismos datos en las vistas, primero con el mock y después con el flujo integrado. Javi comprueba el objetivo de superficie, las unidades, las fuentes y los supuestos del escenario.
 
 1. En CORE-01, abrir juntos [schema_demo.json](planning/contracts/schema_demo.json), [mock_data.json](planning/contracts/mock_data.json) y [API_CONTRACTS.md](planning/API_CONTRACTS.md). Acordar campos, versiones y representación de evidencia y faltantes.
 2. En CORE-03, validar el fixture normal, el caso sin comparables y el rechazo de una ficha de otra versión. Aprobar el contrato entre los tres desarrolladores.
-3. En CORE-04, derivar tipos y mocks para Vicho. Los cambios del intercambio empiezan en el contrato y el mock compartidos y se revisan con sus consumidores.
+3. En CORE-04, Lucho deriva tipos y mocks para el frontend. Los cambios del intercambio empiezan en el contrato y el mock compartidos y se revisan con sus consumidores.
 
 ## Alcance P0
 
@@ -55,7 +55,7 @@ Horas relativas al comienzo de la hackathon. El equipo dispone de 28 h planifica
 | M5 · Ensayo | H25,75 | Dos corridas en la máquina de presentación y video de respaldo |
 | M6 · Entrega | H27,25 | Pitch ensayado, deck, video y entrega coordinada |
 
-La cadena crítica pasa por CORE-03/04, API y frontend de Vicho, integraciones INT-03/04/05, ensayo técnico y pitch. Javi protege los desbloqueos de Camilo con el expediente y la normativa antes de H6. El equipo revisa bloqueos y tiempos cada cuatro horas, según el [roadmap](planning/ROADMAP.md).
+La cadena crítica pasa por CORE-03/04, el frontend y el orquestador de Lucho, las alternativas, las integraciones INT-03/04/05 de Vicho, el ensayo técnico y el pitch. Javi protege los desbloqueos de Camilo con el expediente y la normativa antes de H6. El equipo revisa bloqueos y tiempos cada cuatro horas, según el [roadmap](planning/ROADMAP.md).
 
 ## Archivos y módulos
 
@@ -67,7 +67,7 @@ La cadena crítica pasa por CORE-03/04, API y frontend de Vicho, integraciones I
 | `planning/contracts/` | Esquema y mock compartidos del caso de prueba |
 | `planning/ops-center/` | Centro de operaciones estático |
 | `planning/scripts/`, `planning/tests/` | Generación y pruebas del plan |
-| `backend/`, `web/`, `datasets/`, `infra/` | Módulos previstos para el producto, detallados en [Arquitectura](planning/ARCHITECTURE.md) |
+| `backend/`, `frontend/`, `datasets/`, `infra/` | Módulos previstos para el producto, detallados en [Arquitectura](planning/ARCHITECTURE.md) |
 | `research/`, `pitch/` | Entregables previstos de validación, mercado, presentación y contingencia |
 
 ## Trabajo compartido

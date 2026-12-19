@@ -229,6 +229,6 @@ La interfaz muestra una etiqueta por cada cifra (FE-12).
 | `historical/` | Diez comparables sintéticos y un descarte, con ficha, partidas, desviación y respaldo sanitario | Camilo con rangos de Javi (DATA-04, RES-03) |
 | `current/` | Proyecto Providencia EA5: plano PDF, EETT, presupuesto XLSX, programa, solicitud y CIP simulado | Javi (DATA-05) |
 | `regulatory/` | `providencia.json` con art. 4.3.11, cuadro 16, y artículos OGUC aplicables | Javi (NORM-01) |
-| `demo/fixtures/` | Ejemplos de cada contrato | Lucho (CORE-03) |
+| `demo/fixtures/` | Ejemplos de cada contrato | Vicho (CORE-03) |
 | `demo/replay/` | Respuestas grabadas del LLM | Camilo (AGT-02) |
 | `external/` | Avisos viales simulados, tramo y fechas | Lucho y Javi (AGT-13, DATA-05) |
