@@ -20,7 +20,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from ..agent import service as agent
 from ..agent.loop import Run as AgentRun
 from ..agent.tasks import TASKS as AGENT_TASKS
-from ..agent.tools import ScenarioArgs, check_configuration, compare_alternatives, ConfigurationArgs
+from ..agent.tools import (ScenarioArgs, check_configuration, compare_alternatives, ConfigurationArgs, MarketArgs,
+                           analyze_market, market_comunas)
 from ..notify import agent as mail_agent
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
@@ -785,6 +786,24 @@ async def timeline(project_id: str):
 class SolutionRequest(BaseModel):
     request: str | None = Field(default=None, max_length=1500, description="Solicitud del mandante; por defecto la del caso.")
     scenario: ScenarioArgs = Field(default_factory=ScenarioArgs)
+
+
+@api.get("/market/comunas")
+async def market_communes():
+    return {"comunas": market_comunas(), "origen_datos": "sintetico"}
+
+
+@api.get("/market")
+async def market(
+    comuna: str = "Providencia",
+    alternative: Literal["A", "B", "C", "D"] = "B",
+    storage_cost_uf: Annotated[int, Query(ge=0, le=5000)] = 0,
+):
+    """Agente de Mercado (P1): entorno, precios y topografía. No modifica la evaluación."""
+    result = analyze_market(MarketArgs(comuna=comuna, alternativa_id=alternative, costo_acopio_uf=storage_cost_uf))
+    if "error" in result:
+        raise HTTPException(404, result["error"])
+    return result
 
 
 @api.post("/agent/solutions", status_code=202)

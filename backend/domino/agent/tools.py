@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 
 from data.agente_match import cargar_datos, ejecutar_match  # noqa: E402
 from data.agentes_dominio import comparar_alternativas, evaluar_todo  # noqa: E402
+from data.agente_mercado import analizar_mercado, cargar_mercado, comunas_disponibles  # noqa: E402
 
 AlternativeId = Literal["A", "B", "C", "D"]
 Strategy = Literal["anticipar_acopio", "esperar_desvio"]
@@ -72,6 +73,12 @@ class AlternativeArgs(ScenarioArgs):
 
 class MatchArgs(Args):
     incluir_plano_sanitario: bool = Field(default=True, description="False simula que falta el plano sanitario vigente.")
+
+
+class MarketArgs(Args):
+    comuna: str = Field(description="Comuna a analizar. Hay datos para Providencia, Ñuñoa y Las Condes.")
+    alternativa_id: AlternativeId = Field(default="B", description="Alternativa del caso: A, B, C o D.")
+    costo_acopio_uf: int = Field(default=0, ge=0, le=5000, description="Costo de acopio anticipado en UF, 0 si no se acopia.")
 
 
 class ConfigurationArgs(Args):
@@ -178,6 +185,26 @@ def find_precedents(args: MatchArgs) -> dict:
         ],
         "origen_datos": "simulado",
     }
+
+
+@lru_cache(maxsize=1)
+def _market() -> dict:
+    return cargar_mercado()
+
+
+def market_comunas() -> list[str]:
+    return comunas_disponibles(_market())
+
+
+def analyze_market(args: MarketArgs) -> dict:
+    """Agente de Mercado: precios de venta, altura del entorno y topografía alrededor del predio."""
+    data = case()
+    cost = evaluar_todo(data, alternativa_id=args.alternativa_id,
+                        costo_acopio_uf=args.costo_acopio_uf)["costos_y_plazos"]["costo_total_uf"]
+    try:
+        return analizar_mercado(data, deepcopy(_market()), args.comuna, args.alternativa_id, costo_total_uf=cost)
+    except ValueError as error:
+        return {"error": str(error)}
 
 
 def check_configuration(args: ConfigurationArgs) -> dict:
@@ -408,6 +435,12 @@ TOOLS = {tool.name: tool for tool in (
         "plazo) y devuelve si excede, queda en el límite o tiene holgura, con la diferencia exacta. Úsala una vez "
         "por cada par de cifras comparables del texto.",
         ComparisonArgs, compare_figures,
+    ),
+    Tool(
+        "analizar_mercado",
+        "Agente de Mercado: precio de venta del m² nuevo en el entorno, altura de los edificios cercanos y pendiente "
+        "del predio. Compara el precio del contrato con el valor de venta de la superficie nueva. Datos sintéticos.",
+        MarketArgs, analyze_market,
     ),
     Tool(
         "borrador_consulta_proveedor",
