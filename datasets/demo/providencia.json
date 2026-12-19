@@ -1,0 +1,59 @@
+{
+  "project_id": "PRJ-PROV-001",
+  "contexto_comunal": {
+    "comuna": "Providencia",
+    "codigo_comunal": "13123",
+    "region": "Metropolitana de Santiago",
+    "poblacion_censo_2024": 143974,
+    "superficie_km2": 14.3,
+    "data_origin": "real",
+    "fuente": "https://www.bcn.cl/siit/reportescomunales/reporpdf.html?anno=2026&idcom=13123"
+  },
+  "referencia_normativa": {
+    "zona": "EA5",
+    "pisos_max": 5,
+    "altura_max_m": 16,
+    "data_origin": "real",
+    "evidence": {
+      "source_type": "regulation",
+      "ref": "PRCP-PROVIDENCIA-EA5",
+      "locator": "Art. 4.3.11, cuadro 16, p. 49 de la Ordenanza Local refundida de mayo de 2025",
+      "url": "https://providencia.cl/provi/site/docs/20260105/20260105103237/ordenanza_refundida.pdf",
+      "data_origin": "real"
+    },
+    "aplicacion_al_predio": "no_verificable",
+    "alcance": "Límites generales de referencia. La zona del predio de demo es un supuesto; la aplicación a un predio real exige revisar el CIP, los planos oficiales y las condiciones particulares."
+  },
+  "expediente": {
+    "sector_referencial": "Entorno del eje Pocuro–Ricardo Lyon",
+    "fuente_contexto_vial": "https://providencia.cl/provi/vive/movilidad/ciclovias",
+    "direccion": null,
+    "rol": null,
+    "cip": null,
+    "data_origin": "sintetico",
+    "documentos": [
+      {"doc_key": "plano_base", "revision": 1, "locator": "p. 2", "contenido": "Edificio residencial de 4 pisos, 400 m² por planta y 12 m de altura."},
+      {"doc_key": "eett", "revision": 1, "locator": "p. 3", "contenido": "La cota de conexión sanitaria queda pendiente de coordinación."},
+      {"doc_key": "presupuesto", "revision": 1, "locator": "partida sanitaria", "contenido": "El ajuste de redes debe confirmarse antes de cerrar el presupuesto."},
+      {"doc_key": "programa", "revision": 1, "locator": "semanas 3 y 4", "contenido": "Entregas de obra planificadas entre los días 15 y 28 por el acceso principal."},
+      {"doc_key": "solicitud", "revision": 1, "locator": "p. 1", "contenido": "El mandante solicita 800 m² adicionales con hasta 56 días adicionales de plazo."}
+    ]
+  },
+  "historicos": {
+    "data_origin": "sintetico",
+    "comuna": "Providencia",
+    "proyectos": [
+      {"id":"H01","nombre":"Edificio Los Leones 2024","ano":2024,"tipologia":"residencial","superficie_m2":1650,"pisos":4,"ajuste_sanitario_uf":700,"ref_ajuste":"HIST-SAN-01"},
+      {"id":"H02","nombre":"Condominio Bilbao 2023","ano":2023,"tipologia":"residencial","superficie_m2":1570,"pisos":4,"ajuste_sanitario_uf":900,"ref_ajuste":"HIST-SAN-02"},
+      {"id":"H03","nombre":"Torre Lyon 2024","ano":2024,"tipologia":"residencial","superficie_m2":1710,"pisos":5,"ajuste_sanitario_uf":800,"ref_ajuste":"HIST-SAN-03"},
+      {"id":"H04","nombre":"Edificio Pocuro 2025","ano":2025,"tipologia":"residencial","superficie_m2":1490,"pisos":4,"ajuste_sanitario_uf":850,"ref_ajuste":"HIST-SAN-04"},
+      {"id":"H05","nombre":"Residencial Holanda 2023","ano":2023,"tipologia":"residencial","superficie_m2":1790,"pisos":5,"ajuste_sanitario_uf":1100,"ref_ajuste":"HIST-SAN-05"},
+      {"id":"H06","nombre":"Edificio Manuel Montt 2024","ano":2024,"tipologia":"residencial","superficie_m2":1820,"pisos":5,"ajuste_sanitario_uf":750,"ref_ajuste":"HIST-SAN-06"},
+      {"id":"H07","nombre":"Proyecto Tobalaba 2025","ano":2025,"tipologia":"residencial","superficie_m2":1360,"pisos":4,"ajuste_sanitario_uf":850,"ref_ajuste":"HIST-SAN-07"},
+      {"id":"H08","ano":2025,"tipologia":"residencial","superficie_m2":1900,"pisos":5,"ajuste_sanitario_uf":0},
+      {"id":"H09","ano":2026,"tipologia":"residencial","superficie_m2":1260,"pisos":4,"ajuste_sanitario_uf":0},
+      {"id":"H10","ano":2026,"tipologia":"residencial","superficie_m2":1990,"pisos":5,"ajuste_sanitario_uf":0},
+      {"id":"X01","ano":2025,"tipologia":"oficinas","superficie_m2":1690,"pisos":4,"ajuste_sanitario_uf":null}
+    ]
+  }
+}
