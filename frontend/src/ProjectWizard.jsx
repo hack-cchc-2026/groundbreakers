@@ -6,6 +6,7 @@ import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, Shiel
 import {stages, templates} from './projectData.js'
 import {previewFiles} from './demo-api.js'
 import Meeting from './Meeting'
+import GoogleDrivePicker from './drive/GoogleDrivePicker'
 import './wizard.css'
 
 const guide = [
@@ -49,7 +50,7 @@ function summary(fields,model){
   return parts.join(' ')+'.'+(money.length?' Los archivos indican '+money.join(' y ')+'.':'')
 }
 
-function FilePicker({files,update,label,sample=pastExamples,load}){
+function FilePicker({files,update,label,sample=pastExamples,load,onDriveBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
   const [loading,setLoading]=useState(false)
@@ -81,10 +82,11 @@ function FilePicker({files,update,label,sample=pastExamples,load}){
       <span>Arrastra archivos o <b>selecciónalos aquí</b></span>
       <small>PDF, DWG, IFC, RVT, Excel, MPP, ZIP y otros</small>
     </label>
+    {onDriveBusy&&<GoogleDrivePicker onBusy={onDriveBusy} onImport={items=>add(items,{source:'drive'})}/>}
     {duplicates&&<small role="alert">Se omitieron los nombres repetidos. Asigna un nombre distinto a cada revisión.</small>}
     {files.length>0 && <div className="chosen" aria-label={label}>
       {files.map(f=><div key={f.key}>
-        <FileText size={16}/><span title={f.name}>{f.name}</span>
+        <FileText size={16}/><span title={f.name}>{f.name}{f.source==='drive'&&' · Google Drive'}</span>
         <button type="button" aria-label={'Quitar '+f.name} onClick={()=>update(files.filter(item=>item!==f))}><X size={16}/></button>
       </div>)}
     </div>}
@@ -194,6 +196,7 @@ export default function ProjectWizard({create,close}){
   const [cover,setCover]=useState(null)
   const [files,setFiles]=useState([])
   const [reading,setReading]=useState({status:'idle',signature:null,result:null,error:''})
+  const [driveBusy,setDriveBusy]=useState(false)
   const [previous,setPrevious]=useState([])
   const [compare,setCompare]=useState(false)
   const heading=useRef(null)
@@ -270,7 +273,7 @@ export default function ProjectWizard({create,close}){
     <small>Resultado de demostración. No acredita una revisión técnica.</small>
     <button className="primary" onClick={close}>Ver mis proyectos</button>
   </div>
-  const disabled=step===0?!files.length:step===1?reading.status==='loading'||!details.name.trim()||!details.location.trim():compare&&historic.length!==previous.length
+  const disabled=step===0?!files.length||driveBusy:step===1?reading.status==='loading'||!details.name.trim()||!details.location.trim():compare&&historic.length!==previous.length
   function next(){
     if(disabled)return
     if(step===0)read()
@@ -289,7 +292,7 @@ export default function ProjectWizard({create,close}){
           <p className="wizard-copy">Sube los antecedentes. El agente leerá el nombre, la ubicación y los datos técnicos para que no tengas que escribirlos.</p></div>
         <div className="guide">{guide.map(([Icon,title,desc])=><div key={title}>
           <Icon size={18}/><div><b>{title}</b><small>{desc}</small></div></div>)}</div>
-        <FilePicker files={files} update={setFiles} label="Archivos del proyecto actual" load={loadExamples}/>
+        <FilePicker files={files} update={setFiles} label="Archivos del proyecto actual" load={loadExamples} onDriveBusy={setDriveBusy}/>
       </>}
       {step===1&&<Extracted reading={reading} files={files} details={details} setDetails={setDetails}
         request={request} setRequest={setRequest} cover={cover} setCover={setCover}/>}
@@ -315,7 +318,7 @@ export default function ProjectWizard({create,close}){
       </>}
       {step!==1&&<small className="privacy"><LockKeyhole size={14}/>{step===0?(remote?'Se subirán los originales al servicio configurado.':'Los originales se conservan en este navegador. El agente solo lee los XLSX y PDF para proponer los datos.'):'De las obras anteriores solo se guardan los nombres de los archivos.'}</small>}
       <footer>
-        {step>0&&<button type="button" className="back" onClick={()=>go(step-1)}>Atrás</button>}
+        {step>0&&<button type="button" className="back" disabled={driveBusy} onClick={()=>go(step-1)}>Atrás</button>}
         {step===1&&reading.status==='done'&&!reading.signature&&<button type="button" className="back" onClick={read}>Reintentar lectura</button>}
         <button type="submit" className="primary" disabled={disabled}>{step===1?<><Check size={18}/>Confirmar datos</>:step===2?<><ShieldCheck size={18}/>Validar proyecto</>:'Continuar'}</button>
       </footer>

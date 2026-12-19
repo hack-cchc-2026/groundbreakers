@@ -32,6 +32,22 @@ Siguen siendo locales en ambos modos: el estudio de alternativas de la ampliaci�
 
 El código de esta capa está en `src/live/` (`client.js`, `LiveContext.js`, `Activity.jsx`).
 
+## Importar desde Google Drive
+
+El botón aparece en **Nuevo proyecto → Archivos** y en **Archivos de la obra** cuando se configura Google Cloud. El selector admite varios archivos, incluidos PDF y XLSX, y permite combinar archivos de Drive con archivos locales. Importar guarda una copia con el flujo habitual de originales. La extracción de la ficha se realiza en el flujo de ingesta.
+
+1. En un proyecto de Google Cloud del equipo, habilita Google Drive API y Google Picker API. Configura el consentimiento OAuth y agrega las cuentas de prueba si la aplicación está en modo **Pruebas**.
+2. Crea un cliente OAuth de tipo **Aplicación web** y una clave de API restringida al origen de GroundZero y a Google Picker API. Agrega el origen exacto de la app a los orígenes de JavaScript autorizados del cliente OAuth, por ejemplo `http://127.0.0.1:5173`. Consulta la [configuración oficial de Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker).
+3. En `frontend/.env.local`, configura estos valores y reinicia Vite. Para un despliegue, deben estar disponibles al compilar.
+
+   ```dotenv
+   VITE_GOOGLE_DRIVE_CLIENT_ID=
+   VITE_GOOGLE_DRIVE_API_KEY=
+   VITE_GOOGLE_DRIVE_PROJECT_NUMBER=
+   ```
+
+El número de proyecto es el identificador numérico de Google Cloud. El navegador recibe estas tres variables. El cliente usa un token temporal con el permiso `drive.file` para importar los archivos seleccionados. Usa datos sintéticos para el ensayo y conserva los archivos locales como respaldo sin conexión.
+
 ## Compilación
 
 ```sh
