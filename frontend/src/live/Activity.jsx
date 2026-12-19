@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Bot,Sparkles,Workflow,X} from 'lucide-react'
+import {Bot,Calculator,CircleCheck,RotateCcw,ShieldCheck,Sparkles,Workflow,X} from 'lucide-react'
 import {useLive,providers,sources,agentLine} from './LiveContext.js'
 import './live.css'
 
@@ -8,6 +8,27 @@ const ago=at=>{
   return s<60?'hace '+s+' s':s<3600?'hace '+Math.round(s/60)+' min':new Date(at).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})
 }
 const tierLabel=a=>a.tier==='complex'?'Tarea compleja':/claude|large/.test(a.model||'')?'Tarea simple escalada al modelo fuerte':'Tarea simple'
+
+// Pasos reales de una corrida (los emite el bucle del agente): modelo, herramientas y verificación.
+const toolNames={comparar_cifras:'Costos y plazos compara las cifras',evaluar_alternativa:'Normativa, Costos y plazos e Ingeniería evalúan',
+  comparar_alternativas:'Se comparan las alternativas',buscar_antecedentes:'Match busca antecedentes',consultar_caso:'Se consulta la ficha del caso',
+  verificar_configuracion:'Ingeniería verifica la configuración',borrador_consulta_proveedor:'Se redacta la consulta al proveedor'}
+export function stepText(step){
+  if(step.kind==='model')return 'Consultando a '+(providers[step.provider]||step.provider||'un modelo')+(step.model?' ('+step.model.split(':').pop()+')':'')
+  if(step.kind==='tool')return toolNames[step.name]||'Usa la herramienta '+step.name
+  if(step.kind==='verify')return 'Verificando esquema, cifras y coherencia'
+  if(step.kind==='repair')return 'La verificación pidió corregir: el agente reintenta'
+  return step.kind
+}
+const stepIcon={model:Sparkles,tool:Calculator,verify:ShieldCheck,repair:RotateCcw}
+export function AgentSteps({run,waiting}){
+  const steps=run?.steps||[]
+  return <div className="agent-steps" role="status" aria-live="polite">
+    <p className="agent-steps-title"><span className="agent-spinner" aria-hidden="true"/>{run?(run.done?'Revisión lista':'El agente está revisando el caso…'):waiting}</p>
+    <ol>{steps.map((step,i)=>{const Icon=stepIcon[step.kind]||CircleCheck
+      return <li key={i} className={i===steps.length-1?'now':''}><Icon size={15}/>{stepText(step)}</li>})}</ol>
+  </div>
+}
 
 // Botón de la cabecera: los agentes trabajando en la plataforma, en vivo.
 export function AgentActivity(){
@@ -28,7 +49,7 @@ export function AgentActivity(){
   return <div className="agent-activity" ref={ref}>
     <button className={'agent-button'+(busy?' busy':'')} aria-expanded={open} onClick={()=>setOpen(!open)}
       title="Actividad de los agentes" aria-label={'Actividad de los agentes'+(busy?', '+busy+' trabajando':'')}>
-      <Bot size={20}/><span>Agentes</span>{busy>0&&<b>{busy}</b>}<i className="pulse" aria-hidden="true"/>
+      <Bot size={20}/><span>Agentes</span>{busy>0&&<b key={busy} className="count-pop">{busy}</b>}<i className="pulse" aria-hidden="true"/>
     </button>
     {open&&<section className="agent-panel" aria-label="Actividad de los agentes">
       <header><div><strong>Agentes en la plataforma</strong>
@@ -36,7 +57,7 @@ export function AgentActivity(){
         <button onClick={()=>setOpen(false)} aria-label="Cerrar"><X size={18}/></button></header>
       {(running.length>0||reading.length>0)&&<div className="agent-now">
         {reading.map(r=><p key={'r'+r.id}><Sparkles size={15}/>Leyendo un aviso de {r.origin}…</p>)}
-        {running.map(r=><p key={r.id}><Sparkles size={15}/>{r.project_name?r.project_name+' · ':''}trabajando: {r.label}…</p>)}
+        {running.map(r=><p key={r.id}><Sparkles size={15}/><span>{r.project_name?r.project_name+' · ':''}{r.label}…{r.steps?.length>0&&<small> {stepText(r.steps.at(-1))}</small>}</span></p>)}
       </div>}
       <ol>
         {activity.slice(0,14).map(a=><li key={a.id} className={a.status==='ok'?'':'warn'}>

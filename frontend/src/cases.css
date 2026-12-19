@@ -129,3 +129,26 @@
 .alert-row small {display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .alert-row small svg {color:#3557df}
 .alert-new {margin-left:4px;padding:1px 7px;border-radius:99px;background:#edf2ff;color:#2349c6;font-size:.75rem;font-weight:620}
+
+/* Coincidencias dentro del caso */
+.case-matches {border:1px solid #dfe6f4;border-radius:14px;background:#fbfcff;overflow:hidden;transition:border-color .2s ease,box-shadow .2s ease}
+.case-matches.open,.case-matches:hover {border-color:#c6d4f6;box-shadow:0 6px 20px rgba(21,37,64,.06)}
+.case-matches-head {width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left;color:var(--ink)}
+.case-matches-head>svg:first-child {color:var(--blue);flex:none}
+.case-matches-head span {flex:1;min-width:0}
+.case-matches-head small {display:block;font-size:.78rem;color:var(--sub)}
+.case-matches-head strong {font-size:.93rem;font-weight:620}
+.case-matches-head b {font-size:.78rem;font-weight:650;padding:3px 9px;border-radius:999px;background:#fff3df;color:#9a5b00;white-space:nowrap}
+.case-matches-chevron {flex:none;color:var(--sub);transition:transform .25s ease}
+.case-matches.open .case-matches-chevron {transform:rotate(180deg)}
+.case-matches-body {display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,.8,.26,1)}
+.case-matches.open .case-matches-body {grid-template-rows:1fr}
+.case-matches-body>div {overflow:hidden;padding:0 14px;opacity:0;transition:opacity .2s ease,padding .3s ease}
+.case-matches.open .case-matches-body>div {padding:0 14px 14px;opacity:1;transition-delay:.06s}
+.case-matches-body p {margin:2px 0 10px;font-size:.9rem;color:#3d4a5c}
+.case-matches-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.case-matches-list button {display:grid;gap:2px;text-align:left;padding:9px 11px;border:1px solid #e1e7f3;border-radius:10px;background:white;transition:transform .16s ease,border-color .16s ease}
+.case-matches-list button:hover {transform:translateY(-2px);border-color:var(--blue)}
+.case-matches-list strong {font-size:.86rem}
+.case-matches-list small {font-size:.78rem;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){.case-matches-body,.case-matches-body>div,.case-matches-chevron,.case-matches-list button{transition:none}}

@@ -202,14 +202,24 @@ class Workspace:
         self.loop.call_soon_threadsafe(self.record_activity, event)
 
     def record_activity(self, event: dict) -> None:
+        if event["phase"] == "step":
+            running = self.running.get(event["id"])
+            if running is None:
+                return
+            step = {key: event[key] for key in ("kind", "name", "model", "provider", "problems") if key in event}
+            step["at"] = stamp()
+            running.setdefault("steps", []).append(step)
+            self.publish("activity", {"id": event["id"], "phase": "step", "step": step})
+            return
         context = event.get("context") or {}
         project_id = context.get("project") or ("p01" if event["task"] in PROVIDENCIA_TASKS else None)
         project = self.by_id.get(project_id) if project_id else None
         base = {"id": event["id"], "task": event["task"], "tier": event["tier"],
                 "label": context.get("label") or TASK_LABELS.get(event["task"], event["task"]),
-                "project": project_id, "project_name": project["name"] if project else None, "at": stamp()}
+                "project": project_id, "project_name": project["name"] if project else None, "at": stamp(),
+                **{key: context[key] for key in ("review", "case", "notice") if key in context}}
         if event["phase"] == "start":
-            item = {**base, "phase": "start"}
+            item = {**base, "phase": "start", "steps": []}
             self.running[event["id"]] = item
         else:
             self.running.pop(event["id"], None)
@@ -254,10 +264,10 @@ class Workspace:
                 return function(*args)
             return await asyncio.to_thread(call)
 
-    async def review_text(self, project: dict, text: str, label: str) -> dict:
+    async def review_text(self, project: dict, text: str, label: str, **refs) -> dict:
         key = sha256(json.dumps([project["id"], text.strip()], ensure_ascii=False).encode()).hexdigest()
         if key not in self.review_cache:
-            run = await self.work({"project": project["id"], "label": label}, service.review_case, project, text)
+            run = await self.work({"project": project["id"], "label": label, **refs}, service.review_case, project, text)
             review = report_of(run)
             if review["fallback"]:
                 return review  # sin modelo no se guarda: el próximo intento puede resolverlo
@@ -267,7 +277,7 @@ class Workspace:
     async def review_seed(self, generation: int, project_id: str, row: dict) -> None:
         project = self.by_id[project_id]
         try:
-            review = await self.review_text(project, row["description"], f"revisó el caso {row['id']:03d}")
+            review = await self.review_text(project, row["description"], f"revisó el caso {row['id']:03d}", case=row["id"])
         except Exception:
             log.exception("Falló la revisión del caso %s de %s", row["id"], project_id)
             review = {"report": None, "options": [], "fallback": True, "agent": None}
@@ -285,7 +295,7 @@ class Workspace:
 
         async def execute():
             try:
-                result = await self.review_text(project, text, "revisó un caso nuevo")
+                result = await self.review_text(project, text, "revisó un caso nuevo", review=review_id)
             except Exception as error:
                 log.exception("Falló la revisión pedida")
                 result = {"report": None, "options": [], "fallback": True, "agent": {"errors": [str(error)]}}
@@ -333,10 +343,10 @@ class Workspace:
     async def classify(self, generation: int, item: dict) -> None:
         project = self.by_id[item["proyecto"]]
         try:
-            run = await self.work({"project": project["id"], "label": "leyó un aviso de " + item["origen"]},
-                                  service.classify_notice, project, item)
+            run = await self.work({"project": project["id"], "label": "leyó un aviso de " + item["origen"],
+                                   "notice": item["id"]}, service.classify_notice, project, item)
             reading = run.output
-            review = await self.review_text(project, reading["caso"], "propuso respuestas a un aviso")
+            review = await self.review_text(project, reading["caso"], "propuso respuestas a un aviso", notice=item["id"])
         except Exception:
             log.exception("Falló la lectura del aviso %s", item["id"])
             return

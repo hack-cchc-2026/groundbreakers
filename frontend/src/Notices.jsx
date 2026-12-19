@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useCallback,useEffect,useRef,useState} from 'react'
 import {Bell,RefreshCw,ChevronLeft,ChevronRight,X,CheckCheck,FolderOpen,Radio,ScanSearch,CalendarClock,Globe,Mail} from 'lucide-react'
 import {templates} from './projectData'
 import {numberOf} from './caseReview'
@@ -7,15 +7,62 @@ import {Alternatives} from './Cases'
 import {addBatch,toggleIncident} from './incidents'
 import {useLive} from './live/LiveContext.js'
 import {AgentNote} from './live/Activity.jsx'
+import {prefersReducedMotion,useInk} from './live/Motion.jsx'
 import * as workspaceApi from './live/client.js'
 import './notices.css'
 
 const clock=new Intl.DateTimeFormat('es-CL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
 const stamp=new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+const toastDuration=8500
+const toastGrace=3000
+const toastExitFallback=280
+
 export function useMonitor(projects,records,state,setState,live=null){
   const [screen,setScreen]=useState(null)
   const [scope,setScope]=useState(null)
-  const [toast,setToast]=useState(null)
+  const [toasts,setToasts]=useState([])
+  const held=useRef(false)
+  const hold=useCallback(value=>{
+    if(held.current===value)return
+    held.current=value
+    const now=performance.now()
+    setToasts(prev=>prev.map(t=>{
+      if(t.removeAt)return t
+      const remaining=value?Math.max(0,t.expiresAt-now):Math.max(toastGrace,t.remaining)
+      return {...t,remaining,expiresAt:value?null:now+remaining}
+    }))
+  },[])
+  function setToast(notice){
+    if(!notice){
+      held.current=false
+      setToasts([])
+      return
+    }
+    const toast={...notice,remaining:toastDuration,expiresAt:held.current?null:performance.now()+toastDuration}
+    setToasts(prev=>[toast,...prev.filter(t=>t.id!==toast.id)].slice(0,3))
+  }
+  function dismiss(id){
+    const removeAt=performance.now()+toastExitFallback
+    const immediate=prefersReducedMotion()
+    setToasts(prev=>immediate?prev.filter(t=>t.id!==id):prev.map(t=>t.id===id&&!t.removeAt?{...t,removeAt}:t))
+  }
+  function remove(id){
+    setToasts(prev=>prev.filter(t=>t.id!==id||!t.removeAt))
+  }
+  useEffect(()=>{
+    const next=Math.min(...toasts.map(t=>t.removeAt??t.expiresAt??Infinity))
+    if(!Number.isFinite(next))return
+    const timer=setTimeout(()=>{
+      const now=performance.now()
+      const immediate=prefersReducedMotion()
+      setToasts(prev=>prev.flatMap(t=>{
+        if(t.removeAt)return t.removeAt<=now?[]:[t]
+        if(t.expiresAt==null||t.expiresAt>now)return [t]
+        return immediate?[]:[{...t,removeAt:now+toastExitFallback}]
+      }))
+    },Math.max(0,Math.ceil(next-performance.now())))
+    return ()=>clearTimeout(timer)
+  },[toasts])
   const [message,setMessage]=useState('')
   const {notices,unread}=inboxFor(state.items,scope)
   function check(projectId=null){
@@ -67,7 +114,7 @@ export function useMonitor(projects,records,state,setState,live=null){
     return workspaceApi.simulate(projectId).then(r=>r.released.length)
   }
   useEffect(()=>{
-    const timer=setTimeout(()=>{setToast(null);setMessage('')},8500)
+    const timer=setTimeout(()=>setMessage(''),8500)
     return ()=>clearTimeout(timer)
   },[state.checked])
   function read(id,projectId=scope){
@@ -81,21 +128,51 @@ export function useMonitor(projects,records,state,setState,live=null){
     setScreen(id||'list')
   }
   function close(){setScreen(null);setToast(null);setScope(null);setMessage('')}
-  return {screen,open,close,scope,notices,unread,resolve,simulate,simulateProject,arrive,live:!!live,checkProject:check,check:()=>check(scope),read,message,toast,dismiss:()=>setToast(null),state}
+  return {screen,open,close,scope,notices,unread,resolve,simulate,simulateProject,arrive,live:!!live,checkProject:check,check:()=>check(scope),read,message,toast:toasts[0]||null,toasts,hold,dismiss,remove,state}
 }
 
-export function Alerts({monitor:m,projects,project}){
+export function Alerts({monitor:m,projects,project,act}){
   const {unread}=inboxFor(m.state.items,project?.id)
-  const toast=!project||m.toast?.project===project.id?m.toast:null
+  const toasts=m.toasts.filter(t=>!project||t.project===project.id)
+  const showToasts=!m.screen&&toasts.length>0
+  const projectId=project?.id
+  const {hold}=m
+  useEffect(()=>{
+    if(showToasts)return ()=>hold(false)
+  },[showToasts,projectId,hold])
   return <div className="alerts">
     <button className="notice-bell" title="Notificaciones" aria-label={'Notificaciones'+(project?' de '+project.name:'')+', '+unread+' sin leer'} onClick={()=>m.open(null,project?.id??null)}>
-      <Bell size={21}/>{unread>0&&<b>{unread}</b>}
+      <BellIcon unread={unread}/>{unread>0&&<b key={unread} className="count-pop">{unread}</b>}
     </button>
-    {!m.screen&&toast&&<div className="notice-toast" role="status">
-      <button onClick={()=>m.open(toast.id,project?.id??null)}><Bell size={21}/><span><small>{projects.find(p=>p.id===toast.project)?.name}</small><strong>{toast.title}</strong></span></button>
-      <button onClick={m.dismiss} aria-label="Descartar aviso"><X size={17}/></button>
+    {showToasts&&<div className="notice-toasts" onMouseEnter={()=>hold(true)}
+      onMouseLeave={e=>{if(!e.currentTarget.contains(document.activeElement))hold(false)}}
+      onFocus={()=>hold(true)}
+      onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)&&!e.currentTarget.matches(':hover'))hold(false)}}>
+      {toasts.map(toast=><div className={'notice-toast'+(toast.removeAt?' leaving':'')} key={toast.id}
+        onAnimationEnd={e=>{if(e.target===e.currentTarget&&e.animationName==='toastOut')m.remove(toast.id)}}>
+        <div className="notice-toast-main">
+          <button onClick={()=>m.open(toast.id,project?.id??null)}><Bell size={21}/><span role="status"><small>{projects.find(p=>p.id===toast.project)?.name}{toast.priority?' · Prioridad '+toast.priority.toLowerCase():''}</small><strong>{toast.title}</strong></span></button>
+          <button onClick={()=>m.dismiss(toast.id)} aria-label="Descartar aviso"><X size={17}/></button>
+        </div>
+        {toast.caseId==null&&<div className="notice-toast-actions">
+          <button onClick={()=>{m.dismiss(toast.id);m.open(toast.id,project?.id??null)}}>Ver alternativas</button>
+          {act&&<button className="strong" onClick={()=>{m.dismiss(toast.id);act(toast,null,{title:'Revisar hallazgo',detail:toast.finding,draft:toast.description})}}>Evaluar como caso</button>}
+        </div>}
+        <i key={toast.expiresAt??'paused'} aria-hidden="true" className={'toast-progress'+(toast.expiresAt?' running':'')}
+          style={{'--toast-fill':toast.remaining/toastDuration,'--toast-time':toast.remaining+'ms'}}/>
+      </div>)}
     </div>}
   </div>
+}
+
+function BellIcon({unread}){
+  const [ring,setRing]=useState(0)
+  const previous=useRef(unread)
+  useEffect(()=>{
+    if(unread>previous.current)setRing(value=>value+1)
+    previous.current=unread
+  },[unread])
+  return <span className={'bell-icon'+(ring?' ringing':'')} key={ring}><Bell size={21}/></span>
 }
 
 export function NoticeSource({notice,compact=false}){
@@ -150,9 +227,10 @@ function PasteNotice({projects,scope}){
   </form>
 }
 
-export default function Notices({monitor:m,projects,records,act,openStudy}){
+export default function Notices({monitor:m,projects,records,act,openStudy,close}){
   const live=useLive()
   const [onlyUnread,filter]=useState(false)
+  const tabs=useInk()
   const [busy,setBusy]=useState(false)
   const ref=useRef(null)
   const scope=projects.find(p=>p.id===m.scope)
@@ -171,28 +249,28 @@ export default function Notices({monitor:m,projects,records,act,openStudy}){
   },[busy])
   return <div className="case-body notices">
     <header className="case-top"><div className="case-project">
-      <button className="projects-return" onClick={()=>event?m.open():m.close()}><ChevronLeft size={18}/>{event?'Notificaciones':'Volver'}</button>
+      <button className="projects-return" onClick={()=>event?m.open():close()}><ChevronLeft size={18}/>{event?'Notificaciones':'Volver'}</button>
       {project?<><ProjectThumb project={project}/><div><strong>{project.name}</strong><small>{project.location}</small></div></>:
         <span className="watching"><Radio size={18}/>{live?'Bandeja vigilada por el agente'+(live.feed?.seconds?' · un aviso cada '+live.feed.seconds+' s':''):'Monitoreo de prueba · Cada minuto'}</span>}
-      <button className="notice-exit" onClick={m.close} aria-label="Cerrar notificaciones"><X size={21}/></button>
+      <button className="notice-exit" onClick={close} aria-label="Cerrar notificaciones"><X size={21}/></button>
     </div></header>
     <main className={'case-content '+(event?'case-page':'notice-all')}>
-      <div className="case-heading">
+      <div className="case-heading" key={m.screen}>
         <h2 id="notice-title" ref={ref} tabIndex={-1}>{event?event.title:'Notificaciones'}</h2>
         {!event&&<button className="primary" disabled={busy} onClick={()=>{setBusy(true);m.check()}}>
           <RefreshCw size={16} className={busy?'checking':''}/>{busy?'Revisando…':'Revisar ahora'}</button>}
       </div>
       {!event?<><div className="notice-time" role="status">{busy?'Revisando las obras…':m.message||'Última revisión a las '+clock.format(m.state.checked)}</div>
         <PasteNotice projects={projects} scope={m.scope}/>
-        <div role="group" aria-label="Filtrar notificaciones" className="case-tabs">
+        <div role="group" aria-label="Filtrar notificaciones" className="case-tabs" ref={tabs}>
           <button aria-pressed={!onlyUnread} onClick={()=>filter(false)}>Todas <span>{m.notices.length}</span></button>
           <button aria-pressed={onlyUnread} onClick={()=>filter(true)}>Sin leer <span>{m.unread}</span></button>
           {m.unread>0&&<button className="read-all" title={scope?'Marcar las de este proyecto como leídas':'Marcar todas como leídas'} aria-label={scope?'Marcar las de este proyecto como leídas':'Marcar todas como leídas'} onClick={()=>m.read()}><CheckCheck size={18}/><b>Marcar todas como leídas</b></button>}
         </div>
-        {list.map(n=>{
+        {list.map((n,index)=>{
           const p=projects.find(p=>p.id===n.project)
           if(!p)return null
-          return <button key={n.id} className={'notice-row'+(n.read?'':' unread')} onClick={()=>m.open(n.id)}>
+          return <button key={n.id} className={'notice-row'+(n.read?'':' unread')} style={{'--i':Math.min(index,5)}} onClick={()=>m.open(n.id)}>
             <ProjectThumb project={p}/>
             <span className="notice-info">
               <small>{p.name}</small>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import CoverPicker from "./CoverPicker"
 import { Box, LayoutGrid, List, X, FolderKanban, Plus, MapPin, FolderOpen, Search,
   ChevronDown, Star, LogOut, SlidersHorizontal, SearchX } from 'lucide-react'
@@ -14,6 +14,8 @@ import ProjectWizard from './ProjectWizard.jsx'
 import {LiveContext,useWorkspace,mergeProjects} from './live/LiveContext.js'
 import {subscribe} from './live/client.js'
 import {AgentActivity} from './live/Activity.jsx'
+import {prefersReducedMotion,useInk} from './live/Motion.jsx'
+import './motion.css'
 
 // La simulación local guarda en gb.demo.*; con la API, gb.live.* (lo que hizo el agente no se mezcla con lo simulado).
 function useStored(key, fallback, space='gb.demo.'){
@@ -36,6 +38,7 @@ function theme(model){
 
 function Header({starred,tab,alerts}){
   const [menu,setMenu]=useState(false)
+  const nav=useInk('[aria-current]')
   const ref=useRef(null)
   useEffect(()=>{
     const dismiss=e=>{if(e.key==='Escape'||!ref.current?.contains(e.target)) setMenu(false)}
@@ -46,7 +49,7 @@ function Header({starred,tab,alerts}){
   return <header className="top">
     <div className="top-inner">
       <button className="brand" onClick={()=>tab(false)}><img src="/mark.svg" alt=""/>GroundZero</button>
-      <nav aria-label="Proyectos">
+      <nav aria-label="Proyectos" ref={nav}>
         <button aria-current={!starred?'page':undefined} onClick={()=>tab(false)}><FolderKanban/>Proyectos</button>
         <button aria-current={starred?'page':undefined} onClick={()=>tab(true)}><Star/>Favoritos</button>
       </nav>
@@ -74,9 +77,10 @@ function Artwork({project:p,edit}){
 function Stage({project:p}){
   return <span className={'stage-tag stage-'+p.stage}>{stages[p.stage]}</span>
 }
-function Project({project:p,open,openCases,toggle,edit,count,unread,showNotices}){
+function Project({project:p,open,openCases,toggle,edit,count,unread,showNotices,working,index=0}){
   const label = (p.favorite?'Quitar de favoritos: ':'Agregar a favoritos: ')+p.name
-  return <article className="project" style={theme(p.cover||p.model)}>
+  return <article className={'project'+(working?' agent-working':'')} style={{...theme(p.cover||p.model),'--i':Math.min(index,11)}}>
+    {working&&<span className="agent-at-work" role="status"><i aria-hidden="true"/>Agente trabajando</span>}
     <Artwork project={p} edit={edit}/>
     <div className="project-info">
       <h2><button onClick={open}>{p.name}</button></h2>
@@ -104,18 +108,54 @@ function EditCover({project,close,save}){
   </Modal>
 }
 
-function Modal({children,onClose,className,showClose=true,label="modal-title"}){
+// Rectángulo de la tarjeta de origen como recorte inicial (o final) del estudio.
+function clipFrom(card){
+  if(!card?.isConnected)return null
+  const {top,left,right,bottom}=card.getBoundingClientRect()
+  if(bottom<=0||right<=0||top>=innerHeight||left>=innerWidth)return null
+  const insets=[top,innerWidth-right,innerHeight-bottom,left].map(value=>Math.max(0,value)+'px')
+  return `inset(${insets.join(' ')} round 18px)`
+}
+function Modal({children,onClose,className,showClose=true,label="modal-title",from}){
   const ref=useRef(null)
-  useEffect(()=>{
+  const exitTimer=useRef()
+  const [exit,setExit]=useState(null)
+  useLayoutEffect(()=>{
     const el=ref.current
+    const clip=!prefersReducedMotion()&&clipFrom(from)
+    if(clip){
+      el.style.setProperty('--grow-from',clip)
+      el.classList.add('grow')
+    }
     el.showModal()
-    return ()=>el.close()
+    return ()=>{
+      clearTimeout(exitTimer.current)
+      el.close()
+    }
   },[])
-  return <dialog aria-labelledby={label} className={className} ref={ref} onCancel={onClose}
-    onClick={e=>{if(e.target===ref.current) onClose()}}>
-    <div className="modal-body">
-      {showClose&&<button className="close-dialog" type="button" onClick={onClose} aria-label="Cerrar"><X size={21}/></button>}
-      {children}
+  const finish=()=>{
+    clearTimeout(exitTimer.current)
+    exitTimer.current=undefined
+    onClose()
+  }
+  const close=()=>{
+    const el=ref.current
+    if(exitTimer.current!==undefined)return
+    if(prefersReducedMotion()){finish();return}
+    const clip=clipFrom(from)
+    const visibleClip=getComputedStyle(el).clipPath
+    if(visibleClip!=='none')el.style.setProperty('--shrink-from',visibleClip)
+    if(clip)el.style.setProperty('--grow-from',clip)
+    setExit(clip?'shrink':'leaving')
+    exitTimer.current=setTimeout(finish,440)
+  }
+  return <dialog aria-labelledby={label} className={className+(exit?' '+exit:'')} ref={ref}
+    onCancel={e=>{e.preventDefault();close()}}
+    onAnimationEnd={e=>{if(exit&&e.target===ref.current&&(e.animationName==='studioShrink'||e.animationName==='dialogOut'))finish()}}
+    onClick={e=>{if(e.target===ref.current) close()}}>
+    <div className="modal-body" inert={!!exit}>
+      {showClose&&<button className="close-dialog" type="button" onClick={close} aria-label="Cerrar"><X size={21}/></button>}
+      {typeof children==='function'?children(close):children}
     </div>
   </dialog>
 }
@@ -131,10 +171,20 @@ function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
   const [live,setLive]=useState(()=>server&&{mode:server.mode,feed:server.feed,activity:server.activity,
     running:server.running,reading:server.reading,cases:server.cases,online:true})
   const handlers=useRef({})
+  const lingering=useRef(new Map())
   handlers.current={
-    activity:item=>setLive(prev=>({...prev,
-      running:item.phase==='start'?[...prev.running.filter(r=>r.id!==item.id),item]:prev.running.filter(r=>r.id!==item.id),
-      activity:item.phase==='end'?[item,...prev.activity.filter(a=>a.id!==item.id)].slice(0,60):prev.activity})),
+    activity:item=>{
+      // En replay el agente responde en milisegundos: la tarea sigue a la vista al menos 1,8 s para que se note.
+      if(item.phase==='end'){
+        const started=lingering.current.get(item.id)??Date.now()
+        lingering.current.delete(item.id)
+        setTimeout(()=>setLive(prev=>({...prev,running:prev.running.filter(r=>r.id!==item.id)})),Math.max(0,1800-(Date.now()-started)))
+      }
+      if(item.phase==='start')lingering.current.set(item.id,Date.now())
+      setLive(prev=>item.phase==='step'?{...prev,running:prev.running.map(r=>r.id===item.id?{...r,steps:[...(r.steps||[]),item.step]}:r)}:({...prev,
+      running:item.phase==='start'?[...prev.running.filter(r=>r.id!==item.id),item]:prev.running.map(r=>r.id===item.id?{...r,done:true}:r),
+      activity:item.phase==='end'?[item,...prev.activity.filter(a=>a.id!==item.id)].slice(0,60):prev.activity}))
+    },
     inbox:item=>setLive(prev=>({...prev,reading:[...prev.reading.filter(r=>r.id!==item.id),item]})),
     notice:notice=>{
       setLive(prev=>({...prev,reading:prev.reading.filter(r=>r.id!==notice.id)}))
@@ -199,7 +249,11 @@ function Portfolio({server}){
   const input=useRef(null)
   const filtered=matchProjects(projects,search,stage,starred)
   const active=projects.find(p=>p.id===modal?.project)
-  const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active}/></>
+  const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active} act={startFromNotice}/></>
+  const working=new Set(live?[...live.running.map(r=>r.project),...live.reading.map(r=>r.project)]:[])
+  const origin=useRef(null)
+  const from=e=>{origin.current=e?.currentTarget?.closest?.('article')||null}
+  useEffect(()=>{if(!active)origin.current=null},[active])
   const editing=projects.find(p=>p.id===modal?.editing)
   function tab(value){
     setStarred(value);setStage('');setSearch('')
@@ -221,7 +275,7 @@ function Portfolio({server}){
     <Header starred={starred} tab={tab} alerts={modal?null:alerts}/>
     <main className="catalog">
       <div className="heading">
-        <h1>{starred?'Favoritos':'Mis proyectos'} <span aria-live="polite">{filtered.length}</span></h1>
+        <h1>{starred?'Favoritos':'Mis proyectos'} <span className="project-total" aria-live="polite"><b key={filtered.length} className="count-pop">{filtered.length}</b></span></h1>
         <button className="primary" onClick={()=>setModal('new')}><Plus size={19}/>Nuevo proyecto</button>
       </div>
       <div className="toolbar">
@@ -242,8 +296,8 @@ function Portfolio({server}){
           <button title="Vista de lista" aria-label="Vista de lista" aria-pressed={list} onClick={()=>setList(true)}><List size={21}/></button>
         </div>
       </div>
-      {filtered.length ? <div className={list?'results list':'results tiles'}>
-        {filtered.map(p=><Project key={p.id} project={p} count={casesFor(p).filter(c=>!c.closed).length} open={()=>setModal({project:p.id})} openCases={()=>setModal({project:p.id,page:'cases'})} edit={()=>setModal({editing:p.id})}
+      {filtered.length ? <div className={list?'results list':'results tiles'} key={(list?'list':'tiles')+(starred?'-fav':'')}>
+        {filtered.map((p,index)=><Project key={p.id} index={index} project={p} working={working.has(p.id)} count={casesFor(p).filter(c=>!c.closed).length} open={e=>{from(e);setModal({project:p.id})}} openCases={e=>{from(e);setModal({project:p.id,page:'cases'})}} edit={()=>setModal({editing:p.id})}
           unread={inboxFor(feed.items,p.id).unread} showNotices={()=>monitor.open(null,p.id)}
           toggle={()=>setProjects(old=>old.map(item=>item.id===p.id?{...item,favorite:!item.favorite}:item))}/>)}
       </div>:<div className="empty"><SearchX size={36}/>
@@ -253,25 +307,25 @@ function Portfolio({server}){
       </div>}
     </main>
     {modal==='new' && <Modal onClose={()=>setModal(null)} className="create-project">
-      <ProjectWizard create={create} close={()=>setModal(null)}/>
+      {close=><ProjectWizard create={create} close={close}/>}
     </Modal>}
     {editing&&<EditCover project={editing} close={()=>setModal(null)} save={cover=>{
       setProjects(old=>old.map(p=>p.id===editing.id?{...p,cover}:p))
       setModal(null)
     }}/>}
-    {active&&<Modal className="cases" showClose={false} onClose={()=>setModal(null)}>
-      <Studio key={modal.launch||active.id} project={active} save={updateProject} exit={()=>setModal(null)}
+    {active&&<Modal className="cases" showClose={false} onClose={()=>{origin.current=null;setModal(null)}} from={origin.current}>
+      {close=><Studio key={modal.launch||active.id} project={active} save={updateProject} exit={close}
         storageError={storageError||projectError||caseError} deliveries={deliveries[active.id]||[]}
         discardDelivery={id=>setDeliveries(prev=>({...prev,[active.id]:prev[active.id].filter(d=>d.id!==id||d.caseId||d.revision)}))}
         saveDelivery={row=>setDeliveries(prev=>({...prev,[active.id]:[row,...(prev[active.id]||[]).filter(d=>d.id!==row.id)]}))}
         alerts={alerts} items={casesFor(active)} notices={inboxFor(feed.items,active.id).notices}
         monitor={monitor} initialEvent={modal.event} initialPage={modal.page} initialVersion={modal.version} openNotice={id=>monitor.open(id,active.id)}
         initialCase={modal.notice?modal:null} cancelNotice={cancelNotice}
-        saveCases={items=>setRecords(old=>({...old,[active.id]:items}))}/>
+        saveCases={items=>setRecords(old=>({...old,[active.id]:items}))}/>}
     </Modal>}
     {monitor.screen&&<Modal className="cases" label="notice-title" showClose={false} onClose={monitor.close}>
-      <Notices monitor={monitor} projects={projects} records={records} act={startFromNotice}
-        openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':'monitor',launch:crypto.randomUUID()})}}/>
+      {close=><Notices monitor={monitor} projects={projects} records={records} act={startFromNotice} close={close}
+        openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':'monitor',launch:crypto.randomUUID()})}}/>}
     </Modal>}
   </div></LiveContext.Provider>
 }

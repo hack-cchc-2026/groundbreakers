@@ -77,6 +77,25 @@ Cada caso tiene un informe que muestra la evaluación de su revisión vigente. P
 
 El informe general agrupa todos los casos y las alertas activas de una obra. Los totales incluyen solo los cambios netos registrados en aprobaciones vigentes. El responsable debe descontar importes compartidos y días de trabajo simultáneo al confirmar. Un campo vacío queda sin estimar. Para la ampliación, se sugiere la variación frente a la primera versión, con siete días por semana. Las revisiones anteriores se conservan fuera del total. La viabilidad se basa en los casos y alertas locales de la demo.
 
+## Documentos
+
+Los documentos de cada obra no están en la barra lateral. Se abren con la pestaña azul **Documentos** del borde derecho (abajo a la derecha en pantallas angostas) o con los enlaces «Ver documentos». El panel entra desde la derecha sobre la página actual y se cierra con la X, con Escape o al pulsar fuera. Los archivos agregados sin guardar se conservan al cerrarlo. También se pueden arrastrar archivos a cualquier parte de la obra: al soltarlos se abre el panel con los archivos listos para guardar (no se guardan solos). Código en `src/study/DocsDrawer.jsx` y `src/study/drawer.css`.
+
+## Navegación de la obra
+
+- **Barra lateral en riel.** En escritorio muestra solo íconos; se expande sobre el contenido al pasar el mouse o con el teclado, y el botón superior la deja fija. Solo cambia el ancho del panel, sin reacomodar la página. En pantallas angostas sigue siendo la barra horizontal. Código en `src/study/rail.css`.
+- **Versiones en franja inferior.** Versiones salió de la barra lateral: una franja abajo muestra la línea de tiempo (V1…Vn, la vigente en azul). Al pasar sobre un nodo aparece su origen, fecha, cambios y margen; al pulsarlo sube una hoja con la comparación de esa versión. Escape o pulsar fuera la cierran. Código en `src/study/VersionsStrip.jsx` y `src/study/versions.css`.
+- **Coincidencias dentro del caso.** El informe de cada caso trae un adelanto desplegable del historial (en Edificio Providencia: 7 de 10 obras parecidas, +850 UF promedio, historial simulado) con enlace a la sección Coincidencias, que sigue en la barra lateral.
+- **Informe general dentro del Resumen (prueba).** El Resumen incluye el informe general completo y la sección deja la barra lateral. Para volver atrás basta poner `REPORT_IN_SUMMARY=false` en `src/study/Studio.jsx` (o revertir su commit).
+- **Margen por versión.** En obras con estudio de diseño, el Resumen muestra un gráfico del margen sobre venta de cada versión con el mínimo del mandante como línea de referencia. Las cifras del Resumen cuentan hasta su valor al cargar.
+
+## Plataforma viva
+
+- **Pulso en la cartera.** Con la API conectada, la tarjeta de una obra en la que un agente está trabajando late y muestra «Agente trabajando».
+- **Pasos reales del agente.** El bucle del agente publica cada paso (consulta al modelo, herramienta usada, verificación, corrección) como evento `activity` con `phase: "step"`. Mientras un caso se revisa se ven esos pasos, y el panel Agentes muestra el paso actual de cada tarea. Sin API, la revisión local mantiene sus fases simuladas.
+- **Notificaciones apiladas.** Hasta tres a la vez; cada una se va a los 8,5 s salvo con el mouse encima. Traen «Ver alternativas» y «Evaluar como caso», que abre un caso nuevo con el hallazgo como borrador.
+- **Transición tarjeta → obra.** La obra se abre creciendo desde la tarjeta pulsada. Todas las animaciones respetan `prefers-reduced-motion`.
+
 ## Preparación de entregas
 
 Entra a **Edificio Providencia → Generación de documentos → Gestión interna → Informe ejecutivo**. Genera el borrador y confirma la revisión para descargar PDF, Word, Excel o ZIP. Para probar los faltantes, elige Licitaciones y abre una oferta de construcción.

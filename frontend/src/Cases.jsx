@@ -1,10 +1,13 @@
 import React, {useState,useEffect,useRef} from 'react'
-import {ClipboardCheck, GitCompareArrows, Bell, Plus, ChevronLeft, ChevronRight, CircleCheck, CircleAlert, Clock3, FileQuestion, FolderOpen, Archive, RotateCcw, PencilLine} from 'lucide-react'
+import {ClipboardCheck, GitCompareArrows, Bell, Plus, ChevronLeft, ChevronRight, ChevronDown, CircleCheck, CircleAlert, Clock3, FileQuestion, FolderOpen, Archive, RotateCcw, PencilLine, ScanSearch} from 'lucide-react'
 import {duration,numberOf,outcomes,analyze,suggestions,optionsFor,ownOption,proposalText} from './caseReview'
 import Meeting from './Meeting'
 import {subject} from './study/provenance'
 import {review,reviewStatus} from './live/client.js'
-import {AgentNote} from './live/Activity.jsx'
+import {AgentNote,AgentSteps} from './live/Activity.jsx'
+import {useInk} from './live/Motion.jsx'
+import {useLive} from './live/LiveContext.js'
+import {references} from './study/Views'
 import './cases.css'
 
 const icons={ok:CircleCheck,blocked:CircleAlert,missing:FileQuestion,pending:Clock3}
@@ -39,7 +42,18 @@ function Evaluation({project,source,submit,option}){
   </form>
 }
 
-function CaseReview({item}){
+function CaseReview({item,project}){
+  const live=useLive()
+  const run=live&&(live.running.find(r=>item.reviewId?r.review===item.reviewId:item.source==='api'&&r.case===item.id&&r.project===project?.id))
+  if(live&&(item.reviewId||item.source==='api'))return <div className="review live-review">
+    <Meeting/>
+    <AgentSteps run={run} waiting={item.reviewId?'En cola para el agente…':'El agente revisará este caso en un momento…'}/>
+    <small>Puedes salir y consultar el resultado en Casos.</small>
+  </div>
+  return <LocalReview item={item}/>
+}
+
+function LocalReview({item}){
   const [phase,setPhase]=useState(0)
   const elapsed=useRef(Date.now()-item.started)
   useEffect(()=>{
@@ -72,7 +86,39 @@ export function Alternatives({description,options,choose,disabled=false}){
   )
 }
 
-function Report({item,edit,change,compareCase,hasDesign}){
+// Coincidencias dentro del caso: un adelanto del historial, sin salir del informe.
+const relevant={'Coordinación':'Las obras parecidas tuvieron que mover redes sanitarias tras cerrar la arquitectura.',
+  'Presupuesto':'El ajuste de redes en obras parecidas agregó costo que conviene reservar.',
+  'Plazo':'El ajuste de redes en obras parecidas se resolvió antes de cerrar el programa.'}
+// El historial de Providencia trata ajustes de redes sanitarias al ampliar: solo se muestra en casos de ese tema.
+const sanitary=/sanitari|redes?\b|alcantarill|ampliaci|\bviga|\bpiso/i
+function CaseMatches({project,topic,text,open}){
+  const [expanded,setExpanded]=useState(false)
+  const demo=project.id==='p01'&&sanitary.test(text||'')
+  const comparable=references.slice(0,10)
+  const adjusted=comparable.filter(([,,price])=>price>0)
+  const mean=adjusted.length?Math.round(adjusted.reduce((sum,[,,price])=>sum+price,0)/adjusted.length):0
+  const previous=project.previous||[]
+  const headline=demo?adjusted.length+' de '+comparable.length+' obras parecidas ajustaron sus redes sanitarias':
+    project.id==='p01'?'Sin coincidencias del historial para este tema':previous.length?previous.length+(previous.length===1?' antecedente registrado':' antecedentes registrados'):'Sin antecedentes comparables verificados'
+  return <section className={'case-matches'+(expanded?' open':'')}>
+    <button className="case-matches-head" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+      <ScanSearch size={18}/><span><small>Coincidencias{demo?' · Historial simulado':''}</small><strong>{headline}</strong></span>
+      {demo&&<b>+{mean.toLocaleString('es-CL')} UF prom.</b>}<ChevronDown size={18} className="case-matches-chevron"/>
+    </button>
+    <div className="case-matches-body"><div>
+      {demo?<>
+        <p>{relevant[topic]||'El historial sirve como señal para Ingeniería: no se suma al presupuesto.'}</p>
+        <div className="case-matches-list">{adjusted.slice(0,4).map(([name,area,price])=><button key={name} onClick={open}>
+          <strong>{name}</strong><small>{area.toLocaleString('es-CL')} m² · +{price.toLocaleString('es-CL')} UF</small></button>)}</div>
+      </>:project.id==='p01'?<p>El historial de obras parecidas trata ajustes de redes sanitarias al ampliar; no aplica a este caso.</p>:previous.length?<ul>{previous.slice(0,3).map((ref,i)=><li key={i}>{ref.name||'Referencia '+(i+1)} · {ref.files.length} archivos</li>)}</ul>:
+        <p>Carga antecedentes de obras anteriores para comparar este caso.</p>}
+      <button className="textlink" onClick={open}>Ver todo en Coincidencias <ChevronRight size={15}/></button>
+    </div></div>
+  </section>
+}
+
+function Report({item,edit,change,compareCase,hasDesign,project,openMatches}){
   const {report,description,history,closed}=item
   return <section className="case-report">
     {item.choice&&<small className="applied-option">Alternativa evaluada · {item.choice}</small>}
@@ -84,6 +130,7 @@ function Report({item,edit,change,compareCase,hasDesign}){
       {report.status==='missing'&&report.steps?.length>0&&<p>{report.steps.join(' ')}</p>}
       <AgentNote agent={item.agent}/>
     </div>
+    {project&&<CaseMatches project={project} topic={report.topic} text={description} open={openMatches}/>}
     {item.approval&&<p className="approval-note">Propuesta aprobada por {item.approval.by}</p>}
     <div className="case-compare">
       <h3>{hasDesign?'Respuestas al plazo planteado':'Alternativas recomendadas'}</h3>
@@ -116,8 +163,9 @@ function CaseNotices({events,open,title}){
   </section>
 }
 
-export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0}}){
+export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
   const [closed,setClosed]=useState(!!launch?.closed)
+  const tabs=useInk()
   const [selected,select]=useState(launch?.caseId??null)
   const [writing,write]=useState(!!launch?.option||!!launch?.newCase)
   const [option,setOption]=useState(launch?.option??null)
@@ -156,7 +204,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
     setClosed(!item.closed);select(null)
   }
   return <>
-    <div className="studio-title">
+    <div className="studio-title" key={'case-title-'+(list?'list':selected)+(writing?'-edit':'')}>
       <div>
         {list?context:<button className="case-back" onClick={back}><ChevronLeft size={17}/>{fromNotice?(launch?.viaMonitor?'Volver al evento':'Notificación'):writing&&item?numberOf(item.id):'Casos'}</button>}
         <h2 ref={heading} id="modal-title" tabIndex={-1}>{title}</h2>
@@ -168,13 +216,13 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
     {hasDesign&&!writing&&!item.pending&&study}
     <div className="case-surface">
       {list&&<>
-        <div role="group" aria-label="Estado de los casos" className="case-tabs">
+        <div role="group" aria-label="Estado de los casos" className="case-tabs" ref={tabs}>
           {[false,true].map(value=><button key={String(value)} aria-pressed={closed===value}
             onClick={()=>setClosed(value)}>{value?'Cerrados':'Abiertos'} <span>{items.filter(c=>c.closed===value).length+(value?alertCount.closed:alertCount.open)}</span></button>)}
         </div>
         {!closed&&monitorBar}
         <CaseNotices events={notices.get(null)} open={openNotice} title="Notificaciones del proyecto"/>
-        {visible.length||alertList.length?<div className="case-list">
+        {visible.length||alertList.length?<div className="case-list" key={closed?'closed':'open'}>
           {alertList}
           {visible.map(c=><div className="case-row" key={c.id}>
             <button className="case-summary" onClick={()=>select(c.id)}>
@@ -199,7 +247,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
         <p>{item.report.reason} El estado se actualiza al revisar los antecedentes en la entrega.</p>
         {item.report.steps.map((step,i)=><p key={i}>{step}</p>)}
         <button className="textlink" onClick={()=>openDelivery(item.deliveryId)}>Revisar antecedentes <ChevronRight size={17}/></button>
-      </section>:item.pending?<CaseReview item={item}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change}/>)}
+      </section>:item.pending?<CaseReview item={item} project={p}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change} project={p} openMatches={openMatches}/>)}
     </div>
   </>
 }

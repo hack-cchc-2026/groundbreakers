@@ -34,3 +34,17 @@
 .paste-notice{display:grid;gap:8px;margin:12px 0;padding:14px;border:1px dashed #cfd6e2;border-radius:12px}
 .paste-notice textarea{font:inherit;padding:10px;border-radius:10px;border:1px solid #cfd6e2}
 .paste-notice select{font:inherit;padding:8px;border-radius:10px;border:1px solid #cfd6e2}
+
+.agent-now small {display:block;color:#3f7d5a;font-size:12px}
+/* Pasos del agente mientras revisa un caso */
+.live-review .agent-steps {width:min(460px,100%);margin:6px auto 4px;text-align:left}
+.agent-steps-title {display:flex;align-items:center;gap:10px;font-weight:620;margin:0 0 10px;color:#1e2a3b}
+.agent-spinner {width:16px;height:16px;border-radius:50%;border:2px solid #cfd9f7;border-top-color:#345cea;animation:agentSpin .8s linear infinite;flex:none}
+@keyframes agentSpin {to{transform:rotate(360deg)}}
+.agent-steps ol {list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.agent-steps li {display:flex;align-items:center;gap:8px;font-size:13.5px;color:#5c6779;animation:stepIn .28s ease both}
+.agent-steps li svg {color:#18a058;flex:none}
+.agent-steps li.now {color:#1e2a3b;font-weight:560}
+.agent-steps li.now svg {color:#345cea}
+@keyframes stepIn {from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.agent-spinner,.agent-steps li{animation:none}}

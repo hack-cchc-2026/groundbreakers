@@ -26,6 +26,7 @@ MAX_REPAIRS = 2
 # fin de cada corrida; CONTEXT dice para qué obra o caso corre (se copia a los hilos de trabajo).
 OBSERVERS: list[Callable[[dict], None]] = []
 CONTEXT: ContextVar[dict] = ContextVar("agent_context", default={})
+RUN_ID: ContextVar[str] = ContextVar("agent_run_id", default="")
 log = logging.getLogger("groundzero.agent")
 
 
@@ -35,6 +36,13 @@ def announce(event: dict) -> None:
             observer(event)
         except Exception:  # mirar no debe romper al agente
             log.exception("Falló un observador del agente")
+
+
+def progress(kind: str, **detail) -> None:
+    """Un paso de la corrida en curso (modelo, herramienta, verificación), para mostrar al agente trabajando."""
+    run_id = RUN_ID.get()
+    if run_id and OBSERVERS:
+        announce({"phase": "step", "id": run_id, "kind": kind, **detail})
 
 
 class AgentFailure(Exception):
@@ -71,7 +79,11 @@ def run(task_name: str, inputs: dict, *, caller: Caller | None = None) -> Run:
     task = TASKS[task_name]
     run_id, context = str(uuid4()), dict(CONTEXT.get())
     announce({"phase": "start", "id": run_id, "task": task.name, "tier": task.tier, "context": context})
-    result = execute(task, inputs, caller)
+    token = RUN_ID.set(run_id)
+    try:
+        result = execute(task, inputs, caller)
+    finally:
+        RUN_ID.reset(token)
     announce({"phase": "end", "id": run_id, "context": context, **result.trace(),
               "tools": [step["name"] for step in result.steps if step["type"] == "tool"]})
     return result
@@ -123,6 +135,7 @@ def attempt(task: Task, inputs: dict, config: ModelConfig, caller: Caller | None
     run_record.steps.append({"step": -1, "type": "model", "model": config.label})
     repairs = 0
     for step in range(task.max_steps):
+        progress("model", model=config.label, provider=config.provider, step=step)
         completion, source = call(task, config, messages, specs, caller)
         run_record.source = source
         run_record.provider = completion.provider or config.provider
@@ -141,7 +154,10 @@ def attempt(task: Task, inputs: dict, config: ModelConfig, caller: Caller | None
             name = tool_call.get("function", {}).get("name", "")
             raw = tool_call.get("function", {}).get("arguments") or "{}"
             if name == FINAL:
+                progress("verify", step=step)
                 output, problems = task.accept(raw, context)
+                if output is None:
+                    progress("repair", step=step, problems=len(problems))
                 if output is not None and final is None:
                     final = output
                     content = {"ok": True}
@@ -149,6 +165,7 @@ def attempt(task: Task, inputs: dict, config: ModelConfig, caller: Caller | None
                     content = {"ok": False, "corregir": problems}
                 run_record.steps.append({"step": step, "type": "final", "ok": output is not None, "problems": problems})
             elif name in TOOLS and name in task.tools:
+                progress("tool", name=name, step=step)
                 content = TOOLS[name].execute(raw)
                 context.add(name, raw, content)
                 run_record.steps.append({"step": step, "type": "tool", "name": name, "arguments": safe_json(raw),

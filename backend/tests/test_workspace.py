@@ -108,6 +108,18 @@ class WorkspaceTest(unittest.TestCase):
         names = {name for _, name, _ in workspace.since(0)}
         self.assertTrue({"activity", "case", "inbox", "notice"} <= names)
 
+    def test_running_tasks_report_their_steps(self):
+        self.http.get("/api/workspace")
+        self.wait(lambda: len(self.http.get("/api/workspace/notices").json()["notices"]) == 3)
+        events = [data for _, name, data in workspace.since(0) if name == "activity"]
+        steps = [event["step"]["kind"] for event in events if event.get("phase") == "step"]
+        self.assertIn("model", steps)
+        self.assertIn("tool", steps)
+        self.assertIn("verify", steps)
+        starts = [event for event in events if event.get("phase") == "start" and event["task"] == "revisar_caso"]
+        self.assertTrue(any("case" in event for event in starts))
+        self.assertTrue(any("notice" in event for event in starts))
+
     def test_pasted_notice_without_recording_is_published_as_pending(self):
         self.http.get("/api/workspace")
         response = self.http.post("/api/workspace/inbox", json={

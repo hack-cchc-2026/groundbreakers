@@ -1,0 +1,30 @@
+/* Pestaña lateral y panel deslizable de Documentos */
+.studio .docs-tab {position:fixed;right:0;top:50%;z-index:20;display:flex;align-items:center;gap:9px;padding:18px 11px;writing-mode:vertical-rl;transform:translate(0,-50%) rotate(180deg);background:#1f47d6;color:white;border:0;border-radius:0 12px 12px 0;box-shadow:-6px 10px 28px rgba(31,71,214,.34);font-weight:680;font-size:.92rem;letter-spacing:.015em;cursor:pointer;transition:padding .2s ease,opacity .2s ease,box-shadow .2s ease,background .2s ease}
+.studio .docs-tab:hover {padding-right:15px;background:#1636ad;box-shadow:-8px 12px 34px rgba(31,71,214,.42)}
+.studio .docs-tab:focus-visible {outline:3px solid #9bb5ff;outline-offset:2px}
+.studio .docs-tab[aria-expanded=true] {opacity:0;pointer-events:none}
+.studio .docs-tab svg {transform:rotate(90deg)}
+.studio .docs-tab b {writing-mode:horizontal-tb;transform:rotate(180deg);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:white;color:#1f47d6;font-size:.76rem;display:grid;place-items:center}
+.docs-scrim {position:fixed;inset:0;z-index:29;background:rgba(15,27,48,.28);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
+.docs-scrim.open {opacity:1;visibility:visible;transition:opacity .3s ease}
+.docs-drawer {position:fixed;top:0;right:0;z-index:30;height:100dvh;width:min(600px,100vw);display:flex;flex-direction:column;background:#f6f8fc;box-shadow:-24px 0 60px rgba(15,27,48,.22);transform:translateX(104%);visibility:hidden;transition:transform var(--motion-slide) var(--ease-out),visibility 0s linear var(--motion-slide)}
+.docs-drawer.open {transform:none;visibility:visible;transition:transform var(--motion-slide) var(--ease-out)}
+.docs-drawer header {display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 22px 16px;background:white;border-bottom:1px solid var(--line)}
+.docs-drawer header small {display:block;font-size:.82rem;color:var(--sub)}
+.docs-drawer h2 {margin:2px 0 0;font-size:1.32rem;letter-spacing:-.03em;outline:none}
+.docs-drawer .docs-close {display:grid;place-items:center;width:38px;height:38px;border-radius:10px;color:var(--sub);flex:none}
+.docs-drawer .docs-close:hover {background:var(--soft);color:var(--blue)}
+.docs-body {flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;display:flex;flex-direction:column;gap:16px}
+.docs-body>section,.docs-body .panel {opacity:0;transform:translateX(14px);transition:opacity .24s ease .08s,transform var(--motion-enter) var(--ease-out) .08s}
+.docs-drawer.open .docs-body>section,.docs-drawer.open .docs-body .panel {opacity:1;transform:none}
+.docs-drawer.open .docs-body>section+section {transition-delay:.18s}
+@media(max-width:680px){
+ .studio .docs-tab {top:auto;bottom:72px;writing-mode:horizontal-tb;transform:none;border-radius:999px;right:14px;padding:11px 16px}
+ .studio .docs-tab:hover {padding-right:16px}
+ .studio .docs-tab svg,.studio .docs-tab b {transform:none}
+ .docs-drawer {width:100vw}
+ .docs-body {padding:14px 4% 24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .docs-drawer,.docs-drawer.open,.docs-scrim,.docs-scrim.open,.docs-body>section,.docs-body .panel,.studio .docs-tab {transition:none}
+}

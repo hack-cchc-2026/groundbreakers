@@ -1,5 +1,5 @@
 import {originals,remote} from '../deliveries/client'
-import React,{useState} from 'react'
+import React,{useEffect,useState} from 'react'
 import {Plus,GitCompareArrows,Files,Boxes,Radio,CalendarDays,ShieldCheck,ScanSearch,History,Upload,Trash2,ClipboardCheck,FileCheck2} from 'lucide-react'
 import {stages} from '../projectData'
 import {fields,fmt,uf,pct,date,evaluate,checks,logistics,logisticsFor,deliveryWeeks,closedIn,blockedDeliveries,maxCost} from './study'
@@ -102,7 +102,7 @@ function Designs({d,p,result:r,commit,go,current,design}){
   </>
 }
 
-const references=[
+export const references=[
  ['Parque Bustamante',2350,810],['Las Acacias',2420,970],['Torre Lyon',2550,0],['Plaza Italia',2300,730],['Los Leones',2480,900],
  ['Nueva Costanera',2440,850],['Los Olmos',2370,0],['Santa Isabel',2490,790],['Parque Inés',2260,900],['El Roble',2510,0],['Galpón Oriente',970,0]
 ]
@@ -142,7 +142,7 @@ export function Matches({p,d,go}){
   </>
 }
 
-export function Documents({d,p,commit,go}){
+export function Documents({d,p,commit,go,incoming}){
   const [docs,set]=useState(d.docs)
   const [pending,queue]=useState([])
   const [busy,working]=useState(false)
@@ -160,6 +160,8 @@ export function Documents({d,p,commit,go}){
     fail(added.length===files.length?'':'Se omitieron nombres repetidos. Identifica cada revisión con un nombre distinto.')
     set([...names]);queue([...pending,...added])
   }
+  // Archivos soltados sobre la obra: quedan en la lista, listos para guardar.
+  useEffect(()=>{if(incoming?.files?.length)add(incoming.files)},[incoming?.at])
   async function store(){
     working(true);fail('')
     try{
