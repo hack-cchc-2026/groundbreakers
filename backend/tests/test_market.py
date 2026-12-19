@@ -5,6 +5,8 @@ import sys
 from unittest import TestCase
 from unittest.mock import patch
 
+os.environ.setdefault("KB_SOURCE", "off")   # estas pruebas usan las comunas sintéticas
+
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

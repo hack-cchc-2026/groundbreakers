@@ -134,6 +134,35 @@ make kb-load  PYTHON=.venv/bin/python   # reemplaza las tablas kb_* en Neon en u
 Cada registro trae `origen_dato` (`real`, `sintetico` o `pendiente_validacion_mentor`) y su fuente.
 `KB_LIVE_TESTS=1` agrega pruebas contra Neon a `make e2e`.
 
+### Datos reales en los agentes de dominio
+
+Los agentes de `data/` también usan la base, a través de una foto que se lee una vez por proceso
+(`backend/domino/kb/snapshot.py`). La foto se guarda en `data/privado/kb_snapshot.json`, que está fuera
+de Git, para que la demo funcione sin red. `KB_SOURCE` decide de dónde sale:
+
+| `KB_SOURCE` | Fuente |
+|---|---|
+| `auto` (por defecto) | Neon; si no responde, la copia local |
+| `cache` | Solo la copia local |
+| `neon` | Solo Neon; falla si no responde |
+| `off` | Sin datos reales; es lo que usa `make e2e` |
+
+`data/datos_reales.py` aplica la foto al caso:
+
+| Agente | Dato real | Efecto |
+|---|---|---|
+| Normativa | Pisos, altura, constructibilidad, ocupación de suelo y subdivisión de la zona | Además de pisos y altura, informa el terreno mínimo que exige la norma (`verificacion_suelo`). Sin la superficie del predio, queda `NO_VERIFICABLE` |
+| Costos | Margen mínimo (supuesto) y UF del día | El costo máximo permitido se recalcula desde el margen |
+| Mercado | Edificios con precios por unidad | Reemplaza la comuna sintética del mismo nombre |
+| Match, Ingeniería, Plazos | — | Siguen con el caso simulado |
+
+Lo que ve el modelo no cambia mientras los valores reales coincidan con el caso (hoy coinciden: 5 pisos,
+16 m y 15 %). Los datos nuevos no se le muestran, así que las respuestas grabadas siguen sirviendo.
+Si un valor real cambia, las tareas que lo leen dejan de reproducirse y hay que regrabar.
+
+`GET /api/agents/data-sources` muestra qué usa cada agente y de dónde sale. `POST
+/api/agents/data-sources/reload` vuelve a leer la base después de `make kb-load`.
+
 ## Pruebas
 
 ```sh

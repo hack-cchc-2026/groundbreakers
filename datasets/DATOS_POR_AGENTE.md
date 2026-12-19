@@ -10,6 +10,23 @@ Reglas al cargar cualquier dato:
 
 Prioridad: **P0** la usa la demo; **P1** mejora el resultado.
 
+## Estado al 19-12-2026
+
+Ya cargado en la base de conocimiento (Neon), solo para Providencia:
+- norma EA5;
+- 200 artículos de la ordenanza;
+- 8 edificios, 3 de ellos con precios por unidad;
+- UF del día;
+- margen y rango de costo sobre venta, como supuestos.
+
+Lo que más falta, en orden:
+1. **Superficie del terreno del predio de Providencia** (m²): sin ella, Normativa no puede verificar constructibilidad ni ocupación de suelo. Hoy solo informa que B exige al menos 2.000 m².
+2. **Pisos de los 7 edificios cercanos que no los tienen**: con menos de 3, Mercado no compara la altura con el entorno.
+3. **Cota y pendiente del predio.**
+4. **Costo de ampliación en UF/m²** (está en la base, pero sin valor).
+5. **Validación con un mentor** del margen de 15 % y del rango de 35–50 %.
+6. **Ñuñoa y Las Condes**: norma de la zona y edificios. Hoy son sintéticas.
+
 ## Normativa
 
 Por comuna, para la zona del predio:

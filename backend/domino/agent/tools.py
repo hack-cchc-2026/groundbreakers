@@ -23,6 +23,7 @@ if str(ROOT) not in sys.path:
 from data.agente_match import cargar_datos, ejecutar_match  # noqa: E402
 from data.agentes_dominio import comparar_alternativas, evaluar_todo  # noqa: E402
 from data.agente_mercado import analizar_mercado, cargar_mercado, comunas_disponibles  # noqa: E402
+from data.datos_reales import aplicar as aplicar_datos_reales, mercado_desde_foto, supuestos_mercado  # noqa: E402
 
 AlternativeId = Literal["A", "B", "C", "D"]
 Strategy = Literal["anticipar_acopio", "esperar_desvio"]
@@ -30,7 +31,15 @@ Strategy = Literal["anticipar_acopio", "esperar_desvio"]
 
 @lru_cache(maxsize=1)
 def _case() -> dict:
-    return cargar_datos()
+    # Los datos reales de la base (norma, margen, UF) se aplican una vez; lo que ve el modelo no cambia
+    # mientras coincidan con el caso, así que las respuestas grabadas siguen sirviendo.
+    return aplicar_datos_reales(cargar_datos(), real_data())
+
+
+def real_data() -> dict | None:
+    from ..kb.snapshot import snapshot
+
+    return snapshot()
 
 
 def case() -> dict:
@@ -189,7 +198,16 @@ def find_precedents(args: MatchArgs) -> dict:
 
 @lru_cache(maxsize=1)
 def _market() -> dict:
-    return cargar_mercado()
+    """Comunas sintéticas, con las que tienen datos reales en la base reemplazadas por esos datos."""
+    market = cargar_mercado()
+    photo = real_data()
+    if photo:
+        market["supuestos"] = supuestos_mercado(photo, market["supuestos"])
+        for index, item in enumerate(market["comunas"]):
+            real = mercado_desde_foto(photo, item["comuna"], market["supuestos"])
+            if real:
+                market["comunas"][index] = real
+    return market
 
 
 def market_comunas() -> list[str]:

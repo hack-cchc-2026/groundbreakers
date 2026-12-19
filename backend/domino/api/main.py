@@ -21,7 +21,8 @@ from ..agent import service as agent
 from ..agent.loop import Run as AgentRun
 from ..agent.tasks import TASKS as AGENT_TASKS
 from ..agent.tools import (ScenarioArgs, check_configuration, compare_alternatives, ConfigurationArgs, MarketArgs,
-                           analyze_market, market_comunas)
+                           analyze_market, market_comunas, case as domain_case)
+from ..kb.snapshot import reload as reload_real_data, status as real_data_status
 from ..notify import agent as mail_agent
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
@@ -786,6 +787,36 @@ async def timeline(project_id: str):
 class SolutionRequest(BaseModel):
     request: str | None = Field(default=None, max_length=1500, description="Solicitud del mandante; por defecto la del caso.")
     scenario: ScenarioArgs = Field(default_factory=ScenarioArgs)
+
+
+@api.get("/agents/data-sources")
+async def agents_data_sources():
+    """Qué datos reales usa cada agente de dominio, de dónde salen y qué sigue simulado."""
+    from data.agentes_dominio import verificar_suelo
+
+    data = domain_case()
+    sources = data["fuentes_datos"]["por_agente"]
+    land = {item["id"]: verificar_suelo(item, data["ubicacion"]) for item in data["alternativas_ampliacion"]}
+    return {
+        "base_de_conocimiento": real_data_status(),
+        "agentes": [{"agente": name, "datos_reales": items, "estado": "real" if items else "simulado"}
+                    for name, items in sources.items()],
+        "normativa": {"limite_base": data["ubicacion"]["limite_base"], "norma_real": data["ubicacion"].get("norma_real"),
+                      "verificacion_suelo": land},
+        "valor_uf": data.get("valor_uf"),
+        "margen_minimo_pct": data["parametros_comerciales"]["margen_minimo_pct"],
+    }
+
+
+@api.post("/agents/data-sources/reload")
+async def agents_data_sources_reload():
+    """Vuelve a leer la base (después de `make kb-load`) sin reiniciar la API."""
+    from ..agent import tools
+
+    reload_real_data()
+    tools._case.cache_clear()
+    tools._market.cache_clear()
+    return real_data_status()
 
 
 @api.get("/market/comunas")

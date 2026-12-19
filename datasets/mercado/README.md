@@ -1,5 +1,7 @@
 # Datos del Agente de Mercado (P1)
 
+Si la base de conocimiento (Neon) trae edificios de una comuna, el agente usa esos datos reales y no los de este archivo. Hoy eso pasa con Providencia; ver la sección "Datos reales en los agentes de dominio" en `backend/domino/agent/README.md`. En los edificios reales, el precio es la mediana de UF/m² de sus unidades publicadas: con menos de 2 unidades queda desconocido.
+
 `comunas.json` es **sintético** (`origen_datos: "sintetico"`). Las comunas son reales; los edificios, distancias, precios y pendientes están inventados, con órdenes de magnitud de la RM. Reemplazarlos por los datos buscados según [DATOS_POR_AGENTE.md](../DATOS_POR_AGENTE.md).
 
 ## Qué calcula el agente

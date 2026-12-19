@@ -1,4 +1,6 @@
+from fractions import Fraction
 import json
+from math import ceil
 
 try:
     from .agente_match import cargar_datos, ejecutar_match
@@ -89,7 +91,53 @@ def evaluar_normativa(
         "fuente": ubicacion["norma_referencia"],
         "pagina_referencia": ubicacion.get("pagina_referencia"),
         "norma_url": ubicacion.get("norma_url"),
+        "verificacion_suelo": verificar_suelo(alternativa, ubicacion),
     }
+
+
+def verificar_suelo(alternativa: dict, ubicacion: dict) -> dict | None:
+    """Terreno que exige la norma real (constructibilidad, ocupación de suelo y subdivisión mínima).
+
+    Sin la superficie del terreno no se puede declarar cumplimiento: se informa el terreno mínimo que
+    haría falta. Fracciones exactas; `null` en un coeficiente significa que la norma no lo trae.
+    """
+    norma = ubicacion.get("norma_real")
+    if not norma:
+        return None
+    pisos, planta = alternativa["pisos"], alternativa["superficie_planta_m2"]
+    total = pisos * planta
+    exigencias = []
+
+    def exigir(regla: str, coeficiente, superficie: int, texto: str) -> None:
+        if coeficiente is None:
+            return
+        exigencias.append({"regla": regla, "coeficiente": coeficiente, "superficie_m2": superficie,
+                           "terreno_minimo_m2": ceil(Fraction(superficie) / Fraction(str(coeficiente))), "detalle": texto})
+
+    exigir("constructibilidad", norma.get("constructibilidad_max"), total, f"{total} m² construidos")
+    exigir("ocupacion_suelo", norma.get("ocupacion_suelo_max"), planta, "planta del primer piso")
+    if pisos > 1:
+        exigir("ocupacion_pisos_superiores", norma.get("ocupacion_suelo_pisos_superiores"), planta, "planta de pisos superiores")
+    if norma.get("subdivision_minima_m2") is not None:
+        exigencias.append({"regla": "subdivision_minima", "coeficiente": None, "superficie_m2": None,
+                           "terreno_minimo_m2": norma["subdivision_minima_m2"], "detalle": "predio mínimo de la zona"})
+    if not exigencias:
+        return None
+    requerido = max(item["terreno_minimo_m2"] for item in exigencias)
+    determinante = next(item["regla"] for item in exigencias if item["terreno_minimo_m2"] == requerido)
+    terreno = ubicacion.get("superficie_terreno_m2")
+    if terreno is None:
+        estado = "NO_VERIFICABLE"
+        resumen = f"Requiere un terreno de al menos {requerido} m² ({determinante.replace('_', ' ')}); falta la superficie del predio."
+    elif terreno >= requerido:
+        estado = "CUMPLE"
+        resumen = f"El terreno de {terreno} m² cubre los {requerido} m² que exige la norma."
+    else:
+        estado = "CONFLICTO"
+        resumen = f"El terreno de {terreno} m² no alcanza los {requerido} m² que exige {determinante.replace('_', ' ')}."
+    return {"estado": estado, "resumen": resumen, "terreno_requerido_m2": requerido, "regla_determinante": determinante,
+            "superficie_terreno_m2": terreno, "exigencias": exigencias, "cita": norma.get("cita_exacta"),
+            "url": norma.get("url_fuente"), "origen_dato": norma.get("origen_dato")}
 
 
 def evaluar_costos_y_plazos(

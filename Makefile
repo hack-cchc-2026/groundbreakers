@@ -11,7 +11,7 @@ seed:
 	curl --fail --silent --show-error -X POST "$(DEMO_URL)/api/demo/reset"
 
 e2e:
-	$(PYTHON) -m unittest discover -s backend/tests -v
+	KB_SOURCE=$${KB_SOURCE:-off} $(PYTHON) -m unittest discover -s backend/tests -v
 
 mail-mcp:
 	PYTHONPATH=backend $(PYTHON) -m domino.notify.server

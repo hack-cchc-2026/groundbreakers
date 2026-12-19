@@ -18,6 +18,7 @@ from statistics import median, quantiles
 
 RUTA_MERCADO = Path(__file__).resolve().parents[1] / "datasets" / "mercado" / "comunas.json"
 MIN_COMPARABLES_PRECIO = 3
+MIN_EDIFICIOS_ALTURA = 3
 ESTADOS_CON_PRECIO = ("en_venta", "vendido")
 
 
@@ -109,6 +110,8 @@ def analizar_mercado(
     pisos = _cuartiles([item["pisos"] for item in cercanos if item["pisos"] is not None])
     if pisos is None:
         posicion = "SIN_DATOS"
+    elif pisos["n"] < MIN_EDIFICIOS_ALTURA:
+        posicion = "INSUFICIENTE"
     elif alternativa["pisos"] <= pisos["p75"]:
         posicion = "EN_LINEA"
     elif alternativa["pisos"] <= pisos["max"]:
@@ -156,6 +159,8 @@ def analizar_mercado(
 
     # 6. Recomendaciones, todas con cifras calculadas arriba.
     recomendaciones = []
+    nota_rango = (" El rango es un supuesto pendiente de validar con un mentor."
+                  if supuestos.get("relacion_origen", "supuesto") != "real" else "")
     if valor is None:
         recomendaciones.append({
             "tema": "precio", "nivel": "INFORMATIVO",
@@ -170,35 +175,39 @@ def analizar_mercado(
                 "mensaje": (f"Con {_fmt(costo)} UF de costo, el margen mínimo pide un precio de {_fmt(precio_minimo)} UF. "
                             f"Ese precio es el {_fmt(Fraction(precio_minimo) / valor['_valor'] * 100)} % "
                             f"del valor de venta estimado ({_fmt(valor['valor_venta_estimado_uf'])} UF), dentro del rango "
-                            f"de {rango['min']}–{rango['max']} %: hay base para renegociar con el mandante."),
+                            f"de {rango['min']}–{rango['max']} %: hay base para renegociar con el mandante." + nota_rango),
             })
         else:
             recomendaciones.append({
                 "tema": "precio", "nivel": "ALERTA",
                 "mensaje": (f"El margen mínimo pide {_fmt(precio_minimo)} UF, sobre el máximo razonable de "
-                            f"{_fmt(valor['_tope'])} UF para el entorno: renegociar no basta, conviene otra alternativa."),
+                            f"{_fmt(valor['_tope'])} UF para el entorno: renegociar no basta, conviene otra alternativa." + nota_rango),
             })
     elif valor["_relacion"] < rango["min"]:
         recomendaciones.append({
             "tema": "precio", "nivel": "OPORTUNIDAD",
             "mensaje": (f"El contrato ({_fmt(precio_contrato)} UF) es el {_fmt(valor['_relacion'])} % del valor de venta "
                         f"estimado, bajo el {rango['min']} % del rango: la ampliación le rinde mucho al mandante. "
-                        f"Subir el precio a {_fmt(valor['_piso'])} UF lo dejaría recién en el borde inferior del rango."),
+                        f"Subir el precio a {_fmt(valor['_piso'])} UF lo dejaría recién en el borde inferior del rango." + nota_rango),
         })
     elif valor["_relacion"] > rango["max"]:
         recomendaciones.append({
             "tema": "precio", "nivel": "ALERTA",
             "mensaje": (f"El contrato es el {_fmt(valor['_relacion'])} % del valor de venta estimado, sobre el "
-                        f"{rango['max']} %: al mandante le queda poco margen; no conviene subir el precio."),
+                        f"{rango['max']} %: al mandante le queda poco margen; no conviene subir el precio." + nota_rango),
         })
     else:
         recomendaciones.append({
             "tema": "precio", "nivel": "INFORMATIVO",
             "mensaje": (f"El contrato es el {_fmt(valor['_relacion'])} % del valor de venta estimado, dentro del "
-                        f"rango de {rango['min']}–{rango['max']} %."),
+                        f"rango de {rango['min']}–{rango['max']} %." + nota_rango),
         })
 
-    if pisos is not None:
+    if posicion == "INSUFICIENTE":
+        recomendaciones.append({"tema": "entorno", "nivel": "INFORMATIVO",
+                                "mensaje": (f"Solo {pisos['n']} edificio(s) cercano(s) con pisos conocidos; se necesitan "
+                                            f"{MIN_EDIFICIOS_ALTURA} para comparar la altura con el entorno.")})
+    elif pisos is not None:
         textos = {
             "EN_LINEA": f"{alternativa['pisos']} pisos quedan en línea con el entorno (p75 {_fmt(pisos['p75'])} pisos).",
             "ALTO_PARA_EL_ENTORNO": (f"{alternativa['pisos']} pisos superan al 75 % de los edificios cercanos "
@@ -242,7 +251,8 @@ def analizar_mercado(
         "precio_minimo_para_margen_uf": precio_minimo,
         "recomendaciones": recomendaciones,
         "supuestos": {key: supuestos[key] for key in ("factor_vendible", "relacion_contrato_venta_pct", "pendiente_pct")},
-        "origen_datos": mercado.get("origen_datos", "desconocido"),
+        "origen_datos": zona.get("origen_dato") or mercado.get("origen_datos", "desconocido"),
+        "advertencias": zona.get("advertencias", []),
     }
 
 
