@@ -45,7 +45,7 @@ app.add_middleware(
         ).split(",")
         if origin.strip()
     ],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Content-Type", "Last-Event-ID"],
 )
 api = APIRouter(prefix="/api")
@@ -1023,3 +1023,8 @@ async def agent_interpret_notice(payload: TextRequest):
 
 app.include_router(api)
 app.include_router(workspace_router)
+
+# Importado al final: las rutas de la deliberación usan el estado de este módulo.
+from .deliberation import router as deliberation_router  # noqa: E402
+
+app.include_router(deliberation_router)

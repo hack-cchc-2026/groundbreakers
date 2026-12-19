@@ -598,6 +598,87 @@ def classify_fallback(inputs: dict) -> dict:
             "caso": first[:300], "comparaciones": []}
 
 
+# ---------------------------------------------------------------- deliberación
+
+Posture = Literal["apoya", "condiciona", "objeta"]
+
+
+class DebateTurn(Output):
+    mensaje: str = Field(max_length=600, description="Intervención del especialista en 2 a 4 oraciones, en primera persona.")
+    responde_a: list[str] = Field(default_factory=list, max_length=4,
+                                  description="Especialistas a quienes responde en esta intervención, si responde a alguien.")
+
+
+def turn_fallback(inputs: dict) -> dict:
+    parts = []
+    for item in inputs["posturas"]:
+        text = f"{item['alternativa']}: {item['postura']}, {item['motivo']}"
+        if item.get("propuesta"):
+            text += f" Propongo: {item['propuesta']}"
+        parts.append(text.rstrip(".") + ".")
+    return {"mensaje": " ".join(parts)[:600], "responde_a": []}
+
+
+IMPERSONATION = re.compile(r"\b(desde|como)\s+(la\s+)?(oficina t[ée]cnica|groundzero)\b", re.IGNORECASE)
+
+
+def turn_check(output: DebateTurn, context: Context) -> list[str]:
+    problems = []
+    if IMPERSONATION.search(output.mensaje) or "GroundZero" in output.mensaje:
+        problems.append(f"Habla como {context.inputs['agente']}, no como GroundZero ni como la oficina técnica.")
+    text = output.mensaje.lower()
+    for item in context.inputs["posturas"]:
+        letter = item["alternativa"].lower()
+        if item["postura"] == "apoya" and re.search(rf"\bobjet\w*\s+(la\s+)?(alternativa\s+|opci[óo]n\s+)?{letter}\b", text):
+            problems.append(f"Tu postura sobre {item['alternativa']} es apoyarla: no digas que la objetas.")
+    for fact in context.inputs.get("hechos", []):
+        letter = fact["alternativa"].lower()
+        if fact["cumple_superficie"] is False and re.search(
+                rf"\b{letter}\b[^.]*\b(cumple|alcanza)\w*[^.]*\b(superficie|800|m²)", text) and not re.search(
+                rf"\b{letter}\b[^.]*\bno\s+(cumple|alcanza)", text):
+            problems.append(f"La alternativa {fact['alternativa']} no alcanza la superficie pedida: no digas lo contrario.")
+    for item in context.inputs["posturas"]:
+        if item["postura"] == "objeta" and not re.search(rf"\b{item['alternativa']}\b", output.mensaje):
+            problems.append(f"Nombra la alternativa {item['alternativa']}: tu postura sobre ella es objetarla.")
+    names = {item["agente"] for item in context.inputs.get("intervenciones_previas", [])}
+    unknown = [name for name in output.responde_a if name not in names]
+    if unknown:
+        problems.append("responde_a solo puede nombrar especialistas que ya intervinieron: " + ", ".join(unknown) + ".")
+    return problems
+
+
+class Moderation(Output):
+    resumen: str = Field(max_length=700, description="Cómo terminó la discusión y por qué gana la opción elegida, o por qué no hay una.")
+    siguiente_paso: str = Field(max_length=300, description="Qué pasa ahora: qué aplicaron los agentes o qué debe hacer una persona.")
+
+
+def moderation_fallback(inputs: dict) -> dict:
+    winner = inputs.get("ganadora")
+    if winner:
+        summary = f"Gana {winner['alternativa']} ({winner['etiqueta']}): no tiene objeciones de los especialistas."
+    else:
+        summary = "Ninguna alternativa queda sin objeciones; el conflicto vuelve al equipo."
+    step = ("Los agentes aplicaron los cambios en la ficha." if inputs.get("aplicada")
+            else f"Quedan {len(inputs.get('tareas_humanas', []))} tareas para el equipo.")
+    return {"resumen": summary, "siguiente_paso": step}
+
+
+class ErrorAnalysis(Output):
+    equivocacion: str = Field(max_length=400, description="Qué hizo mal el agente, en concreto.")
+    causa: str = Field(max_length=400, description="Por qué se equivocó: qué dato no revisó o qué regla aplicó mal.")
+    leccion: str = Field(max_length=300, description="Regla breve para la próxima deliberación, en imperativo.")
+
+
+def error_fallback(inputs: dict) -> dict:
+    change = inputs["modificacion"]
+    return {
+        "equivocacion": f"Cambié {change['campo']} en {change['archivo']} de {change['valor_anterior']} a {change['valor_nuevo']}, "
+                        f"y la persona lo marcó como error: {inputs['reporte']}"[:400],
+        "causa": "Apliqué el cambio solo con las reglas del caso, sin una verificación que la persona considera necesaria.",
+        "leccion": f"Antes de modificar {change['campo']} en {change['archivo']}, pedir confirmación: {inputs['reporte']}"[:300],
+    }
+
+
 # ---------------------------------------------------------------- registro
 
 # ---------------------------------------------------------------- consultar_conocimiento
@@ -809,5 +890,47 @@ TASKS = {task.name: task for task in (
         output=KnowledgeAnswer, render=as_json("Pregunta"), fallback=knowledge_fallback,
         tools=KNOWLEDGE_TOOLS, texts=lambda output: [output.respuesta, *output.citas], check=knowledge_check,
         max_steps=5, escalate=True,
+    ),
+    Task(
+        name="debatir_turno", tier=COMPLEX,
+        description="Intervención de un especialista en la deliberación sobre las alternativas.",
+        instructions=(
+            "Tarea: hablas como el especialista indicado en `agente` (por ejemplo «Como Normativa, …»), en primera persona, "
+            "dentro de una mesa de cinco (Arquitectura, Normativa, Ingeniería, Costos y Plazos) que discute un cambio de "
+            "diseño. No hablas como GroundZero ni como la oficina técnica. Las posturas ya están decididas por los cálculos: "
+            "explícalas, no las cambies. Habla solo de tu especialidad y afirma solo lo que dicen tus posturas, los `hechos` "
+            "o lo que otro especialista ya dijo en `intervenciones_previas` (si lo citas, nómbralo). Por cada alternativa que "
+            "objetas, di por qué y qué cambio resolvería la objeción (usa `propuesta` si viene). Si hay lecciones de "
+            "errores anteriores, aplícalas y menciónalas. Sin saludos ni nombres de campos."
+        ),
+        output=DebateTurn, render=as_json("Turno"), fallback=turn_fallback,
+        texts=lambda output: [output.mensaje], check=turn_check, escalate=True,
+    ),
+    Task(
+        name="moderar_deliberacion", tier=COMPLEX,
+        description="Cierre del orquestador: resume la deliberación y el resultado.",
+        instructions=(
+            "Tarea: eres el orquestador. La regla de decisión ya se aplicó: se descartan las opciones con objeciones, "
+            "gana el mayor margen y, si empatan, el menor plazo. Resume cómo terminó la discusión, por qué gana la opción "
+            "(o por qué ninguna) y qué pasa ahora: si `aplicada` es true, los agentes ya modificaron la ficha sin pedir "
+            "aprobación; si no, nombra cuántas tareas quedan para el equipo y la más urgente (las bloqueantes primero). "
+            "No escribas nombres de campos ni valores como true o false."
+        ),
+        output=Moderation, render=as_json("Deliberación"), fallback=moderation_fallback,
+        texts=lambda output: [output.resumen, output.siguiente_paso],
+        check=lambda output, context: ["No escribas nombres de campos, comillas invertidas ni true/false."]
+        if re.search(r"`|\b(true|false|aplicada:)\b", output.resumen + " " + output.siguiente_paso) else [],
+    ),
+    Task(
+        name="analizar_error", tier=COMPLEX,
+        description="El agente revisa un cambio que una persona marcó como error y explica su equivocación.",
+        instructions=(
+            "Tarea: una persona marcó como error un cambio que aplicaste en un archivo del proyecto. Reconoce la "
+            "equivocación sin justificarte. Para la causa, busca en `condiciones` y `tareas_pendientes` el dato concreto que "
+            "debiste esperar o verificar (nómbralo, con su archivo si lo tiene). La lección es una regla breve y verificable "
+            "que nombra ese dato y el campo afectado, por ejemplo «No cambiar X en la ficha mientras Y esté pendiente»."
+        ),
+        output=ErrorAnalysis, render=as_json("Cambio y reporte"), fallback=error_fallback,
+        texts=lambda output: [output.equivocacion, output.causa, output.leccion], escalate=True,
     ),
 )}

@@ -414,11 +414,27 @@ Base `http://localhost:8000/api`. OpenAPI en `/docs`. Errores con `{"error": {"c
 | POST | `/ingest/preview` | multipart `files` (hasta 12; se leen XLSX y PDF de hasta 10 MiB), `data_origin?` (por defecto `sintetico`) | `200` con `campos` (`{campo: {valor, fuente: {archivo, ubicacion}}}`, solo los que traen valor), `partidas_presupuesto` y `archivos` (`leido`, `sin_lectura` o `sin_datos`). No guarda nada: el asistente de nuevo proyecto muestra la propuesta para validarla | DATA-06 |
 | GET | `/projects/{id}/sheet` | `version_id?` | `200` con la ficha vigente o la revisión indicada, `campos_faltantes[]` e `historial_correcciones[]`. `404` si la revisión indicada no existe | DATA-06 |
 | POST | `/projects/{id}/sheet/corrections` | `{campo, nuevo_valor, responsable, motivo, version_id?}` | `201` con una nueva revisión de la ficha y el historial actualizado. `409` si el `version_id` enviado quedó desactualizado. `422` si el campo o valor es inválido | DATA-06 |
+| POST | `/projects/{id}/deliberations` | `{costo_acopio_uf=0, estrategia=anticipar_acopio, semanas_cierre=[]}` (`null` usa el cierre conocido) | `202 {deliberation_id}`. La mesa de cinco especialistas discute A–D; ver «Deliberación entre agentes» | Deliberación |
+| GET | `/deliberations/{id}` | — | `{status, escenario, result}`. `result` trae `ganadora`, `mas_cercana`, `ranking`, `reformulaciones`, `totalmente_viable`, `aplicar_sin_aprobacion`, `advertencias`, `modificaciones`, `tareas_humanas`, `borradores`, `lecciones_consideradas`, `transcripcion` y `cierre` | Deliberación |
+| GET | `/deliberations/{id}/stream` | header `Last-Event-ID` | SSE: `round_started`, `turn_started`, `turn` (agente, ronda, posturas, mensaje), `closing`, `result` o `error` | Deliberación |
+| POST | `/deliberations/{id}/apply` | `{responsable}` | Aplica juntos los cambios `propuesta` (opción no totalmente viable o con lección) | Deliberación |
+| POST | `/deliberations/{id}/modifications/{n}/apply` | `{responsable}` | Aplica un cambio propuesto | Deliberación |
+| POST | `/deliberations/{id}/modifications/{n}/report` | `{responsable, reporte, revertir=true}` | `201 {modificacion, leccion}`. El agente explica su equivocación (`equivocacion`, `causa`, `leccion`) y revierte juntos los cambios de esa mesa. `409` si el cambio no está aplicado | Mejora continua |
+| GET | `/lessons` | — | Lecciones guardadas en `.groundzero/lecciones.json` (`LESSONS_FILE`), que sobreviven al reinicio | Mejora continua |
+| POST | `/ag-ui/deliberacion` | `RunAgentInput` de AG-UI; `state.escenario` o `forwardedProps.escenario` con los campos del escenario | Stream AG-UI para CopilotKit: `RUN_STARTED`, un `STEP` por ronda, un `TEXT_MESSAGE_*` por intervención con `name` = especialista (y «Orquestador» al cierre), `STATE_SNAPSHOT` con el resultado y `RUN_FINISHED` | CopilotKit |
 | GET | `/projects/{id}/events` | — | `Event[]` (timeline) | API-04 |
 | POST | `/events/external` | `Event` sin id (simulado en la demo) | `202 {evaluation_id?}` | API-04 / EXT-01 |
 | POST | `/monitor/tick` | — | fuerza `periodic_check` | AGT-16 (P1) |
 | POST | `/demo/reset` | — | estado inicial determinista | API-05 |
 | GET | `/evaluations/{id}/report.md` | — | informe Markdown | API-06 (P1) |
+
+### Deliberación entre agentes
+
+Arquitectura, Normativa, Ingeniería, Costos y Plazos revisan A–D con la misma versión (PDF pp. 12–13). Cada postura (`apoya`, `condiciona` u `objeta`) la calcula el código con los agentes de dominio. El modelo redacta cada intervención y el código la rechaza si contradice los hechos. En la segunda ronda, Arquitectura responde a las objeciones de Normativa: reformula A como B y Normativa la verifica. El orquestador aplica la regla del PDF: descarta las opciones con objeciones y elige el mayor margen y, si empatan, el menor plazo.
+
+- **Totalmente viable.** Gana una opción sin objeciones, sin tareas bloqueantes y sin el límite exacto de margen (350 UF). Los agentes corrigen la ficha sin pedir aprobación (`pisos`, `superficie_planta_m2`, `altura_m` y `superficie_total_m2`) usando la misma corrección de la ficha, con responsable «Agente Arquitectura». La versión aprobada pasa a la nueva revisión. Cada cambio guarda `archivo`, `campo`, `valor_anterior`, `valor_nuevo`, `version_id` y `version_anterior_id`.
+- **Requiere a una persona.** Lo que ningún agente puede hacer (planos, CIP, cálculo estructural, cotizaciones o programa) va en `tareas_humanas` con `archivo`, `ubicacion`, `cambio`, `responsable` y `bloqueante`. Sin ganadora, las tareas salen de `mas_cercana` y la bloqueante dice qué falta. Por ejemplo, con 375 UF: «bajar el costo en 25 UF o renegociar el precio».
+- **Mejora continua.** Si una persona reporta un cambio aplicado como error, el agente explica su equivocación y la causa, revierte el grupo y guarda una lección. La próxima mesa recibe la lección y ya no aplica sola ese campo: lo deja `propuesta` con `requiere_confirmacion: true`.
 
 ### Ficha de expediente
 
