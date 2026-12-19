@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "4fa67e09fded787e987cc8c37b1a83e2301d7810975971bee6d18d578f6778a5",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"resumen\": \"Se evaluó el cumplimiento normativo y técnico de un proyecto con 6 pisos y 18 m de altura, superficie total de 2400 m2 y 400 m2 por planta. La normativa no es verificable porque la zona y el CIP del predio son supuestos. Además, falta el plano sanitario para contrastar el trazado con la nueva planta.\", \"pendientes\": [\"Confirmar zona y CIP real del predio para evaluar cumplimiento normativo.\", \"Entregar plano sanitario para revisión técnica de la red.\"], \"requiere_revision_humana\": true}",
+          "name": "entregar_respuesta"
+        },
+        "id": "HpQhiDOKe",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "resumir_evaluacion",
+  "tokens_in": 741,
+  "tokens_out": 145
+}
