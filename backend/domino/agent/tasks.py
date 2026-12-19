@@ -16,8 +16,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from ..runtime.router import COMPLEX, SIMPLE
 from .grounding import collect, ungrounded
 from .tools import (
-    TOOLS, AlternativeArgs, ScenarioArgs, compact_errors, compare_alternatives, dumps,
-    evaluate_alternative, function_spec, project_overview, schema_of, NoArgs,
+    TOOLS, AlternativeArgs, OrdinanceArgs, ScenarioArgs, ZoneArgs, compact_errors, compare_alternatives, dumps,
+    evaluate_alternative, function_spec, ordinance_search, project_overview, schema_of, zone_norms, NoArgs,
 )
 
 FINAL = "entregar_respuesta"
@@ -600,6 +600,79 @@ def classify_fallback(inputs: dict) -> dict:
 
 # ---------------------------------------------------------------- registro
 
+# ---------------------------------------------------------------- consultar_conocimiento
+
+KNOWLEDGE_TOOLS = ("consultar_norma_zona", "buscar_ordenanza", "comparables_entorno", "parametros_demo")
+
+
+class KnowledgeAnswer(Output):
+    respuesta: str = Field(max_length=900, description="Respuesta en 2 a 5 oraciones, con las cifras copiadas de las herramientas.")
+    citas: list[str] = Field(min_length=1, max_length=5, description="Artículo y página (por ejemplo «Art. 4.3.11., p. 49») o título de la fuente usada.")
+    estimacion_venta_habilitada: bool | None = Field(
+        default=None, description="Solo si usaste comparables_entorno: el valor de suficiencia.estimacion_valor_venta_habilitada.")
+    requiere_revision_humana: bool = Field(description="True si la respuesta depende de datos no verificados, supuestos o normas en trámite.")
+
+
+def cited(text: str, context: Context) -> bool:
+    """Una cita vale si su artículo o su título aparece en lo que devolvieron las herramientas."""
+    seen = " ".join(dumps(result) for _, _, result in context.calls).lower()
+    article = re.search(r"art\.?\s*(\d+\.\d+\.\d+)", text.lower())
+    if article:
+        return f"art. {article[1]}." in seen or f"art. {article[1]}," in seen
+    return text.strip().lower()[:40] in seen
+
+
+def knowledge_check(output: KnowledgeAnswer, context: Context) -> list[str]:
+    problems = []
+    used = [name for name, _, _ in context.calls if name in KNOWLEDGE_TOOLS]
+    if not used:
+        problems.append("Consulta la base de conocimiento (consultar_norma_zona, buscar_ordenanza, comparables_entorno o parametros_demo) antes de responder.")
+    invalid = [item for item in output.citas if not cited(item, context)]
+    if invalid:
+        problems.append("Estas citas no vienen de las herramientas: " + "; ".join(invalid) + ". Cita artículo y página tal como aparecen.")
+    for arguments, result in context.used("comparables_entorno"):
+        enabled = (result.get("suficiencia") or {}).get("estimacion_valor_venta_habilitada")
+        if enabled is not None and output.estimacion_venta_habilitada is not enabled:
+            problems.append(f"estimacion_venta_habilitada debe ser {str(enabled).lower()}, como dice la herramienta.")
+    failed = [result for _, _, result in context.calls if isinstance(result, dict) and result.get("disponible") is False]
+    if failed and not output.requiere_revision_humana:
+        problems.append("La base de conocimiento no respondió: requiere_revision_humana debe ser true.")
+    return problems
+
+
+def decimal_es(value, places: int = 0) -> str:
+    """1.2 → «1,20»; 16 → «16». Formato chileno para que la cifra se lea igual que en la ordenanza."""
+    text = f"{float(value):.{places}f}" if places else f"{value:g}"
+    return text.replace(".", ",")
+
+
+def knowledge_fallback(inputs: dict) -> dict:
+    """Sin modelo: los artículos más relevantes de la ordenanza y, si se pregunta por la zona, su norma base."""
+    question, comuna = inputs.get("pregunta", ""), inputs.get("comuna", "Providencia")
+    found = ordinance_search(OrdinanceArgs(consulta=question[:200] or "edificación", comuna=comuna, limite=3))
+    if found.get("disponible") is False:
+        return {"respuesta": "La base de conocimiento no está disponible en este momento; no se puede responder con fuentes.",
+                "citas": ["Base de conocimiento GroundZero (sin conexión)"], "estimacion_venta_habilitada": None,
+                "requiere_revision_humana": True}
+    hits = found.get("resultados", [])
+    parts, cites = [], []
+    zone = re.search(r"\b(E[A-Z]{0,2}\s?\d+(?:\s?/\s?pa)?)\b", question.upper())
+    if zone:
+        norms = zone_norms(ZoneArgs(comuna=comuna, zona=zone[1].replace(" ", "")))
+        for rule in norms.get("reglas", [])[:1]:
+            parts.append(f"Zona {rule['zona']}: hasta {rule['pisos_max_base']} pisos y {decimal_es(rule['altura_max_base_m'])} m de altura, "
+                         f"constructibilidad {decimal_es(rule['constructibilidad_max'], 2)} y ocupación de suelo "
+                         f"{decimal_es(rule['ocupacion_suelo_max'], 2)} en primer piso ({rule['cita_exacta']}).")
+            cites.append(rule["cita_exacta"])
+    if hits:
+        parts.append("Artículos relacionados de la ordenanza: " + "; ".join(f"{hit['articulo']} {hit['titulo']} (p. {hit['pagina_pdf']})" for hit in hits) + ".")
+        cites += [f"{hit['articulo']}, p. {hit['pagina_pdf']}" for hit in hits]
+    if not parts:
+        parts.append("La base de conocimiento no trae artículos para esta pregunta.")
+        cites.append("Base de conocimiento GroundZero")
+    return {"respuesta": " ".join(parts)[:900], "citas": cites[:5], "estimacion_venta_habilitada": None, "requiere_revision_humana": True}
+
+
 def as_json(label: str):
     return lambda inputs: f"{label}:\n{dumps(inputs)}"
 
@@ -720,5 +793,21 @@ TASKS = {task.name: task for task in (
         output=NoticeClass, render=as_json("Aviso recibido y obra"), fallback=classify_fallback,
         tools=("comparar_cifras",), texts=lambda output: [output.titulo, output.hallazgo, output.impacto, output.caso],
         check=classify_check, finish=classify_finish, max_steps=5, escalate=True,
+    ),
+    Task(
+        name="consultar_conocimiento", tier=SIMPLE,
+        description="Responde una pregunta normativa o de mercado con la base de conocimiento (Neon) y cita la fuente.",
+        instructions=(
+            "Tarea: responde la pregunta de la oficina técnica solo con la base de conocimiento.\n"
+            "Método: 1) para normas de una zona usa consultar_norma_zona; para otros temas de la ordenanza usa buscar_ordenanza; "
+            "para valor de venta o precios del entorno usa comparables_entorno; para la UF o los supuestos de margen usa "
+            "parametros_demo; 2) cita cada dato con su artículo y página, o con el título de la fuente; 3) si comparables_entorno "
+            "dice que la estimación no está habilitada, no des valores de venta: di que el dato es insuficiente; 4) si un "
+            "parámetro es pendiente_validacion_mentor, o la zona del predio no está verificada, o hay modificaciones en trámite, "
+            "dilo y marca requiere_revision_humana. No completes con conocimiento propio."
+        ),
+        output=KnowledgeAnswer, render=as_json("Pregunta"), fallback=knowledge_fallback,
+        tools=KNOWLEDGE_TOOLS, texts=lambda output: [output.respuesta, *output.citas], check=knowledge_check,
+        max_steps=5, escalate=True,
     ),
 )}

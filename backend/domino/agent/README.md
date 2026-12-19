@@ -101,6 +101,39 @@ Con `DEMO_REPLAY=1` (valor por defecto) la API reproduce esas respuestas sin cla
 
 Resultado de la batería (19-12-2026): 56/56 casos aprobados (25 del recorrido de Providencia y 31 del espacio de trabajo). Las tareas simples están grabadas con Mistral directo (`mistral-small-latest`) y las complejas con OpenRouter (`anthropic/claude-sonnet-5.5`). `revisar_caso` y `clasificar_aviso` se grabaron con Mistral directo; un caso (`caso-p06-1`) escaló a OpenRouter (`anthropic/claude-sonnet-5.5`) porque Mistral no pasó las verificaciones. En vivo también se comprobó el respaldo: sin clave de OpenRouter, `mistral-large-latest` resolvió la propuesta de solución y la respuesta al cierre.
 
+## Base de conocimiento (Neon)
+
+Los datos reales que usa el agente viven en Neon, proyecto `groundbreakers`, y no en el repositorio:
+el repo es público y la carpeta local `datasets/kb_groundbreakers/` está en `.gitignore`. La conexión
+sale de `DATABASE_URL` en `.env`. El proyecto Vercel `groundzero-cchc` tiene la misma variable como
+secreto en Production y Preview.
+
+| Herramienta | Qué devuelve |
+|---|---|
+| `consultar_norma_zona` | Normas de una zona del PRC (hoy EA5 de Providencia): pisos, altura, constructibilidad, ocupación y subdivisión, con artículo, cuadro y página. También trae incentivos y modificaciones en trámite. |
+| `buscar_ordenanza` | Los artículos de la ordenanza más relevantes para una consulta, con página y extracto. Usa la búsqueda de texto de Postgres en español. |
+| `comparables_entorno` | Edificios residenciales a 600 m o menos, con precios publicados en UF y m². Aplica la regla de suficiencia: con menos de 3 edificios con precio por unidad, no estima valor de venta. |
+| `parametros_demo` | UF del 19-12-2026 según el SII. También los supuestos de margen y de costo sobre venta, marcados como pendientes de validar con un mentor. |
+
+Estas herramientas solo las usa la tarea `consultar_conocimiento` (`POST /api/agent/knowledge` con
+`{"question": "..."}`). Las tareas grabadas no cambian: sumarles herramientas cambiaría el hash de sus
+respuestas y la demo dejaría de reproducirlas. Para dárselas también a ellas, primero hay que volver
+a grabar.
+
+La tarea rechaza citas que no salgan de las herramientas y exige revisión humana cuando la base no
+responde. Sin modelo (por ejemplo con `DEMO_REPLAY=1` y sin grabación), responde con los artículos más
+relevantes y su página.
+
+Para actualizar los datos:
+
+```bash
+make kb-check PYTHON=.venv/bin/python   # valida los JSON locales sin escribir
+make kb-load  PYTHON=.venv/bin/python   # reemplaza las tablas kb_* en Neon en una transacción
+```
+
+Cada registro trae `origen_dato` (`real`, `sintetico` o `pendiente_validacion_mentor`) y su fuente.
+`KB_LIVE_TESTS=1` agrega pruebas contra Neon a `make e2e`.
+
 ## Pruebas
 
 ```sh

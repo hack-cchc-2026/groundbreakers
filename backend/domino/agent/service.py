@@ -154,3 +154,8 @@ def review_case(project: dict, text: str) -> Run:
 def classify_notice(project: dict, entry: dict) -> Run:
     notice = {key: entry[key] for key in ("canal", "origen", "remitente", "asunto", "texto") if entry.get(key)}
     return run("clasificar_aviso", {"obra": site(project), "aviso": notice, "origen_datos": "simulado"})
+
+
+def answer_question(question: str, comuna: str = "Providencia") -> Run:
+    """Pregunta normativa o de mercado respondida con la base de conocimiento en Neon (datos reales con cita)."""
+    return run("consultar_conocimiento", {"pregunta": question.strip(), "comuna": comuna, "origen_datos": "real"})

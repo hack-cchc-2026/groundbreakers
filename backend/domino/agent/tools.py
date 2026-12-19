@@ -256,6 +256,81 @@ def compare_figures(args: ComparisonArgs) -> dict:
     }
 
 
+# ---------------------------------------------------------------- base de conocimiento (Neon)
+
+Comuna = Literal["Providencia"]
+
+
+class ZoneArgs(Args):
+    comuna: Comuna = Field(default="Providencia", description="Comuna del plan regulador. Hoy solo Providencia tiene datos reales.")
+    zona: str = Field(default="EA5", min_length=2, max_length=12, description="Zona de edificación del PRC, por ejemplo EA5.")
+
+
+class OrdinanceArgs(Args):
+    consulta: str = Field(min_length=3, max_length=200, description="Qué buscar en la ordenanza: tema y palabras clave.")
+    comuna: Comuna = Field(default="Providencia", description="Comuna de la ordenanza.")
+    limite: int = Field(default=3, ge=1, le=5, description="Cuántos artículos devolver.")
+
+
+class SurroundingsArgs(Args):
+    comuna: Comuna = Field(default="Providencia", description="Comuna del entorno.")
+    radio_m: int = Field(default=600, ge=100, le=600, description="Radio desde el punto de referencia, en metros (máximo 600).")
+
+
+def knowledge(fetch: Callable[[], dict]) -> dict:
+    """Las consultas a Neon fallan sin romper el bucle: el modelo recibe un error y no inventa el dato."""
+    from ..kb import db
+
+    try:
+        return fetch()
+    except db.Unavailable as error:
+        return {"error": str(error), "disponible": False}
+    except Exception as error:  # noqa: BLE001 - errores del driver o de red
+        return {"error": f"La base de conocimiento no respondió ({type(error).__name__}).", "disponible": False}
+
+
+def zone_norms(args: ZoneArgs) -> dict:
+    from ..kb import queries
+
+    def fetch() -> dict:
+        rules = queries.zone_rules(args.comuna, args.zona)
+        if not rules:
+            return {"comuna": args.comuna, "zona": args.zona.upper(), "encontrada": False,
+                    "detalle": "No hay normas cargadas para esa zona. No la supongas."}
+        return {"comuna": args.comuna, "zona": args.zona.upper(), "encontrada": True, "reglas": rules,
+                "modificaciones_en_tramite": queries.pending_changes(args.comuna),
+                "advertencia": "La zona del predio no está verificada contra la lámina L2: no declares cumplimiento definitivo."}
+    return knowledge(fetch)
+
+
+def ordinance_search(args: OrdinanceArgs) -> dict:
+    from ..kb import queries
+
+    def fetch() -> dict:
+        hits = queries.search_ordinance(args.consulta, args.comuna, args.limite)
+        return {"consulta": args.consulta, "comuna": args.comuna, "resultados": hits,
+                "detalle": None if hits else "La ordenanza no trae artículos para esa consulta."}
+    return knowledge(fetch)
+
+
+def surroundings_market(args: SurroundingsArgs) -> dict:
+    from ..kb import queries
+
+    def fetch() -> dict:
+        data = queries.surroundings(args.comuna)
+        return {"comuna": args.comuna, "punto_referencia": data["punto_referencia"],
+                "suficiencia": queries.comparables(data["edificios"], args.radio_m),
+                "edificios": [b for b in data["edificios"] if b["distancia_m"] <= args.radio_m]}
+    return knowledge(fetch)
+
+
+def demo_parameters(_: NoArgs) -> dict:
+    from ..kb import queries
+
+    return knowledge(lambda: {"parametros": queries.parameters(),
+                              "nota": "Los parámetros con origen pendiente_validacion_mentor son supuestos: dilo al usarlos."})
+
+
 @dataclass(frozen=True)
 class Tool:
     name: str
@@ -338,5 +413,29 @@ TOOLS = {tool.name: tool for tool in (
         "borrador_consulta_proveedor",
         "Borradores de consulta a proveedores pendientes de aprobación humana y partidas sin cotización vigente.",
         NoArgs, supplier_drafts,
+    ),
+    Tool(
+        "consultar_norma_zona",
+        "Normas reales de una zona del plan regulador (pisos, altura, constructibilidad, ocupación de suelo, subdivisión) con "
+        "artículo, cuadro y página de la ordenanza, incentivos y modificaciones en trámite. Fuente: base de conocimiento en Neon.",
+        ZoneArgs, zone_norms,
+    ),
+    Tool(
+        "buscar_ordenanza",
+        "Busca en el texto de la ordenanza local y devuelve los artículos más relevantes con página y un extracto. "
+        "Úsala para preguntas normativas que no cubre consultar_norma_zona (estacionamientos, antejardín, rasantes, usos).",
+        OrdinanceArgs, ordinance_search,
+    ),
+    Tool(
+        "comparables_entorno",
+        "Edificios residenciales a 600 m o menos del punto de referencia con precios publicados en UF y m², y la regla de "
+        "suficiencia: con menos de 3 edificios con precio por unidad no se estima valor de venta.",
+        SurroundingsArgs, surroundings_market,
+    ),
+    Tool(
+        "parametros_demo",
+        "Valor de la UF a la fecha de la demo (SII) y supuestos de margen mínimo y costo sobre venta, marcados como pendientes "
+        "de validar con un mentor.",
+        NoArgs, demo_parameters,
     ),
 )}

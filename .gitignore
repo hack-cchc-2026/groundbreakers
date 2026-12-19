@@ -51,3 +51,6 @@ backend/domino/notify/destinatarios.json
 
 # Transcripción de la mentoría: conversación privada, no se publica en el repositorio público
 /contexto/*transcripci*
+
+# Base de conocimiento del agente: datos fuera del repo público (se sincronizan aparte)
+datasets/kb_groundbreakers/

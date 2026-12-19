@@ -806,6 +806,16 @@ async def agent_closure(payload: ClosureQuery):
                                 state.fixture["case_inputs"]["logistics"])}
 
 
+class KnowledgeQuestion(BaseModel):
+    question: str = Field(min_length=3, max_length=600, description="Pregunta normativa o de mercado.")
+    comuna: Literal["Providencia"] = "Providencia"
+
+
+@api.post("/agent/knowledge", status_code=202)
+async def agent_knowledge(payload: KnowledgeQuestion):
+    return {"job_id": start_job("consultar_conocimiento", agent.answer_question, payload.question, payload.comuna)}
+
+
 @api.get("/agent/jobs/{job_id}")
 async def agent_job(job_id: str):
     if job_id not in state.jobs:
