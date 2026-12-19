@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import CoverPicker from "./CoverPicker"
 import { Box, LayoutGrid, List, X, FolderKanban, Plus, MapPin, FolderOpen, Search,
-  ChevronDown, Star, LogOut, SlidersHorizontal, SearchX } from 'lucide-react'
+  ChevronDown, Star, LogOut, SlidersHorizontal, SearchX, Trash2 } from 'lucide-react'
 import { examples, stages, templates, matchProjects } from './projectData.js'
 import './projects.css'
 import {useCaseReviews,useLiveReviews} from './Cases'
@@ -17,6 +17,8 @@ import {subscribe} from './live/client.js'
 import {AgentActivity} from './live/Activity.jsx'
 import PortfolioAgent from './live/PortfolioAgent.jsx'
 import {portfolioPriorities} from './live/portfolioPriorities.js'
+import {withoutProject,remember} from './projectRemoval.js'
+import {removeFiles} from './deliveries/client.js'
 import {prefersReducedMotion,useInk} from './live/Motion.jsx'
 import './motion.css'
 
@@ -69,10 +71,12 @@ function Header({starred,tab,alerts}){
   </header>
 }
 
-function Artwork({project:p,edit}){
+function Artwork({project:p,edit,remove}){
   const key=p.cover||p.model
   return <div className={'art model-'+key}>
     <img src={templates[key].image} alt="" draggable="false"/>
+    {remove&&<button type="button" title="Eliminar proyecto" aria-label={'Eliminar '+p.name}
+      className="project-delete" onClick={remove}><Trash2 size={17}/></button>}
     {edit&&<button type="button" title="Cambiar maqueta 3D" aria-label={'Cambiar maqueta de '+p.name}
       className="cover-edit" onClick={edit}><Box size={17}/></button>}
   </div>
@@ -80,11 +84,11 @@ function Artwork({project:p,edit}){
 function Stage({project:p}){
   return <span className={'stage-tag stage-'+p.stage}>{stages[p.stage]}</span>
 }
-function Project({project:p,open,openCases,toggle,edit,count,unread,showNotices,working,index=0}){
+function Project({project:p,open,openCases,toggle,edit,remove,count,unread,showNotices,working,index=0}){
   const label = (p.favorite?'Quitar de favoritos: ':'Agregar a favoritos: ')+p.name
   return <article className={'project'+(working?' agent-working':'')} style={{...theme(p.cover||p.model),'--i':Math.min(index,11)}}>
     {working&&<span className="agent-at-work" role="status"><i aria-hidden="true"/>Agente trabajando</span>}
-    <Artwork project={p} edit={edit}/>
+    <Artwork project={p} edit={edit} remove={remove}/>
     <div className="project-info">
       <h2><button onClick={open}>{p.name}</button></h2>
       <p><MapPin size={15}/>{p.location}</p>
@@ -108,6 +112,20 @@ function EditCover({project,close,save}){
     <p>{project.name}</p>
     <CoverPicker value={cover} select={setCover}/>
     <button className="primary" onClick={()=>save(cover)}>Guardar portada</button>
+  </Modal>
+}
+
+function DeleteProject({project,cases,close,confirm}){
+  const [busy,setBusy]=useState(false)
+  return <Modal className="delete-project" onClose={close}>
+    <h2 id="modal-title">Eliminar proyecto</h2>
+    <p><b>{project.name}</b>{project.location?' · '+project.location:''}</p>
+    <p>Se borran de este navegador la obra, sus versiones, {cases===1?'su caso':cases+' casos'}, entregas, avisos y los archivos originales guardados. No se puede deshacer.</p>
+    <div className="delete-actions">
+      <button type="button" className="secondary" onClick={close} autoFocus>Cancelar</button>
+      <button type="button" className="danger" disabled={busy} onClick={async()=>{setBusy(true);await confirm()}}>
+        <Trash2 size={17}/>Eliminar proyecto</button>
+    </div>
   </Modal>
 }
 
@@ -170,7 +188,7 @@ export default function Projects(){
 }
 
 // Con la API, la cartera, los casos y los avisos vienen del espacio de trabajo del agente.
-function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
+function useLiveWorkspace(server,setProjects,setRecords,monitorRef,removedRef){
   const [live,setLive]=useState(()=>server&&{mode:server.mode,feed:server.feed,activity:server.activity,
     running:server.running,reading:server.reading,cases:server.cases,documents:server.documents||[],online:true})
   const handlers=useRef({})
@@ -205,7 +223,7 @@ function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
   }
   useEffect(()=>{
     if(!server)return
-    setProjects(rows=>mergeProjects(rows,server.projects))
+    setProjects(rows=>mergeProjects(rows,server.projects,removedRef.current))
     return subscribe(handlers,server.cursor)
   },[server,setProjects])
   return live
@@ -213,7 +231,11 @@ function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
 
 function Portfolio({server}){
   const space=server?'gb.live.':'gb.demo.'
-  const [projects,setProjects,projectError]=useStored('portfolio',server?server.projects:examples,space)
+  const [removed,setRemoved]=useStored('removed',[],space)
+  const removedRef=useRef(removed)
+  removedRef.current=removed
+  const [projects,setProjects,projectError]=useStored('portfolio',
+    (server?server.projects:examples).filter(p=>!removed.includes(p.id)),space)
   useEffect(()=>{
     if(projects.some(p=>!p.versions)){
       const now=Date.now()
@@ -229,7 +251,7 @@ function Portfolio({server}){
   const [records,setRecords,caseError]=useStored('cases',{},space)
   const [deliveries,setDeliveries,storageError]=useStored('deliveries',{},space)
   const monitorRef=useRef(null)
-  const live=useLiveWorkspace(server,setProjects,setRecords,monitorRef)
+  const live=useLiveWorkspace(server,setProjects,setRecords,monitorRef,removedRef)
   const names=useRef({})
   names.current=Object.fromEntries(projects.map(p=>[p.id,p.name]))
   // Correo de feedback de cada caso revisado, por el agente o por las reglas locales (MAIL_FEEDBACK=1).
@@ -277,6 +299,14 @@ function Portfolio({server}){
   const from=e=>{origin.current=e?.currentTarget?.closest?.('article')||null}
   useEffect(()=>{if(!active)origin.current=null},[active])
   const editing=projects.find(p=>p.id===modal?.editing)
+  const deleting=projects.find(p=>p.id===modal?.deleting)
+  async function removeProject(p){
+    const next=withoutProject({projects,records,deliveries,feed},p.id)
+    setProjects(next.projects);setRecords(next.records);setDeliveries(next.deliveries);setFeed(next.feed)
+    if(server)setRemoved(prev=>remember(prev,p.id))
+    setModal(null)
+    await removeFiles(p.id).catch(()=>{})  // si falla, los originales quedan huérfanos pero la obra ya no aparece
+  }
   function tab(value){
     setStarred(value);setStage('');setSearch('')
   }
@@ -322,7 +352,7 @@ function Portfolio({server}){
         </div>
       </div>
       {filtered.length ? <div className={list?'results list':'results tiles'} key={(list?'list':'tiles')+(starred?'-fav':'')}>
-        {filtered.map((p,index)=><Project key={p.id} index={index} project={p} working={working.has(p.id)} count={casesFor(p).filter(c=>!c.closed).length} open={e=>{from(e);setModal({project:p.id})}} openCases={e=>{from(e);setModal({project:p.id,page:'cases'})}} edit={()=>setModal({editing:p.id})}
+        {filtered.map((p,index)=><Project key={p.id} index={index} project={p} working={working.has(p.id)} count={casesFor(p).filter(c=>!c.closed).length} open={e=>{from(e);setModal({project:p.id})}} openCases={e=>{from(e);setModal({project:p.id,page:'cases'})}} edit={()=>setModal({editing:p.id})} remove={()=>setModal({deleting:p.id})}
           unread={inboxFor(feed.items,p.id).unread} showNotices={()=>monitor.open(null,p.id)}
           toggle={()=>setProjects(old=>old.map(item=>item.id===p.id?{...item,favorite:!item.favorite}:item))}/>)}
       </div>:<div className="empty"><SearchX size={36}/>
@@ -334,6 +364,8 @@ function Portfolio({server}){
     {modal==='new' && <Modal onClose={()=>setModal(null)} className="create-project">
       {close=><ProjectWizard create={create} close={close}/>}
     </Modal>}
+    {deleting&&<DeleteProject project={deleting} cases={casesFor(deleting).length}
+      close={()=>setModal(null)} confirm={()=>removeProject(deleting)}/>}
     {editing&&<EditCover project={editing} close={()=>setModal(null)} save={cover=>{
       setProjects(old=>old.map(p=>p.id===editing.id?{...p,cover}:p))
       setModal(null)

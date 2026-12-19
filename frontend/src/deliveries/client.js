@@ -36,6 +36,21 @@ export async function putFile(project,file){
   }else await access(true,project+'/'+id,file)
   return {id,name:file.name,size:file.size,remote}
 }
+// Borra todos los originales locales de un proyecto (las claves son «proyecto/id»).
+export function removeFiles(project){
+  if(remote)return Promise.resolve()
+  return new Promise((resolve,reject)=>{
+    const db=indexedDB.open('groundzero-files',1)
+    db.onupgradeneeded=()=>db.result.createObjectStore('files')
+    db.onerror=()=>reject(db.error)
+    db.onsuccess=()=>{
+      const tx=db.result.transaction('files','readwrite')
+      tx.objectStore('files').delete(IDBKeyRange.bound(project+'/',project+'/\uffff'))
+      tx.oncomplete=()=>{db.result.close();resolve()}
+      tx.onabort=()=>{db.result.close();reject(tx.error)}
+    }
+  })
+}
 export async function getFile(project,ref){
   if(!!ref.remote!==remote)throw new Error('Vuelve a adjuntar '+ref.name+' en este entorno.')
   const file=remote?await (await request(project,'files/'+encodeURIComponent(ref.id))).blob():await access(false,project+'/'+ref.id)

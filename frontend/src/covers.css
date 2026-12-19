@@ -45,3 +45,20 @@
  .cover-grid button img {height:55px}
 }
 @media(prefers-reduced-motion: reduce){.cover-grid button:hover img {transform:none}}
+/* Eliminar proyecto: botón junto a «Cambiar maqueta» y diálogo de confirmación. */
+.project .art:has(.project-delete) {isolation:auto}
+.project-delete {position:absolute;bottom:11px;right:50px;z-index:2;height:32px;width:32px;display:grid;place-items:center;border-radius:9px;background:#ffffffe6;color:#455982;box-shadow:0 1px 3px #2237660d}
+.project-delete:hover,.project-delete:focus-visible {color:#b42335;background:white}
+.list .project-delete {right:auto;left:3px;bottom:3px;width:24px;height:24px;border-radius:7px}
+.list .project-delete svg {width:15px}
+.workspace dialog.delete-project {width:min(460px,94%)}
+.delete-project .modal-body {padding:26px}
+.delete-project .modal-body>p {margin:8px 0 0;color:var(--sub);line-height:1.5;overflow-wrap:anywhere}
+.delete-project .modal-body>p b {color:var(--ink,#16213d)}
+.delete-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.delete-actions button {display:flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:10px;font-weight:590}
+.delete-actions .secondary {color:#445578;border:1px solid #d9e1ee}
+.delete-actions .secondary:hover {background:#f3f6ff;color:var(--blue)}
+.delete-actions .danger {color:white;background:#c42b3c}
+.delete-actions .danger:hover {background:#a81f30}
+.delete-actions .danger:disabled {opacity:.6;cursor:default}

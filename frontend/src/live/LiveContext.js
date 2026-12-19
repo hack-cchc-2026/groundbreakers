@@ -25,8 +25,10 @@ export function agentLine(agent){
 }
 
 // Actualiza un estado con la versión del servidor y conserva lo que el usuario cambió en este navegador.
-export function mergeProjects(local,server){
+// `removed`: obras que se eliminaron en este navegador; no vuelven con la sincronización.
+export function mergeProjects(local,server,removed=[]){
   const known=new Map(local.map(p=>[p.id,p]))
+  server=server.filter(p=>!removed.includes(p.id))
   const fresh=server.map(p=>{
     const mine=known.get(p.id)
     if(!mine)return p
