@@ -8,7 +8,7 @@ import {Numeric} from './Numeric'
 import Model from './Model'
 import Comparison from './Comparison'
 import {designInfo} from './provenance'
-import GoogleDrivePicker from '../drive/GoogleDrivePicker'
+import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
 
 function show(d,k){
   if(k==='profile')return d.profile||'Descripción inicial'
@@ -147,7 +147,7 @@ export function Documents({d,p,commit,go,incoming}){
   const [docs,set]=useState(d.docs)
   const [pending,queue]=useState([])
   const [busy,working]=useState(false)
-  const [driveBusy,setDriveBusy]=useState(false)
+  const [cloudBusy,setCloudBusy]=useState('')
   const [error,fail]=useState('')
   const dirty=JSON.stringify(docs)!==JSON.stringify(d.docs)
   const saved=p.projectFiles||[]
@@ -192,12 +192,13 @@ export function Documents({d,p,commit,go,incoming}){
       {docs.map((name,i)=>{
         const draft=pending.find(f=>f.name===name)
         const original=saved.find(f=>f.name===name)
-        return <div className="row" key={name}><span>{name}<br/><small>{draft?'Por guardar':original?'Original guardado':'Solo referencia'}{(draft||original)?.source==='drive'&&' · Google Drive'}</small></span><button disabled={busy} aria-label={'Quitar '+name} onClick={()=>{set(docs.filter((_,index)=>index!==i));queue(pending.filter(f=>f.name!==name))}}><Trash2 size={16}/></button></div>
+        const source=cloudSourceName[(draft||original)?.source]
+        return <div className="row" key={name}><span>{name}<br/><small>{draft?'Por guardar':original?'Original guardado':'Solo referencia'}{source&&' · '+source}</small></span><button disabled={busy} aria-label={'Quitar '+name} onClick={()=>{set(docs.filter((_,index)=>index!==i));queue(pending.filter(f=>f.name!==name))}}><Trash2 size={16}/></button></div>
       })}
       {error&&<p className="bad" role="alert">{error}</p>}
       <div className="tools"><label className="file-add soft">Agregar archivos<input disabled={busy} type="file" multiple onChange={e=>{add(Array.from(e.target.files));e.target.value=''}}/></label>
-        <GoogleDrivePicker disabled={busy} onBusy={setDriveBusy} onImport={items=>add(items,'drive')}/>
-        <button className="primary" disabled={!dirty||busy||driveBusy} onClick={store}>{busy?'Guardando…':'Guardar archivos'}</button>
+        <CloudFilePickers disabled={busy} busy={cloudBusy} setBusy={setCloudBusy} onImport={add}/>
+        <button className="primary" disabled={!dirty||busy||Boolean(cloudBusy)} onClick={store}>{busy?'Guardando…':'Guardar archivos'}</button>
         <button className="textlink" onClick={()=>go('coordination')}>Abrir centro documental</button></div>
       {dirty&&<p>Guarda antes de salir para conservar los cambios.</p>}
     </section>
