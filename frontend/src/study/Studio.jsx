@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
-import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus,PanelLeftOpen,PanelLeftClose,Upload,TrendingUp} from 'lucide-react'
+import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus,PanelLeftOpen,PanelLeftClose,Upload,TrendingUp,X} from 'lucide-react'
 import {templates,stages} from '../projectData'
 import {seedStudy,version,checks,fmt,uf,pct,date,maxCost,evaluate} from './study'
 import {Comparisons,Alternatives,Matches,Monitoring,StudyReview} from './Views'
@@ -18,7 +18,7 @@ import {stale} from '../deliveries/engine'
 import {useLive} from '../live/LiveContext.js'
 import {DocsTab,DocsDrawer} from './DocsDrawer'
 import VersionsStrip from './VersionsStrip'
-import {CountUp,Sparkline} from '../live/Motion.jsx'
+import {CountUp,Sparkline,useInk} from '../live/Motion.jsx'
 import './rail.css'
 
 // Prueba: el informe general vive dentro del Resumen. Con false vuelve a ser una sección propia de la barra lateral.
@@ -43,6 +43,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const [incoming,setIncoming]=useState(null)
   const [dragging,setDragging]=useState(false)
   const drags=useRef(0)
+  const rail=useInk('[aria-current]')
   // Documentos no es una sección: es un panel que entra desde la derecha sobre la página actual.
   const [docsOpen,setDocsOpen]=useState(initialPage==='docs')
   const [week,setWeek]=useState(null)
@@ -81,7 +82,9 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   useEffect(()=>{
     top.current.closest('dialog').scrollTop=0
     if(page!=='cases')top.current.querySelector('h2')?.focus({preventScroll:true})
-    top.current.closest('.studio').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+    const side=top.current.closest('.studio').querySelector('.side-panel')
+    side.querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+    side.scrollLeft=0
   },[page,current.id,selected])
   useEffect(()=>{
     if(!jump)return
@@ -129,11 +132,11 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
       <button className="studio-logo" onClick={exit}><img src="/mark.svg" alt=""/>GroundZero</button>
       <button className="studio-back" onClick={exit}><ChevronLeft size={17}/>Proyectos</button>
       <span className="crumb">{p.name}</span>
-      {alerts}<span className="initials">LC</span>
+      {alerts}<button type="button" className="studio-close" onClick={exit} aria-label="Cerrar obra"><X size={20}/></button>
     </header>
     <div className="studio-layout">
       <nav aria-label="Secciones del proyecto" className={'side'+(railOpen?' open':'')}>
-        <div className="side-panel">
+        <div className="side-panel" ref={rail}>
           <button className="rail-toggle" aria-expanded={railOpen} onClick={()=>setRailOpen(!railOpen)}>
             {railOpen?<PanelLeftClose size={19}/>:<PanelLeftOpen size={19}/>}<span className="side-label">{railOpen?'Contraer menú':'Fijar menú abierto'}</span>
           </button>
@@ -156,7 +159,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
           notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
           monitorBar={<MonitorBar p={p} d={d} events={notices.filter(n=>!n.version)} shown={alertEvents} monitor={monitor} week={week} setWeek={setWeek}/>}
           alerts={closed=>alertRows({d,events:alertEvents,closed,week,go})} alertCount={alertCount}/>:<>
-          <div className="studio-title">
+          <div className="studio-title" key={'title-'+page+(selected||'')}>
             <div>{context}
               <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':page==='monitor'?'Alerta de monitoreo':sections.find(s=>s[0]===page)[1]}</h2>
               {(page==='report'||page==='deliveries')&&<p className="place">{p.name}</p>}

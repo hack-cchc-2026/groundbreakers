@@ -191,13 +191,6 @@ body:has(dialog[open]) {overflow:hidden}
 @keyframes agentDot {50%{opacity:.35}}
 @keyframes atWorkIn {from{opacity:0;transform:translate(-50%,-4px)}}
 
-/* La obra se abre creciendo desde su tarjeta */
-.workspace dialog.cases.grow {animation:studioGrow .5s cubic-bezier(.2,.8,.2,1) both}
-.workspace dialog.cases.grow::backdrop {animation:growBackdrop .5s ease both}
-.workspace dialog.cases.grow .studio {animation:growContent .5s ease both}
-@keyframes studioGrow {from{clip-path:var(--grow-from)}to{clip-path:inset(0 0 0 0 round 0)}}
-@keyframes growBackdrop {from{opacity:0}}
-@keyframes growContent {from{opacity:.35}}
 @media (prefers-reduced-motion:reduce){
- .project.agent-working,.agent-at-work,.agent-at-work i,.workspace dialog.cases.grow,.workspace dialog.cases.grow .studio {animation:none}
+ .project.agent-working,.agent-at-work,.agent-at-work i {animation:none}
 }

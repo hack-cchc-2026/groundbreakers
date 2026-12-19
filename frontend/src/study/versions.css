@@ -1,7 +1,7 @@
 /* Franja inferior de versiones */
 .versions-scrim {position:fixed;inset:0;z-index:24;background:rgba(15,27,48,.24);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .versions-scrim.open {opacity:1;visibility:visible;transition:opacity .3s ease}
-.versions-sheet {position:fixed;left:var(--offset,0px);right:0;bottom:0;z-index:25;height:min(72dvh,720px);display:flex;flex-direction:column;background:#f6f8fc;border-top:1px solid var(--line);box-shadow:0 -14px 40px rgba(15,27,48,.12);border-radius:18px 18px 0 0;transform:translateY(calc(100% - 58px));transition:transform .38s cubic-bezier(.22,.8,.26,1)}
+.versions-sheet {position:fixed;left:var(--offset,0px);right:0;bottom:0;z-index:25;height:min(72dvh,720px);display:flex;flex-direction:column;background:#f6f8fc;border-top:1px solid var(--line);box-shadow:0 -14px 40px rgba(15,27,48,.12);border-radius:18px 18px 0 0;transform:translateY(calc(100% - 58px));transition:transform var(--motion-slide) var(--ease-out)}
 .versions-sheet.open {transform:none;box-shadow:0 -24px 60px rgba(15,27,48,.22)}
 .versions-bar {position:relative;cursor:pointer;display:flex;align-items:center;gap:14px;height:58px;flex:none;padding:0 14px 0 20px;background:white;border-radius:18px 18px 0 0;border-bottom:1px solid transparent}
 .versions-sheet.open .versions-bar {border-bottom-color:var(--line)}

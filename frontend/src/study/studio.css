@@ -1,13 +1,14 @@
 .studio {min-height:100dvh;background:#f6f8fc;line-height:1.45;overflow-wrap:anywhere;--soft:#eef3ff;--ink:#152540;color:var(--ink);--sub:#566883}
 .studio button {font:inherit}
-.studio-top,.studio-logo,.studio-back,.side button,.demo-label,.studio-title,.studio .tools,.studio .primary,.studio .soft,.studio .textlink,.studio .row,.studio .place,.studio .tick,.studio .intro-line,.studio .saved,.studio .panel h3,.metric-strip span {display:flex;align-items:center;gap:9px}
+.studio-top,.studio-logo,.studio-back,.side button,.demo-label,.studio-title,.studio .tools,.studio .primary,.studio .soft,.studio .textlink,.studio .row,.studio .place,.studio .tick,.studio .intro-line,.studio .saved,.studio .panel h3,.metric-strip :is(button,div)>span {display:flex;align-items:center;gap:9px}
 .studio-top {height:70px;padding:0 clamp(18px,3vw,52px);background:white;border-bottom:1px solid var(--line);gap:22px;position:sticky;top:0;z-index:8}
 .studio .studio-logo {font-size:1.3rem;font-weight:730;letter-spacing:-.045em}
 .studio-logo img {width:32px}
 .studio .studio-back {border-left:1px solid var(--line);padding:5px 0 5px 22px;gap:4px;color:var(--blue);font-size:.94rem;font-weight:560}
 .studio .crumb {font-size:.94rem;letter-spacing:-.015em;font-weight:590;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .crumb::before {content:'/';color:#a7b3c9;margin-right:22px}
-.initials {border-radius:100%;display:grid;place-items:center;background:#e7edff;color:#2445b3;font-size:.86rem;font-weight:690;width:36px;height:36px;flex:none}
+.studio-close {display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;color:var(--sub)}
+.studio-close:hover {background:var(--soft);color:var(--blue)}
 .studio-layout {display:grid;grid-template-columns:218px minmax(0,1fr);max-width:1560px;margin:auto;min-height:calc(100dvh - 70px)}
 .studio .side {padding:14px;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;position:sticky;top:70px;height:calc(100dvh - 70px);overflow-y:auto}
 .studio small {font-size:.86rem;line-height:1.5;color:var(--sub)}
@@ -63,7 +64,7 @@
 .studio .metric-strip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0}
 .metric-strip>div {padding:0 clamp(12px,1.8vw,28px);border-right:1px solid var(--line)}
 .metric-strip>div:last-child {border:none}
-.metric-strip span {font-size:.87rem;color:var(--sub);gap:6px;font-weight:530}
+.metric-strip :is(button,div)>span {font-size:.87rem;color:var(--sub);gap:6px;font-weight:530}
 .metric-strip svg {color:var(--blue)}
 .metric-strip strong {display:block;letter-spacing:-.04em;font-weight:690;font-size:clamp(1.27rem,1.8vw,1.66rem);margin:6px 0 0}
 .studio .split {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
@@ -154,7 +155,7 @@
  .studio-layout {display:block}
  .studio .side {position:sticky;flex-direction:row;top:60px;z-index:7;height:auto;overflow:auto;gap:4px;padding:7px 4%;border-bottom:1px solid var(--line)}
  .side button {width:auto;white-space:nowrap;flex:none}
- .side small,.side .demo-label,.initials {display:none}
+ .side small,.side .demo-label {display:none}
  .studio-top {height:60px;gap:12px}
  .studio .studio-back {padding-left:10px}
  .crumb::before {margin-right:10px}
@@ -177,8 +178,8 @@
  .studio .split,.studio .form-grid {grid-template-columns:minmax(0,1fr)}
  .studio .form-grid:not(.two) {grid-template-columns:minmax(0,1fr)}
  .studio .row {font-size:.88rem}
- .metric-strip span,.studio .metric-strip small {font-size:.8rem}
- .metric-strip span {align-items:start}
+ .metric-strip :is(button,div)>span,.studio .metric-strip small {font-size:.8rem}
+ .metric-strip :is(button,div)>span {align-items:start}
  .studio .design>div:last-child {padding:10px}
  .studio .design {font-size:.9rem}
  .design .miniature {height:126px}

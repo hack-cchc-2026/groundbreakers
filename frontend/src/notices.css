@@ -4,7 +4,7 @@
 .notice-bell:hover,.notice-exit:hover {background:#f0f4ff;color:var(--blue)}
 .notice-bell b {position:absolute;top:-1px;right:-1px;min-width:20px;font-size:.73rem;line-height:16px;padding:0 4px;color:white;background:#3155ed;border-radius:12px;border:2px solid white}
 .notice-toasts {position:fixed;top:84px;right:4.5%;z-index:30;display:flex;flex-direction:column;gap:8px;width:min(366px,91%)}
-.notice-toast {display:flex;flex-direction:column;gap:2px;border:1px solid #d7e0f4;background:white;box-shadow:0 8px 35px #16357321;border-radius:15px;padding:8px;animation:noticeIn .26s cubic-bezier(.22,.8,.26,1) both}
+.notice-toast {display:flex;flex-direction:column;gap:2px;border:1px solid #d7e0f4;background:white;box-shadow:0 8px 35px #16357321;border-radius:15px;padding:8px}
 .notice-toast-main {display:flex;align-items:center;gap:6px}
 .notice-toast-main button:first-child {flex:1;display:flex;align-items:center;text-align:left;gap:12px;padding:6px 8px;min-width:0}
 .notice-toast-main button:first-child svg {color:var(--blue)}
@@ -55,7 +55,6 @@
 .notice-help {display:block;margin-top:16px}
 .linked-case {margin-top:20px;gap:7px;font-size:.94rem;color:var(--blue);font-weight:570}
 .notices .case-options button:disabled {opacity:.65;cursor:default}
-@keyframes noticeIn {from{transform:translateY(-8px);opacity:0}}
 @keyframes noticeSpin {to{transform:rotate(360deg)}}
 .checking {animation:noticeSpin .75s linear infinite}
 @media(max-width:840px){.top-inner .profile {margin-left:-14px}}

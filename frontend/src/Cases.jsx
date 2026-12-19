@@ -5,6 +5,7 @@ import Meeting from './Meeting'
 import {subject} from './study/provenance'
 import {review,reviewStatus} from './live/client.js'
 import {AgentNote,AgentSteps} from './live/Activity.jsx'
+import {useInk} from './live/Motion.jsx'
 import {useLive} from './live/LiveContext.js'
 import {references} from './study/Views'
 import './cases.css'
@@ -164,6 +165,7 @@ function CaseNotices({events,open,title}){
 
 export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
   const [closed,setClosed]=useState(!!launch?.closed)
+  const tabs=useInk()
   const [selected,select]=useState(launch?.caseId??null)
   const [writing,write]=useState(!!launch?.option||!!launch?.newCase)
   const [option,setOption]=useState(launch?.option??null)
@@ -202,7 +204,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
     setClosed(!item.closed);select(null)
   }
   return <>
-    <div className="studio-title">
+    <div className="studio-title" key={'case-title-'+(list?'list':selected)+(writing?'-edit':'')}>
       <div>
         {list?context:<button className="case-back" onClick={back}><ChevronLeft size={17}/>{fromNotice?(launch?.viaMonitor?'Volver al evento':'Notificación'):writing&&item?numberOf(item.id):'Casos'}</button>}
         <h2 ref={heading} id="modal-title" tabIndex={-1}>{title}</h2>
@@ -214,13 +216,13 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
     {hasDesign&&!writing&&!item.pending&&study}
     <div className="case-surface">
       {list&&<>
-        <div role="group" aria-label="Estado de los casos" className="case-tabs">
+        <div role="group" aria-label="Estado de los casos" className="case-tabs" ref={tabs}>
           {[false,true].map(value=><button key={String(value)} aria-pressed={closed===value}
             onClick={()=>setClosed(value)}>{value?'Cerrados':'Abiertos'} <span>{items.filter(c=>c.closed===value).length+(value?alertCount.closed:alertCount.open)}</span></button>)}
         </div>
         {!closed&&monitorBar}
         <CaseNotices events={notices.get(null)} open={openNotice} title="Notificaciones del proyecto"/>
-        {visible.length||alertList.length?<div className="case-list">
+        {visible.length||alertList.length?<div className="case-list" key={closed?'closed':'open'}>
           {alertList}
           {visible.map(c=><div className="case-row" key={c.id}>
             <button className="case-summary" onClick={()=>select(c.id)}>

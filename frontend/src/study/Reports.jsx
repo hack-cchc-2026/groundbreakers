@@ -5,6 +5,7 @@ import {numberOf} from '../caseReview'
 import {date,uf,pct,maxCost,checks} from './study'
 import {weekLabel} from '../incidents'
 import './reports.css'
+import {CountUp} from '../live/Motion.jsx'
 
 export function ProjectReport({p,items,notices,versions,go,showCases}){
   const tasks=items.filter(item=>item.deliveryId)
@@ -12,8 +13,8 @@ export function ProjectReport({p,items,notices,versions,go,showCases}){
   const [filter,setFilter]=useState('all')
   const visible=r.rows.filter(row=>filter==='all'||(filter==='open'?!row.item.closed:filter==='closed'?row.item.closed:row.approved))
   const closed=r.rows.length-r.open.length
-  const total=(metric,unit)=>[r[metric].count?delta(r[metric].value,unit):'—',r.approved.length?
-    r[metric].count+' de '+r.approved.length+' con impacto registrado':'Sin cambios aprobados']
+  const total=(metric,unit)=>[r[metric].count?r[metric].value:null,r.approved.length?
+    r[metric].count+' de '+r.approved.length+' con impacto registrado':'Sin cambios aprobados',n=>delta(n,unit)]
   const stats=[[FolderOpen,'Evaluaciones abiertas',r.open.length,closed+(closed===1?' cerrado':' cerrados')],
     [Radio,'Alertas activas',r.active.length,r.high.length+' de prioridad alta'],
     [Coins,'Cambio de costo',...total('cost','UF')],[CalendarDays,'Cambio de plazo',...total('days','days')]]
@@ -22,8 +23,8 @@ export function ProjectReport({p,items,notices,versions,go,showCases}){
       <div className="intro-line"><h3><ShieldCheck/>Viabilidad del proyecto</h3>
         <span className={'pill '+(r.blocked.length?'red':r.waiting.length||r.active.length?'amber':r.rows.length?'green':'blue')}>{r.status}</span></div>
       <p>{r.summary}</p>
-      <div className="report-stats">{stats.map(([Icon,label,value,caption])=><div key={label}>
-        <span><Icon size={16}/>{label}</span><strong>{value}</strong><small>{caption}</small></div>)}</div>
+      <div className="report-stats">{stats.map(([Icon,label,value,caption,format])=><div key={label}>
+        <span><Icon size={16}/>{label}</span><strong>{value===null?'—':<CountUp value={value} format={format}/>}</strong><small>{caption}</small></div>)}</div>
       <details className="report-help"><summary>Cómo se calculan los cambios acumulados</summary>
         <p>Se suman los ajustes netos registrados en la aprobación vigente de cada caso. Un valor positivo indica mayor costo o atraso. Un valor negativo indica ahorro o adelanto. El guion significa que no hay cifras confirmadas.</p>
         <p>El equipo debe descontar costos compartidos y días de trabajo en paralelo al aprobar. Las alertas, los presupuestos y las revisiones anteriores quedan fuera de la suma.</p>

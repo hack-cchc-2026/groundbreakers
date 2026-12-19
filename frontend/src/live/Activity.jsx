@@ -49,7 +49,7 @@ export function AgentActivity(){
   return <div className="agent-activity" ref={ref}>
     <button className={'agent-button'+(busy?' busy':'')} aria-expanded={open} onClick={()=>setOpen(!open)}
       title="Actividad de los agentes" aria-label={'Actividad de los agentes'+(busy?', '+busy+' trabajando':'')}>
-      <Bot size={20}/><span>Agentes</span>{busy>0&&<b>{busy}</b>}<i className="pulse" aria-hidden="true"/>
+      <Bot size={20}/><span>Agentes</span>{busy>0&&<b key={busy} className="count-pop">{busy}</b>}<i className="pulse" aria-hidden="true"/>
     </button>
     {open&&<section className="agent-panel" aria-label="Actividad de los agentes">
       <header><div><strong>Agentes en la plataforma</strong>

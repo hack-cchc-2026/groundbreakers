@@ -7,15 +7,15 @@
 .studio .docs-tab b {writing-mode:horizontal-tb;transform:rotate(180deg);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:white;color:#1f47d6;font-size:.76rem;display:grid;place-items:center}
 .docs-scrim {position:fixed;inset:0;z-index:29;background:rgba(15,27,48,.28);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
 .docs-scrim.open {opacity:1;visibility:visible;transition:opacity .3s ease}
-.docs-drawer {position:fixed;top:0;right:0;z-index:30;height:100dvh;width:min(600px,100vw);display:flex;flex-direction:column;background:#f6f8fc;box-shadow:-24px 0 60px rgba(15,27,48,.22);transform:translateX(104%);visibility:hidden;transition:transform .36s cubic-bezier(.22,.8,.26,1),visibility 0s linear .36s}
-.docs-drawer.open {transform:none;visibility:visible;transition:transform .36s cubic-bezier(.22,.8,.26,1)}
+.docs-drawer {position:fixed;top:0;right:0;z-index:30;height:100dvh;width:min(600px,100vw);display:flex;flex-direction:column;background:#f6f8fc;box-shadow:-24px 0 60px rgba(15,27,48,.22);transform:translateX(104%);visibility:hidden;transition:transform var(--motion-slide) var(--ease-out),visibility 0s linear var(--motion-slide)}
+.docs-drawer.open {transform:none;visibility:visible;transition:transform var(--motion-slide) var(--ease-out)}
 .docs-drawer header {display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 22px 16px;background:white;border-bottom:1px solid var(--line)}
 .docs-drawer header small {display:block;font-size:.82rem;color:var(--sub)}
 .docs-drawer h2 {margin:2px 0 0;font-size:1.32rem;letter-spacing:-.03em;outline:none}
 .docs-drawer .docs-close {display:grid;place-items:center;width:38px;height:38px;border-radius:10px;color:var(--sub);flex:none}
 .docs-drawer .docs-close:hover {background:var(--soft);color:var(--blue)}
 .docs-body {flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 28px;display:flex;flex-direction:column;gap:16px}
-.docs-body>section,.docs-body .panel {opacity:0;transform:translateX(18px);transition:opacity .3s ease .12s,transform .3s ease .12s}
+.docs-body>section,.docs-body .panel {opacity:0;transform:translateX(14px);transition:opacity .24s ease .08s,transform var(--motion-enter) var(--ease-out) .08s}
 .docs-drawer.open .docs-body>section,.docs-drawer.open .docs-body .panel {opacity:1;transform:none}
 .docs-drawer.open .docs-body>section+section {transition-delay:.18s}
 @media(max-width:680px){

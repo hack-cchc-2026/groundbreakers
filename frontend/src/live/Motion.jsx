@@ -1,13 +1,19 @@
-import React,{useEffect,useRef,useState} from 'react'
+import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
 
-const still=()=>typeof window==='undefined'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const reducedMotionQuery='(prefers-reduced-motion: reduce)'
+export const prefersReducedMotion=()=>typeof window==='undefined'||window.matchMedia(reducedMotionQuery).matches
 
 // Cifra que cuenta hasta su valor (y de un valor al siguiente cuando cambia).
 export function useCountUp(value,duration=700){
-  const [shown,setShown]=useState(()=>still()?value:0)
+  const [shown,setShown]=useState(()=>prefersReducedMotion()||!Number.isFinite(value)?value:0)
   const from=useRef(shown)
   useEffect(()=>{
-    if(still()||typeof value!=='number'){setShown(value);return}
+    const preference=window.matchMedia(reducedMotionQuery)
+    if(preference.matches||!Number.isFinite(value)||!Number.isFinite(from.current)||from.current===value){
+      from.current=value
+      setShown(value)
+      return
+    }
     const start=performance.now(),base=from.current
     let frame
     const tick=now=>{
@@ -16,14 +22,25 @@ export function useCountUp(value,duration=700){
       setShown(next);from.current=next
       if(t<1)frame=requestAnimationFrame(tick)
     }
+    const finish=()=>{
+      if(!preference.matches)return
+      cancelAnimationFrame(frame)
+      from.current=value
+      setShown(value)
+    }
     frame=requestAnimationFrame(tick)
-    return ()=>cancelAnimationFrame(frame)
+    preference.addEventListener('change',finish)
+    return ()=>{
+      cancelAnimationFrame(frame)
+      preference.removeEventListener('change',finish)
+    }
   },[value,duration])
   return shown
 }
 
 export function CountUp({value,format=n=>Math.round(n)}){
-  return <>{format(useCountUp(value))}</>
+  const shown=useCountUp(value)
+  return <><span aria-hidden="true">{format(shown)}</span><span className="motion-sr-only">{format(value)}</span></>
 }
 
 // Mini gráfico de línea: una serie por versión, con una línea de referencia opcional.
@@ -52,4 +69,32 @@ export function useEscape(open,close){
     window.addEventListener('keydown',key,true)
     return ()=>window.removeEventListener('keydown',key,true)
   },[open])
+}
+
+// Indicador que se desliza hasta el elemento activo de un grupo (pestañas, barra lateral).
+// Escribe --ink-x/--ink-y/--ink-w/--ink-h en el contenedor; el CSS dibuja la marca con ::before o ::after.
+export function useInk(active='[aria-pressed=true],[aria-current]'){
+  const ref=useRef(null)
+  const place=useCallback(box=>{
+    const el=box.querySelector(active)
+    if(!el||el.offsetParent!==box){
+      delete box.dataset.ink
+      return
+    }
+    const values={'--ink-x':el.offsetLeft+'px','--ink-y':el.offsetTop+'px','--ink-w':el.offsetWidth+'px','--ink-h':el.offsetHeight+'px'}
+    for(const [k,v] of Object.entries(values))if(box.style.getPropertyValue(k)!==v)box.style.setProperty(k,v)
+    box.dataset.ink='on'
+  },[active])
+  useLayoutEffect(()=>{if(ref.current)place(ref.current)})
+  return useCallback(box=>{
+    if(!box)return
+    ref.current=box
+    const watch=new ResizeObserver(()=>place(box))
+    watch.observe(box)
+    for(const button of box.querySelectorAll('button'))watch.observe(button)
+    return ()=>{
+      watch.disconnect()
+      ref.current=null
+    }
+  },[place])
 }
