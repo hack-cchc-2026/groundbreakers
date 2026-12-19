@@ -71,6 +71,41 @@ class IngestionTest(TestCase):
         trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").raise_for_status().json()
         return evaluation, trace
 
+    def test_match_uses_the_corrected_sheet_and_preserves_previous_rankings(self):
+        sheet = self.upload("expediente.pdf", pdf(["Pisos: 4", "Superficie total: 1600"])).raise_for_status().json()
+        path = f"{self.project}/matches"
+        before = self.http.get(path).raise_for_status().json()
+        self.assertEqual([item["historical_project_id"] for item in before], ["H02", "H01", "H04"])
+
+        revised = self.http.post(f"{self.project}/sheet/corrections", json={
+            "campo": "superficie_total_m2", "nuevo_valor": 1260, "responsable": "Oficina técnica",
+            "motivo": "Cuadro de superficies verificado", "version_id": sheet["version_id"],
+        }).raise_for_status().json()
+        after = self.http.get(path).raise_for_status().json()
+        self.assertEqual(after[0]["historical_project_id"], "H09")
+        self.assertEqual(after[0]["score"], 1.0)
+        self.assertEqual(self.http.get(path, params={"version_id": sheet["version_id"]}).json(), before)
+        self.assertEqual(self.http.get(path, params={"version_id": "desconocida"}).status_code, 404)
+
+        evaluation, _ = self.evaluate()
+        trace = self.http.get(f"/api/agent-runs/{evaluation['id']}-match").raise_for_status().json()
+        output = trace["output"]["detail"]
+        self.assertEqual(trace["input"]["version_id"], revised["version_id"])
+        self.assertEqual(evaluation["matches"], after)
+        self.assertEqual([item["historical_project_id"] for item in output["excluded"]], ["X01"])
+        self.assertEqual(output["history_summary"]["sanitary_adjustment_count"], 7)
+        self.assertEqual(output["history_summary"]["mean_adjustment_uf"], 850)
+
+    def test_match_without_same_typology_leaves_history_unknown(self):
+        self.upload("expediente.pdf", pdf(["Tipologia: equipamiento"])).raise_for_status()
+        self.assertEqual(self.http.get(f"{self.project}/matches").json(), [])
+        evaluation, _ = self.evaluate()
+        output = self.http.get(f"/api/agent-runs/{evaluation['id']}-match").raise_for_status().json()["output"]["detail"]
+        self.assertEqual(evaluation["matches"], [])
+        self.assertEqual(output["matches"], [])
+        self.assertEqual(output["findings"], [])
+        self.assertIsNone(output["history_summary"])
+
     def test_excel_sets_version_one_with_exact_cells_and_twelve_budget_items(self):
         content = excel()
         upload = self.upload("expediente.xlsx", content, revision="rev_X", fecha="2026-12-19", data_origin="simulado")

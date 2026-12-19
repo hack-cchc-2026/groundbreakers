@@ -277,10 +277,12 @@ def old_projects(project_id: str) -> list[dict]:
 
 
 @api.get("/projects/{project_id}/matches")
-async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3):
+async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3, version_id: str | None = None):
+    """Ranking sobre la ficha activa o sobre la revisión indicada por `version_id` (INT-02)."""
     require_project(project_id)
+    version = version_by_id(version_id) if version_id is not None else state.versions[0]
     history = await asyncio.to_thread(old_projects, project_id)
-    return match_proyecto.ejecutar(state.versions[0]["sheet"], history, k=k)["matches"]
+    return match_proyecto.ejecutar(version["sheet"], history, k=k)["matches"]
 
 
 @api.get("/projects/{project_id}/history")

@@ -300,6 +300,9 @@ class MatchOutput(AgentOutput):
 
 El top 3 es una vista. `history_summary` usa todos los comparables elegibles y enlaza los antecedentes. Si faltan comparables, publicar `matches=[]`, `sanitary_records=[]` y `history_summary=null`, con motivo en `summary`. Los costos históricos motivan una revisión de la versión vigente.
 
+La API calcula el ranking sobre la ficha activa o sobre la revisión indicada por `version_id` (`data/match_proyecto.py`). Excluye las otras tipologías y pondera tipología (30%), superficie total (25%), pisos (15%), comuna (15%) y materialidad (15%). Un atributo ausente en cualquiera de las dos fichas no suma ni resta: el puntaje usa los pesos disponibles y `confidence` registra esa cobertura. Quedan fuera los proyectos bajo el umbral de similitud 0,6. Sin modelo de texto, `text_score` es igual al puntaje por atributos.
+
+La evaluación devuelve los tres primeros comparables. La traza `GET /agent-runs/{evaluation_id}-match` guarda en `input` la ficha evaluada (con su `version_id`) y en `output.detail` el resultado de Match: comparables, exclusiones, resumen sanitario y plazos comparables.
 ## 6. Evaluación, alternativas, revisión y eventos
 
 ```python
@@ -394,7 +397,7 @@ Base `http://localhost:8000/api`. OpenAPI en `/docs`. Errores con `{"error": {"c
 | POST | `/projects/{id}/ingest` | — | `202 {version}`; extrae `ProjectSheet` | API-02 |
 | GET | `/projects/{id}/versions` | — | `ProjectVersion[]` | API-02 |
 | GET | `/projects/{id}/versions/{a}/diff/{b}` | — | `ChangeSet` | API-02 |
-| GET | `/projects/{id}/matches` | `k=3` | `MatchResult[]` | API-02 |
+| GET | `/projects/{id}/matches` | `k=3`, `version_id?` | `MatchResult[]` ordenado por similitud de la ficha solicitada. Usa la ficha activa por defecto | API-02 / INT-02 |
 | POST | `/projects/{id}/evaluations` | `{version?}` | `202 {evaluation_id}` | API-03 |
 | GET | `/evaluations/{id}` | — | `Evaluation` | API-03 |
 | GET | `/evaluations/{id}/stream` | header `Last-Event-ID` | SSE (ver §8) | API-03 |
