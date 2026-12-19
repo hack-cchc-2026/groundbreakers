@@ -1,7 +1,10 @@
 const apiBase = (import.meta.env.VITE_DOMINO_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '') + '/api'
+// Lectura de archivos y correos de feedback. En Vercel los atiende una función del mismo dominio
+// (VITE_FILES_API_URL=/); sin la variable usan la misma API que el resto de la app.
+const filesBase = import.meta.env.VITE_FILES_API_URL ? import.meta.env.VITE_FILES_API_URL.replace(/\/$/, '') + '/api' : apiBase
 
-export async function request(path, { body, form, ...options } = {}) {
-  const response = await fetch(apiBase + path, {
+export async function request(path, { body, form, base = apiBase, ...options } = {}) {
+  const response = await fetch(base + path, {
     ...options,
     ...(body === undefined ? {} : {
       method: options.method || 'POST',
@@ -88,7 +91,7 @@ export async function followEvaluation(id, onEvent, onConnection) {
 
 // Feedback por correo de un caso revisado (solo si el backend tiene MAIL_FEEDBACK=1). Un fallo no interrumpe la app.
 export function notifyCase(body) {
-  return request('/notify/caso', { body }).catch(() => null)
+  return request('/notify/caso', { body, base: filesBase }).catch(() => null)
 }
 
 // Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
@@ -109,7 +112,7 @@ export async function previewFiles(files, { timeoutMs = 30000, compareWith, proy
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetch(apiBase + '/ingest/preview', { method: 'POST', body: data, signal: controller.signal })
+    const response = await fetch(filesBase + '/ingest/preview', { method: 'POST', body: data, signal: controller.signal })
     if (!response.ok) {
       const payload = await response.json().catch(() => null)
       throw Object.assign(new Error(payload?.error?.message || 'No se pudo leer el expediente.'), {status:response.status})

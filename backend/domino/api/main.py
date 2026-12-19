@@ -141,10 +141,16 @@ def notify(event_id: str, kind: str, payload: dict, relevant: bool | None = None
     background(send())
 
 
-def send_feedback(key: str, kind: str, subject: str, body: str) -> dict:
+async def send_feedback(key: str, kind: str, subject: str, body: str) -> dict:
     """Correo de feedback (MAIL_FEEDBACK=1) en segundo plano: la respuesta de la API no espera al envío."""
     if not mail_feedback.enabled():
         return {"estado": "desactivado"}
+    if mail_feedback.synchronous():
+        record = await asyncio.to_thread(mail_feedback.send, key, kind, subject, body)
+        if record.get("sent"):
+            return {"estado": "enviado", "grupo": mail_feedback.group()}
+        log.warning("No salió el correo de feedback %s: %s", key, record.get("error"))
+        return {"estado": "error", "grupo": mail_feedback.group(), "detalle": record.get("error") or "No se envió."}
 
     async def send():
         try:
@@ -159,7 +165,7 @@ def send_feedback(key: str, kind: str, subject: str, body: str) -> dict:
     return {"estado": "en_cola", "grupo": mail_feedback.group(), **({"ultimo_error": previous} if previous else {})}
 
 
-def mail_files(context: str, project: str | None, report: list[dict], fields: dict, budget_items: int,
+async def mail_files(context: str, project: str | None, report: list[dict], fields: dict, budget_items: int,
                digests: list[str], others: list[str] = ()) -> dict:
     """Feedback de una subida de archivos: un correo por contenido subido (repetir la misma subida no lo repite)."""
     if not mail_feedback.enabled():
@@ -167,7 +173,7 @@ def mail_files(context: str, project: str | None, report: list[dict], fields: di
     key = sha256(json.dumps([context, project, sorted(digests), [r["archivo"] for r in report], sorted(others)],
                             ensure_ascii=False).encode()).hexdigest()[:32]
     subject, body = files_mail(project, context, report, fields, budget_items, list(others))
-    return send_feedback("feedback:archivos:" + key, "feedback_archivos", subject, body)
+    return await send_feedback("feedback:archivos:" + key, "feedback_archivos", subject, body)
 
 
 def checked(problems: list[dict], sheet: dict, filename: str) -> list[dict]:
@@ -808,17 +814,17 @@ async def extract_document(
     filename = PureWindowsPath(file.filename or "").name
     project = state.project()["name"]
 
-    def reply(entry: dict, digests: list[str], sheet: dict | None = None) -> dict:
+    async def reply(entry: dict, digests: list[str], sheet: dict | None = None) -> dict:
         report = {key: entry[key] for key in ("archivo", "estado", "detalle", "campos", "partidas", "problemas") if key in entry}
         if isinstance(report.get("campos"), dict):
             report["campos"] = len(report["campos"])
         fields = preview_fields(sheet, filename) if sheet else {}
         fields = {key: value for key, value in fields.items() if from_document(sheet, key)}
-        return {**entry, "correo": mail_files("expediente", project, [report], fields,
+        return {**entry, "correo": await mail_files("expediente", project, [report], fields,
                                               report.get("partidas", 0), digests)}
 
     if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
-        return reply({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."},
+        return await reply({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."},
                      [filename])
     if len(state.staged) >= PREVIEW_MAX_FILES:
         raise HTTPException(422, f"Un expediente admite hasta {PREVIEW_MAX_FILES} archivos.")
@@ -826,7 +832,7 @@ async def extract_document(
         raise HTTPException(422, "Todos los archivos del expediente deben tener el mismo origen de datos.")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
-        return reply({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB.",
+        return await reply({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB.",
                       "problemas": [TOO_BIG]}, [sha256(content).hexdigest()])
     digest = sha256(content).hexdigest()
     if any(item["sha256"] == digest for item in state.staged):
@@ -838,7 +844,7 @@ async def extract_document(
         )
     except (ValueError, OSError) as error:
         detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
-        return reply({"archivo": filename, "estado": "sin_datos", "detalle": detail,
+        return await reply({"archivo": filename, "estado": "sin_datos", "detalle": detail,
                       "problemas": await asyncio.to_thread(diagnose, content, filename)}, [digest])
     if session is not state.sheets:
         raise HTTPException(409, "La demo se reinició durante la lectura.")
@@ -851,7 +857,7 @@ async def extract_document(
     item["conflictos"] = [conflict for conflict in conflicts if conflict["archivo"] == filename]
     state.staged.append(item)
     problems = checked(await asyncio.to_thread(diagnose, content, filename), sheet, filename)
-    return reply({**staged_report(item), "en_cola": len(state.staged), "problemas": problems}, [digest], sheet)
+    return await reply({**staged_report(item), "en_cola": len(state.staged), "problemas": problems}, [digest], sheet)
 
 
 @api.get("/projects/{project_id}/documents/staged")
@@ -906,7 +912,7 @@ async def preview_ingest(
     result = await read_dossier(files, data_origin)
     digests = result.pop("_digests")
     if data_origin != "historico":
-        result["correo"] = mail_files(contexto, proyecto, result["archivos"], result["campos"],
+        result["correo"] = await mail_files(contexto, proyecto, result["archivos"], result["campos"],
                                       result["partidas_presupuesto"], digests, otros)
     if comparar_con and result.get("historico"):
         try:
@@ -959,7 +965,7 @@ async def case_feedback(body: CaseFeedback):
     """Correo de feedback cuando termina la revisión de un caso (MAIL_FEEDBACK=1). Uno por caso y evaluación."""
     subject, text = mail_feedback.case_mail(body.model_dump())
     key = sha256(f"{body.proyecto_id}|{body.caso}|{body.inicio}".encode()).hexdigest()[:32]
-    return send_feedback("feedback:caso:" + key, "feedback_caso", subject, text)
+    return await send_feedback("feedback:caso:" + key, "feedback_caso", subject, text)
 
 
 async def read_dossier(files, data_origin, revision="rev_A", fecha=None):

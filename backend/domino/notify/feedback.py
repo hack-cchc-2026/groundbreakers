@@ -7,6 +7,7 @@ correo, y hay un tope de correos de feedback por hora. Por defecto está apagado
 """
 
 from datetime import datetime, timedelta, timezone
+import os
 import textwrap
 
 from .agent import _lock, load_ledger, save_ledger
@@ -53,6 +54,11 @@ def case_mail(case: dict) -> tuple[str, str]:
     lines.append(footer("la revisión del caso"))
     subject = f"GroundZero · {case['proyecto']} · Caso {case['caso']}: {outcome}"
     return subject, "\n".join(lines) + "\n"
+
+
+def synchronous() -> bool:
+    """MAIL_FEEDBACK_SYNC=1 envía dentro de la petición. En Vercel la función se congela al responder."""
+    return os.getenv("MAIL_FEEDBACK_SYNC", "0") == "1"
 
 
 def last_error() -> str | None:

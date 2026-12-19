@@ -1,0 +1,8 @@
+# Dependencias de la función de Vercel (api/index.py): las de backend/requirements.txt sin uvicorn.
+# Vercel no admite «-r»; test_feedback revisa que sigan iguales.
+fastapi>=0.135,<1
+openpyxl>=3.1,<4
+pypdf>=6,<8
+python-multipart>=0.0.26,<1
+psycopg[binary]>=3.2,<4
+ag-ui-protocol>=1.0,<2

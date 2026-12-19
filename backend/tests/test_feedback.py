@@ -197,3 +197,54 @@ class DossierFeedbackTest(MailCase):
         self.assertFalse(any("problemas" in item for item in history["archivos"]))
         time.sleep(0.3)
         self.assertEqual(len(self.mails(1)), 1)
+
+
+class VercelFunctionTest(TestCase):
+    """api/index.py: solo lectura de archivos y aviso de caso; el correo sale dentro de la petición."""
+
+    def test_vercel_entrypoint_sends_inline_and_hides_the_rest(self):
+        import subprocess
+
+        tmp = Path(self.enterContext(TemporaryDirectory()))
+        root = Path(__file__).resolve().parents[2]
+        script = f"""
+import json, sys
+sys.path.insert(0, {str(root)!r})
+from fastapi.testclient import TestClient
+from api.index import app
+http = TestClient(app)
+right = open({str(tmp / "right.xlsx")!r}, "rb").read()
+preview = http.post("/api/ingest/preview", files=[("files", ("ficha.xlsx", right))], data={{"proyecto": "Obra"}})
+case = http.post("/api/notify/caso", json=json.loads({json.dumps(json.dumps(CASE))}))
+print(json.dumps({{"preview": preview.json()["correo"], "case": case.json(), "hidden": http.get("/api/workspace").status_code,
+                  "docs": http.get("/docs").status_code}}))
+"""
+        (tmp / "right.xlsx").write_bytes(RIGHT)
+        env = {key: value for key, value in os.environ.items() if not key.startswith(("MAIL_", "GMAIL_"))}
+        env.update(MAIL_FEEDBACK="1", MAIL_FEEDBACK_GROUP="equipo", MAIL_TRANSPORT="outbox",
+                   MAIL_OUTBOX_DIR=str(tmp / "out"), MAIL_RECIPIENTS_JSON=json.dumps(WORKERS), KB_SOURCE="off")
+        run = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(run.returncode, 0, run.stderr[-2000:])
+        result = json.loads(run.stdout.strip().splitlines()[-1])
+        self.assertEqual(result["preview"], {"estado": "enviado", "grupo": "equipo"})
+        self.assertEqual(result["case"], {"estado": "enviado", "grupo": "equipo"})
+        self.assertEqual((result["hidden"], result["docs"]), (404, 404))
+        self.assertEqual(len(list((tmp / "out").glob("*.eml"))), 2)  # ya enviados al responder
+
+    def test_sync_error_is_reported_in_the_response(self):
+        tmp = Path(self.enterContext(TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, {
+            "DEMO_REPLAY": "1", "MAIL_AUTO": "0", "MAIL_FEEDBACK": "1", "MAIL_FEEDBACK_SYNC": "1",
+            "MAIL_FEEDBACK_GROUP": "equipo", "MAIL_TRANSPORT": "smtp", "GMAIL_SENDER": "envios@example.com",
+            "GMAIL_APP_PASSWORD": "", "MAIL_OUTBOX_DIR": str(tmp / "out"), "MAIL_RECIPIENTS_JSON": json.dumps(WORKERS)}))
+        with TestClient(app) as http:
+            mail = http.post("/api/ingest/preview", files=[("files", ("ficha.xlsx", RIGHT))]).json()["correo"]
+        self.assertEqual(mail["estado"], "error")
+        self.assertIn("GMAIL_APP_PASSWORD", mail["detalle"])
+
+    def test_vercel_requirements_match_the_backend(self):
+        root = Path(__file__).resolve().parents[2]
+        lines = lambda path: {line.strip() for line in path.read_text().splitlines()  # noqa: E731
+                              if line.strip() and not line.startswith("#")}
+        expected = {line for line in lines(root / "backend/requirements.txt") if not line.startswith("uvicorn")}
+        self.assertEqual(lines(root / "requirements.txt"), expected)

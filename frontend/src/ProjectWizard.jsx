@@ -158,8 +158,7 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
     </ul>}
     {!!result?.faltantes?.length&&<p className="notice" role="status">Documentos pendientes · {result.faltantes.join(' · ')}</p>}
     {!!result?.conflictos?.length&&<p className="notice" role="alert">Revisa los datos en conflicto antes de continuar · {result.conflictos.map(c=>c.campo).join(', ')}</p>}
-    {result?.correo?.estado==='en_cola'&&<p className={'mail-sent'+(result.correo.ultimo_error?' failed':'')}><Mail size={15}/>
-      {result.correo.ultimo_error?'El correo anterior no salió: '+result.correo.ultimo_error+' Este también fallará hasta corregirlo.':'Enviando la revisión de los archivos al correo del grupo «'+result.correo.grupo+'».'}</p>}
+    {mailNotice(result?.correo)}
     <div className="data-fields">
       <div className="data-field"><label>Nombre del proyecto<input required pattern=".*\S.*" maxLength={55} placeholder="Ej. Edificio Alameda" {...field('name')}/></label>
         <Source item={fields.name}/></div>
@@ -214,6 +213,17 @@ function Review({matched,finish}){
     <div className="review-bar"><i/></div>
     <small>Simulación de revisión técnica</small>
   </div>
+}
+
+// Aviso del correo de feedback: en cola (API local), enviado o con error (Vercel envía dentro de la petición).
+function mailNotice(mail){
+  if(!mail||mail.estado==='desactivado')return null
+  const failed=mail.estado==='error'||!!mail.ultimo_error
+  const text=mail.estado==='enviado'?'Enviamos la revisión de los archivos al correo del grupo «'+mail.grupo+'».'
+    :mail.estado==='error'?'No salió el correo con la revisión: '+mail.detalle
+    :mail.ultimo_error?'El correo anterior no salió: '+mail.ultimo_error+' Este también fallará hasta corregirlo.'
+    :'Enviando la revisión de los archivos al correo del grupo «'+mail.grupo+'».'
+  return <p className={'mail-sent'+(failed?' failed':'')} role={failed?'alert':'status'}><Mail size={15}/>{text}</p>
 }
 
 export default function ProjectWizard({create,close}){

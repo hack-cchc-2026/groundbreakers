@@ -230,15 +230,16 @@ function Portfolio({server}){
   const [deliveries,setDeliveries,storageError]=useStored('deliveries',{},space)
   const monitorRef=useRef(null)
   const live=useLiveWorkspace(server,setProjects,setRecords,monitorRef)
-  useCaseReviews(records,setRecords,!live)
   const names=useRef({})
   names.current=Object.fromEntries(projects.map(p=>[p.id,p.name]))
-  // Correo de feedback de cada caso revisado: el backend lo envía una vez por caso (MAIL_FEEDBACK=1).
-  useLiveReviews(records,setRecords,!!live,(project,c,result)=>notifyCase({
+  // Correo de feedback de cada caso revisado, por el agente o por las reglas locales (MAIL_FEEDBACK=1).
+  const caseMail=(project,c,result)=>notifyCase({
     proyecto_id:String(project),proyecto:names.current[project]||String(project),caso:c.id,inicio:Math.round(c.started||0),
     descripcion:c.description.slice(0,900),estado:result.report.status,tema:result.report.topic?String(result.report.topic).slice(0,80):null,
     motivo:String(result.report.reason||'').slice(0,2000),pasos:(result.report.steps||[]).map(s=>String(s).trim().slice(0,300)).filter(Boolean).slice(0,12),
-    origen:result.fallback?'reglas':'agente'}))
+    origen:result.fallback?'reglas':'agente'})
+  useCaseReviews(records,setRecords,!live,caseMail)
+  useLiveReviews(records,setRecords,!!live,caseMail)
   const [initialFeed]=useState(()=>live?{checked:Date.now(),items:server.notices}:seedNotices(projects))
   const [feed,setFeed]=useStored('notifications',initialFeed,space)
   useEffect(()=>{

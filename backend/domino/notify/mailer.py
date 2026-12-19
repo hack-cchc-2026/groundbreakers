@@ -62,11 +62,13 @@ def outbox_dir() -> Path:
 
 
 def load_workers() -> list[Worker]:
-    path = recipients_file()
-    if not path.exists():
+    # En Vercel no hay archivo local: MAIL_RECIPIENTS_JSON trae el mismo contenido como variable secreta.
+    inline = env("MAIL_RECIPIENTS_JSON")
+    path = Path("MAIL_RECIPIENTS_JSON") if inline else recipients_file()
+    if not inline and not path.exists():
         raise MailError(f"Falta {path.name}. Copia destinatarios.example.json y registra a los trabajadores.")
     try:
-        rows = json.loads(path.read_text(encoding="utf-8"))["trabajadores"]
+        rows = json.loads(inline or path.read_text(encoding="utf-8"))["trabajadores"]
     except (ValueError, KeyError, TypeError) as error:
         raise MailError(f"{path.name} debe tener una lista 'trabajadores'.") from error
     workers, seen = [], set()

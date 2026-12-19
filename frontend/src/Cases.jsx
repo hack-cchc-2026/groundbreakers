@@ -253,13 +253,18 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
 }
 
 // Keep pending reviews independent of the case view so users can leave or switch projects.
-export function useCaseReviews(records,setRecords,enabled=true){
+export function useCaseReviews(records,setRecords,enabled=true,onReviewed=()=>{}){
+  const reviewed=useRef(onReviewed)
+  reviewed.current=onReviewed
   useEffect(()=>{
     if(!enabled)return
     const pending=Object.values(records).flat().filter(item=>item.pending)
     if(!pending.length)return
     const next=Math.min(...pending.map(c=>c.started+duration))
     const timer=setTimeout(()=>{
+      // Fuera del actualizador de estado: el aviso de cada caso revisado sale una sola vez.
+      for(const [project,items] of Object.entries(records))for(const c of items)
+        if(c.pending&&Date.now()>=c.started+duration)reviewed.current(project,c,{report:analyze(c.description),fallback:true})
       setRecords(prev=>Object.fromEntries(Object.entries(prev).map(([key,items])=>[key,items.map(c=>{
         if(!c.pending||Date.now()<c.started+duration)return c
         const report=analyze(c.description)

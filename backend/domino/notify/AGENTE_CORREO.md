@@ -69,7 +69,25 @@ Con `MAIL_FEEDBACK=1`, cada subida de archivos y cada caso revisado generan un c
 - **Un correo por subida o caso.** La clave es el contenido de los archivos (o el caso y su hora de inicio). Repetir la misma subida no repite el correo; si el envío falla, una nueva subida lo reintenta. Tope de 30 correos de feedback por hora.
 - **Historial fuera.** Leer obras pasadas (`data_origin=historico`, referencias del asistente e historial) no envía correo: el diagnóstico revisa fichas de proyectos en curso. Las láminas PDF que la lectura entiende por su formato no se marcan como error.
 - **Destinatarios cerrados.** Solo el grupo configurado de `destinatarios.json`; nunca direcciones que vengan en los archivos o en la petición.
-- **No bloquea.** La API responde `correo: {estado: "en_cola", grupo}` y envía en segundo plano. El asistente lo indica bajo la lectura de archivos.
+- **No bloquea.** La API local responde `correo: {estado: "en_cola", grupo}` y envía en segundo plano. Con `MAIL_FEEDBACK_SYNC=1` envía dentro de la petición y responde `enviado` o `error` con su `detalle`. El asistente lo indica bajo la lectura de archivos.
+
+### En Vercel
+
+El proyecto de Vercel sirve el frontend y una función Python (`api/index.py`) con solo dos rutas: `POST /api/ingest/preview` y `POST /api/notify/caso`. El resto de la API guarda estado en memoria y sigue corriendo en local. La función envía dentro de la petición, porque Vercel la congela al responder, y lleva el registro de envíos en `/tmp`, que se borra cuando la instancia se recicla.
+
+Variables del proyecto (Production y Preview). Las dos secretas las agrega quien tenga los datos, nunca en git:
+
+| Variable | Valor |
+|---|---|
+| `VITE_FILES_API_URL` | `/` (el frontend llama a la función del mismo dominio) |
+| `MAIL_FEEDBACK` | `1` |
+| `MAIL_FEEDBACK_GROUP` | `equipo` |
+| `MAIL_TRANSPORT` | `smtp` |
+| `GMAIL_SENDER` | Cuenta que envía |
+| `GMAIL_APP_PASSWORD` | Contraseña de aplicación de esa cuenta (secreta) |
+| `MAIL_RECIPIENTS_JSON` | Contenido de `destinatarios.json` en una línea (secreta) |
+
+Cambiar una variable exige un nuevo deploy. Las rutas son públicas: el tope de 30 correos por hora y los destinatarios cerrados limitan el abuso, pero no hay autenticación.
 
 ## Implementación
 
