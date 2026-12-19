@@ -21,11 +21,13 @@ import VersionsStrip from './VersionsStrip'
 import {CountUp,Sparkline} from '../live/Motion.jsx'
 import './rail.css'
 
+// Prueba: el informe general vive dentro del Resumen. Con false vuelve a ser una sección propia de la barra lateral.
+const REPORT_IN_SUMMARY=true
 // Documentos y Versiones no son secciones: se abren como panel lateral y franja inferior.
 const sections=[
  ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],
  ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['report','Informe general',ClipboardCheck],['deliveries','Generación de documentos',FileOutput]
-]
+].filter(([key])=>!(REPORT_IN_SUMMARY&&key==='report'))
 const sectionGroups={summary:'Proyecto',alternatives:'Evaluación',deliveries:'Entregables'}
 const pages={summary:Overview,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
 export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
@@ -33,10 +35,11 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const [initial]=useState(()=>seedStudy(p))
   const versions=p.versions||initial
   const current=versions.at(-1),d=current.data
-  const [page,setPage]=useState(initialPage==='monitor'&&!initialEvent?'cases':initialPage==='docs'||initialPage==='versions'?'summary':initialPage||'summary')
+  const [page,setPage]=useState(initialPage==='monitor'&&!initialEvent?'cases':initialPage==='docs'||initialPage==='versions'||(REPORT_IN_SUMMARY&&initialPage==='report')?'summary':initialPage||'summary')
   const [versionsOpen,setVersionsOpen]=useState(initialPage==='versions')
   const [versionFocus,setVersionFocus]=useState(initialVersion||null)
   const [railOpen,setRailOpen]=useState(false)
+  const [jump,setJump]=useState(null)
   const [incoming,setIncoming]=useState(null)
   const [dragging,setDragging]=useState(false)
   const drags=useRef(0)
@@ -55,6 +58,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
     if(key==='docs'){setVersionsOpen(false);setDocsOpen(true);return}
     if(key==='versions'){setDocsOpen(false);setVersionFocus(id||current.id);setVersionsOpen(true);return}
     setDocsOpen(false);setVersionsOpen(false)
+    if(REPORT_IN_SUMMARY&&key==='report'){key='summary';setJump({id:'informe-general',at:Date.now()})}
     if(key==='monitor'&&id==null)key='cases'
     if(key==='alternatives'&&page!=='cases')setComparison(null)
     if(page==='cases'&&key==='cases')resetCaseView(n=>n+1)
@@ -79,6 +83,11 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
     if(page!=='cases')top.current.querySelector('h2')?.focus({preventScroll:true})
     top.current.closest('.studio').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'nearest'})
   },[page,current.id,selected])
+  useEffect(()=>{
+    if(!jump)return
+    const timer=setTimeout(()=>document.getElementById(jump.id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}),80)
+    return ()=>clearTimeout(timer)
+  },[jump])
   // Arrastrar archivos a cualquier parte de la obra los deja listos en Documentos.
   const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files')
   const drop={
@@ -211,7 +220,11 @@ function Overview(props){
         <button className="textlink" onClick={()=>go('versions')}>Ver versiones</button></div>
       <Sparkline values={margins} floor={d.floor} label="Margen sobre venta por versión" format={pct}/>
     </section>}
-    <div className="split project-feed">
+    {REPORT_IN_SUMMARY?<section className="summary-report" id="informe-general" aria-labelledby="summary-report-title">
+      <div className="intro-line"><h3 id="summary-report-title" className="summary-report-title"><ClipboardCheck/>Informe general</h3>
+        <button className="soft" onClick={()=>go('deliveries')}><FileOutput size={16}/>Generar documentos</button></div>
+      <ProjectReport {...props}/>
+    </section>:<div className="split project-feed">
       <section className="panel">
         <h3><FolderOpen/>Casos abiertos</h3>
         {open.slice(0,3).map(c=><button className="row" key={c.id} onClick={()=>openCase(c.id)}>
@@ -230,7 +243,7 @@ function Overview(props){
         {!latest.length&&<p>Aún no hay avisos para esta obra.</p>}
         <button className="textlink" onClick={()=>openNotice(null)}>Ver todos los avisos</button>
       </section>
-    </div>
+    </div>}
   </>
 }
 

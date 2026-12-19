@@ -86,6 +86,7 @@ Los documentos de cada obra no están en la barra lateral. Se abren con la pesta
 - **Barra lateral en riel.** En escritorio muestra solo íconos; se expande sobre el contenido al pasar el mouse o con el teclado, y el botón superior la deja fija. Solo cambia el ancho del panel, sin reacomodar la página. En pantallas angostas sigue siendo la barra horizontal. Código en `src/study/rail.css`.
 - **Versiones en franja inferior.** Versiones salió de la barra lateral: una franja abajo muestra la línea de tiempo (V1…Vn, la vigente en azul). Al pasar sobre un nodo aparece su origen, fecha, cambios y margen; al pulsarlo sube una hoja con la comparación de esa versión. Escape o pulsar fuera la cierran. Código en `src/study/VersionsStrip.jsx` y `src/study/versions.css`.
 - **Coincidencias dentro del caso.** El informe de cada caso trae un adelanto desplegable del historial (en Edificio Providencia: 7 de 10 obras parecidas, +850 UF promedio, historial simulado) con enlace a la sección Coincidencias, que sigue en la barra lateral.
+- **Informe general dentro del Resumen (prueba).** El Resumen incluye el informe general completo y la sección deja la barra lateral. Para volver atrás basta poner `REPORT_IN_SUMMARY=false` en `src/study/Studio.jsx` (o revertir su commit).
 - **Margen por versión.** En obras con estudio de diseño, el Resumen muestra un gráfico del margen sobre venta de cada versión con el mínimo del mandante como línea de referencia. Las cifras del Resumen cuentan hasta su valor al cargar.
 
 ## Plataforma viva

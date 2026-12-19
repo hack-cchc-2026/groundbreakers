@@ -45,6 +45,11 @@
 .spark-last {transform-box:fill-box;transform-origin:center}
 .studio .project-counts strong {font-variant-numeric:tabular-nums}
 
+/* Informe general dentro del Resumen */
+.studio .summary-report {display:flex;flex-direction:column;gap:18px;margin-top:10px;scroll-margin-top:88px}
+.studio .summary-report-title {display:flex;align-items:center;gap:10px;font-size:1.22rem;letter-spacing:-.03em;margin:0}
+.studio .summary-report-title svg {color:var(--blue)}
+
 /* Soltar archivos sobre la obra */
 .drop-overlay {position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(36,72,200,.12);backdrop-filter:blur(2px);animation:dropIn .16s ease-out;pointer-events:none}
 .drop-overlay>div {display:grid;justify-items:center;gap:8px;padding:34px 46px;border:2px dashed var(--blue);border-radius:20px;background:rgba(255,255,255,.94);color:var(--blue);box-shadow:0 20px 50px rgba(15,27,48,.18);animation:dropPulse 1.6s ease-in-out infinite}
