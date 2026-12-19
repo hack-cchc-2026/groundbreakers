@@ -4,6 +4,7 @@ import {samplesFor,incidentInfo,weekLabel,filterIncidents,busiestWeeks} from '..
 import {solutions,relatedCase,originFor} from '../monitor'
 import {Alternatives} from '../Cases'
 import {noticeSource} from './provenance'
+import {AgentNote} from '../live/Activity.jsx'
 import './monitoring.css'
 
 const icons={Logística:Truck, Costos:Coins, Clima:CloudRain, Suministros:Boxes, Permisos:FileCheck2, Diseño:PencilRuler, Recursos:HardHat}
@@ -37,7 +38,7 @@ export default function MonitorPanel({p,d,monitor,items,selected,go,simulator,sh
       <EventLabel event={n}/>
       <h2>{n.title}</h2>
       <div className="incident-meta"><CalendarDays size={16}/>{weekLabel(n.weeks)}</div>
-      <div className="incident-pair"><div><h3>Qué se detectó</h3><p>{n.finding}</p></div><div><h3>Cómo afecta al proyecto</h3><p>{n.impact}</p></div></div>
+      <div className="incident-pair"><div><h3>Qué se detectó</h3><p>{n.finding}</p></div><div><h3>Cómo afecta al proyecto</h3><p>{n.impact}</p><AgentNote agent={n.agent} prefix="Leído por"/></div></div>
       <div className="incident-source"><strong>{origin.type==='case'?'Caso interno':'Fuente simulada'}</strong> · {origin?.sender?'Correo de '+origin.sender+' · Asunto · '+origin.subject:noticeSource(n)}</div>
       <div className="incident-actions">
         {linked?<button className="primary" onClick={()=>showCases({caseId:linked.id,viaMonitor:true,notice:n.id})}>Ver caso relacionado</button>:!n.resolvedAt&&<button className="primary" onClick={()=>launch({title:'Revisar hallazgo',detail:n.finding,draft:n.description})}><Plus size={16}/>Evaluar como caso</button>}
@@ -55,12 +56,21 @@ export default function MonitorPanel({p,d,monitor,items,selected,go,simulator,sh
 export function MonitorBar({p,d,events,shown=events,monitor,week,setWeek}){
   const [choices,setChoices]=useState(null)
   const [message,setMessage]=useState('')
+  // Con la API, el aviso llega después: al publicarse, el mensaje de espera ya no aplica.
+  useEffect(()=>{if(monitor.live)setMessage('')},[events.length,monitor.live])
   const all=events.map(n=>incidentInfo(n,d))
   const available=samplesFor(p,true).filter(s=>!all.some(n=>n.id===s.id))
   const overlaps=busiestWeeks(shown.map(n=>incidentInfo(n,d)))
   const check=()=>{
     const count=monitor.checkProject(p.id)
+    if(monitor.live)return setMessage('El agente está revisando la bandeja de esta obra…')
     setMessage(count?(count===1?'Se detectó una alerta nueva.':'Se detectaron '+count+' alertas nuevas.'):'Revisión completa. No hay alertas nuevas.')
+  }
+  // Con la API, «Simular alertas» deja avisos de ejemplo en la bandeja y el agente los lee.
+  const feed=()=>{
+    setMessage('Enviando avisos de ejemplo a la bandeja…')
+    monitor.simulateProject(p.id).then(n=>setMessage(n?'El agente está leyendo '+(n===1?'un aviso nuevo':n+' avisos nuevos')+'…':'No quedan avisos de ejemplo para esta obra.'))
+      .catch(()=>setMessage('No se pudo consultar la bandeja de la API.'))
   }
   const simulate=()=>{
     const batch=available.filter(n=>choices.includes(n.id))
@@ -70,9 +80,10 @@ export function MonitorBar({p,d,events,shown=events,monitor,week,setWeek}){
   }
   return <div className="monitor-panel case-monitor">
     <div className="incident-actions incident-strip">
-      <span><Radio size={17}/>{p.stage===3?'Proyecto finalizado · Monitoreo detenido':'Monitoreo activo · Revisión simulada cada minuto'}</span>
+      <span><Radio size={17}/>{p.stage===3?'Proyecto finalizado · Monitoreo detenido':monitor.live?'Monitoreo activo · El agente lee la bandeja':'Monitoreo activo · Revisión simulada cada minuto'}</span>
       {p.stage!==3&&<button className="soft" onClick={check}><RefreshCw size={15}/>Revisar ahora</button>}
-      {!!available.length&&<button className="soft" onClick={()=>{setChoices(choices?null:[]);setMessage('')}} aria-expanded={!!choices}><Plus size={16}/>Simular alertas</button>}
+      {monitor.live&&p.stage!==3&&<button className="soft" onClick={feed}><Plus size={16}/>Simular alertas</button>}
+      {!monitor.live&&!!available.length&&<button className="soft" onClick={()=>{setChoices(choices?null:[]);setMessage('')}} aria-expanded={!!choices}><Plus size={16}/>Simular alertas</button>}
     </div>
     {message&&<div className="incident-message" role="status">{message}</div>}
     {choices&&<section className="panel incident-picker">

@@ -9,6 +9,29 @@ npm ci
 npm run dev
 ```
 
+## Conexión con los agentes
+
+Al abrir `/#/proyectos`, la app busca la API en `VITE_DOMINO_API_URL` (por defecto `http://127.0.0.1:8000`). Si responde, entra en modo vivo; si no responde en 2,5 segundos, usa la simulación local descrita más abajo.
+
+```sh
+# Terminal 1, desde la raíz del repositorio (modo replay: sin red ni costo)
+DEMO_REPLAY=1 make api
+# Terminal 2
+npm run dev
+```
+
+En modo vivo:
+
+- La cartera, la ficha de cada obra y los casos iniciales vienen de `GET /api/workspace`. Los datos de la cartera son simulados (`datasets/demo/workspace.json`). El costo y el plazo de Edificio Providencia los calcula el agente de dominio Costos y plazos.
+- Cada caso nuevo lo revisa el agente (`revisar_caso`: Mistral para lo simple, OpenRouter si hay que escalar). Las cifras se comparan con la herramienta `comparar_cifras`, no con el modelo. Si el agente no responde o no hay respuesta grabada, el informe usa las reglas locales y lo indica.
+- Los avisos llegan a una bandeja del servidor. El agente los lee (`clasificar_aviso`) y los publica por `GET /api/workspace/stream` (SSE). La bandeja suelta un aviso cada `WORKSPACE_FEED_SECONDS` segundos (45 por defecto; 0 lo desactiva). «Revisar ahora» y «Simular alertas» piden el siguiente aviso. «Pegar un aviso» agrega un correo o una publicación escritos por ti.
+- El botón «Agentes» de la cabecera muestra qué agente trabaja, con qué proveedor y modelo, si la respuesta es grabada o en vivo, y qué agentes de dominio usó.
+- `/demo` conserva el recorrido guiado de Providencia conectado a la API.
+
+Siguen siendo locales en ambos modos: el estudio de alternativas de la ampliación, los informes y la generación de documentos. El modo vivo guarda en el navegador con el prefijo `gb.live.` y la simulación con `gb.demo.`. **Estos datos no se sincronizan entre dispositivos ni navegadores.** Si se reinicia la API, la cartera vuelve al estado inicial del dataset.
+
+El código de esta capa está en `src/live/` (`client.js`, `LiveContext.js`, `Activity.jsx`).
+
 ## Compilación
 
 ```sh
@@ -16,7 +39,7 @@ npm run build
 npm run preview
 ```
 
-Pulsa «Iniciar sesión» con los campos vacíos o abre directamente `/#/proyectos`. El acceso es simulado y las credenciales no se envían. Los proyectos son ficticios. Busca varias obras separándolas con comas, por ejemplo `clínica, maipo`. La vista, los favoritos y los proyectos creados se guardan en este navegador. Los casos y sus revisiones se guardan por proyecto en el almacenamiento local. La demostración usa reglas sobre el texto ingresado. No lee los archivos ni conecta con servicios de IA. Para probarla, abre una obra, elige «Nuevo caso» y selecciona «Plazo». Ajusta la propuesta y vuelve a evaluarla para comparar resultados.
+Pulsa «Iniciar sesión» con los campos vacíos o abre directamente `/#/proyectos`. El acceso es simulado y las credenciales no se envían. Los proyectos son ficticios. Lo que sigue describe la simulación local, que se usa cuando la API no está disponible. Busca varias obras separándolas con comas, por ejemplo `clínica, maipo`. La vista, los favoritos y los proyectos creados se guardan en este navegador. Los casos y sus revisiones se guardan por proyecto en el almacenamiento local. La demostración usa reglas sobre el texto ingresado. No lee los archivos ni conecta con servicios de IA. Para probarla, abre una obra, elige «Nuevo caso» y selecciona «Plazo». Ajusta la propuesta y vuelve a evaluarla para comparar resultados.
 
 La campana abre las notificaciones. Mientras el catálogo o los casos estén abiertos, cada minuto se revisan incidentes de ejemplo y casos locales con observaciones. «Revisar ahora» adelanta la comprobación. Elige una alternativa para editarla y evaluarla dentro de la obra correspondiente. La demo no consulta fuentes externas ni envía avisos al sistema operativo.
 

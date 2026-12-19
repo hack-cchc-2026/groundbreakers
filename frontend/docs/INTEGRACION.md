@@ -1,6 +1,6 @@
 # GroundZero · Integración de entregas
 
-El frontend funciona sin servidor de datos. Los adjuntos, la generación y la revisión tienen un adaptador HTTP opcional en `src/deliveries/client.js`. La cartera, las versiones, los casos, los avisos, los borradores y el historial siguen en el navegador. El inicio de sesión es simulado.
+El frontend funciona sin servidor de datos. Los adjuntos, la generación y la revisión tienen un adaptador HTTP opcional en `src/deliveries/client.js`. Si la API de GroundZero responde (`VITE_DOMINO_API_URL`), la cartera, los casos y los avisos vienen del espacio de trabajo del agente; ver [Conexión con los agentes](../README.md#conexión-con-los-agentes). Las versiones, los borradores, las entregas y el historial siguen en el navegador. El inicio de sesión es simulado.
 
 ## Prueba rápida
 

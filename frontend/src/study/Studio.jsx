@@ -15,6 +15,7 @@ import {projectOverview} from './overview'
 import './studio.css'
 import Deliveries from '../deliveries/Deliveries'
 import {stale} from '../deliveries/engine'
+import {useLive} from '../live/LiveContext.js'
 
 const sections=[
  ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],['docs','Documentos',Files],['versions','Versiones',GitCompareArrows],
@@ -22,6 +23,7 @@ const sections=[
 ]
 const pages={summary:Overview,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,docs:Documents,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
 export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
+  const live=useLive()
   const [initial]=useState(()=>seedStudy(p))
   const versions=p.versions||initial
   const current=versions.at(-1),d=current.data
@@ -100,7 +102,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
             <Icon size={18}/><span>{label}</span>{key==='deliveries'&&oldCount>0&&<b title="Entregas desactualizadas">{oldCount}</b>}{key==='cases'&&<b>{items.filter(c=>!c.closed).length+openAlerts}</b>}
           </button>
         </React.Fragment>)}
-        <div className="demo-label"><Radio size={16}/>Simulación local</div>
+        <div className="demo-label"><Radio size={16}/>{live?'Agentes en vivo':'Simulación local'}</div>
       </nav>
       <main className="studio-main" ref={top}>
         {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
@@ -128,13 +130,13 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
           {feedback&&<div className="saved" role="status"><Check size={17}/>{feedback}</div>}
           <Page key={current.id+'-'+page+(page==='deliveries'?(selected||''):'' )} {...props}/>
         </>}
-        <footer className="studio-note">Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.</footer>
+        <footer className="studio-note">{live?'Agentes en vivo · Datos simulados. Las cifras las calculan los agentes de dominio. Requiere revisión profesional.':'Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.'}</footer>
       </main>
     </div>
   </div>
 }
 function Overview({p,d,items,versions,go,notices,openNotice,openCase,showCases}){
-  const {description,open,closed,unread,latest}=projectOverview(p,items,notices)
+  const {description,open,closed,unread,latest,figures,computedBy}=projectOverview(p,items,notices)
   const cover=templates[p.cover||p.model]
   const counters=[
     [FolderOpen,'Casos abiertos',open.length,()=>showCases()],
@@ -148,6 +150,8 @@ function Overview({p,d,items,versions,go,notices,openNotice,openCase,showCases})
         <span className="pill blue">{templates[p.model].type}</span>
         <h3>Ficha de la obra</h3>
         <p>{(d.profile??description)||'Agrega una descripción general de la obra en Editar proyecto.'}</p>
+        {figures.length>0&&<div className="estimate">{figures.map(([label,text])=><p key={label}><strong>{label}.</strong> {text}</p>)}
+          <small>{computedBy?'Calculado por el agente de '+computedBy+' con datos simulados.':'Datos simulados de la cartera.'}</small></div>}
         <button className="textlink" onClick={()=>go('docs')}><Files size={17}/>Ver documentos</button>
       </div>
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>

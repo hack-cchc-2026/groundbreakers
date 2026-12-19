@@ -4,24 +4,28 @@ import { Box, LayoutGrid, List, X, FolderKanban, Plus, MapPin, FolderOpen, Searc
   ChevronDown, Star, LogOut, SlidersHorizontal, SearchX } from 'lucide-react'
 import { examples, stages, templates, matchProjects } from './projectData.js'
 import './projects.css'
-import {useCaseReviews} from './Cases'
+import {useCaseReviews,useLiveReviews} from './Cases'
 import {initialCases} from './caseReview'
 import Notices,{Alerts,useMonitor} from './Notices'
 import {seedNotices,inboxFor} from './monitor'
 import Studio from './study/Studio'
 import {seedStudy,reviewAlert} from './study/study'
 import ProjectWizard from './ProjectWizard.jsx'
+import {LiveContext,useWorkspace,mergeProjects} from './live/LiveContext.js'
+import {subscribe} from './live/client.js'
+import {AgentActivity} from './live/Activity.jsx'
 
-function useStored(key, fallback){
+// La simulación local guarda en gb.demo.*; con la API, gb.live.* (lo que hizo el agente no se mezcla con lo simulado).
+function useStored(key, fallback, space='gb.demo.'){
   const [data,update] = useState(()=>{
-    try {return JSON.parse(localStorage.getItem('gb.demo.'+key)) ?? fallback}
+    try {return JSON.parse(localStorage.getItem(space+key)) ?? fallback}
     catch {return fallback}
   })
   const [error,setError]=useState(false)
   useEffect(()=>{
-    try {localStorage.setItem('gb.demo.'+key,JSON.stringify(data));setError(false)}
+    try {localStorage.setItem(space+key,JSON.stringify(data));setError(false)}
     catch { setError(true) }
-  },[key,data])
+  },[key,data,space])
   return [data,update,error]
 }
 
@@ -117,7 +121,45 @@ function Modal({children,onClose,className,showClose=true,label="modal-title"}){
 }
 
 export default function Projects(){
-  const [projects,setProjects,projectError]=useStored('portfolio',examples)
+  const workspace=useWorkspace()
+  if(workspace.status==='connecting')return <div className="workspace connecting" role="status">Conectando con los agentes…</div>
+  return <Portfolio key={workspace.status} server={workspace.snapshot}/>
+}
+
+// Con la API, la cartera, los casos y los avisos vienen del espacio de trabajo del agente.
+function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
+  const [live,setLive]=useState(()=>server&&{mode:server.mode,feed:server.feed,activity:server.activity,
+    running:server.running,reading:server.reading,cases:server.cases,online:true})
+  const handlers=useRef({})
+  handlers.current={
+    activity:item=>setLive(prev=>({...prev,
+      running:item.phase==='start'?[...prev.running.filter(r=>r.id!==item.id),item]:prev.running.filter(r=>r.id!==item.id),
+      activity:item.phase==='end'?[item,...prev.activity.filter(a=>a.id!==item.id)].slice(0,60):prev.activity})),
+    inbox:item=>setLive(prev=>({...prev,reading:[...prev.reading.filter(r=>r.id!==item.id),item]})),
+    notice:notice=>{
+      setLive(prev=>({...prev,reading:prev.reading.filter(r=>r.id!==notice.id)}))
+      monitorRef.current?.arrive(notice)
+    },
+    case:({project,case:row})=>{
+      setLive(prev=>({...prev,cases:{...prev.cases,[project]:(prev.cases[project]||[]).map(c=>c.id===row.id?row:c)}}))
+      // Si el caso ya está en este navegador y seguía en revisión, toma la revisión del agente.
+      setRecords(prev=>prev[project]?{...prev,[project]:prev[project].map(c=>c.id===row.id&&c.source==='api'&&c.pending?{...c,...row}:c)}:prev)
+    },
+    reset:()=>window.location.reload(),
+    offline:()=>setLive(prev=>prev&&{...prev,online:false}),
+    online:()=>setLive(prev=>prev&&{...prev,online:true})
+  }
+  useEffect(()=>{
+    if(!server)return
+    setProjects(rows=>mergeProjects(rows,server.projects))
+    return subscribe(handlers)
+  },[server,setProjects])
+  return live
+}
+
+function Portfolio({server}){
+  const space=server?'gb.live.':'gb.demo.'
+  const [projects,setProjects,projectError]=useStored('portfolio',server?server.projects:examples,space)
   useEffect(()=>{
     if(projects.some(p=>!p.versions)){
       const now=Date.now()
@@ -129,12 +171,16 @@ export default function Projects(){
   const [stage,setStage]=useState('')
   const [search,setSearch]=useState('')
   const [modal,setModal]=useState(null)
-  const [records,setRecords,caseError]=useStored('cases',{})
-  const [deliveries,setDeliveries,storageError]=useStored('deliveries',{})
-  useCaseReviews(records,setRecords)
-  const [initialFeed]=useState(()=>seedNotices(projects))
-  const [feed,setFeed]=useStored('notifications',initialFeed)
-  const monitor=useMonitor(projects,records,feed,setFeed)
+  const [records,setRecords,caseError]=useStored('cases',{},space)
+  const [deliveries,setDeliveries,storageError]=useStored('deliveries',{},space)
+  const monitorRef=useRef(null)
+  const live=useLiveWorkspace(server,setProjects,setRecords,monitorRef)
+  useCaseReviews(records,setRecords,!live)
+  useLiveReviews(records,setRecords,!!live)
+  const [initialFeed]=useState(()=>live?{checked:Date.now(),items:server.notices}:seedNotices(projects))
+  const [feed,setFeed]=useStored('notifications',initialFeed,space)
+  const monitor=useMonitor(projects,records,feed,setFeed,live)
+  monitorRef.current=monitor
   function updateProject(next,v){
     setProjects(prev=>prev.map(p=>p.id===next.id?next:p))
     if(v&&v.changes.some(k=>['closure','strategy','extra','start','end','sale','base','floor','deadline','duration'].includes(k))){
@@ -149,11 +195,11 @@ export default function Projects(){
     monitor.open(modal.notice,modal.scope)
     setModal({project:modal.project,page:'cases'})
   }
-  const casesFor=p=>records[p.id]??initialCases(p)
+  const casesFor=p=>records[p.id]??(live?live.cases[p.id]||[]:initialCases(p))
   const input=useRef(null)
   const filtered=matchProjects(projects,search,stage,starred)
   const active=projects.find(p=>p.id===modal?.project)
-  const alerts=<Alerts monitor={monitor} projects={projects} project={active}/>
+  const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active}/></>
   const editing=projects.find(p=>p.id===modal?.editing)
   function tab(value){
     setStarred(value);setStage('');setSearch('')
@@ -171,7 +217,7 @@ export default function Projects(){
     setProjects(prev=>[p,...prev])
     tab(false);window.scrollTo(0,0)
   }
-  return <div className="workspace">
+  return <LiveContext.Provider value={live}><div className="workspace">
     <Header starred={starred} tab={tab} alerts={modal?null:alerts}/>
     <main className="catalog">
       <div className="heading">
@@ -227,5 +273,5 @@ export default function Projects(){
       <Notices monitor={monitor} projects={projects} records={records} act={startFromNotice}
         openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':'monitor',launch:crypto.randomUUID()})}}/>
     </Modal>}
-  </div>
+  </div></LiveContext.Provider>
 }

@@ -18,6 +18,7 @@ const origins={
 
 export function originFor(notice){
   if(notice.caseId!=null)return {type:'case',label:notice.source}
+  if(notice.origin)return notice.origin
   const origin=origins[notice.key]
   if(!origin)return {type:'other',label:notice.source}
   return {type:origin.url?'web':'email',...origin}
@@ -65,13 +66,10 @@ function scenario(p){
     description:'Despacho de materiales. Se requieren 12 días y el límite es de 9 días.'}
 }
 
-export function entriesFor(projects,records){
-  const active=projects.filter(p=>p.stage!==3)
-  const ids=new Set(active.map(p=>p.id))
-  const candidates=updates.filter(u=>ids.has(u.project))
-  const extra=active.filter(p=>!updates.some(u=>u.project===p.id)).map(scenario)
+// Alertas que nacen de los casos de la obra (también con la API: los avisos externos los lee el agente).
+export function caseEvents(projects,records){
   const events=[]
-  for(const p of active){
+  for(const p of projects.filter(p=>p.stage!==3)){
     for(const c of records[p.id]||[]){
       if(!c.started||c.pending||c.closed||c.report?.status==='ok'||c.noticeId)continue
       events.push({id:'case-'+p.id+'-'+c.id+'-'+c.started,project:p.id,caseId:c.id,source:numberOf(c.id)+' · '+c.report.topic,
@@ -79,6 +77,15 @@ export function entriesFor(projects,records){
         finding:c.description,impact:c.report.reason,description:c.description})
     }
   }
+  return events
+}
+
+export function entriesFor(projects,records){
+  const active=projects.filter(p=>p.stage!==3)
+  const ids=new Set(active.map(p=>p.id))
+  const candidates=updates.filter(u=>ids.has(u.project))
+  const extra=active.filter(p=>!updates.some(u=>u.project===p.id)).map(scenario)
+  const events=caseEvents(active,records)
   return [...events,...extra,...candidates,...active.flatMap(p=>samplesFor(p))].map(u=>({...u,id:u.id||u.project+'-'+u.key}))
 }
 

@@ -3,6 +3,8 @@ import {ClipboardCheck, GitCompareArrows, Bell, Plus, ChevronLeft, ChevronRight,
 import {duration,numberOf,outcomes,analyze,suggestions,optionsFor,ownOption,proposalText} from './caseReview'
 import Meeting from './Meeting'
 import {subject} from './study/provenance'
+import {review,reviewStatus} from './live/client.js'
+import {AgentNote} from './live/Activity.jsx'
 import './cases.css'
 
 const icons={ok:CircleCheck,blocked:CircleAlert,missing:FileQuestion,pending:Clock3}
@@ -80,13 +82,14 @@ function Report({item,edit,change,compareCase,hasDesign}){
       <Result status={report.status}/>
       <p>{report.reason}</p>
       {report.status==='missing'&&report.steps?.length>0&&<p>{report.steps.join(' ')}</p>}
+      <AgentNote agent={item.agent}/>
     </div>
     {item.approval&&<p className="approval-note">Propuesta aprobada por {item.approval.by}</p>}
     <div className="case-compare">
       <h3>{hasDesign?'Respuestas al plazo planteado':'Alternativas recomendadas'}</h3>
       {!hasDesign&&<button className="textlink" onClick={()=>compareCase(item.id)}><GitCompareArrows size={17}/>Comparar alternativas</button>}
     </div>
-    <Alternatives description={description} options={optionsFor(description)} choose={edit}/>
+    <Alternatives description={description} options={item.options?.length?item.options:optionsFor(description)} choose={edit}/>
     {history.length>0&&<details><summary>Revisiones anteriores ({history.length})</summary>
       {history.map((revision,i)=><div className="past-report" key={i}>
         <Result status={revision.report.status}/>{revision.choice&&<small className="applied-option">{revision.choice}</small>}<p>{revision.description}</p>
@@ -202,8 +205,9 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
 }
 
 // Keep pending reviews independent of the case view so users can leave or switch projects.
-export function useCaseReviews(records,setRecords){
+export function useCaseReviews(records,setRecords,enabled=true){
   useEffect(()=>{
+    if(!enabled)return
     const pending=Object.values(records).flat().filter(item=>item.pending)
     if(!pending.length)return
     const next=Math.min(...pending.map(c=>c.started+duration))
@@ -215,5 +219,37 @@ export function useCaseReviews(records,setRecords){
       })])))
     },Math.max(0,next-Date.now()))
     return ()=>clearTimeout(timer)
-  },[records,setRecords])
+  },[records,setRecords,enabled])
+}
+
+// Con la API, cada caso nuevo lo revisa el agente (revisar_caso). Si el agente no responde,
+// se usan las reglas locales y el informe lo indica.
+function localReview(c,agent){
+  const report=analyze(c.description)
+  return {pending:false,report,options:undefined,agent:agent||{status:'fallback'},fallback:true,closed:report.status==='ok'}
+}
+function fromReview(c,r){
+  if(r.status!=='ok'||!r.report)return localReview(c,r.agent)
+  return {pending:false,report:r.report,options:r.options,agent:r.agent,fallback:false,closed:r.report.status==='ok'}
+}
+export function useLiveReviews(records,setRecords,enabled){
+  const asked=useRef(new Set())
+  useEffect(()=>{
+    if(!enabled)return
+    const patch=(project,c,changes)=>setRecords(prev=>({...prev,[project]:(prev[project]||[]).map(x=>x.id===c.id&&x.started===c.started?{...x,...changes}:x)}))
+    for(const [project,items] of Object.entries(records))for(const c of items){
+      const key=project+'|'+c.id+'|'+c.started
+      if(!c.pending||c.source==='api'||c.reviewId||asked.current.has(key))continue
+      asked.current.add(key)
+      review(project,c.description).then(r=>patch(project,c,{reviewId:r.id})).catch(()=>patch(project,c,localReview(c)))
+    }
+    const waiting=Object.entries(records).flatMap(([project,items])=>items.filter(c=>c.pending&&c.reviewId).map(c=>[project,c]))
+    if(!waiting.length)return
+    const timer=setTimeout(()=>{
+      for(const [project,c] of waiting)reviewStatus(c.reviewId)
+        .then(r=>{if(r.status!=='running')patch(project,c,fromReview(c,r))})
+        .catch(()=>patch(project,c,localReview(c)))
+    },1000)
+    return ()=>clearTimeout(timer)
+  },[records,setRecords,enabled])
 }
