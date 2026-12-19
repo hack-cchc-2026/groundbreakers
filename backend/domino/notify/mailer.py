@@ -168,10 +168,18 @@ def by_smtp(messages: list[tuple[Worker, EmailMessage]]) -> list[str]:
     password = env("GMAIL_APP_PASSWORD").replace(" ", "")
     if not password:
         raise MailError("Configura GMAIL_APP_PASSWORD (contraseña de aplicación de la cuenta que envía).")
+    if not re.fullmatch(r"[a-z]{16}", password):
+        # Google las entrega como cuatro grupos de cuatro letras; otra forma es un error de copia en .env.
+        raise MailError(f"GMAIL_APP_PASSWORD debe tener las 16 letras de la contraseña de aplicación de Google "
+                        f"(tiene {len(password)} caracteres sin contar espacios). Revisa comillas o letras de más en .env.")
     refs = []
     try:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, context=ssl.create_default_context(), timeout=20) as smtp:
-            smtp.login(sender(), password)
+            try:
+                smtp.login(sender(), password)
+            except smtplib.SMTPServerDisconnected as error:
+                raise MailError("Gmail cortó la conexión al iniciar sesión: revisa GMAIL_SENDER y "
+                                "GMAIL_APP_PASSWORD.") from error
             for _, message in messages:
                 smtp.send_message(message)
                 refs.append(message["Message-ID"])

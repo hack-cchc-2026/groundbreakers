@@ -9,6 +9,7 @@ import Model from './Model'
 import Comparison from './Comparison'
 import {designInfo} from './provenance'
 import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
+import {previewFiles} from '../demo-api.js'
 
 function show(d,k){
   if(k==='profile')return d.profile||'Descripción inicial'
@@ -148,6 +149,14 @@ export function Matches({p,d,go}){
   </>
 }
 
+// Feedback por correo de los archivos agregados (lo envía la API si tiene MAIL_FEEDBACK=1). No bloquea el guardado.
+function feedback(p,pending){
+  const readable=f=>f.file&&/\.(xlsx|pdf)$/i.test(f.name)&&f.file.size<=10*1024*1024
+  const files=pending.filter(readable).map(f=>f.file)
+  if(!files.length)return
+  previewFiles(files,{proyecto:p.name,contexto:'expediente',otros:pending.filter(f=>!readable(f)).map(f=>f.name)}).catch(()=>{})
+}
+
 export function Documents({d,p,commit,go,incoming}){
   const [docs,set]=useState(d.docs)
   const [pending,queue]=useState([])
@@ -175,6 +184,7 @@ export function Documents({d,p,commit,go,incoming}){
       const uploaded=await originals(p.id,pending)
       const projectFiles=[...saved.filter(f=>docs.includes(f.name)),...uploaded]
       commit({docs,engineering:false},'Expediente actualizado','docs',null,{projectFiles,documents:docs})
+      feedback(p,pending)
     }catch(e){fail('No se pudieron guardar los archivos. '+e.message)}
     finally{working(false)}
   }

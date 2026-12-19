@@ -5,6 +5,7 @@ import { Box, LayoutGrid, List, X, FolderKanban, Plus, MapPin, FolderOpen, Searc
 import { examples, stages, templates, matchProjects } from './projectData.js'
 import './projects.css'
 import {useCaseReviews,useLiveReviews} from './Cases'
+import {notifyCase} from './demo-api.js'
 import {initialCases} from './caseReview'
 import Notices,{Alerts,useMonitor} from './Notices'
 import {seedNotices,inboxFor} from './monitor'
@@ -230,7 +231,14 @@ function Portfolio({server}){
   const monitorRef=useRef(null)
   const live=useLiveWorkspace(server,setProjects,setRecords,monitorRef)
   useCaseReviews(records,setRecords,!live)
-  useLiveReviews(records,setRecords,!!live)
+  const names=useRef({})
+  names.current=Object.fromEntries(projects.map(p=>[p.id,p.name]))
+  // Correo de feedback de cada caso revisado: el backend lo envía una vez por caso (MAIL_FEEDBACK=1).
+  useLiveReviews(records,setRecords,!!live,(project,c,result)=>notifyCase({
+    proyecto_id:String(project),proyecto:names.current[project]||String(project),caso:c.id,inicio:Math.round(c.started||0),
+    descripcion:c.description.slice(0,900),estado:result.report.status,tema:result.report.topic?String(result.report.topic).slice(0,80):null,
+    motivo:String(result.report.reason||'').slice(0,2000),pasos:(result.report.steps||[]).map(s=>String(s).trim().slice(0,300)).filter(Boolean).slice(0,12),
+    origen:result.fallback?'reglas':'agente'}))
   const [initialFeed]=useState(()=>live?{checked:Date.now(),items:server.notices}:seedNotices(projects))
   const [feed,setFeed]=useStored('notifications',initialFeed,space)
   useEffect(()=>{

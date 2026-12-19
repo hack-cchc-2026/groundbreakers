@@ -96,6 +96,11 @@
 .file-report small {color:var(--sub);font-size:.78rem;text-align:right;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .file-report .leido svg {color:#0a8f6b}
 .file-report li:not(.leido) svg {color:#a3adbf}
+.file-report li.corregir svg {color:#b26a00}
+.mail-sent {display:flex;align-items:center;gap:7px;margin:-4px 0 0;color:var(--sub);font-size:.82rem}
+.mail-sent svg {flex:none;color:var(--blue)}
+.mail-sent.failed {color:#a15c00}
+.mail-sent.failed svg {color:#b26a00}
 .facts {border:1px solid var(--line);border-radius:13px;padding:14px 15px;background:#fbfcff}
 .facts h4 {margin:0 0 10px;font-size:.95rem;letter-spacing:-.01em}
 .facts dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:0}

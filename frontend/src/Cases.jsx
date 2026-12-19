@@ -280,11 +280,16 @@ function fromReview(c,r){
   if(r.status!=='ok'||!r.report)return localReview(c,r.agent)
   return {pending:false,report:r.report,options:r.options,agent:r.agent,fallback:false,closed:r.report.status==='ok'}
 }
-export function useLiveReviews(records,setRecords,enabled){
+export function useLiveReviews(records,setRecords,enabled,onReviewed=()=>{}){
   const asked=useRef(new Set())
+  const reviewed=useRef(onReviewed)
+  reviewed.current=onReviewed
   useEffect(()=>{
     if(!enabled)return
-    const patch=(project,c,changes)=>setRecords(prev=>({...prev,[project]:(prev[project]||[]).map(x=>x.id===c.id&&x.started===c.started?{...x,...changes}:x)}))
+    const patch=(project,c,changes)=>{
+      setRecords(prev=>({...prev,[project]:(prev[project]||[]).map(x=>x.id===c.id&&x.started===c.started?{...x,...changes}:x)}))
+      if(changes.pending===false&&changes.report)reviewed.current(project,c,changes)
+    }
     for(const [project,items] of Object.entries(records))for(const c of items){
       const key=project+'|'+c.id+'|'+c.started
       if(!c.pending||c.source==='api'||c.reviewId||asked.current.has(key))continue

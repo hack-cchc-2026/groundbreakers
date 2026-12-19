@@ -86,13 +86,24 @@ export async function followEvaluation(id, onEvent, onConnection) {
   throw new Error('La evaluación sigue en curso. Vuelve a consultar su estado.')
 }
 
+// Feedback por correo de un caso revisado (solo si el backend tiene MAIL_FEEDBACK=1). Un fallo no interrumpe la app.
+export function notifyCase(body) {
+  return request('/notify/caso', { body }).catch(() => null)
+}
+
 // Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
 // La API no guarda nada: la persona valida los datos antes de crear el proyecto.
-export async function previewFiles(files, { timeoutMs = 30000, compareWith } = {}) {
+// Fuera del historial, si el backend tiene MAIL_FEEDBACK=1, manda la revisión de los archivos por correo al equipo.
+// `otros`: nombres de archivos que no se envían a lectura (otros formatos o más de 10 MiB).
+export async function previewFiles(files, { timeoutMs = 30000, compareWith, proyecto, contexto = 'creacion', otros = [] } = {}) {
   const data = new FormData()
   if (compareWith) {
     data.append('data_origin', 'historico')
     data.append('comparar_con', JSON.stringify(compareWith))
+  } else {
+    data.append('contexto', contexto)
+    if (proyecto) data.append('proyecto', proyecto)
+    for (const name of otros) data.append('otros', name)
   }
   for (const file of files) data.append('files', file, file.name)
   const controller = new AbortController()

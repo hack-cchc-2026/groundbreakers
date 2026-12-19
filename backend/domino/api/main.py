@@ -26,10 +26,12 @@ from ..kb import history as old_projects_store
 from ..kb.snapshot import reload as reload_real_data, status as real_data_status
 from data import agente_ingenieria, agente_plazos, match_proyecto
 from ..notify import agent as mail_agent
+from ..notify import feedback as mail_feedback
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
+from .file_feedback import diagnose, files_mail
 from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
 
@@ -137,6 +139,42 @@ def notify(event_id: str, kind: str, payload: dict, relevant: bool | None = None
             log.exception("Falló el despacho automático del evento %s", event_id)
 
     background(send())
+
+
+def send_feedback(key: str, kind: str, subject: str, body: str) -> dict:
+    """Correo de feedback (MAIL_FEEDBACK=1) en segundo plano: la respuesta de la API no espera al envío."""
+    if not mail_feedback.enabled():
+        return {"estado": "desactivado"}
+
+    async def send():
+        try:
+            record = await asyncio.to_thread(mail_feedback.send, key, kind, subject, body)
+            if record.get("error"):
+                log.warning("No salió el correo de feedback %s: %s", key, record["error"])
+        except Exception:  # el correo es secundario: se registra y la API sigue
+            log.exception("Falló el correo de feedback %s", key)
+
+    previous = mail_feedback.last_error()
+    background(send())
+    return {"estado": "en_cola", "grupo": mail_feedback.group(), **({"ultimo_error": previous} if previous else {})}
+
+
+def mail_files(context: str, project: str | None, report: list[dict], fields: dict, budget_items: int,
+               digests: list[str], others: list[str] = ()) -> dict:
+    """Feedback de una subida de archivos: un correo por contenido subido (repetir la misma subida no lo repite)."""
+    if not mail_feedback.enabled():
+        return {"estado": "desactivado"}
+    key = sha256(json.dumps([context, project, sorted(digests), [r["archivo"] for r in report], sorted(others)],
+                            ensure_ascii=False).encode()).hexdigest()[:32]
+    subject, body = files_mail(project, context, report, fields, budget_items, list(others))
+    return send_feedback("feedback:archivos:" + key, "feedback_archivos", subject, body)
+
+
+def checked(problems: list[dict], sheet: dict, filename: str) -> list[dict]:
+    """Quita los errores de datos que la lectura sí encontró en el archivo (por ejemplo, láminas leídas por formato)."""
+    read = {key for key in preview_fields(sheet, filename) if from_document(sheet, key)}
+    return [item for item in problems if not (item["nivel"] == "error" and (
+        item.get("campo") in read or item.get("campo") == "*" and read))]
 
 
 def start_job(task_name: str, work, *args) -> str:
@@ -742,6 +780,9 @@ async def upload_document(
 
 
 PREVIEW_MAX_FILES = 12
+TOO_BIG = {"nivel": "error", "donde": "Todo el documento", "texto": "Supera los 10 MiB, el máximo que lee el agente.",
+           "correccion": "Sube la ficha o el cuadro resumen en un archivo aparte, sin planos."}
+FileName = Annotated[str, Field(min_length=1, max_length=200)]
 StagedOrigin = Literal["sintetico", "simulado", "real"]
 
 
@@ -765,15 +806,28 @@ async def extract_document(
     require_project(project_id)
     session = state.sheets
     filename = PureWindowsPath(file.filename or "").name
+    project = state.project()["name"]
+
+    def reply(entry: dict, digests: list[str], sheet: dict | None = None) -> dict:
+        report = {key: entry[key] for key in ("archivo", "estado", "detalle", "campos", "partidas", "problemas") if key in entry}
+        if isinstance(report.get("campos"), dict):
+            report["campos"] = len(report["campos"])
+        fields = preview_fields(sheet, filename) if sheet else {}
+        fields = {key: value for key, value in fields.items() if from_document(sheet, key)}
+        return {**entry, "correo": mail_files("expediente", project, [report], fields,
+                                              report.get("partidas", 0), digests)}
+
     if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
-        return {"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."}
+        return reply({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."},
+                     [filename])
     if len(state.staged) >= PREVIEW_MAX_FILES:
         raise HTTPException(422, f"Un expediente admite hasta {PREVIEW_MAX_FILES} archivos.")
     if state.staged and state.staged[0]["data_origin"] != data_origin:
         raise HTTPException(422, "Todos los archivos del expediente deben tener el mismo origen de datos.")
     content = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(content) > MAX_UPLOAD_BYTES:
-        return {"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB."}
+        return reply({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB.",
+                      "problemas": [TOO_BIG]}, [sha256(content).hexdigest()])
     digest = sha256(content).hexdigest()
     if any(item["sha256"] == digest for item in state.staged):
         return {"archivo": filename, "estado": "repetido", "detalle": "Este archivo ya está en el expediente."}
@@ -784,7 +838,8 @@ async def extract_document(
         )
     except (ValueError, OSError) as error:
         detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
-        return {"archivo": filename, "estado": "sin_datos", "detalle": detail}
+        return reply({"archivo": filename, "estado": "sin_datos", "detalle": detail,
+                      "problemas": await asyncio.to_thread(diagnose, content, filename)}, [digest])
     if session is not state.sheets:
         raise HTTPException(409, "La demo se reinició durante la lectura.")
     item = {"id": digest[:12], "archivo": filename, "sha256": digest, "estado": "leido", "data_origin": data_origin,
@@ -795,7 +850,8 @@ async def extract_document(
     _, _, conflicts = merge_sheets([*staged_parts(), (sheet, missing, filename)])
     item["conflictos"] = [conflict for conflict in conflicts if conflict["archivo"] == filename]
     state.staged.append(item)
-    return {**staged_report(item), "en_cola": len(state.staged)}
+    problems = checked(await asyncio.to_thread(diagnose, content, filename), sheet, filename)
+    return reply({**staged_report(item), "en_cola": len(state.staged), "problemas": problems}, [digest], sheet)
 
 
 @api.get("/projects/{project_id}/documents/staged")
@@ -838,9 +894,20 @@ async def preview_ingest(
     files: Annotated[list[UploadFile], File()],
     data_origin: Annotated[Literal["sintetico", "simulado", "real", "historico"], Form()] = "sintetico",
     comparar_con: Annotated[str | None, Form(max_length=8192)] = None,
+    proyecto: Annotated[str | None, Form(max_length=120)] = None,
+    contexto: Annotated[Literal["creacion", "expediente"], Form()] = "creacion",
+    otros: Annotated[list[FileName], Form(max_length=50)] = [],
 ):
-    """Lectura sin persistencia, también para el historial privado del asistente."""
+    """Lectura sin persistencia, también para el historial privado del asistente.
+
+    Cada archivo trae sus `problemas` y cómo corregirlos. Con MAIL_FEEDBACK=1 ese feedback sale por correo, salvo
+    en el historial. `otros` son archivos que el navegador no envió a lectura (otros formatos o más de 10 MiB).
+    """
     result = await read_dossier(files, data_origin)
+    digests = result.pop("_digests")
+    if data_origin != "historico":
+        result["correo"] = mail_files(contexto, proyecto, result["archivos"], result["campos"],
+                                      result["partidas_presupuesto"], digests, otros)
     if comparar_con and result.get("historico"):
         try:
             base = MatchBase.model_validate_json(comparar_con)
@@ -861,6 +928,7 @@ async def save_history(
     """Una obra por expediente. No altera la ficha activa ni su cola de documentos."""
     require_project(project_id)
     result = await read_dossier(files, "historico", revision, fecha)
+    result.pop("_digests")
     record = result.get("historico")
     if not record:
         raise HTTPException(422, "Falta una ficha histórica con nombre, tipología y superficie o pisos.")
@@ -871,35 +939,64 @@ async def save_history(
     return {"historico": record, "guardado_en": stored_in, "campos_faltantes": result["campos_faltantes"]}
 
 
+class CaseFeedback(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    proyecto_id: str = Field(min_length=1, max_length=80)
+    proyecto: str = Field(min_length=1, max_length=120)
+    caso: int = Field(ge=1, le=100000)
+    inicio: int = Field(ge=0)
+    descripcion: str = Field(min_length=1, max_length=900)
+    estado: Literal["ok", "blocked", "missing"]
+    tema: str | None = Field(default=None, max_length=80)
+    motivo: str = Field(default="", max_length=2000)
+    pasos: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(default=[], max_length=12)
+    origen: Literal["agente", "reglas"]
+
+
+@api.post("/notify/caso", status_code=202)
+async def case_feedback(body: CaseFeedback):
+    """Correo de feedback cuando termina la revisión de un caso (MAIL_FEEDBACK=1). Uno por caso y evaluación."""
+    subject, text = mail_feedback.case_mail(body.model_dump())
+    key = sha256(f"{body.proyecto_id}|{body.caso}|{body.inicio}".encode()).hexdigest()[:32]
+    return send_feedback("feedback:caso:" + key, "feedback_caso", subject, text)
+
+
 async def read_dossier(files, data_origin, revision="rev_A", fecha=None):
     if len(files) > PREVIEW_MAX_FILES:
         raise HTTPException(422, f"Sube hasta {PREVIEW_MAX_FILES} archivos a la vez.")
     today = fecha or datetime.now(timezone.utc).date()
     empty = {"location": {}, "data_origin": data_origin}
     fields: dict[str, dict] = {}
-    report, parts, details = [], [], {}
+    report, parts, details, digests = [], [], {}, []
     seen = set()
+    review = data_origin != "historico"  # el feedback revisa fichas de proyectos, no el historial
     for upload in files:
         filename = PureWindowsPath(upload.filename or "").name
         if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
             report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."})
+            digests.append(filename)
             continue
         content = await upload.read(MAX_UPLOAD_BYTES + 1)
+        digests.append(sha256(content).hexdigest())
         if len(content) > MAX_UPLOAD_BYTES:
-            report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB."})
+            report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB.",
+                           **({"problemas": [TOO_BIG]} if review else {})})
             continue
-        digest = sha256(content).hexdigest()
+        digest = digests[-1]
         if digest in seen:
             report.append({"archivo": filename, "estado": "repetido", "detalle": "Contenido repetido."})
             continue
         seen.add(digest)
         extra = {}
+        problems = await asyncio.to_thread(diagnose, content, filename) if review else None
         try:
             sheet, missing = await asyncio.to_thread(extract_sheet, content, filename, revision, today, data_origin,
                                                      empty, details=extra)
         except (ValueError, OSError) as error:
             detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
-            report.append({"archivo": filename, "estado": "sin_datos", "detalle": detail})
+            report.append({"archivo": filename, "estado": "sin_datos", "detalle": detail,
+                           **({"problemas": problems} if review else {})})
             continue
         for key, value in extra.items():
             if key in details and value["valor"] != details[key]["valor"]:
@@ -908,9 +1005,9 @@ async def read_dossier(files, data_origin, revision="rev_A", fecha=None):
         parts.append((sheet, missing, filename))
         count = len(sheet["budget_items"]) + sum(key.startswith("abono_") for key in extra)
         report.append({"archivo": filename, "estado": "leido", "campos": len(preview_fields(sheet, filename)),
-                       "partidas": count})
+                       "partidas": count, **({"problemas": checked(problems, sheet, filename)} if review else {})})
     result = {"campos": fields, "partidas_presupuesto": sum(r.get("partidas", 0) for r in report),
-              "archivos": report, "data_origin": data_origin, "cambio": details}
+              "archivos": report, "data_origin": data_origin, "cambio": details, "_digests": digests}
     if not parts:
         return result
     merged, missing, conflicts = merge_sheets(parts)

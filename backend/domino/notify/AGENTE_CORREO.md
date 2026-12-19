@@ -46,6 +46,7 @@ El servidor MCP se puede ensayar con `MAIL_TRANSPORT=outbox make mail-mcp` despu
 ## Reglas
 
 - **El modelo no escribe cifras ni decide el envío.** Solo redacta la nota, y una nota con dígitos se rechaza y se pide de nuevo. Estado, versiones, costos, plazos y márgenes los arma `summary.py` desde la API.
+- **Historial fuera.** Leer obras pasadas (`data_origin=historico`, referencias del asistente e historial) no envía correo: el diagnóstico revisa fichas de proyectos en curso. Las láminas PDF que la lectura entiende por su formato no se marcan como error.
 - **Destinatarios cerrados.** Solo se aceptan ids o grupos de `destinatarios.json`, nunca direcciones escritas a mano. El despachador envía únicamente al grupo de `MAIL_AUTO_GROUP`.
 - **Una entrega por evento**, con el id del evento como clave, y un tope de 10 correos automáticos por hora.
 - **Si el modelo falla, la demo no se bloquea.** Con `DEMO_REPLAY=1` la nota sale de las respuestas grabadas. Si no hay grabación o ningún proveedor responde, el correo lleva la descripción fija del disparador y la traza lo indica.
@@ -53,12 +54,30 @@ El servidor MCP se puede ensayar con `MAIL_TRANSPORT=outbox make mail-mcp` despu
 - **La nota tiene como máximo 2000 caracteres**, sin claves ni datos personales que no estén en el resumen.
 - **Fuera de la demo:** grupos por rol (`obra`, `oficina`), y aprobación humana antes de activar cada tipo de entrega. Es una propuesta y no está implementada.
 
+## Feedback de archivos y casos
+
+Con `MAIL_FEEDBACK=1`, cada subida de archivos y cada caso revisado generan un correo al grupo `MAIL_FEEDBACK_GROUP` (por defecto el de `MAIL_AUTO_GROUP`, `equipo`). Es independiente de `MAIL_AUTO` y viene apagado.
+
+| Momento | Ruta | Contenido |
+|---|---|---|
+| Archivos del asistente de proyecto nuevo (paso «Archivos» → «Continuar») | `POST /api/ingest/preview` con `contexto=creacion` | Estado de cada archivo, problemas con su celda o página y la corrección, datos leídos con su fuente y datos clave que faltan |
+| Archivos agregados al expediente de una obra («Guardar archivos») | `POST /api/ingest/preview` con `contexto=expediente` y `proyecto` | Igual, sin la lista de datos clave |
+| Cada archivo leído en el panel de expediente de la demo | `POST /api/projects/{id}/documents/extract` | Igual, un correo por archivo con el nombre de la obra |
+| Fin de la revisión de un caso (agente o reglas locales) | `POST /api/notify/caso` | Caso, resultado (viable, no viable o faltan datos), quién lo revisó, por qué y qué hacer |
+
+- **Sin modelo de lenguaje.** El diagnóstico (`backend/domino/api/file_feedback.py`) usa las mismas etiquetas, alias y formatos que la lectura de la ficha. Detecta filas de título sobre los encabezados, etiquetas y columnas que no se reconocen (con la etiqueta correcta), tipologías fuera de la lista, montos con «UF» o plazos en meses, números con punto de miles que se leen como decimales, presupuestos sin precio en UF, filas sin código y PDF escaneados.
+- **Un correo por subida o caso.** La clave es el contenido de los archivos (o el caso y su hora de inicio). Repetir la misma subida no repite el correo; si el envío falla, una nueva subida lo reintenta. Tope de 30 correos de feedback por hora.
+- **Historial fuera.** Leer obras pasadas (`data_origin=historico`, referencias del asistente e historial) no envía correo: el diagnóstico revisa fichas de proyectos en curso. Las láminas PDF que la lectura entiende por su formato no se marcan como error.
+- **Destinatarios cerrados.** Solo el grupo configurado de `destinatarios.json`; nunca direcciones que vengan en los archivos o en la petición.
+- **No bloquea.** La API responde `correo: {estado: "en_cola", grupo}` y envía en segundo plano. El asistente lo indica bajo la lectura de archivos.
+
 ## Implementación
 
 - `backend/domino/notify/agent.py`: tabla de disparadores (`trigger()`), registro por evento y tope por hora (`dispatch()`).
 - `backend/domino/agent/`: la tarea `nota_correo` y el cliente común de Mistral y OpenRouter en `backend/domino/runtime/providers.py`. Ambos proveedores usan *function calling* con el formato de chat completions.
 - `backend/domino/api/main.py`: `notify()` se llama al cerrar cada evaluación y en `append_event`.
 - `backend/tests/test_agent.py`: un correo por evento, sin duplicados, con transporte `outbox` y proveedor simulado.
+- `backend/domino/notify/feedback.py` y `backend/domino/api/file_feedback.py`: correo de feedback de archivos y casos; pruebas en `backend/tests/test_feedback.py`.
 - El despacho importa el servidor MCP, así que requiere `backend/requirements-mcp.txt` instalado.
 
 ## Criterios de aceptación
@@ -78,6 +97,8 @@ GMAIL_APP_PASSWORD=<contraseña de aplicación>
 MAIL_API_URL=http://127.0.0.1:8000
 MAIL_AUTO=0                     # 1 activa las entregas automáticas
 MAIL_AUTO_GROUP=equipo
+MAIL_FEEDBACK=0                 # 1 envía el feedback de cada subida de archivos y cada caso revisado
+MAIL_FEEDBACK_GROUP=equipo
 MISTRAL_API_KEY=                # tareas simples, entre ellas la nota del correo
 OPENROUTER_API_KEY=             # respaldo si Mistral no responde
 ```

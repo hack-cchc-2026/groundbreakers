@@ -2,7 +2,7 @@ import {originals,remote} from './deliveries/client'
 import React, {useEffect, useRef, useState} from 'react'
 import CoverPicker from './CoverPicker'
 import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, ShieldCheck, ScanSearch, CircleAlert, FileX,
-  DraftingCompass, FileSpreadsheet, CalendarDays, Layers, ClipboardList, LockKeyhole, FolderSync} from 'lucide-react'
+  DraftingCompass, FileSpreadsheet, CalendarDays, Layers, ClipboardList, LockKeyhole, FolderSync, Mail} from 'lucide-react'
 import {stages, templates} from './projectData.js'
 import {previewFiles} from './demo-api.js'
 import Meeting from './Meeting'
@@ -29,6 +29,7 @@ async function loadFixture(code){
   throw new Error('El ensayo solo está disponible en desarrollo.')
 }
 const readable = /\.(xlsx|pdf)$/i
+const MAX_READ_BYTES = 10 * 1024 * 1024  // el agente no lee archivos más grandes: no se suben a lectura
 const count = n=>n===1?'1 archivo':n+' archivos'
 const reference = ()=>({id:crypto.randomUUID(),name:'',files:[]})
 const number = new Intl.NumberFormat('es-CL',{maximumFractionDigits:2})
@@ -127,6 +128,11 @@ function Source({item,missing='Falta en los archivos'}){
     :<small className="source missing"><CircleAlert size={13}/>{missing}</small>
 }
 
+function problemCount(list){
+  const errors=list.filter(p=>p.nivel==='error').length
+  return errors?(errors===1?'1 problema':errors+' problemas')+' por corregir':(list.length===1?'1 aviso':list.length+' avisos')
+}
+
 function Extracted({reading,files,details,setDetails,request,setRequest,cover,setCover}){
   if(reading.status==='loading')return <div className="reading" role="status">
     <ScanSearch size={26}/><b>Leyendo {count(files.length)}…</b>
@@ -144,14 +150,16 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
       <p className="wizard-copy">{Object.keys(fields).length?'El agente los encontró en tus archivos. Revisa cada dato y corrige lo que no corresponda.':'Completa los datos que no se encontraron en los archivos.'}</p></div>
     {reading.error&&<p className="notice" role="alert"><CircleAlert size={17}/>{reading.error}</p>}
     {result?.archivos?.length>0&&<ul className="file-report" aria-label="Lectura de archivos">
-      {result.archivos.map(a=><li key={a.archivo} className={a.estado}>
-        {a.estado==='leido'?<Check size={15}/>:<FileX size={15}/>}
+      {result.archivos.map(a=><li key={a.archivo} className={a.estado+(a.problemas?.some(p=>p.nivel==='error')?' corregir':'')}>
+        {a.problemas?.some(p=>p.nivel==='error')?<CircleAlert size={15}/>:a.estado==='leido'?<Check size={15}/>:<FileX size={15}/>}
         <span title={a.archivo}>{a.archivo}</span>
-        <small>{a.estado==='leido'?(a.campos===1?'1 dato':a.campos+' datos')+(a.partidas?' · '+a.partidas+' partidas':''):a.detalle}</small>
+        <small>{a.problemas?.length?problemCount(a.problemas):a.estado==='leido'?(a.campos===1?'1 dato':a.campos+' datos')+(a.partidas?' · '+a.partidas+' partidas':''):a.detalle}</small>
       </li>)}
     </ul>}
     {!!result?.faltantes?.length&&<p className="notice" role="status">Documentos pendientes · {result.faltantes.join(' · ')}</p>}
     {!!result?.conflictos?.length&&<p className="notice" role="alert">Revisa los datos en conflicto antes de continuar · {result.conflictos.map(c=>c.campo).join(', ')}</p>}
+    {result?.correo?.estado==='en_cola'&&<p className={'mail-sent'+(result.correo.ultimo_error?' failed':'')}><Mail size={15}/>
+      {result.correo.ultimo_error?'El correo anterior no salió: '+result.correo.ultimo_error+' Este también fallará hasta corregirlo.':'Enviando la revisión de los archivos al correo del grupo «'+result.correo.grupo+'».'}</p>}
     <div className="data-fields">
       <div className="data-field"><label>Nombre del proyecto<input required pattern=".*\S.*" maxLength={55} placeholder="Ej. Edificio Alameda" {...field('name')}/></label>
         <Source item={fields.name}/></div>
@@ -239,7 +247,10 @@ export default function ProjectWizard({create,close}){
     const signature=files.map(f=>f.key).join('|')
     if(signature===reading.signature)return
     const current=++attempt.current
-    const sendable=files.filter(f=>f.file&&readable.test(f.name)).map(f=>f.file)
+    const big=f=>f.file?.size>MAX_READ_BYTES
+    const sendable=files.filter(f=>f.file&&readable.test(f.name)&&!big(f)).map(f=>f.file)
+    const skipped=files.filter(f=>!f.file||!readable.test(f.name)||big(f))
+      .map(f=>({archivo:f.name,estado:'sin_lectura',detalle:big(f)?'Supera los 10 MiB: no se envió a lectura.':'Sin lectura automática: el agente lee archivos XLSX y PDF.'}))
     const fill=result=>{
       const fields=result?.campos||{}
       const model=modelFor(fields)
@@ -248,16 +259,14 @@ export default function ProjectWizard({create,close}){
     }
     if(!sendable.length){
       fill(null)
-      setReading({status:'done',signature,result:{campos:{},archivos:files.map(f=>({archivo:f.name,estado:'sin_lectura',detalle:'Sin lectura automática: el agente lee archivos XLSX y PDF.'}))},
+      setReading({status:'done',signature,result:{campos:{},archivos:skipped},
         error:'Ninguno de los archivos se puede leer automáticamente. Completa los datos a mano.'})
       return
     }
     setReading({status:'loading',signature,result:null,error:''})
     try{
-      const result=await previewFiles(sendable)
+      const result=await previewFiles(sendable,{otros:skipped.map(f=>f.archivo)})
       if(current!==attempt.current)return
-      const skipped=files.filter(f=>!f.file||!readable.test(f.name))
-        .map(f=>({archivo:f.name,estado:'sin_lectura',detalle:'Sin lectura automática: el agente lee archivos XLSX y PDF.'}))
       fill(result)
       setReading({status:'done',signature,result:{...result,archivos:[...result.archivos,...skipped]},
         error:Object.keys(result.campos).length?'':'Los archivos no traen datos reconocibles. Completa los datos a mano.'})
