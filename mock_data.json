@@ -1,0 +1,404 @@
+{
+  "project_id": "PRJ-PROV-001",
+  "nombre": "Ampliación Edificio Residencial Providencia",
+  "linea_base": {
+    "version": "rev_A",
+    "pisos": 4,
+    "altura_m": 12,
+    "superficie_planta_m2": 400,
+    "superficie_total_m2": 1600,
+    "estado": "APROBADA"
+  },
+  "reglas_oferta": {
+    "superficie_minima_adicional_m2": 800,
+    "plazo_max_semanas": 8
+  },
+  "ubicacion": {
+    "comuna": "Providencia",
+    "zona_prc": "EA5",
+    "norma_referencia": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "pagina_referencia": 49,
+    "norma_url": "ordenanza_refundida.pdf#page=49",
+    "limite_base": {
+      "pisos_max": 5,
+      "altura_max_m": 16
+    },
+    "verificaciones_urbanisticas_pendientes": [
+      "ocupacion_de_suelo",
+      "distanciamientos",
+      "constructibilidad"
+    ]
+  },
+  "parametros_comerciales": {
+    "precio_venta_fijo_uf": 21000,
+    "margen_minimo_pct": 15.0,
+    "costo_maximo_permitido_uf": 17850,
+    "costo_base_alternativa_sin_acopio_uf": 17500,
+    "holgura_actual_uf": 50
+  },
+  "proyecto_actual_match": {
+    "uso": "residencial",
+    "comuna": "Providencia",
+    "superficie_total_m2": 2400,
+    "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+    "redes_sanitarias_relevantes": true
+  },
+  "alternativas_ampliacion": [
+    {
+      "id": "A",
+      "version": "rev_B_alt_A",
+      "etiqueta": "Dos pisos más (6 × 400 m²)",
+      "pisos": 6,
+      "altura_m": 18,
+      "superficie_planta_m2": 400,
+      "superficie_adicional_m2": 800,
+      "costo_directo_uf": 16000,
+      "plazo_semanas": 8,
+      "estado": "DESCARTADA",
+      "motivo": "Excede la altura máxima base (18 m vs 16 m y 6 vs 5 pisos)."
+    },
+    {
+      "id": "B",
+      "version": "rev_B_alt_B",
+      "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+      "pisos": 5,
+      "altura_m": 15,
+      "superficie_planta_m2": 480,
+      "superficie_adicional_m2": 800,
+      "costo_directo_uf": 17500,
+      "plazo_semanas": 6,
+      "estado": "EN_EVALUACION",
+      "motivo": "Cumple altura y superficie; deja 350 UF de holgura antes de acopio."
+    },
+    {
+      "id": "C",
+      "version": "rev_B_alt_C",
+      "etiqueta": "Redistribución interna",
+      "pisos": 4,
+      "altura_m": 12,
+      "superficie_planta_m2": 400,
+      "superficie_adicional_m2": 0,
+      "costo_directo_uf": 12000,
+      "plazo_semanas": 5,
+      "estado": "DESCARTADA",
+      "motivo": "Falta superficie: no suma los +800 m² solicitados."
+    },
+    {
+      "id": "D",
+      "version": "rev_B_alt_D",
+      "etiqueta": "Ampliación horizontal (+800 m²)",
+      "pisos": 4,
+      "altura_m": 12,
+      "superficie_planta_m2": 600,
+      "superficie_adicional_m2": 800,
+      "costo_directo_uf": 19000,
+      "plazo_semanas": 9,
+      "estado": "DESCARTADA",
+      "motivo": "Excede el plazo y el costo máximo permitido (17.850 UF)."
+    }
+  ],
+  "agente_match_antecedentes_sanitarios": [
+    {
+      "id": "HIST-SAN-01",
+      "obra": "Edificio Los Leones 2024",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2200,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 950,
+      "version_plano": "SAN-RevB",
+      "partida_afectada": "Desvío tubería sanitaria interior",
+      "documento_costo": "OC-2024-014.pdf",
+      "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+      "riesgo": "ALTO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D14",
+      "fecha": "2024-06-12"
+    },
+    {
+      "id": "HIST-SAN-02",
+      "obra": "Condominio Bilbao 2023",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2000,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 1100,
+      "version_plano": "SAN-RevA",
+      "partida_afectada": "Excavación sanitaria",
+      "documento_costo": "RDI-2023-088.pdf",
+      "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+      "riesgo": "ALTO",
+      "fuente": "rdi_historicos.pdf",
+      "pagina": 4,
+      "fecha": "2023-11-03"
+    },
+    {
+      "id": "HIST-SAN-03",
+      "obra": "Torre Lyon 2024",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2600,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 700,
+      "version_plano": "SAN-RevC",
+      "partida_afectada": "Matriz de agua potable y alcantarillado",
+      "documento_costo": "OC-2024-031.pdf",
+      "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+      "riesgo": "MEDIO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D22",
+      "fecha": "2024-08-19"
+    },
+    {
+      "id": "HIST-SAN-04",
+      "obra": "Edificio Pocuro 2025",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2400,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 1050,
+      "version_plano": "AALL-RevA",
+      "partida_afectada": "Conexión aguas lluvias",
+      "documento_costo": "OBS-DOM-2025-07.pdf",
+      "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+      "riesgo": "ALTO",
+      "fuente": "observaciones_dom.pdf",
+      "pagina": 7,
+      "fecha": "2025-02-10"
+    },
+    {
+      "id": "HIST-SAN-05",
+      "obra": "Residencial Holanda 2023",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 1900,
+      "materiales": ["hormigon", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 800,
+      "version_plano": "SAN-RevB",
+      "partida_afectada": "Cámara de inspección acceso",
+      "documento_costo": "OC-2023-055.pdf",
+      "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+      "riesgo": "MEDIO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D31",
+      "fecha": "2023-09-28"
+    },
+    {
+      "id": "HIST-SAN-06",
+      "obra": "Edificio Manuel Montt 2024",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2300,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 750,
+      "version_plano": "ARQ-SAN-RevD",
+      "partida_afectada": "Shaft sanitario vertical",
+      "documento_costo": "ordenes_cambio.xlsx",
+      "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+      "riesgo": "MEDIO",
+      "fuente": "ordenes_cambio.xlsx",
+      "celda": "OC!B9",
+      "fecha": "2024-04-15"
+    },
+    {
+      "id": "HIST-SAN-07",
+      "obra": "Proyecto Tobalaba 2025",
+      "uso": "residencial",
+      "comuna": "Ñuñoa",
+      "superficie_m2": 2500,
+      "materiales": ["hormigon", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": true,
+      "sobrecosto_uf": 600,
+      "version_plano": "SAN-RevC",
+      "partida_afectada": "Colector y pendientes",
+      "documento_costo": "RDI-2025-11.pdf",
+      "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+      "riesgo": "BAJO",
+      "fuente": "rdi_historicos.pdf",
+      "pagina": 11,
+      "fecha": "2025-05-22"
+    },
+    {
+      "id": "HIST-OK-08",
+      "obra": "Edificio Suecia 2024",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2100,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": false,
+      "sobrecosto_uf": 0,
+      "version_plano": "SAN-RevA",
+      "partida_afectada": "Sin ajuste sanitario",
+      "documento_costo": "CIERRE-2024-08.pdf",
+      "hallazgo": "Sin registro de modificación sanitaria tras cierre de arquitectura.",
+      "riesgo": "BAJO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D38",
+      "fecha": "2024-07-04"
+    },
+    {
+      "id": "HIST-OK-09",
+      "obra": "Condominio Eliodoro Yáñez 2023",
+      "uso": "residencial",
+      "comuna": "Providencia",
+      "superficie_m2": 2500,
+      "materiales": ["hormigon", "tabiqueria", "pvc_sanitario"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": false,
+      "sobrecosto_uf": 0,
+      "version_plano": "SAN-RevA",
+      "partida_afectada": "Sin ajuste sanitario",
+      "documento_costo": "CIERRE-2023-19.pdf",
+      "hallazgo": "Trazado sanitario coordinado sin órdenes de cambio posteriores.",
+      "riesgo": "BAJO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D40",
+      "fecha": "2023-12-11"
+    },
+    {
+      "id": "HIST-OK-10",
+      "obra": "Residencial Alcántara 2025",
+      "uso": "residencial",
+      "comuna": "Las Condes",
+      "superficie_m2": 2250,
+      "materiales": ["hormigon", "tabiqueria"],
+      "redes_sanitarias_relevantes": true,
+      "modificacion_sanitaria": false,
+      "sobrecosto_uf": 0,
+      "version_plano": "SAN-RevB",
+      "partida_afectada": "Sin ajuste sanitario",
+      "documento_costo": "CIERRE-2025-03.pdf",
+      "hallazgo": "Sin modificación sanitaria reportada en ejecución.",
+      "riesgo": "BAJO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D42",
+      "fecha": "2025-03-17"
+    },
+    {
+      "id": "HIST-EXC-01",
+      "obra": "Galpón Industrial Quilicura 2024",
+      "uso": "industrial",
+      "comuna": "Quilicura",
+      "superficie_m2": 4500,
+      "materiales": ["acero", "radier_industrial"],
+      "redes_sanitarias_relevantes": false,
+      "modificacion_sanitaria": false,
+      "sobrecosto_uf": 0,
+      "version_plano": "IND-RevA",
+      "partida_afectada": "No comparable",
+      "documento_costo": "CIERRE-IND-2024.pdf",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D45",
+      "fecha": "2024-10-02"
+    }
+  ],
+  "externalidad_cierre_vial": {
+    "evento_id": "EXT-VIAL-01",
+    "tipo": "Cierre vial programado",
+    "tramo_afectado": "Acceso principal obra (Providencia)",
+    "ubicacion_confirmada": true,
+    "semanas_cierre": [3, 4],
+    "semanas_entrega": [3, 4],
+    "fuente": "aviso_municipal_simulado.pdf",
+    "fecha_deteccion": "2026-12-19",
+    "opciones_respuesta": {
+      "anticipar_acopio": {
+        "etiqueta": "Anticipar y acopiar",
+        "costo_extra_uf": 300,
+        "semanas_extra": 1
+      },
+      "esperar_desvio": {
+        "etiqueta": "Esperar el desvío",
+        "costo_extra_uf": 600,
+        "semanas_extra": 3
+      }
+    },
+    "escenarios_acopio": [
+      {
+        "costo_acopio_uf": 300,
+        "costo_total_cambio_uf": 17800,
+        "margen_venta_pct": 15.24,
+        "accion_agente": "Revisar con el equipo",
+        "estado_semaforo": "AMARILLO"
+      },
+      {
+        "costo_acopio_uf": 350,
+        "costo_total_cambio_uf": 17850,
+        "margen_venta_pct": 15.0,
+        "accion_agente": "Advertir límite exacto",
+        "estado_semaforo": "NARANJA"
+      },
+      {
+        "costo_acopio_uf": 400,
+        "costo_total_cambio_uf": 17900,
+        "margen_venta_pct": 14.76,
+        "accion_agente": "Pedir otra alternativa",
+        "estado_semaforo": "ROJO"
+      }
+    ]
+  },
+  "partidas_cotizacion": [
+    {
+      "id": "PART-01",
+      "partida": "Obra gruesa ampliación (estructura y losas)",
+      "peso_presupuesto_pct": 54.0,
+      "volumen": 800,
+      "unidad": "m2",
+      "moneda": "UF",
+      "proveedor": "Referencia histórica interna",
+      "vigencia": "2025-09-15",
+      "estado": "ANTIGUA_PENDIENTE"
+    },
+    {
+      "id": "PART-02",
+      "partida": "Suministro tubería sanitaria",
+      "peso_presupuesto_pct": 12.5,
+      "volumen": 120,
+      "unidad": "m",
+      "moneda": "UF",
+      "proveedor": "Pendiente de cotización",
+      "vigencia": null,
+      "estado": "PENDIENTE_COTIZACION"
+    },
+    {
+      "id": "PART-03",
+      "partida": "Excavación sanitaria",
+      "peso_presupuesto_pct": 8.0,
+      "volumen": null,
+      "unidad": "m3",
+      "moneda": "UF",
+      "proveedor": "Pendiente de cota y plano",
+      "vigencia": null,
+      "estado": "PENDIENTE_COTA"
+    }
+  ],
+  "borradores_consulta_proveedores": [
+    {
+      "id": "CONS-001",
+      "destinatario": "Proveedor Sanitario / Adquisiciones",
+      "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+      "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia durante la segunda semana por cierre vial en acceso principal. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+      "campos_solicitados": [
+        "precio_unitario",
+        "flete",
+        "plazo_despacho",
+        "vigencia_oferta"
+      ],
+      "estado": "PENDIENTE_APROBACION_HUMANA"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # GroundZero · Groundbreakers
 
-GroundZero ayuda a una oficina técnica a decidir qué alternativa ofrecer cuando cambia el diseño, falta un antecedente o un imprevisto afecta el margen. La propuesta de Groundbreakers corresponde al Track 01 de Hack CChC 2026.
+GroundZero ayuda a una oficina técnica a decidir qué alternativa ofrecer cuando cambia el diseño, falta un antecedente o un imprevisto afecta el margen. La propuesta del equipo Groundbreakers corresponde al Track 01 de Hack CChC 2026 (18 al 20 de diciembre de 2026).
 
 El repositorio incluye el centro de operaciones, la planificación, el contrato compartido y una API local con [interfaz para ensayar el caso de Providencia](frontend/README.md#demo-de-providencia).
 
@@ -45,6 +45,25 @@ make e2e
 ```
 
 La demo usa expedientes y comparables precargados. Las pruebas verifican la API y las respuestas de proveedores simuladas. La carga de archivos, la ingesta real y el recorrido en la máquina del pitch dependen de la integración con el resto del equipo.
+
+## Capa de datos y agentes de dominio
+
+`data/` reúne el Match de proyectos históricos, los agentes Normativo, de Costos y Plazos y de Ingeniería, la ingesta con trazabilidad y el versionado en SQLite. Trabaja sobre `mock_data.json` de la raíz, que es el caso de Providencia con sus antecedentes históricos; el contrato compartido sigue en `planning/contracts/mock_data.json`.
+
+| Módulo | Qué hace |
+|---|---|
+| `data/agente_match.py` | Busca comparables, excluye casos y resume el historial de modificaciones |
+| `data/agentes_dominio.py` | Evalúa normativa, costos y plazos e ingeniería, y compara alternativas |
+| `data/ingesta.py` | Lee CSV (y XLSX o PDF si están `openpyxl` o `pypdf`), marca faltantes y registra correcciones |
+| `data/almacen.py` | Guarda versiones e índice de documentos en SQLite (`data/groundbreakers.db`, fuera de Git) |
+| `data/generar_respaldo.py` | Regenera `data/respuestas_grabadas.json` para la demo sin conexión |
+
+Desde la raíz del repositorio:
+
+```bash
+python3 data/test_modulos.py
+python3 data/generar_respaldo.py
+```
 
 ## Correo del proyecto
 

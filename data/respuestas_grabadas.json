@@ -1,0 +1,2392 @@
+{
+  "project_id": "PRJ-PROV-001",
+  "linea_base": {
+    "version": "rev_A",
+    "pisos": 4,
+    "altura_m": 12,
+    "superficie_planta_m2": 400,
+    "superficie_total_m2": 1600,
+    "estado": "APROBADA"
+  },
+  "match_normal": {
+    "project_id": "PRJ-PROV-001",
+    "estado": "OK",
+    "total_comparables": 10,
+    "total_excluidos": 1,
+    "estadistica_historial": {
+      "comparables_con_modificacion_sanitaria": 7,
+      "total_comparables": 10,
+      "sobrecosto_medio_uf": 850.0,
+      "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+    },
+    "antecedentes_comparables": [
+      {
+        "id": "HIST-SAN-04",
+        "obra": "Edificio Pocuro 2025",
+        "similitud": 1.0,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 1050,
+        "version_plano": "AALL-RevA",
+        "partida_afectada": "Conexión aguas lluvias",
+        "documento_costo": "OBS-DOM-2025-07.pdf",
+        "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+        "riesgo": "ALTO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "observaciones_dom.pdf",
+          "ubicacion": "pág. 7",
+          "fecha": "2025-02-10"
+        }
+      },
+      {
+        "id": "HIST-SAN-01",
+        "obra": "Edificio Los Leones 2024",
+        "similitud": 0.99,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 950,
+        "version_plano": "SAN-RevB",
+        "partida_afectada": "Desvío tubería sanitaria interior",
+        "documento_costo": "OC-2024-014.pdf",
+        "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+        "riesgo": "ALTO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D14",
+          "fecha": "2024-06-12"
+        }
+      },
+      {
+        "id": "HIST-SAN-03",
+        "obra": "Torre Lyon 2024",
+        "similitud": 0.99,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 700,
+        "version_plano": "SAN-RevC",
+        "partida_afectada": "Matriz de agua potable y alcantarillado",
+        "documento_costo": "OC-2024-031.pdf",
+        "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+        "riesgo": "MEDIO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D22",
+          "fecha": "2024-08-19"
+        }
+      },
+      {
+        "id": "HIST-SAN-06",
+        "obra": "Edificio Manuel Montt 2024",
+        "similitud": 0.99,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 750,
+        "version_plano": "ARQ-SAN-RevD",
+        "partida_afectada": "Shaft sanitario vertical",
+        "documento_costo": "ordenes_cambio.xlsx",
+        "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+        "riesgo": "MEDIO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "ordenes_cambio.xlsx",
+          "ubicacion": "OC!B9",
+          "fecha": "2024-04-15"
+        }
+      },
+      {
+        "id": "HIST-OK-09",
+        "obra": "Condominio Eliodoro Yáñez 2023",
+        "similitud": 0.99,
+        "modificacion_sanitaria": false,
+        "sobrecosto_uf": 0,
+        "version_plano": "SAN-RevA",
+        "partida_afectada": "Sin ajuste sanitario",
+        "documento_costo": "CIERRE-2023-19.pdf",
+        "hallazgo": "Trazado sanitario coordinado sin órdenes de cambio posteriores.",
+        "riesgo": "BAJO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D40",
+          "fecha": "2023-12-11"
+        }
+      },
+      {
+        "id": "HIST-OK-08",
+        "obra": "Edificio Suecia 2024",
+        "similitud": 0.98,
+        "modificacion_sanitaria": false,
+        "sobrecosto_uf": 0,
+        "version_plano": "SAN-RevA",
+        "partida_afectada": "Sin ajuste sanitario",
+        "documento_costo": "CIERRE-2024-08.pdf",
+        "hallazgo": "Sin registro de modificación sanitaria tras cierre de arquitectura.",
+        "riesgo": "BAJO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D38",
+          "fecha": "2024-07-04"
+        }
+      },
+      {
+        "id": "HIST-SAN-02",
+        "obra": "Condominio Bilbao 2023",
+        "similitud": 0.97,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 1100,
+        "version_plano": "SAN-RevA",
+        "partida_afectada": "Excavación sanitaria",
+        "documento_costo": "RDI-2023-088.pdf",
+        "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+        "riesgo": "ALTO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "rdi_historicos.pdf",
+          "ubicacion": "pág. 4",
+          "fecha": "2023-11-03"
+        }
+      },
+      {
+        "id": "HIST-SAN-05",
+        "obra": "Residencial Holanda 2023",
+        "similitud": 0.92,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 800,
+        "version_plano": "SAN-RevB",
+        "partida_afectada": "Cámara de inspección acceso",
+        "documento_costo": "OC-2023-055.pdf",
+        "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+        "riesgo": "MEDIO",
+        "diferencias_relevantes": [],
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D31",
+          "fecha": "2023-09-28"
+        }
+      },
+      {
+        "id": "HIST-SAN-07",
+        "obra": "Proyecto Tobalaba 2025",
+        "similitud": 0.79,
+        "modificacion_sanitaria": true,
+        "sobrecosto_uf": 600,
+        "version_plano": "SAN-RevC",
+        "partida_afectada": "Colector y pendientes",
+        "documento_costo": "RDI-2025-11.pdf",
+        "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+        "riesgo": "BAJO",
+        "diferencias_relevantes": [
+          "Distinta comuna (Ñuñoa vs Providencia)"
+        ],
+        "trazabilidad": {
+          "fuente": "rdi_historicos.pdf",
+          "ubicacion": "pág. 11",
+          "fecha": "2025-05-22"
+        }
+      },
+      {
+        "id": "HIST-OK-10",
+        "obra": "Residencial Alcántara 2025",
+        "similitud": 0.79,
+        "modificacion_sanitaria": false,
+        "sobrecosto_uf": 0,
+        "version_plano": "SAN-RevB",
+        "partida_afectada": "Sin ajuste sanitario",
+        "documento_costo": "CIERRE-2025-03.pdf",
+        "hallazgo": "Sin modificación sanitaria reportada en ejecución.",
+        "riesgo": "BAJO",
+        "diferencias_relevantes": [
+          "Distinta comuna (Las Condes vs Providencia)"
+        ],
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D42",
+          "fecha": "2025-03-17"
+        }
+      }
+    ],
+    "casos_excluidos": [
+      {
+        "id": "HIST-EXC-01",
+        "obra": "Galpón Industrial Quilicura 2024",
+        "similitud": 0.02,
+        "motivo_exclusion": "Distinta tipología (industrial vs residencial); Distinta comuna (Quilicura vs Providencia); Sin redes sanitarias comparables; Sin materiales en común.",
+        "trazabilidad": {
+          "fuente": "historial_obras.xlsx",
+          "ubicacion": "Hoja2!D45",
+          "fecha": "2024-10-02"
+        }
+      }
+    ]
+  },
+  "match_sin_plano": {
+    "project_id": "PRJ-PROV-001",
+    "estado": "PENDIENTE",
+    "motivo": "Falta plano sanitario actual para validar interferencias y cotas.",
+    "consulta_sugerida": "Favor adjuntar el plano sanitario vigente para cruzar con el historial y confirmar cotas de excavación.",
+    "estadistica_historial": null,
+    "antecedentes_comparables": [],
+    "casos_excluidos": []
+  },
+  "match_sin_historial": {
+    "project_id": "PRJ-PROV-001",
+    "estado": "SIN_HISTORIAL",
+    "motivo": "No existen proyectos comparables en el historial; las estimaciones sin cotización vigente quedan pendientes.",
+    "estadistica_historial": null,
+    "total_comparables": 0,
+    "total_excluidos": 0,
+    "antecedentes_comparables": [],
+    "casos_excluidos": []
+  },
+  "ranking_con_cierre_acopio_300": {
+    "project_id": "PRJ-PROV-001",
+    "admisibles_para_revision": [
+      {
+        "id": "B",
+        "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+        "costo_total_uf": 17800,
+        "margen_venta_pct": 15.24,
+        "plazo_total_semanas": 7,
+        "estado_semaforo": "AMARILLO",
+        "motivos_descarte": [],
+        "pendientes_verificacion": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad",
+          "revision_estructural"
+        ]
+      }
+    ],
+    "pendientes_evidencia": [],
+    "descartadas": [
+      {
+        "id": "A",
+        "etiqueta": "Dos pisos más (6 × 400 m²)",
+        "costo_total_uf": 16300,
+        "margen_venta_pct": 22.38,
+        "plazo_total_semanas": 9,
+        "estado_semaforo": "ROJO",
+        "motivos_descarte": [
+          "Excede límite base en 1 piso(s) y 2 m.",
+          "Plazo excede el máximo"
+        ],
+        "pendientes_verificacion": [
+          "revision_estructural"
+        ]
+      },
+      {
+        "id": "C",
+        "etiqueta": "Redistribución interna",
+        "costo_total_uf": 12300,
+        "margen_venta_pct": 41.43,
+        "plazo_total_semanas": 6,
+        "estado_semaforo": "AMARILLO",
+        "motivos_descarte": [
+          "No alcanza superficie adicional mínima"
+        ],
+        "pendientes_verificacion": []
+      },
+      {
+        "id": "D",
+        "etiqueta": "Ampliación horizontal (+800 m²)",
+        "costo_total_uf": 19300,
+        "margen_venta_pct": 8.1,
+        "plazo_total_semanas": 10,
+        "estado_semaforo": "ROJO",
+        "motivos_descarte": [
+          "Margen bajo el mínimo comercial",
+          "Plazo excede el máximo"
+        ],
+        "pendientes_verificacion": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad",
+          "revision_estructural"
+        ]
+      }
+    ],
+    "recomendacion_id": "B"
+  },
+  "ranking_sin_cierre": {
+    "project_id": "PRJ-PROV-001",
+    "admisibles_para_revision": [
+      {
+        "id": "B",
+        "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+        "costo_total_uf": 17500,
+        "margen_venta_pct": 16.67,
+        "plazo_total_semanas": 6,
+        "estado_semaforo": "VERDE",
+        "motivos_descarte": [],
+        "pendientes_verificacion": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad",
+          "revision_estructural"
+        ]
+      }
+    ],
+    "pendientes_evidencia": [],
+    "descartadas": [
+      {
+        "id": "A",
+        "etiqueta": "Dos pisos más (6 × 400 m²)",
+        "costo_total_uf": 16000,
+        "margen_venta_pct": 23.81,
+        "plazo_total_semanas": 8,
+        "estado_semaforo": "VERDE",
+        "motivos_descarte": [
+          "Excede límite base en 1 piso(s) y 2 m."
+        ],
+        "pendientes_verificacion": [
+          "revision_estructural"
+        ]
+      },
+      {
+        "id": "C",
+        "etiqueta": "Redistribución interna",
+        "costo_total_uf": 12000,
+        "margen_venta_pct": 42.86,
+        "plazo_total_semanas": 5,
+        "estado_semaforo": "VERDE",
+        "motivos_descarte": [
+          "No alcanza superficie adicional mínima"
+        ],
+        "pendientes_verificacion": []
+      },
+      {
+        "id": "D",
+        "etiqueta": "Ampliación horizontal (+800 m²)",
+        "costo_total_uf": 19000,
+        "margen_venta_pct": 9.52,
+        "plazo_total_semanas": 9,
+        "estado_semaforo": "ROJO",
+        "motivos_descarte": [
+          "Margen bajo el mínimo comercial",
+          "Plazo excede el máximo"
+        ],
+        "pendientes_verificacion": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad",
+          "revision_estructural"
+        ]
+      }
+    ],
+    "recomendacion_id": "B"
+  },
+  "escenarios": {
+    "alternativa_A_conflicto_altura": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_A",
+      "alternativa_evaluada": "A",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "A",
+        "estado": "CONFLICTO",
+        "resumen": "Excede límite base en 1 piso(s) y 2 m.",
+        "pendientes_urbanisticos": [],
+        "detalle": {
+          "pisos": 6,
+          "pisos_max": 5,
+          "altura_m": 18,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "A",
+        "estado_semaforo": "VERDE",
+        "accion_agente": "Sin alerta de acceso: se recupera cálculo original",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "sin_conflicto_vial",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 16000,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 16000,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 1850,
+        "margen_uf": 5000,
+        "margen_venta_pct": 23.81,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 8,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {},
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia en semanas 3–4. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_sin_cierre_falsa_alarma": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "VERDE",
+        "accion_agente": "Sin alerta de acceso: se recupera cálculo original",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "sin_conflicto_vial",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 17500,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 350,
+        "margen_uf": 3500,
+        "margen_venta_pct": 16.67,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 6,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {},
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia en semanas 3–4. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_acopio_300_uf": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "AMARILLO",
+        "accion_agente": "Revisar con el equipo",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "anticipar_acopio",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 300,
+        "costo_total_uf": 17800,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 50,
+        "margen_uf": 3200,
+        "margen_venta_pct": 15.24,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {
+          "anticipar_acopio": {
+            "costo_extra_uf": 300,
+            "costo_total_uf": 17800,
+            "holgura_uf": 50,
+            "margen_uf": 3200,
+            "margen_venta_pct": 15.24,
+            "plazo_total_semanas": 7,
+            "estado_semaforo": "AMARILLO",
+            "accion_agente": "Revisar con el equipo"
+          },
+          "esperar_desvio": {
+            "costo_extra_uf": 600,
+            "costo_total_uf": 18100,
+            "holgura_uf": -250,
+            "margen_uf": 2900,
+            "margen_venta_pct": 13.81,
+            "plazo_total_semanas": 9,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          }
+        },
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia durante la segunda semana por cierre vial en acceso principal. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_acopio_350_uf": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "NARANJA",
+        "accion_agente": "Advertir límite exacto",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "anticipar_acopio",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 350,
+        "costo_total_uf": 17850,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 0,
+        "margen_uf": 3150,
+        "margen_venta_pct": 15.0,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {
+          "anticipar_acopio": {
+            "costo_extra_uf": 350,
+            "costo_total_uf": 17850,
+            "holgura_uf": 0,
+            "margen_uf": 3150,
+            "margen_venta_pct": 15.0,
+            "plazo_total_semanas": 7,
+            "estado_semaforo": "NARANJA",
+            "accion_agente": "Advertir límite exacto"
+          },
+          "esperar_desvio": {
+            "costo_extra_uf": 600,
+            "costo_total_uf": 18100,
+            "holgura_uf": -250,
+            "margen_uf": 2900,
+            "margen_venta_pct": 13.81,
+            "plazo_total_semanas": 9,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          }
+        },
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia durante la segunda semana por cierre vial en acceso principal. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_acopio_400_uf": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "ROJO",
+        "accion_agente": "Pedir otra alternativa",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "anticipar_acopio",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 400,
+        "costo_total_uf": 17900,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": -50,
+        "margen_uf": 3100,
+        "margen_venta_pct": 14.76,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {
+          "anticipar_acopio": {
+            "costo_extra_uf": 400,
+            "costo_total_uf": 17900,
+            "holgura_uf": -50,
+            "margen_uf": 3100,
+            "margen_venta_pct": 14.76,
+            "plazo_total_semanas": 7,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          },
+          "esperar_desvio": {
+            "costo_extra_uf": 600,
+            "costo_total_uf": 18100,
+            "holgura_uf": -250,
+            "margen_uf": 2900,
+            "margen_venta_pct": 13.81,
+            "plazo_total_semanas": 9,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          }
+        },
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia durante la segunda semana por cierre vial en acceso principal. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_esperar_desvio": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "ROJO",
+        "accion_agente": "Pedir otra alternativa",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "esperar_desvio",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 18100,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": -250,
+        "margen_uf": 2900,
+        "margen_venta_pct": 13.81,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 9,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {
+          "anticipar_acopio": {
+            "costo_extra_uf": 300,
+            "costo_total_uf": 17800,
+            "holgura_uf": 50,
+            "margen_uf": 3200,
+            "margen_venta_pct": 15.24,
+            "plazo_total_semanas": 7,
+            "estado_semaforo": "AMARILLO",
+            "accion_agente": "Revisar con el equipo"
+          },
+          "esperar_desvio": {
+            "costo_extra_uf": 600,
+            "costo_total_uf": 18100,
+            "holgura_uf": -250,
+            "margen_uf": 2900,
+            "margen_venta_pct": 13.81,
+            "plazo_total_semanas": 9,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          }
+        },
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia reprogramada tras el desvío vial. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_aviso_ambiguo": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "AMARILLO",
+        "accion_agente": "Confirmar ubicación exacta del aviso antes de modificar la estimación",
+        "requiere_confirmacion_ubicacion": true,
+        "estrategia_aplicada": "sin_modificar_por_aviso_ambiguo",
+        "hay_conflicto_vial": null,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 17500,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 350,
+        "margen_uf": 3500,
+        "margen_venta_pct": 16.67,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 6,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {},
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia en semanas 3–4. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_B_sin_plano_sanitario": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "AMARILLO",
+        "accion_agente": "Revisar con el equipo",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "anticipar_acopio",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 300,
+        "costo_total_uf": 17800,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 50,
+        "margen_uf": 3200,
+        "margen_venta_pct": 15.24,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {
+          "anticipar_acopio": {
+            "costo_extra_uf": 300,
+            "costo_total_uf": 17800,
+            "holgura_uf": 50,
+            "margen_uf": 3200,
+            "margen_venta_pct": 15.24,
+            "plazo_total_semanas": 7,
+            "estado_semaforo": "AMARILLO",
+            "accion_agente": "Revisar con el equipo"
+          },
+          "esperar_desvio": {
+            "costo_extra_uf": 600,
+            "costo_total_uf": 18100,
+            "holgura_uf": -250,
+            "margen_uf": 2900,
+            "margen_venta_pct": 13.81,
+            "plazo_total_semanas": 9,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          }
+        },
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": false,
+        "costo_excavacion_estado": "PENDIENTE_PLANO_SANITARIO"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "FALTAN_DATOS",
+        "resumen": "Falta plano sanitario actual para validar interferencias y cotas.",
+        "consulta_sugerida": "Favor adjuntar el plano sanitario vigente para cruzar con el historial y confirmar cotas de excavación.",
+        "costo_excavacion_estado": "PENDIENTE",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 0,
+        "hallazgos_a_revisar": [],
+        "borradores_consulta": []
+      }
+    },
+    "alternativa_B_sin_historial": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_B",
+      "alternativa_evaluada": "B",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "B",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 5,
+          "pisos_max": 5,
+          "altura_m": 15,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "B",
+        "estado_semaforo": "AMARILLO",
+        "accion_agente": "Revisar con el equipo",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "anticipar_acopio",
+        "hay_conflicto_vial": true,
+        "semanas_cierre": [
+          3,
+          4
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 17500,
+        "costo_acopio_uf": 300,
+        "costo_total_uf": 17800,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 50,
+        "margen_uf": 3200,
+        "margen_venta_pct": 15.24,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 7,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {
+          "anticipar_acopio": {
+            "costo_extra_uf": 300,
+            "costo_total_uf": 17800,
+            "holgura_uf": 50,
+            "margen_uf": 3200,
+            "margen_venta_pct": 15.24,
+            "plazo_total_semanas": 7,
+            "estado_semaforo": "AMARILLO",
+            "accion_agente": "Revisar con el equipo"
+          },
+          "esperar_desvio": {
+            "costo_extra_uf": 600,
+            "costo_total_uf": 18100,
+            "holgura_uf": -250,
+            "margen_uf": 2900,
+            "margen_venta_pct": 13.81,
+            "plazo_total_semanas": 9,
+            "estado_semaforo": "ROJO",
+            "accion_agente": "Pedir otra alternativa"
+          }
+        },
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": false,
+        "costo_excavacion_estado": "PENDIENTE_SIN_HISTORIAL"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "SIN_RESPALDO_HISTORICO",
+        "resumen": "No existen proyectos comparables en el historial; las estimaciones sin cotización vigente quedan pendientes.",
+        "costo_excavacion_estado": "PENDIENTE_COTIZACION",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 0,
+        "hallazgos_a_revisar": [],
+        "borradores_consulta": []
+      }
+    },
+    "alternativa_C_redistribucion": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_C",
+      "alternativa_evaluada": "C",
+      "cumple_superficie_solicitada": false,
+      "superficie_adicional_m2": 0,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "C",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [],
+        "detalle": {
+          "pisos": 4,
+          "pisos_max": 5,
+          "altura_m": 12,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "C",
+        "estado_semaforo": "VERDE",
+        "accion_agente": "Sin alerta de acceso: se recupera cálculo original",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "sin_conflicto_vial",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 12000,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 12000,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": 5850,
+        "margen_uf": 9000,
+        "margen_venta_pct": 42.86,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 5,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {},
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": false,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia en semanas 3–4. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    },
+    "alternativa_D_horizontal": {
+      "project_id": "PRJ-PROV-001",
+      "version_base": "rev_A",
+      "version_evaluada": "rev_B_alt_D",
+      "alternativa_evaluada": "D",
+      "cumple_superficie_solicitada": true,
+      "superficie_adicional_m2": 800,
+      "normativa": {
+        "agente": "Normativa",
+        "alternativa_id": "D",
+        "estado": "CUMPLE",
+        "resumen": "Dentro del límite base de altura y pisos.",
+        "pendientes_urbanisticos": [
+          "ocupacion_de_suelo",
+          "distanciamientos",
+          "constructibilidad"
+        ],
+        "detalle": {
+          "pisos": 4,
+          "pisos_max": 5,
+          "altura_m": 12,
+          "altura_max_m": 16
+        },
+        "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+        "pagina_referencia": 49,
+        "norma_url": "ordenanza_refundida.pdf#page=49"
+      },
+      "costos_y_plazos": {
+        "agente": "Costos y Plazos",
+        "alternativa_id": "D",
+        "estado_semaforo": "ROJO",
+        "accion_agente": "Pedir otra alternativa (baja del margen mínimo o excede el plazo)",
+        "requiere_confirmacion_ubicacion": false,
+        "estrategia_aplicada": "sin_conflicto_vial",
+        "hay_conflicto_vial": false,
+        "semanas_cierre": [
+          7,
+          8
+        ],
+        "semanas_entrega": [
+          3,
+          4
+        ],
+        "costo_directo_uf": 19000,
+        "costo_acopio_uf": 0,
+        "costo_total_uf": 19000,
+        "costo_maximo_permitido_uf": 17850,
+        "holgura_uf": -1150,
+        "margen_uf": 2000,
+        "margen_venta_pct": 9.52,
+        "margen_minimo_pct": 15.0,
+        "plazo_total_semanas": 9,
+        "plazo_max_semanas": 8,
+        "comparativa_respuestas": {},
+        "fuente": "aviso_municipal_simulado.pdf",
+        "estimacion_completa": true,
+        "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+      },
+      "ingenieria": {
+        "agente": "Ingeniería",
+        "estado": "REVISAR_INTERFERENCIAS",
+        "resumen": "Se detectaron 3 antecedentes sanitarios de riesgo ALTO para validar con el proyectista.",
+        "costo_excavacion_estado": "REQUIERE_VERIFICACION_EN_PLANO",
+        "revision_estructural_pendiente": true,
+        "alertas_altas": 3,
+        "estadistica_historial": {
+          "comparables_con_modificacion_sanitaria": 7,
+          "total_comparables": 10,
+          "sobrecosto_medio_uf": 850.0,
+          "nota_interpretacion": "La frecuencia observada orienta la revisión; no equivale a una probabilidad fija ni suma el sobrecosto medio automáticamente."
+        },
+        "hallazgos_a_revisar": [
+          {
+            "id": "HIST-SAN-04",
+            "obra": "Edificio Pocuro 2025",
+            "riesgo": "ALTO",
+            "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+            "version_plano": "AALL-RevA",
+            "partida_afectada": "Conexión aguas lluvias",
+            "documento_costo": "OBS-DOM-2025-07.pdf",
+            "sobrecosto_uf": 1050,
+            "trazabilidad": {
+              "fuente": "observaciones_dom.pdf",
+              "ubicacion": "pág. 7",
+              "fecha": "2025-02-10"
+            }
+          },
+          {
+            "id": "HIST-SAN-01",
+            "obra": "Edificio Los Leones 2024",
+            "riesgo": "ALTO",
+            "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Desvío tubería sanitaria interior",
+            "documento_costo": "OC-2024-014.pdf",
+            "sobrecosto_uf": 950,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D14",
+              "fecha": "2024-06-12"
+            }
+          },
+          {
+            "id": "HIST-SAN-02",
+            "obra": "Condominio Bilbao 2023",
+            "riesgo": "ALTO",
+            "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+            "version_plano": "SAN-RevA",
+            "partida_afectada": "Excavación sanitaria",
+            "documento_costo": "RDI-2023-088.pdf",
+            "sobrecosto_uf": 1100,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 4",
+              "fecha": "2023-11-03"
+            }
+          },
+          {
+            "id": "HIST-SAN-03",
+            "obra": "Torre Lyon 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Matriz de agua potable y alcantarillado",
+            "documento_costo": "OC-2024-031.pdf",
+            "sobrecosto_uf": 700,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D22",
+              "fecha": "2024-08-19"
+            }
+          },
+          {
+            "id": "HIST-SAN-06",
+            "obra": "Edificio Manuel Montt 2024",
+            "riesgo": "MEDIO",
+            "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+            "version_plano": "ARQ-SAN-RevD",
+            "partida_afectada": "Shaft sanitario vertical",
+            "documento_costo": "ordenes_cambio.xlsx",
+            "sobrecosto_uf": 750,
+            "trazabilidad": {
+              "fuente": "ordenes_cambio.xlsx",
+              "ubicacion": "OC!B9",
+              "fecha": "2024-04-15"
+            }
+          },
+          {
+            "id": "HIST-SAN-05",
+            "obra": "Residencial Holanda 2023",
+            "riesgo": "MEDIO",
+            "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+            "version_plano": "SAN-RevB",
+            "partida_afectada": "Cámara de inspección acceso",
+            "documento_costo": "OC-2023-055.pdf",
+            "sobrecosto_uf": 800,
+            "trazabilidad": {
+              "fuente": "historial_obras.xlsx",
+              "ubicacion": "Hoja2!D31",
+              "fecha": "2023-09-28"
+            }
+          },
+          {
+            "id": "HIST-SAN-07",
+            "obra": "Proyecto Tobalaba 2025",
+            "riesgo": "BAJO",
+            "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+            "version_plano": "SAN-RevC",
+            "partida_afectada": "Colector y pendientes",
+            "documento_costo": "RDI-2025-11.pdf",
+            "sobrecosto_uf": 600,
+            "trazabilidad": {
+              "fuente": "rdi_historicos.pdf",
+              "ubicacion": "pág. 11",
+              "fecha": "2025-05-22"
+            }
+          }
+        ],
+        "borradores_consulta": [
+          {
+            "id": "CONS-001",
+            "destinatario": "Proveedor Sanitario / Adquisiciones",
+            "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+            "cuerpo": "Necesitamos cotizar el suministro de 120 m de tubería según la especificación sanitaria adjunta, con entrega en Providencia en semanas 3–4. ¿Pueden confirmar precio unitario, flete, plazo de despacho y vigencia de la oferta?",
+            "campos_solicitados": [
+              "precio_unitario",
+              "flete",
+              "plazo_despacho",
+              "vigencia_oferta"
+            ],
+            "estado": "PENDIENTE_APROBACION_HUMANA"
+          }
+        ]
+      }
+    }
+  }
+}

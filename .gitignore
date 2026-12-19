@@ -29,6 +29,9 @@ test-results/
 .outbox/
 backend/domino/notify/destinatarios.json
 
+# Base SQLite local de la capa de datos
+/data/*.db
+
 # Temporales locales
 .DS_Store
 *.log
