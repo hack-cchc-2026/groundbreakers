@@ -77,6 +77,10 @@ Cada caso tiene un informe que muestra la evaluación de su revisión vigente. P
 
 El informe general agrupa todos los casos y las alertas activas de una obra. Los totales incluyen solo los cambios netos registrados en aprobaciones vigentes. El responsable debe descontar importes compartidos y días de trabajo simultáneo al confirmar. Un campo vacío queda sin estimar. Para la ampliación, se sugiere la variación frente a la primera versión, con siete días por semana. Las revisiones anteriores se conservan fuera del total. La viabilidad se basa en los casos y alertas locales de la demo.
 
+## Documentos
+
+Los documentos de cada obra no están en la barra lateral. Se abren con la pestaña **Documentos** del borde derecho (abajo a la derecha en pantallas angostas) o con los enlaces «Ver documentos». El panel entra desde la derecha sobre la página actual y se cierra con la X, con Escape o al pulsar fuera. Los archivos agregados sin guardar se conservan al cerrarlo. Código en `src/study/DocsDrawer.jsx` y `src/study/drawer.css`.
+
 ## Preparación de entregas
 
 Entra a **Edificio Providencia → Generación de documentos → Gestión interna → Informe ejecutivo**. Genera el borrador y confirma la revisión para descargar PDF, Word, Excel o ZIP. Para probar los faltantes, elige Licitaciones y abre una oferta de construcción.
