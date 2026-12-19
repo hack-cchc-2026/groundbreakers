@@ -4,7 +4,7 @@
 
 ## Escenario: 800 m² adicionales en Providencia EA5
 
-Caso ficticio del PDF (pp. 10–14, 17–19): el mandante sugiere +2 pisos. La oficina técnica debe sumar 800 m² construidos, sin exceder 56 días adicionales ni bajar del 15% de margen sobre una venta de 21.000 UF.
+Caso ficticio del PDF (pp. 10–14, 17–19): el mandante sugiere +2 pisos. La oficina técnica debe sumar 800 m² construidos, sin exceder 56 días adicionales ni bajar del 15% de margen sobre una venta de 21.000 UF. En la interfaz disponible, el recorrido empieza con la ficha precargada. La carga del expediente, el ajuste libre del costo de acopio y el formulario de decisión humana siguen pendientes.
 
 | Parámetro de zona | Valor |
 |---|---|
@@ -40,46 +40,46 @@ Caso ficticio del PDF (pp. 10–14, 17–19): el mandante sugiere +2 pisos. La o
 
 El equipo compara el margen sin redondear. La revisión estructural, sanitaria, urbanística y de disponibilidad de acopio sigue pendiente.
 
-> Regla: la interfaz muestra solo lo que devuelven los agentes, en vivo o desde la caché de replay que ellos mismos generaron. Ningún resultado se escribe a mano.
+> La interfaz muestra los datos y cálculos de la API. Las cifras salen siempre del código. En el modo replay, el agente usa respuestas grabadas de Mistral y OpenRouter; si falta una grabación, cae a un cálculo sin modelo y la pantalla lo indica.
 
 ## Pasos (90 s)
 
-### 1. Cargar el expediente — 15 s · Camilo
+### 1. Abrir la ficha base — 15 s · Camilo
 
-- **Usuario:** Abre plano, Excel, programa y solicitud.
-- **Sistema:** Muestra ficha v1 con origen y localizador; conserva el documento original.
+- **Usuario:** Abre la demo de Providencia, reinicia el caso y evalúa la ficha base.
+- **Sistema:** Muestra la ficha precargada rev_A con sus fuentes y localizadores. La carga interactiva de documentos es una tarea de integración.
 - **Agentes:** —
 - **Tareas que lo habilitan:** DATA-05, DATA-06, API-02, FE-02
-- **Plan B:** Cargar ficha preextraída y enlazar los originales.
+- **Plan B:** Mostrar el fixture compartido con los localizadores de la ficha.
 
-### 2. Prevenir un error sanitario — 15 s · Camilo
+### 2. Revisar comparables y hallazgos — 15 s · Camilo
 
-- **Usuario:** Abre el respaldo de uno de los siete antecedentes.
-- **Sistema:** Muestra 7/10 y media simulada 850 UF. Ingeniería abre consulta por el detalle actual.
+- **Usuario:** Consulta el progreso de la evaluación y abre la evidencia de sus hallazgos.
+- **Sistema:** Muestra comparables y hallazgos del fixture. El respaldo del caso contiene los siete ajustes sanitarios y la media simulada de 850 UF.
 - **Agentes:** Match, Ingeniería
 - **Tareas que lo habilitan:** DATA-04, DATA-07, MATCH-01, MATCH-02, FE-03, INT-02
 - **Plan B:** Usar salida de replay de la evaluación inicial.
 
 ### 3. Comparar cuatro opciones — 20 s · Lucho
 
-- **Usuario:** Prueba +2 pisos y abre el comparador A–D.
-- **Sistema:** A excede la altura; C no agrega área; D excede plazo y costo. B queda pendiente de evidencia profesional.
+- **Usuario:** Pulsa Interpretar y evaluar con la solicitud escrita del mandante, compara A–D y elige B.
+- **Sistema:** El agente lee la solicitud como 6 pisos y se reevalúa esa versión. A excede la altura; C no agrega área; D excede plazo y costo. La propuesta del agente recomienda B, que queda pendiente de evidencia profesional.
 - **Agentes:** Orquestador, Arquitectura, Normativa, Ingeniería, Costos y Plazos
 - **Tareas que lo habilitan:** AGT-04, AGT-05, AGT-10, AGT-11, INT-03
-- **Plan B:** Abrir evaluación precalculada del mismo caso.
+- **Plan B:** Usar la respuesta grabada del agente (DEMO_REPLAY=1) o Evaluar sin agente con el mismo cambio.
 
 ### 4. Inyectar cierre vial simulado — 20 s · Vicho
 
-- **Usuario:** Carga aviso para el acceso en semanas 3–4.
-- **Sistema:** Detecta cruce con entregas, registra la fuente y compara esperar el desvío con anticipar y acopiar.
+- **Usuario:** Lee con el agente el aviso municipal escrito para el acceso en semanas 3–4 y evalúalo.
+- **Sistema:** El agente convierte el aviso en tramo y días. La API detecta el cruce con las entregas, registra la fuente y compara esperar el desvío con anticipar y acopiar. El agente recomienda anticipar el acopio por 300 UF.
 - **Agentes:** Monitor, Costos y Plazos
 - **Tareas que lo habilitan:** AGT-13, API-04, FE-09, INT-04
-- **Plan B:** Usar aviso local y replay de agentes; cálculo determinista en ejecución.
+- **Plan B:** Usar el aviso del contrato y el replay del agente; el cálculo de margen es determinista.
 
-### 5. Cambiar costo y enviar a revisión — 20 s · Vicho
+### 5. Comparar el margen y probar el aviso sin cruce — 20 s · Vicho
 
-- **Usuario:** Edita acopio a 350 y 400 UF; abre la consulta.
-- **Sistema:** Calcula margen y holgura; a 400 UF pide otra respuesta. Conserva la versión aprobada.
+- **Usuario:** Compara las filas de 300, 350 y 400 UF. Prueba el aviso sin cruce y verifica la versión aprobada.
+- **Sistema:** Muestra margen y holgura calculados por la API. A 400 UF se incumple el margen mínimo. B sigue pendiente y rev_A permanece aprobada.
 - **Agentes:** Orquestador, Costos y Plazos
 - **Tareas que lo habilitan:** COST-01, FE-08, FE-09, INT-05
 - **Plan B:** Usar video offline del recorrido y mostrar las entradas del cálculo.

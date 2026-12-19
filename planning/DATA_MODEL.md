@@ -1,6 +1,8 @@
 # Modelo de datos — MVP
 
-PostgreSQL 16+ con pgvector (Docker Compose). Modo degradado: SQLite sin columnas vectoriales. Migraciones con Alembic (DATA-01). Los tipos Pydantic equivalentes están en `API_CONTRACTS.md`.
+En la versión actual, la API de Providencia mantiene el estado en memoria. La capa local de datos implementa `versiones` y `documentos_index` en SQLite, conservando el proyecto, revisión, fuente, ubicación, fecha y estado del dato. El archivo local de base queda fuera de Git.
+
+El diseño objetivo de abajo plantea PostgreSQL con pgvector y migraciones con Alembic (DATA-01). Los modelos de intercambio se describen en [Contratos](API_CONTRACTS.md).
 
 ## 1. De 16 entidades a 12 tablas
 

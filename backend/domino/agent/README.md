@@ -12,7 +12,8 @@ El agente decide qué consultar y redacta la respuesta. Los cálculos los hacen 
 - **Respaldo.** Si un modelo no tiene clave, falla o no entrega una respuesta válida, se pasa al siguiente. Si fallan todos, la tarea devuelve su resultado determinista y la traza la marca como `fallback`.
 - **OpenRouter.** Se envía `provider.require_parameters: true`, para usar solo proveedores que acepten herramientas.
 - **Reintentos.** Las respuestas 429 y 5xx se reintentan con espera exponencial.
-- **Configuración.** Las variables están en [`.env.example`](../../../.env.example). `GET /api/agent/status` muestra qué modelo atiende cada nivel y si tiene clave.
+- **Configuración.** Las variables están en [`.env.example`](../../../.env.example). `make api` (`python -m domino.api`) y la CLI del agente leen `.env` sin imprimir valores; lo que se pase en la línea de comandos gana sobre el archivo. `GET /api/agent/status` muestra qué modelo atiende cada nivel y si tiene clave.
+- **Mistral.** La API de Mistral exige un plan con uso de API o pago por uso activo; sin eso responde HTTP 402. Se activa en el panel de administración de Mistral, en *Billing › Subscription*.
 
 ## Cómo trabaja una tarea
 
@@ -40,14 +41,26 @@ El agente decide qué consultar y redacta la respuesta. Los cálculos los hacen 
 
 Los cambios son aditivos. Lo que ya consume el frontend sigue igual.
 
-- **Evaluación.** El resumen de cada evaluación lo escribe `resumir_evaluacion` y queda en la traza `/api/agent-runs/{id}-regulatory`. El estado se deriva de los hallazgos y del expediente: sin CIP queda en `info_insuficiente`.
+- **Evaluación.** El resumen de cada evaluación lo escribe `resumir_evaluacion`. Queda en `evaluation.summary`, con su traza en `evaluation.summary_agent` y en `/api/agent-runs/{id}-regulatory`. Los agentes se nombran en español (`AGENT_NAMES` en [`service.py`](service.py)). El estado se deriva de los hallazgos y del expediente: sin CIP queda en `info_insuficiente`.
 - **Reevaluación.** Cada reevaluación lanza `proponer_solucion` en segundo plano. El id queda en `evaluation.agent_jobs.solution` y se consulta en `GET /api/agent/jobs/{id}`.
-- **Solicitud de cambio.** `POST /api/projects/{id}/change-requests` acepta `changes` o `text`. Con `text`, `interpretar_solicitud` lo convierte en cambios y la API busca la versión que corresponde.
+- **Solicitud de cambio.** `POST /api/projects/{id}/change-requests` acepta `changes` o `text`. Con `text`, `interpretar_solicitud` lo convierte en cambios y la API busca la versión que corresponde. Si la lectura es ambigua o no hay una versión de la demo con esos cambios, responde `422` con la pregunta o las versiones disponibles.
 - **Aviso externo.** `POST /api/events/external` lanza `responder_cierre_vial` si el aviso es relevante o si no identifica el tramo. El id va en `agent_job_id`.
 - **Rutas del agente:**
   - `POST /api/agent/solutions` y `POST /api/agent/closure-response` lanzan tareas complejas; se consultan en `GET /api/agent/jobs/{id}`.
-  - `POST /api/agent/interpret-change` y `POST /api/agent/interpret-notice` son tareas simples y responden al instante.
+  - `POST /api/agent/interpret-change` y `POST /api/agent/interpret-notice` son tareas simples y responden al instante. La lectura del aviso trae `closure`, listo para `POST /api/events/external`.
+  - `GET /api/agent/status` incluye `examples`: los textos de solicitud y aviso que tienen respuesta grabada ([`DEMO_TEXTS`](service.py)).
 - **Correos.** Con `MAIL_AUTO=1`, [`notify/agent.py`](../notify/agent.py) envía un correo por evento de la tabla de [AGENTE_CORREO.md](../notify/AGENTE_CORREO.md). El código decide cuándo y a quién; `nota_correo` solo redacta la nota, sin cifras. El despachador evita duplicados por id de evento y tiene un tope de 10 correos por hora.
+
+## Interfaz
+
+La demo de [`frontend/`](../../../frontend/README.md) (`/demo`) usa todas las tareas:
+
+- muestra el resumen de cada evaluación;
+- interpreta la solicitud escrita del mandante (**Interpretar y evaluar**);
+- marca el veredicto del agente en la tabla A–D y muestra su propuesta, que llega en segundo plano;
+- lee el aviso municipal escrito (**Leer aviso con el agente**) y muestra la respuesta al cierre.
+
+Cada bloque indica el proveedor, el modelo y si la respuesta es grabada o en vivo, o que salió de un cálculo sin modelo.
 
 ## Entrenamiento y demo sin red
 
@@ -69,11 +82,12 @@ make agent-record   # llama a los modelos, puntúa y regraba (usa crédito)
 Con `DEMO_REPLAY=1` (valor por defecto) la API reproduce esas respuestas sin claves ni red, y el recorrido de la demo queda cubierto:
 
 - evaluaciones 1, 2 y 3;
+- la solicitud y el aviso de ejemplo escritos en la interfaz;
 - soluciones de la reevaluación;
-- avisos relevante, fuera de fecha, de otro tramo y sin tramo;
+- avisos relevante, leído desde texto, fuera de fecha, de otro tramo y sin tramo;
 - notas de correo.
 
-Resultado de la última grabación (19-12-2026): 24/24 casos aprobados, 197.023 tokens de entrada y 17.247 de salida. El gasto en OpenRouter fue de USD 0,79. Las tareas simples corrieron con el respaldo de OpenRouter, porque la cuenta de Mistral respondió HTTP 402 por falta de suscripción.
+Resultado de la batería (19-12-2026): 25/25 casos aprobados. Las tareas simples están grabadas con Mistral directo (`mistral-small-latest`) y las complejas con OpenRouter (`anthropic/claude-sonnet-5.5`). En vivo también se comprobó el respaldo: sin clave de OpenRouter, `mistral-large-latest` resolvió la propuesta de solución y la respuesta al cierre.
 
 ## Pruebas
 
@@ -89,4 +103,5 @@ Resultado de la última grabación (19-12-2026): 24/24 casos aprobados, 197.023 
 - el bucle con un modelo falso: correcciones, texto sin herramienta y herramientas desconocidas;
 - la grabación y reproducción;
 - las rutas nuevas;
-- el despachador de correos.
+- el despachador de correos;
+- el recorrido de la interfaz con las respuestas grabadas: ninguna pieza cae al cálculo sin modelo.

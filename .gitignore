@@ -4,6 +4,9 @@
 *.env
 *.env.*
 !.env.example
+.envrc
+*.pem
+*.key
 .mistral/
 .openrouter/
 .aws/
@@ -27,10 +30,20 @@ test-results/
 
 # Correos locales: bandeja de prueba y lista real de trabajadores
 .outbox/
+*.eml
 backend/domino/notify/destinatarios.json
 
 # Base SQLite local de la capa de datos
 /data/*.db
+/data/*.db-*
+/data/*.sqlite
+/data/*.sqlite-*
+/data/*.sqlite3
+/data/*.sqlite3-*
+
+# Expedientes de clientes y material de trabajo privado
+/data/privado/
+/contexto/privado/
 
 # Temporales locales
 .DS_Store

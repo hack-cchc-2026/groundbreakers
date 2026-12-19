@@ -10,6 +10,10 @@ Un sistema multiagente que acompaña a la **oficina técnica** de una constructo
 
 No es un chatbot, un lector de PDF ni una plataforma documental: es **inteligencia operativa y evaluación continua**.
 
+## Prototipo disponible
+
+La [demo local](../README.md#correr-la-demo-de-providencia) recorre la ficha, la evaluación, la comparación A–D, la selección pendiente y el impacto vial en el margen. Un agente con Mistral y OpenRouter lee solicitudes y avisos escritos, propone la alternativa y responde al cierre vial usando los agentes de dominio de `data/` como herramientas. La conexión de la ingesta con la API forma parte del siguiente tramo de validación. El alcance de producto se describe en [Organización](../ORGANIZACION.md).
+
 ## Problema
 
 La información de un proyecto está fragmentada entre planos, especificaciones técnicas (EETT), presupuestos, estudios de suelo, cronogramas, cotizaciones, normativa, información municipal y territorial, y proyectos históricos. Cuando cambia una decisión de diseño, las consecuencias en otras especialidades no se ven a tiempo. El conocimiento acumulado en proyectos anteriores no se aprovecha de forma sistemática.

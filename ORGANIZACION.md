@@ -13,6 +13,13 @@ GroundZero es la propuesta de Groundbreakers para el Track 01 de Hack CChC 2026.
 
 La [lista única de tareas por integrante](planning/TASKS.md#tareas-por-integrante) reúne dependencias, entregables, estimaciones y criterios de aceptación.
 
+## Estado del producto en `main`
+
+- **Interfaz y API.** El caso sintético de Providencia permite evaluar la ficha base, seguir eventos, comparar A–D, dejar B pendiente de revisión y medir el efecto del cierre vial. La API también registra decisiones humanas. La interfaz todavía muestra la selección para revisión, sin un formulario de aprobación o rechazo.
+- **Agente.** Resume cada evaluación, interpreta solicitudes y avisos escritos, propone la alternativa y responde al cierre vial. Las tareas simples van a Mistral y las complejas a OpenRouter. Usa los agentes de dominio de `data/` como herramientas y se verifica con 25 casos grabados.
+- **Datos.** `data/` ya tiene ingesta local, trazabilidad, Match, agentes de dominio y SQLite. El agente usa sus cálculos; falta conectar la ingesta al contrato que consume la API en memoria y exponer la carga de documentos en la app.
+- **Correo.** El servidor MCP prepara y envía resúmenes con confirmación y una lista cerrada de destinos. El despachador automático por evento existe y está apagado por defecto (`MAIL_AUTO`). La auditoría en la interfaz sigue pendiente.
+
 ## Acuerdo de integración en M0
 
 Camilo define cómo ingesta y Match producen `ProjectVersion` y `MatchOutput`. Vicho publica los modelos compartidos y los expone en la API; Lucho consume `AgentInput` en el orquestador y usa los mismos datos en las vistas, primero con el mock y después con el flujo integrado. Javi comprueba el objetivo de superficie, las unidades, las fuentes y los supuestos del escenario.
@@ -74,4 +81,17 @@ La cadena crítica pasa por CORE-03/04, el frontend y el orquestador de Lucho, l
 
 Partir del id de tarea. Actualizar las fuentes del plan, regenerar y revisar las pruebas cuando corresponda. Los cambios del centro guardados en el navegador se comparten exportando `tasks.json`. Las integraciones INT-01 a INT-05 reúnen a los responsables de las capas involucradas. El criterio de cierre es el de [DEFINITION_OF_DONE.md](planning/DEFINITION_OF_DONE.md).
 
-Para incorporar esta base al repositorio del equipo, copiar el contenido de `primer-push/` a la raíz del clon existente y revisar las diferencias antes del commit. Incluir `.gitignore` y mantener el historial y la rama del repositorio existente.
+El [README](README.md) reúne el arranque de la demo y los límites de la versión actual. Usa las fuentes de planificación para modificar tareas y los fixtures sintéticos para reproducir el caso.
+
+## Ideas para implementar en la app
+
+| Orden sugerido | Idea | Qué debería poder hacer la oficina técnica |
+|---|---|---|
+| 1 · P0 | Bandeja del expediente versionado | Cargar documentos, ver la ficha extraída y corregir faltantes. Abrir la fuente de un dato con archivo, revisión, fecha y página o celda cuando corresponda. Vicho y Camilo conectan la ingesta al contrato y Lucho lleva el flujo a la interfaz. |
+| 2 · P0 | Revisión humana y registro de decisiones | Elegir B, justificar una aprobación, un rechazo o una solicitud de cambios y ver quién decidió sobre qué versión y con qué evidencia. La alternativa elegida permanece pendiente hasta la aprobación explícita. |
+| 3 · P0 | Comparador y monitoreo de margen | Ver área, costo, plazo, margen y holgura junto al requisito que restringe cada alternativa. Ajustar el acopio y distinguir el aviso relevante del aviso sin cruce. Los cálculos y umbrales salen de la API. |
+| 4 · P1 | Panel de comparables y evidencia faltante | Abrir cada antecedente sanitario, entender por qué entró o quedó excluido y convertir un faltante del proyecto actual en una consulta revisable. |
+| 5 · P1 | Bandeja de comunicaciones | Previsualizar avisos y consultas con sus fuentes y destinatarios. Registrar el estado de la entrega en la línea de tiempo. Para automatizar avisos, usar disparadores explícitos, lista cerrada e idempotencia por evento. |
+| 6 · P1 | Espacios por proyecto y roles | Separar los expedientes por proyecto y distinguir quién puede consultar, editar o aprobar. Completar permisos y auditoría antes de incorporar documentos de una constructora. |
+
+Las prioridades son propuestas. El próximo recorrido de integración empieza con un expediente sintético, pasa por una corrección trazable y termina con una decisión registrada y el margen recalculado.

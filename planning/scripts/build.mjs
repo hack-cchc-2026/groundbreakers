@@ -167,7 +167,7 @@ function demoMd() {
     ].map(([label, cost, days]) => [label, cost, days, margin(cost), n1(costLimit - cost)]),
   ), '');
   L.push('El equipo compara el margen sin redondear. La revisión estructural, sanitaria, urbanística y de disponibilidad de acopio sigue pendiente.', '');
-  L.push('> Regla: la interfaz muestra solo lo que devuelven los agentes, en vivo o desde la caché de replay que ellos mismos generaron. Ningún resultado se escribe a mano.', '');
+  L.push('> La interfaz muestra los datos y cálculos de la API. Las cifras salen siempre del código. En el modo replay, el agente usa respuestas grabadas de Mistral y OpenRouter; si falta una grabación, cae a un cálculo sin modelo y la pantalla lo indica.', '');
   const elapsed = X.steps.filter((s) => !s.optional).reduce((total, s) => total + s.seconds, 0);
   L.push(`## Pasos (${elapsed} s)`, '');
   for (const s of X.steps) {

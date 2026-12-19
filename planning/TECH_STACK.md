@@ -29,9 +29,9 @@ Tipos: **Open source** (licencia OSI, sin plan pago necesario) · **Open core** 
 
 ## Notas sobre el LLM
 
-- El adaptador de demo usa Chat Completions. `LLM_PROVIDER` elige Mistral AI directo u OpenRouter. El modelo y la clave del proveedor se configuran con `MISTRAL_*` u `OPENROUTER_*`.
-- El modo local se activa con `DEMO_REPLAY=1`. La API registra modelo, latencia y tokens cuando el proveedor informa su uso.
-- AGT-01 integra la validación de salidas estructuradas y la configuración por agente.
+- El runtime (`backend/domino/runtime/`) usa Chat Completions con *function calling* para Mistral AI directo y OpenRouter. Cada tarea tiene un nivel: las simples van primero a Mistral y las complejas primero a OpenRouter, y cada nivel tiene respaldo en el otro proveedor. Los modelos se configuran con `MISTRAL_*` y `OPENROUTER_*`.
+- El modo local se activa con `DEMO_REPLAY=1` y reproduce respuestas grabadas de los modelos. La API registra proveedor, modelo, latencia y tokens cuando el proveedor informa su uso.
+- Las salidas estructuradas se validan con Pydantic y se contrastan con las herramientas antes de aceptarlas. Ver el [README del agente](../backend/domino/agent/README.md).
 
 ## Correo del proyecto
 

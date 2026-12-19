@@ -6,7 +6,7 @@ Una tarea pasa a **Hecho** en el centro de operaciones solo si cumple su lista g
 
 - [ ] Cumple todos sus criterios de aceptación.
 - [ ] Respeta los contratos de `API_CONTRACTS.md` (sin campos renombrados; nuevos campos opcionales).
-- [ ] `make check` pasa (lint, tipos, tests unitarios).
+- [ ] Pasan las verificaciones del módulo que existen en el repositorio. Para la API, el agente y el correo, `make e2e`; para el agente, además `make agent-eval`. Para datos, `python data/test_modulos.py`. Para la interfaz, `npm run build` en `frontend/`. Para el plan, `npm run check` y `npm test` en `planning/`.
 - [ ] Tiene al menos una prueba de su lógica principal (o un fixture verificado si es UI).
 - [ ] Sin secretos ni datos personales en el código, los commits o los logs.
 - [ ] Errores manejados: falla de un agente no tumba la evaluación.

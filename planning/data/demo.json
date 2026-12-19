@@ -1,7 +1,7 @@
 {
   "scenario": {
     "title": "800 m² adicionales en Providencia EA5",
-    "summary": "Caso ficticio del PDF (pp. 10–14, 17–19): el mandante sugiere +2 pisos. La oficina técnica debe sumar 800 m² construidos, sin exceder 56 días adicionales ni bajar del 15% de margen sobre una venta de 21.000 UF.",
+    "summary": "Caso ficticio del PDF (pp. 10–14, 17–19): el mandante sugiere +2 pisos. La oficina técnica debe sumar 800 m² construidos, sin exceder 56 días adicionales ni bajar del 15% de margen sobre una venta de 21.000 UF. En la interfaz disponible, el recorrido empieza con la ficha precargada. La carga del expediente, el ajuste libre del costo de acopio y el formulario de decisión humana siguen pendientes.",
     "zone_params": [
       {
         "name": "Límites base EA5",
@@ -31,11 +31,11 @@
   "steps": [
     {
       "n": 1,
-      "title": "Cargar el expediente",
+      "title": "Abrir la ficha base",
       "seconds": 15,
       "owner": "camilo",
-      "user": "Abre plano, Excel, programa y solicitud.",
-      "system": "Muestra ficha v1 con origen y localizador; conserva el documento original.",
+      "user": "Abre la demo de Providencia, reinicia el caso y evalúa la ficha base.",
+      "system": "Muestra la ficha precargada rev_A con sus fuentes y localizadores. La carga interactiva de documentos es una tarea de integración.",
       "agents": [],
       "tasks": [
         "DATA-05",
@@ -43,15 +43,15 @@
         "API-02",
         "FE-02"
       ],
-      "fallback": "Cargar ficha preextraída y enlazar los originales."
+      "fallback": "Mostrar el fixture compartido con los localizadores de la ficha."
     },
     {
       "n": 2,
-      "title": "Prevenir un error sanitario",
+      "title": "Revisar comparables y hallazgos",
       "seconds": 15,
       "owner": "camilo",
-      "user": "Abre el respaldo de uno de los siete antecedentes.",
-      "system": "Muestra 7/10 y media simulada 850 UF. Ingeniería abre consulta por el detalle actual.",
+      "user": "Consulta el progreso de la evaluación y abre la evidencia de sus hallazgos.",
+      "system": "Muestra comparables y hallazgos del fixture. El respaldo del caso contiene los siete ajustes sanitarios y la media simulada de 850 UF.",
       "agents": [
         "Match",
         "Ingeniería"
@@ -71,8 +71,8 @@
       "title": "Comparar cuatro opciones",
       "seconds": 20,
       "owner": "lucho",
-      "user": "Prueba +2 pisos y abre el comparador A–D.",
-      "system": "A excede la altura; C no agrega área; D excede plazo y costo. B queda pendiente de evidencia profesional.",
+      "user": "Pulsa Interpretar y evaluar con la solicitud escrita del mandante, compara A–D y elige B.",
+      "system": "El agente lee la solicitud como 6 pisos y se reevalúa esa versión. A excede la altura; C no agrega área; D excede plazo y costo. La propuesta del agente recomienda B, que queda pendiente de evidencia profesional.",
       "agents": [
         "Orquestador",
         "Arquitectura",
@@ -87,15 +87,15 @@
         "AGT-11",
         "INT-03"
       ],
-      "fallback": "Abrir evaluación precalculada del mismo caso."
+      "fallback": "Usar la respuesta grabada del agente (DEMO_REPLAY=1) o Evaluar sin agente con el mismo cambio."
     },
     {
       "n": 4,
       "title": "Inyectar cierre vial simulado",
       "seconds": 20,
       "owner": "vicho",
-      "user": "Carga aviso para el acceso en semanas 3–4.",
-      "system": "Detecta cruce con entregas, registra la fuente y compara esperar el desvío con anticipar y acopiar.",
+      "user": "Lee con el agente el aviso municipal escrito para el acceso en semanas 3–4 y evalúalo.",
+      "system": "El agente convierte el aviso en tramo y días. La API detecta el cruce con las entregas, registra la fuente y compara esperar el desvío con anticipar y acopiar. El agente recomienda anticipar el acopio por 300 UF.",
       "agents": [
         "Monitor",
         "Costos y Plazos"
@@ -106,15 +106,15 @@
         "FE-09",
         "INT-04"
       ],
-      "fallback": "Usar aviso local y replay de agentes; cálculo determinista en ejecución."
+      "fallback": "Usar el aviso del contrato y el replay del agente; el cálculo de margen es determinista."
     },
     {
       "n": 5,
-      "title": "Cambiar costo y enviar a revisión",
+      "title": "Comparar el margen y probar el aviso sin cruce",
       "seconds": 20,
       "owner": "vicho",
-      "user": "Edita acopio a 350 y 400 UF; abre la consulta.",
-      "system": "Calcula margen y holgura; a 400 UF pide otra respuesta. Conserva la versión aprobada.",
+      "user": "Compara las filas de 300, 350 y 400 UF. Prueba el aviso sin cruce y verifica la versión aprobada.",
+      "system": "Muestra margen y holgura calculados por la API. A 400 UF se incumple el margen mínimo. B sigue pendiente y rev_A permanece aprobada.",
       "agents": [
         "Orquestador",
         "Costos y Plazos"
