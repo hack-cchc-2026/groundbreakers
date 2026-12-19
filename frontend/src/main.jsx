@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Mail, LockKeyhole, Eye, EyeOff } from 'lucide-react'
 import '@fontsource-variable/mona-sans'
 import Scene from './Scene'
+import Demo from './Demo'
 import './styles.css'
 
 function GoogleMark() {
@@ -55,6 +56,7 @@ function Login() {
         <button type="button"><MicrosoftMark/>Microsoft</button>
       </div>
       <p className="account">¿No tienes una cuenta? <button type="button" className="link">Regístrate</button></p>
+      <p className="demo-entry"><a href="/demo">Abrir demo de Providencia</a></p>
     </div>
   </section>
 }
@@ -69,4 +71,6 @@ function App() {
   </main>
 }
 
-createRoot(document.querySelector('#root')).render(<App/>)
+const isDemo = window.location.pathname.replace(/\/$/, '') === '/demo'
+if (isDemo) document.title = 'Demo Providencia · Dominó'
+createRoot(document.querySelector('#root')).render(isDemo ? <Demo /> : <App />)

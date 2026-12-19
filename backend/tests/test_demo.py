@@ -65,7 +65,11 @@ class DemoTest(TestCase):
             "A": "incumple", "B": "pendiente", "C": "incumple", "D": "incumple",
         })
         option_id = f"{candidate_id}-B"
-        self.http.post(f"/api/alternatives/{option_id}/select", json={"reviewer": "Oficina técnica"}).raise_for_status()
+        selection = self.http.post(f"/api/alternatives/{option_id}/select", json={"reviewer": "Oficina técnica"})
+        selection.raise_for_status()
+        self.assertEqual(selection.json()["status"], "pendiente_validacion")
+        choices = self.http.get(f"/api/evaluations/{candidate_id}/alternatives").json()
+        self.assertEqual([item["id"] for item in choices if item["selected"]], [option_id])
         self.assertEqual(self.http.get(self.project).json()["approved_version_id"], "rev_A")
 
         def send_closure(payload):
