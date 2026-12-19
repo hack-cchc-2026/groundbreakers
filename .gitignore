@@ -51,3 +51,6 @@ backend/domino/notify/destinatarios.json
 
 # Transcripción de la mentoría: conversación privada, no se publica en el repositorio público
 /contexto/*transcripci*
+
+# Lecciones de la mejora continua de los agentes (pueden traer texto de la oficina técnica)
+.groundzero/
