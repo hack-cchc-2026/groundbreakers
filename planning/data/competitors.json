@@ -1,0 +1,880 @@
+{
+  "generated_at": "2026-12-18",
+  "notes": "Investigación con fuentes abiertas consultadas el 2026-12-18. 'verified': true = se abrió al menos una fuente primaria u oficial. Valores de 'features': sí | no | parcial | desconocido; 'desconocido' = no se encontró evidencia (no implica que no exista). Cifras de proveedores son autodeclaradas.",
+  "competitors": [
+    {
+      "name": "Join",
+      "country": "EE.UU.",
+      "segment": "preconstrucción",
+      "url": "https://join.build/platform/preconstruction-intelligence/",
+      "what_it_does": "Agrupa datos de costos e históricos para comparar estimaciones y decisiones de diseño.",
+      "features": {
+        "historical_match": "parcial",
+        "change_impact": "parcial",
+        "inconsistency_detection": "desconocido",
+        "regulatory_check": "desconocido",
+        "cost_estimation": "sí",
+        "continuous_monitoring": "desconocido",
+        "externalities": "desconocido",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "No usado como referencia de precio",
+      "threat_level": "alta",
+      "our_difference": "Comparar ambos flujos con el mismo expediente, incluyendo la norma local y el aviso de acceso.",
+      "is_reference": true,
+      "verified": true,
+      "sources": [
+        "https://join.build/platform/preconstruction-intelligence/"
+      ]
+    },
+    {
+      "name": "Trunk Tools",
+      "country": "EE.UU.",
+      "segment": "ia_construccion",
+      "url": "https://trunktools.com/",
+      "what_it_does": "Plataforma de agentes de IA sobre documentos de obra: Cortex mapea relaciones entre planos y documentos; TrunkChange detecta eventos de cambio (boletín o respuesta RFI), rastrea especialidades afectadas y redacta la orden de cambio con costo estimado; TrunkCoordinate cruza planos de especialidades contra sí y contra especificaciones.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "sí",
+        "inconsistency_detection": "sí",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "parcial",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público (página de precios con demo)",
+      "threat_level": "alta",
+      "our_difference": "Trunk opera en obra con documentos ya emitidos en EE.UU.; nosotros actuamos antes (evaluación y diseño), con normativa chilena por comuna e historial propio de la constructora.",
+      "is_reference": true,
+      "verified": true,
+      "sources": [
+        "https://www.trunktools.com/",
+        "https://trunktools.com/tools/trunkchange/",
+        "https://trunktools.com/blog/change-events-in-construction/"
+      ]
+    },
+    {
+      "name": "Archistar (AI PreCheck + plataforma de factibilidad)",
+      "country": "Australia",
+      "segment": "normativa",
+      "url": "https://www.archistar.ai/",
+      "what_it_does": "AI PreCheck revisa completitud del expediente y cumplimiento de planos contra zonificación y código de edificación digitalizados, con citas y evidencia visual; para desarrolladores ofrece búsqueda de sitios, factibilidad/ROI indicativo y diseño generativo 3D comparando rendimiento.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "parcial",
+        "inconsistency_detection": "parcial",
+        "regulatory_check": "sí",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "desconocido",
+        "externalities": "parcial",
+        "chile_localized": "no"
+      },
+      "pricing": "no público (registro gratuito para empezar; planes en página aparte)",
+      "threat_level": "media",
+      "our_difference": "Archistar valida normativa para permisos en Australia/Norteamérica; nosotros encadenamos normativa chilena con impacto estructural, costo y plazo dentro de la oficina técnica.",
+      "is_reference": true,
+      "verified": true,
+      "sources": [
+        "https://www.archistar.ai/aiprecheck/ai-plan-review/",
+        "https://archistar.ai/for-developers/"
+      ]
+    },
+    {
+      "name": "Procore AI (agentes, Agent Builder)",
+      "country": "EE.UU.",
+      "segment": "coordinacion",
+      "url": "https://www.procore.com/helix",
+      "what_it_does": "Capa de IA de Procore con agentes de búsqueda profunda (respuestas con citas sobre planos, specs, RFIs), revisión de submittals contra specs/contratos, RFI, daily log y revisión de contratos; Agent Builder permite crear agentes propios.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "parcial",
+        "inconsistency_detection": "parcial",
+        "regulatory_check": "no",
+        "cost_estimation": "desconocido",
+        "continuous_monitoring": "desconocido",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público: precio según volumen anual de construcción (ACV) y productos; usuarios ilimitados",
+      "threat_level": "alta",
+      "our_difference": "Procore es la plataforma de gestión de obra; nosotros somos inteligencia previa a la decisión (historial + normativa local + efecto dominó), integrable a Procore en vez de reemplazarlo.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.procore.com/helix",
+        "https://www.procore.com/pricing"
+      ]
+    },
+    {
+      "name": "Autodesk Forma (ex Autodesk Construction Cloud) + Autodesk Assistant",
+      "country": "EE.UU.",
+      "segment": "bim",
+      "url": "https://www.autodesk.com/solutions/aec/construction-ai-software",
+      "what_it_does": "Nube de construcción de Autodesk con IA integrada: Autodesk Assistant (preguntas en lenguaje natural, resumir y validar información), evaluación de riesgos de calidad/seguridad, gestión documental que extrae datos de planos e identifica problemas de diseño de alto riesgo, y automatización de preconstrucción.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "parcial",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "parcial",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no verificado (precio se carga dinámicamente en la tienda Autodesk; no se capturó)",
+      "threat_level": "alta",
+      "our_difference": "Autodesk optimiza datos dentro de su ecosistema; nosotros razonamos sobre dependencias entre especialidades y normativa comunal chilena, aceptando PDF/Excel además de BIM.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.autodesk.com/solutions/aec/construction-ai-software",
+        "https://www.autodesk.com/products/forma-build/overview"
+      ]
+    },
+    {
+      "name": "Bluebeam + Firmus AI (Nemetschek)",
+      "country": "EE.UU. (grupo Nemetschek, Alemania)",
+      "segment": "coordinacion",
+      "url": "https://press.bluebeam.com/2025/09/bluebeam-acquires-firmus-ai-to-accelerate-intelligence-for-drawing-reviews-and-financial-risk-mitigation/",
+      "what_it_does": "Firmus revisa juegos de planos PDF 2D en preconstrucción y marca información faltante, brechas de alcance y conflictos entre especialidades (AI-REVIEW), y compara revisiones (AI-MATCH); Bluebeam lo adquirió en sep-2025 para integrarlo a sus flujos de revisión desde 2026.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "parcial",
+        "inconsistency_detection": "sí",
+        "regulatory_check": "no",
+        "cost_estimation": "desconocido",
+        "continuous_monitoring": "no",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público",
+      "threat_level": "media",
+      "our_difference": "Firmus detecta inconsistencias en planos; nosotros además explicamos la consecuencia (normativa, costo, plazo) y la contrastamos con proyectos históricos.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://press.bluebeam.com/2025/09/bluebeam-acquires-firmus-ai-to-accelerate-intelligence-for-drawing-reviews-and-financial-risk-mitigation/"
+      ]
+    },
+    {
+      "name": "Document Crunch (Trimble)",
+      "country": "EE.UU.",
+      "segment": "ia_construccion",
+      "url": "https://news.trimble.com/2026-04-02-Trimble-to-Acquire-Document-Crunch-to-Add-AI-Powered-Risk-Management-and-Document-Compliance-to-Trimble-Construction-One-Project-Delivery-Ecosystem",
+      "what_it_does": "IA para revisión de contratos y documentos: detecta riesgos contractuales, incumplimientos de especificación y fallas de notificación; genera playbooks y avisos de atraso. Trimble anunció su adquisición el 2-abr-2026; usado en más de 10.000 proyectos.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "parcial",
+        "regulatory_check": "no",
+        "cost_estimation": "no",
+        "continuous_monitoring": "parcial",
+        "externalities": "no",
+        "chile_localized": "no"
+      },
+      "pricing": "no público",
+      "threat_level": "baja",
+      "our_difference": "Document Crunch cubre riesgo contractual en Norteamérica; nuestro foco es diseño, normativa y efecto dominó técnico-económico.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://news.trimble.com/2026-04-02-Trimble-to-Acquire-Document-Crunch-to-Add-AI-Powered-Risk-Management-and-Document-Compliance-to-Trimble-Construction-One-Project-Delivery-Ecosystem"
+      ]
+    },
+    {
+      "name": "CivCheck (Clariti)",
+      "country": "Canadá / EE.UU.",
+      "segment": "normativa",
+      "url": "https://www.claritisoftware.com/products/civcheck-ai-plan-review-software",
+      "what_it_does": "Revisión guiada de planos con IA para gobiernos locales: chequea completitud y cumplimiento (zonificación, edificación, incendio, accesibilidad, sanitario, estructural) con portal para solicitantes y aprobación humana obligatoria; usado por Denver, Honolulu y otras ciudades.",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "no",
+        "inconsistency_detection": "parcial",
+        "regulatory_check": "sí",
+        "cost_estimation": "no",
+        "continuous_monitoring": "no",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público (demo y calculadora ROI)",
+      "threat_level": "baja",
+      "our_difference": "CivCheck sirve al municipio (en Chile ese rol lo ocupa REVI); nosotros servimos a la constructora antes de ingresar el permiso.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.claritisoftware.com/products/civcheck-ai-plan-review-software",
+        "https://www.route-fifty.com/artificial-intelligence/2026/05/denver-launches-ai-platform-boost-permitting-efficiency-and-housing-development/413733/"
+      ]
+    },
+    {
+      "name": "UpCodes",
+      "country": "EE.UU.",
+      "segment": "normativa",
+      "url": "https://up.codes/pricing",
+      "what_it_does": "Buscador de códigos de construcción con Copilot AI (respuestas acotadas a la jurisdicción con citas) y calculadora de código; 'AI Plan Review' marca problemas de cumplimiento en planos cargados (solo plan Enterprise).",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "no",
+        "inconsistency_detection": "no",
+        "regulatory_check": "sí",
+        "cost_estimation": "no",
+        "continuous_monitoring": "parcial",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "Essentials USD 39/usuario/mes (anual) o 45 (mensual); Professional USD 59 (anual) o 68 (mensual); Enterprise a cotizar (incluye AI Plan Review)",
+      "threat_level": "baja",
+      "our_difference": "UpCodes es consulta normativa genérica de EE.UU.; nosotros aplicamos OGUC/PRC por comuna al proyecto concreto y propagamos el impacto.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://up.codes/pricing"
+      ]
+    },
+    {
+      "name": "nPlan",
+      "country": "Reino Unido",
+      "segment": "planificacion",
+      "url": "https://nplan.io/",
+      "what_it_does": "Pronóstico probabilístico de riesgo de plazo entrenado con más de 780.000 cronogramas históricos; productos para proyecto, portafolio, generación de cronogramas desde documentos y un agente (Barry) para informes de aseguramiento.",
+      "features": {
+        "historical_match": "parcial",
+        "change_impact": "parcial",
+        "inconsistency_detection": "no",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "parcial",
+        "externalities": "desconocido",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público (agendar llamada)",
+      "threat_level": "baja",
+      "our_difference": "nPlan aprende de cronogramas ajenos para megaproyectos; nosotros usamos el historial propio de la constructora y cubrimos diseño, normativa y costo.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://nplan.io/"
+      ]
+    },
+    {
+      "name": "ALICE Technologies",
+      "country": "EE.UU.",
+      "segment": "planificacion",
+      "url": "https://www.alicetechnologies.com/",
+      "what_it_does": "Optimización de cronogramas con IA que automatiza escenarios 'qué pasa si' a partir de programas Primavera P6 o MS Project; incluye analítica de calidad de cronograma, baselines desde modelos 3D y un agente conversacional.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "parcial",
+        "inconsistency_detection": "no",
+        "regulatory_check": "no",
+        "cost_estimation": "desconocido",
+        "continuous_monitoring": "desconocido",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público",
+      "threat_level": "baja",
+      "our_difference": "ALICE simula escenarios de plazo; nosotros simulamos escenarios de diseño multi-especialidad (normativa, estructura, costo y plazo).",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.alicetechnologies.com/"
+      ]
+    },
+    {
+      "name": "TestFit",
+      "country": "EE.UU.",
+      "segment": "bim",
+      "url": "https://www.testfit.io/",
+      "what_it_does": "Factibilidad inmobiliaria con generación de layouts de sitio (edificios y estacionamientos); rendimiento, costos y tabulaciones se actualizan al editar; add-ons de datos de sitio/zonificación y pro forma financiero.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "parcial",
+        "inconsistency_detection": "no",
+        "regulatory_check": "parcial",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "no",
+        "externalities": "parcial",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no verificado (página de precios no consultada)",
+      "threat_level": "baja",
+      "our_difference": "TestFit recalcula rendimiento en etapa de cabida; nosotros evaluamos el efecto de un cambio en un proyecto ya diseñado (estructura, normativa, presupuesto, plazo).",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.testfit.io/"
+      ]
+    },
+    {
+      "name": "Togal.AI",
+      "country": "EE.UU.",
+      "segment": "estimacion",
+      "url": "https://www.togal.ai/pricing",
+      "what_it_does": "Cubicación (takeoff) automatizada con IA sobre planos arquitectónicos: detecta, mide, compara y etiqueta espacios y elementos; incluye chat y búsqueda de símbolos.",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "desconocido",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "no",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "Growth USD 299/usuario/mes facturado anual; Business (4+ usuarios) a cotizar",
+      "threat_level": "baja",
+      "our_difference": "Togal entrega cantidades; nosotros usamos cantidades como insumo para razonar el impacto de un cambio y compararlo con el historial.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.togal.ai/pricing"
+      ]
+    },
+    {
+      "name": "ConCntric",
+      "country": "EE.UU.",
+      "segment": "estimacion",
+      "url": "https://www.concntric.com/",
+      "what_it_does": "Plataforma de preconstrucción para contratistas generales que convive con su software de estimación: estructura datos de proyectos pasados, presupuesto y planificación, ingeniería de valor y agente IA 'Amplify'.",
+      "features": {
+        "historical_match": "parcial",
+        "change_impact": "parcial",
+        "inconsistency_detection": "desconocido",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "desconocido",
+        "externalities": "no",
+        "chile_localized": "desconocido"
+      },
+      "pricing": "no público (demo)",
+      "threat_level": "baja",
+      "our_difference": "ConCntric explota historial de costos en EE.UU.; nosotros cruzamos historial con normativa local y dependencias técnicas entre especialidades.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.concntric.com/"
+      ]
+    },
+    {
+      "name": "REVI: Permisos con IA (CChC + CENIA)",
+      "country": "Chile",
+      "segment": "normativa",
+      "url": "https://www.24horas.cl/actualidad/nacional/cchc-y-cenia-lanzan-herramienta-de-ia-para-acelerar-tramitacion-de-permisos",
+      "what_it_does": "Iniciativa público-privada con dos asistentes: Norman (revisores DOM) y Clara (solicitantes); checklist documental, chat normativo con referencias y chequeo automático de completitud y consistencia. Base: LGUC, OGUC, ordenanzas PRC (sin planos) y circulares DDU; en v1 procesa solo texto, no planos.",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "no",
+        "inconsistency_detection": "sí",
+        "regulatory_check": "sí",
+        "cost_estimation": "no",
+        "continuous_monitoring": "no",
+        "externalities": "no",
+        "chile_localized": "sí"
+      },
+      "pricing": "gratuito para municipios y usuarios (según prensa)",
+      "threat_level": "media",
+      "our_difference": "REVI acelera la revisión del permiso en la DOM; nosotros trabajamos aguas arriba en la constructora (historial, efecto dominó, costo, plazo). Aliado natural: nuestro agente normativo puede preparar expedientes 'listos para REVI'.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.24horas.cl/actualidad/nacional/cchc-y-cenia-lanzan-herramienta-de-ia-para-acelerar-tramitacion-de-permisos",
+        "https://www.pauta.cl/economia/2026/08/28/ia-entra-a-las-direcciones-de-obras-herramienta-de-la-cchc-reduce-hasta-50-los-tiempos-de-tramitacion.html"
+      ]
+    },
+    {
+      "name": "iConstruye",
+      "country": "Chile",
+      "segment": "erp",
+      "url": "https://www.iconstruye.com/",
+      "what_it_does": "Plataforma de abastecimiento para la construcción: marketplace de cotizaciones y órdenes de compra, contratación y subcontratos, bodega, facturación y pagos; opera en Chile, Colombia y México y desarrolla agentes de IA para compras (piloto).",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "no",
+        "inconsistency_detection": "no",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "no",
+        "externalities": "desconocido",
+        "chile_localized": "sí"
+      },
+      "pricing": "no público (demo/cotizar)",
+      "threat_level": "media",
+      "our_difference": "iConstruye gestiona compras y costos reales; nosotros los usamos como fuente de precios e historial para evaluar decisiones de diseño. Integración, no competencia directa.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.iconstruye.com/",
+        "https://portalinnova.cl/?p=178534"
+      ]
+    },
+    {
+      "name": "OneEstimate",
+      "country": "Latinoamérica (origen no verificado)",
+      "segment": "estimacion",
+      "url": "https://oneestimate.ai/es",
+      "what_it_does": "Presupuestos de obra con IA para Latinoamérica: genera análisis de precios unitarios desde especificaciones (base de más de 10.700 APU), cubicación sobre PDF, lectura de facturas, importación IFC y Excel.",
+      "features": {
+        "historical_match": "parcial",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "no",
+        "regulatory_check": "no",
+        "cost_estimation": "sí",
+        "continuous_monitoring": "no",
+        "externalities": "no",
+        "chile_localized": "parcial"
+      },
+      "pricing": "PRO USD 3.896/año; BUSINESS USD 5.076/año; GLOBAL USD 7.200/año; usuario adicional USD 15/mes; créditos IA extra",
+      "threat_level": "media",
+      "our_difference": "OneEstimate arma presupuestos; nosotros explicamos cómo cambia el presupuesto cuando cambia el diseño y qué otras especialidades y normas se ven afectadas.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://oneestimate.ai/es"
+      ]
+    },
+    {
+      "name": "Foco en Obra",
+      "country": "Chile",
+      "segment": "planificacion",
+      "url": "https://portalinnova.cl/foco-en-obra-presenta-potente-herramienta-digital-para-gestionar-costos-y-presupuestos-de-obra/",
+      "what_it_does": "Plataforma chilena de gestión de obra: control de avance basado en programa, Foco Costos (costos a la fecha, valor ganado, proyección a término) y módulos de prevención con IA.",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "no",
+        "inconsistency_detection": "no",
+        "regulatory_check": "no",
+        "cost_estimation": "parcial",
+        "continuous_monitoring": "parcial",
+        "externalities": "no",
+        "chile_localized": "sí"
+      },
+      "pricing": "no público",
+      "threat_level": "baja",
+      "our_difference": "Foco en Obra controla la ejecución; nosotros apoyamos decisiones de diseño y evaluación antes y durante la obra.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://portalinnova.cl/foco-en-obra-presenta-potente-herramienta-digital-para-gestionar-costos-y-presupuestos-de-obra/"
+      ]
+    },
+    {
+      "name": "PlanOK",
+      "country": "Chile",
+      "segment": "erp",
+      "url": "https://www.planok.com/",
+      "what_it_does": "SaaS chileno para inmobiliarias: preventa con IA para leads, venta, postventa, gestión documental y portal de propietarios; más de 250 clientes en Latinoamérica.",
+      "features": {
+        "historical_match": "no",
+        "change_impact": "no",
+        "inconsistency_detection": "no",
+        "regulatory_check": "no",
+        "cost_estimation": "no",
+        "continuous_monitoring": "no",
+        "externalities": "no",
+        "chile_localized": "sí"
+      },
+      "pricing": "no público",
+      "threat_level": "baja",
+      "our_difference": "PlanOK cubre el ciclo comercial y postventa; sus datos de postventa podrían alimentar nuestras lecciones aprendidas.",
+      "is_reference": false,
+      "verified": true,
+      "sources": [
+        "https://www.planok.com/"
+      ]
+    },
+    {
+      "name": "CABES",
+      "country": "Chile",
+      "segment": "cabida normativa",
+      "url": "https://www.cabes.cl/engine",
+      "what_it_does": "Usa CIP y normativa para estimar cabida y volumen, con módulo financiero aparte.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "desconocido",
+        "regulatory_check": "sí",
+        "cost_estimation": "desconocido",
+        "continuous_monitoring": "desconocido",
+        "externalities": "desconocido",
+        "chile_localized": "sí"
+      },
+      "pricing": "No usado como referencia de precio",
+      "threat_level": "media",
+      "our_difference": "Comparar la trazabilidad predial y el salto desde cabida hasta impacto en la oferta.",
+      "is_reference": true,
+      "verified": true,
+      "sources": [
+        "https://www.cabes.cl/engine"
+      ]
+    },
+    {
+      "name": "CABIDAS",
+      "country": "Chile",
+      "segment": "cabida y negocio",
+      "url": "https://cabidas.app/es-CL",
+      "what_it_does": "Calcula cabida normativa y escenarios preliminares para vivienda colectiva.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "desconocido",
+        "regulatory_check": "sí",
+        "cost_estimation": "desconocido",
+        "continuous_monitoring": "desconocido",
+        "externalities": "desconocido",
+        "chile_localized": "sí"
+      },
+      "pricing": "No usado como referencia de precio",
+      "threat_level": "media",
+      "our_difference": "Probar si el análisis permite seguir el cambio desde el Excel hasta una consulta de costos.",
+      "is_reference": true,
+      "verified": true,
+      "sources": [
+        "https://cabidas.app/es-CL"
+      ]
+    },
+    {
+      "name": "2IT",
+      "country": "Chile",
+      "segment": "inteligencia territorial",
+      "url": "https://2it.cl/preguntas-frecuentes",
+      "what_it_does": "Combina capas espaciales públicas y propias para analizar PRC, riesgos y mercado.",
+      "features": {
+        "historical_match": "desconocido",
+        "change_impact": "desconocido",
+        "inconsistency_detection": "desconocido",
+        "regulatory_check": "parcial",
+        "cost_estimation": "desconocido",
+        "continuous_monitoring": "desconocido",
+        "externalities": "parcial",
+        "chile_localized": "sí"
+      },
+      "pricing": "No usado como referencia de precio",
+      "threat_level": "media",
+      "our_difference": "Comparar detección territorial y trazabilidad de su impacto en un calendario de entregas.",
+      "is_reference": true,
+      "verified": true,
+      "sources": [
+        "https://2it.cl/preguntas-frecuentes"
+      ]
+    }
+  ],
+  "market": [
+    {
+      "metric": "Crecimiento de la inversión en construcción 2026 (estimación de cierre)",
+      "value": "+0,8% real anual",
+      "year": "2026",
+      "source": "CChC, Informe MACh (actualización nov-2026), vía Portal Innova",
+      "source_url": "https://portalinnova.cl/cchc-estima-que-la-inversion-en-construccion-creceria-08-en-2026-y-proyecta-un-alza-de-58-para-2027/",
+      "status": "verificado",
+      "note": "Rebaja desde 2,5%–4,5% (MACh ago-2026). La nota no publica el monto total en UF."
+    },
+    {
+      "metric": "Proyección de inversión en construcción 2027",
+      "value": "+5,8% real anual (infraestructura +6,0%; vivienda +5,4%)",
+      "year": "2027",
+      "source": "CChC, Informe MACh (nov-2026), vía Portal Innova",
+      "source_url": "https://portalinnova.cl/cchc-estima-que-la-inversion-en-construccion-creceria-08-en-2026-y-proyecta-un-alza-de-58-para-2027/",
+      "status": "verificado",
+      "note": "Vivienda privada: −3,8% en 2026 y +4,5% en 2027."
+    },
+    {
+      "metric": "Ocupados en construcción",
+      "value": "743 mil (+20 mil en 12 meses)",
+      "year": "2026 (septiembre)",
+      "source": "CChC, Informe MACh (nov-2026), vía Portal Innova",
+      "source_url": "https://portalinnova.cl/cchc-estima-que-la-inversion-en-construccion-creceria-08-en-2026-y-proyecta-un-alza-de-58-para-2027/",
+      "status": "verificado",
+      "note": ""
+    },
+    {
+      "metric": "Superficie autorizada en permisos de edificación",
+      "value": "8,8 millones m² (−11,7% vs 2024); mínimo de la serie 1992–2025",
+      "year": "2025",
+      "source": "INE, citado por CChC (nota BioBio reproducida por CPI)",
+      "source_url": "https://cpichile.org/alarmante-gremio-de-la-construccion-advierte-que-permisos-de-edificacion-tocaron-minimos-historicos/",
+      "status": "verificado",
+      "note": "Fuente secundaria: no se abrió la tabla anual del INE."
+    },
+    {
+      "metric": "Viviendas autorizadas y superficie de vivienda",
+      "value": "69.058 viviendas (−19,7%); 6 millones m² de vivienda (−13,4%)",
+      "year": "2025",
+      "source": "INE, citado por CChC",
+      "source_url": "https://cpichile.org/alarmante-gremio-de-la-construccion-advierte-que-permisos-de-edificacion-tocaron-minimos-historicos/",
+      "status": "verificado",
+      "note": "Fuente secundaria."
+    },
+    {
+      "metric": "Permisos de edificación registrados",
+      "value": "7.741 registros (−0,8% vs 2023)",
+      "year": "2024",
+      "source": "INE, nota de prensa 22-05-2025",
+      "source_url": "https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2025/05/22/permisos-de-edificaci%C3%B3n-disminuyeron-0-8-en-2024",
+      "status": "verificado",
+      "note": "Base provisoria según INE."
+    },
+    {
+      "metric": "Superficie autorizada, variación interanual último mes publicado",
+      "value": "−7,4%",
+      "year": "2026 (octubre)",
+      "source": "INE, Permisos de edificación",
+      "source_url": "https://www.ine.gob.cl/estadisticas/economia/edificacion-y-construccion/permisos-de-edificacion",
+      "status": "verificado",
+      "note": "Vivienda obra nueva −6,9%; vivienda ampliaciones −16,9%."
+    },
+    {
+      "metric": "Empresas del rubro F Construcción",
+      "value": "121.648 empresas",
+      "year": "2025 (año comercial, preliminar)",
+      "source": "SII, Estadísticas de empresas por rubro (PUB_RUBR)",
+      "source_url": "https://www.sii.cl/sobre_el_sii/estadisticas_de_empresas.html",
+      "status": "verificado",
+      "note": "2024: 116.907. Incluye todas las actividades de construcción (también especialidades y microempresas)."
+    },
+    {
+      "metric": "Empresas de construcción grandes y medianas (proxy de mercado objetivo)",
+      "value": "1.281 grandes + 2.796 medianas = 4.077",
+      "year": "2025 (año comercial, preliminar)",
+      "source": "SII, empresas por rubro y tramo de ventas (PUB_TRAM5_RUBR)",
+      "source_url": "https://www.sii.cl/sobre_el_sii/estadisticas_de_empresas.html",
+      "status": "verificado",
+      "note": "Conteo verificado; usarlo como SAM es supuesto nuestro (no todas tienen oficina técnica ni hacen edificación). Además: 20.734 pequeñas y 67.746 micro."
+    },
+    {
+      "metric": "Ventas anuales y empleo dependiente del rubro construcción",
+      "value": "1.231 millones de UF en ventas; 1.088.283 trabajadores dependientes informados",
+      "year": "2025 (año comercial, preliminar)",
+      "source": "SII, Estadísticas de empresas por rubro (PUB_RUBR)",
+      "source_url": "https://www.sii.cl/sobre_el_sii/estadisticas_de_empresas.html",
+      "status": "verificado",
+      "note": "Las empresas grandes concentran 909 millones de UF en ventas."
+    },
+    {
+      "metric": "Plazo real del permiso de edificación",
+      "value": "225 días reales vs 90 días esperables; 468 días promedio sumando todos los permisos del proyecto",
+      "year": "2025 (Ranking ProVivienda 2025)",
+      "source": "Colliers, Ranking de Trámites ProVivienda 2025, vía Diario Estrategia",
+      "source_url": "https://www.diarioestrategia.cl/texto-diario/mostrar/5337218/permisologia-proyectos-vivienda-tardan-555-dias-fines-decada-pasada",
+      "status": "verificado",
+      "note": "Fuente secundaria; no se abrió el informe original de Colliers."
+    },
+    {
+      "metric": "Adopción de REVI (IA para permisos, CChC)",
+      "value": "17 comunas activas; meta 22 a fines de 2026 y 75 a fines de 2027",
+      "year": "2026 (agosto)",
+      "source": "Pauta, citando a CChC",
+      "source_url": "https://www.pauta.cl/economia/2026/08/28/ia-entra-a-las-direcciones-de-obras-herramienta-de-la-cchc-reduce-hasta-50-los-tiempos-de-tramitacion.html",
+      "status": "verificado",
+      "note": "Reducción de tiempos 'hasta 50%' (titular) es cifra del impulsor, no evaluación independiente; en el lanzamiento se estimó hasta 25%."
+    },
+    {
+      "metric": "Órdenes de compra procesadas en iConstruye",
+      "value": "Más de $2,2 billones CLP",
+      "year": "2025 (a septiembre)",
+      "source": "Comunicado iConstruye vía Portal Innova",
+      "source_url": "https://portalinnova.cl/?p=178534",
+      "status": "verificado",
+      "note": "Cifra autodeclarada; la nota contiene una cifra inconsistente en el cuerpo."
+    },
+    {
+      "metric": "Mercado LatAm de software de gestión de construcción",
+      "value": "USD 759,8 millones (2025) → USD 1.607,8 millones (2033); CAGR 10,1%",
+      "year": "2025",
+      "source": "Grand View Research (Horizon, resumen público)",
+      "source_url": "https://www.grandviewresearch.com/horizon/outlook/construction-management-software-market/latin-america",
+      "status": "estimación",
+      "note": "Informe de pago; metodología no revisada. Sin cifra para Chile."
+    },
+    {
+      "metric": "Mercado LatAm de software de estimación de construcción",
+      "value": "USD 74,7 millones (2025) → USD 192,1 millones (2033); CAGR 12,75%",
+      "year": "2025",
+      "source": "Grand View Research (Horizon, resumen público)",
+      "source_url": "https://www.grandviewresearch.com/horizon/outlook/construction-estimating-software-market/latin-america",
+      "status": "estimación",
+      "note": "Informe de pago; Chile no aparece entre los países cubiertos."
+    },
+    {
+      "metric": "Mercado global de tecnología para la construcción",
+      "value": "USD 7.000 millones (2025) → USD 30.000 millones (2035)",
+      "year": "2025",
+      "source": "Future Market Insights, citado en comunicado de iConstruye (Portal Innova)",
+      "source_url": "https://portalinnova.cl/?p=178534",
+      "status": "estimación",
+      "note": "Fuente secundaria vía proveedor; usar solo como contexto."
+    },
+    {
+      "metric": "Precio de referencia: UpCodes (normativa + Copilot AI)",
+      "value": "USD 39–45/usuario/mes (Essentials); USD 59–68/usuario/mes (Professional); Enterprise a cotizar",
+      "year": "2026",
+      "source": "UpCodes, página de precios",
+      "source_url": "https://up.codes/pricing",
+      "status": "verificado",
+      "note": "AI Plan Review solo en Enterprise."
+    },
+    {
+      "metric": "Precio de referencia: Togal.AI (takeoff con IA)",
+      "value": "USD 299/usuario/mes facturado anual (≈ USD 3.588/usuario/año)",
+      "year": "2026",
+      "source": "Togal.AI, página de precios",
+      "source_url": "https://www.togal.ai/pricing",
+      "status": "verificado",
+      "note": "Plan Business (4+ usuarios) a cotizar."
+    },
+    {
+      "metric": "Precio de referencia: OneEstimate (presupuestos con IA, LatAm)",
+      "value": "USD 3.896 / 5.076 / 7.200 por año (PRO / BUSINESS / GLOBAL)",
+      "year": "2026",
+      "source": "OneEstimate, sitio oficial",
+      "source_url": "https://oneestimate.ai/es",
+      "status": "verificado",
+      "note": "Equivale a ~USD 325–600/mes por empresa; créditos IA se compran aparte."
+    },
+    {
+      "metric": "Modelo de precio de referencia: Procore",
+      "value": "Sin precio público; cobro anual por producto según volumen anual de construcción (ACV); usuarios ilimitados",
+      "year": "2026",
+      "source": "Procore, página de precios",
+      "source_url": "https://www.procore.com/pricing",
+      "status": "verificado",
+      "note": "Referente para un modelo por volumen de obra en vez de por usuario."
+    },
+    {
+      "metric": "Rango de precio por usuario en SaaS de IA para construcción (comparables)",
+      "value": "USD 39–299/usuario/mes",
+      "year": "2026",
+      "source": "Derivado de UpCodes y Togal.AI (precios verificados)",
+      "source_url": "https://up.codes/pricing",
+      "status": "estimación",
+      "note": "Rango calculado por nosotros; no es un precio de mercado chileno."
+    },
+    {
+      "metric": "Tamaño típico de una oficina técnica",
+      "value": "Sin dato publicado",
+      "year": "",
+      "source": "No encontrado; avisos laborales solo describen cargos (jefe OT, profesional OT, asistente)",
+      "source_url": "https://www.chiletrabajos.cl/trabajo/jefe-de-oficina-tecnica-santiago-3919996",
+      "status": "hipótesis",
+      "note": "Validar en entrevistas con constructoras (tarea de Javi)."
+    },
+    {
+      "metric": "Tiempo/costo de un estudio de propuestas (presupuesto para licitación)",
+      "value": "Sin dato publicado",
+      "year": "",
+      "source": "No encontrado en fuentes abiertas chilenas",
+      "source_url": "",
+      "status": "hipótesis",
+      "note": "Medir en entrevistas: horas-persona por propuesta y tasa de adjudicación."
+    },
+    {
+      "metric": "Número de empresas socias de la CChC",
+      "value": "Sin dato encontrado",
+      "year": "",
+      "source": "No encontrado en prensa; revisar memoria anual CChC",
+      "source_url": "",
+      "status": "hipótesis",
+      "note": ""
+    }
+  ],
+  "ecosystem_tools": [
+    {
+      "name": "Excel",
+      "use": "Cubicaciones, APU, cuadros comparativos de cotizaciones y proyecciones financieras.",
+      "integration_note": "Formato puente obligatorio: importar/exportar .xlsx en el MVP.",
+      "source_url": "https://www.chiletrabajos.cl/trabajo/oficina-tecnica-3897670"
+    },
+    {
+      "name": "AutoCAD (DWG) y planos PDF",
+      "use": "Planos 2D; avisos de oficina técnica piden 'Excel y AutoCAD'.",
+      "integration_note": "MVP debe leer PDF; DWG vía conversión (p. ej. APS Model Derivative) en una etapa posterior.",
+      "source_url": "https://www.chiletrabajos.cl/trabajo/oficina-tecnica-3897670"
+    },
+    {
+      "name": "Revit / IFC (BIM)",
+      "use": "Modelos BIM de arquitectura y especialidades.",
+      "integration_note": "Autodesk Model Derivative API traduce más de 70 formatos y extrae jerarquías y propiedades; IFC como formato abierto.",
+      "source_url": "https://aps.autodesk.com/en/docs/model-derivative/v2/developers_guide/overview/"
+    },
+    {
+      "name": "Presto",
+      "use": "Presupuestos, mediciones y APU; documentado como herramienta de presupuestación en una constructora chilena.",
+      "integration_note": "Integra CAD, IFC y Revit; en el caso chileno el presupuesto se exporta a SAP Business One.",
+      "source_url": "https://repositorio.usm.cl/bitstreams/cdb9820d-6935-4aad-90d7-52acdb5d5807/download"
+    },
+    {
+      "name": "ONDAC (Notrasnoches Presupuesto de Obras)",
+      "use": "Base chilena de precios unitarios y software de presupuestos desde 1978.",
+      "integration_note": "Fuente candidata de precios referenciales; intercambia datos vía IFC.",
+      "source_url": "https://www.bimtool.com/Company/6/ONDAC"
+    },
+    {
+      "name": "SAP Business One / Softland / Microsoft Dynamics",
+      "use": "ERP financiero-contable y control presupuestario por compromisos.",
+      "integration_note": "Fuente de costos reales históricos; en el MVP usar exportaciones Excel/CSV, no conexión directa.",
+      "source_url": "https://repositorio.usm.cl/bitstreams/cdb9820d-6935-4aad-90d7-52acdb5d5807/download"
+    },
+    {
+      "name": "iConstruye",
+      "use": "Compras, órdenes de compra, contratos y subcontratos; requerido en avisos de jefe de oficina técnica.",
+      "integration_note": "Fuente de precios reales y proveedores; integración a SAP B1 documentada en caso chileno.",
+      "source_url": "https://www.chiletrabajos.cl/trabajo/jefe-de-oficina-tecnica-santiago-3919996"
+    },
+    {
+      "name": "Microsoft Project",
+      "use": "Programación de obra.",
+      "integration_note": "Formato XML abierto (MSPDI) con tareas, recursos, asignaciones y calendarios; P6 lo importa/exporta.",
+      "source_url": "https://learn.microsoft.com/en-us/office-project/xml-data-interchange/project-xml-data-interchange-schema-reference"
+    },
+    {
+      "name": "Oracle Primavera P6",
+      "use": "Programación de proyectos grandes (infraestructura, minería).",
+      "integration_note": "Importa/exporta XER, P6 XML, XLS, MPX y MS Project XML.",
+      "source_url": "https://docs.oracle.com/cd/F37128_01/English/admin/p6_pro_importing_exporting/import_export_file_formats.htm"
+    },
+    {
+      "name": "Power BI",
+      "use": "Reportes consolidados de costos desde ERP, compras y Excel.",
+      "integration_note": "Salida opcional: exponer resultados como tabla/CSV consumible por BI.",
+      "source_url": "https://repositorio.usm.cl/bitstreams/cdb9820d-6935-4aad-90d7-52acdb5d5807/download"
+    },
+    {
+      "name": "Oracle Aconex",
+      "use": "Entorno común de datos: control documental, correspondencia y flujos de aprobación.",
+      "integration_note": "Uso en constructoras chilenas no verificado; página Oracle Chile devolvió 403. Tratar como integración futura.",
+      "source_url": "https://www.oracle.com/cl/construction-engineering/aconex/"
+    },
+    {
+      "name": "DOM en Línea (MINVU)",
+      "use": "Trámites digitales ante Direcciones de Obras con Clave Única: permisos, autorizaciones, certificados.",
+      "integration_note": "Sin API pública documentada en la página; generar expedientes compatibles en vez de integrarse.",
+      "source_url": "https://www.minvu.gob.cl/dom-en-linea/"
+    },
+    {
+      "name": "Portal IPT (MINVU)",
+      "use": "Información, reportes y visualizaciones de instrumentos de planificación territorial por región y comuna.",
+      "integration_note": "Fuente para el agente normativo comunal; disponibilidad de geoservicios/descargas no confirmada.",
+      "source_url": "https://www.minvu.gob.cl/elementos-tecnicos/planes-reguladores-2023/portal-de-instrumentos-de-planificacion-territorial/"
+    },
+    {
+      "name": "API Mercado Público (ChileCompra)",
+      "use": "Licitaciones y órdenes de compra del Estado.",
+      "integration_note": "JSON/XML con ticket (Clave Única), 10.000 solicitudes/día; útil para monitorear obras públicas cercanas (externalidades).",
+      "source_url": "https://www.chilecompra.gob.cl/api/"
+    },
+    {
+      "name": "Ley Chile (BCN)",
+      "use": "Texto vigente de leyes y decretos (LGUC, OGUC).",
+      "integration_note": "BCN declara servicio web de datos abiertos, sin URL ni formato en la página; para el MVP, descargar normas puntuales.",
+      "source_url": "https://www.bcn.cl/transparencia/leychile.html"
+    },
+    {
+      "name": "REVI (CChC + CENIA)",
+      "use": "Asistentes IA para revisión de permisos en DOM (Norman) y solicitantes (Clara).",
+      "integration_note": "Sin API conocida; posicionarnos como complemento aguas arriba y explorar alianza con CChC.",
+      "source_url": "https://www.24horas.cl/actualidad/nacional/cchc-y-cenia-lanzan-herramienta-de-ia-para-acelerar-tramitacion-de-permisos"
+    }
+  ]
+}

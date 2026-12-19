@@ -1,0 +1,2191 @@
+{
+ "generated_at": "2026-12-18",
+ "method": "Metadatos (licencia SPDX, estrellas, archivado, último release) obtenidos el 2026-12-18 vía GitHub REST API (gh, autenticado), PyPI JSON API y registro npm; precios, free tiers y términos leídos en páginas oficiales (WebFetch/Firecrawl) y licencias leídas en archivos LICENSE/README. Campos no confirmados se marcan 'no verificado'. Hallazgos transversales: microsoft/autogen ARCHIVADO (sucesor: Microsoft Agent Framework, MIT, python-1.29.0 del 2026-12-18); Kùzu archivado (2025-10-10); repo langsmith-sdk archivado (movido a langsmith-python); Marker relicenció su código de GPL-3.0 a Apache-2.0 (2026-07-17) pero los pesos siguen con OpenRAIL-M modificada; AGPL en PyMuPDF y xeokit; Phoenix bajo ELv2; Vercel Hobby solo uso no comercial; Gemini free tier usa los datos para entrenar; Claude API sin free tier; Fly.io (no incluido abajo): free solo para org personal con tarjeta (USD 5/mes de uso), cuentas nuevas USD 1 de crédito; Gemini embeddings (gemini-embedding-001) gratis en free tier, USD 0.15/MTok pago.",
+ "categories": [
+  {
+   "id": "agents",
+   "name": "Frameworks multiagente y orquestación",
+   "why": "Orquestar el agente coordinador y los especialistas (arquitectura, ingeniería, costo/plazo, normativa) en paralelo, con estado compartido y trazas por paso.",
+   "options": [
+    {
+     "name": "LangGraph",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://www.langchain.com/langgraph",
+     "repo": "https://github.com/langchain-ai/langgraph",
+     "maturity": "alta",
+     "maturity_evidence": "v1.3.5 (2026-12-18); ~46,5k estrellas en GitHub (2026-12-18); repo activo.",
+     "docs": "buena",
+     "install": "pip install -U langgraph",
+     "setup_effort": "medio",
+     "compute": "CPU liviano; el costo real está en las llamadas al LLM. Python >=3.11.",
+     "cost": "Gratis (MIT). Productos de LangChain para despliegue/observabilidad (LangSmith) son aparte y pagos.",
+     "limitations": [
+      "Modelo de grafo de estado (nodos, reducers, checkpointers) tiene curva de aprendizaje",
+      "Requiere Python >=3.11"
+     ],
+     "risks": [
+      "Ecosistema LangChain cambia rápido: fijar versiones en requirements",
+      "Riesgo de sobre-ingeniería si el flujo es simple (fan-out/fan-in fijo)"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/langchain-ai/langgraph",
+      "https://pypi.org/project/langgraph/"
+     ]
+    },
+    {
+     "name": "Pydantic AI",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://ai.pydantic.dev",
+     "repo": "https://github.com/pydantic/pydantic-ai",
+     "maturity": "alta",
+     "maturity_evidence": "v2.82.0 (2026-12-16); ~21,8k estrellas (2026-12-18); ya en serie 2.x.",
+     "docs": "buena",
+     "install": "pip install pydantic-ai",
+     "setup_effort": "bajo",
+     "compute": "CPU liviano. Python >=3.11.",
+     "cost": "Gratis (MIT); se paga solo el proveedor LLM.",
+     "limitations": [
+      "Orquestación multiagente más 'a mano' que LangGraph (delegación entre agentes en código)",
+      "Requiere Python >=3.11"
+     ],
+     "risks": [
+      "Cadencia de releases muy alta (2.82 en pocos meses): fijar versión",
+      "Algunas integraciones (p. ej. observabilidad) empujan a productos propios de Pydantic (no verificado en detalle)"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/pydantic/pydantic-ai",
+      "https://pypi.org/project/pydantic-ai/"
+     ]
+    },
+    {
+     "name": "CrewAI",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://www.crewai.com",
+     "repo": "https://github.com/crewAIInc/crewAI",
+     "maturity": "alta",
+     "maturity_evidence": "v1.15.54 (2026-12-19 UTC); ~62k estrellas (2026-12-18).",
+     "docs": "regular",
+     "install": "pip install crewai",
+     "setup_effort": "bajo",
+     "compute": "CPU liviano. Python >=3.10,<3.14.",
+     "cost": "Gratis (MIT) el framework; plataforma empresarial aparte (no verificado precio).",
+     "limitations": [
+      "Abstracción de alto nivel (roles/crews): menos control fino del flujo y del estado",
+      "No soporta Python 3.14 (requires_python <3.14)"
+     ],
+     "risks": [
+      "Versiones muy frecuentes: fijar versión",
+      "Depurar agentes 'autónomos' con roles puede ser opaco frente al jurado si no se trazan"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/crewAIInc/crewAI",
+      "https://pypi.org/project/crewai/"
+     ]
+    },
+    {
+     "name": "Claude Agent SDK (Anthropic)",
+     "kind": "paid",
+     "license": "Código del SDK: MIT (LICENSE del repo); el uso se rige por Anthropic Commercial Terms of Service; empaqueta el CLI de Claude Code",
+     "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+     "repo": "https://github.com/anthropics/claude-agent-sdk-python",
+     "maturity": "media",
+     "maturity_evidence": "v0.2.200 (2026-12-18), aún 0.x; ~8,8k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install claude-agent-sdk",
+     "setup_effort": "bajo",
+     "compute": "CPU; ejecuta el binario de Claude Code (incluido en el paquete) como subproceso.",
+     "cost": "Sin free tier: se paga por tokens de la API de Claude (compra mínima USD 5). Ver categoría llm.",
+     "limitations": [
+      "Solo modelos Claude",
+      "Pensado como agente de código/archivos: herramientas built-in (Read/Write/Edit/Bash) que hay que restringir con permisos",
+      "Anthropic no permite ofrecer login de claude.ai a usuarios finales: usar API key"
+     ],
+     "risks": [
+      "Lock-in de proveedor",
+      "API 0.x puede cambiar"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://code.claude.com/docs/en/agent-sdk/overview",
+      "https://github.com/anthropics/claude-agent-sdk-python",
+      "https://pypi.org/project/claude-agent-sdk/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "llm",
+   "name": "Proveedores y runtimes de LLM",
+   "why": "Razonamiento de los agentes y extracción estructurada desde documentos técnicos en español.",
+   "options": [
+    {
+     "name": "Anthropic Claude API",
+     "kind": "paid",
+     "license": "Propietario (API comercial); SDK Python 'anthropic' Apache-2.0",
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "SDK anthropic 2.23.0 (2026-12-18); modelos actuales Opus 5.5, Sonnet 5.5, Haiku 5.5 (contexto 1M).",
+     "docs": "buena",
+     "install": "pip install anthropic",
+     "setup_effort": "bajo",
+     "compute": "Nube; sin GPU local.",
+     "cost": "Sin free tier ni créditos gratis (compra mínima USD 5). Por MTok entrada/salida: Haiku 5.5 $0.10/$0.50 (prompts <=100k), Sonnet 5.5 $2/$10, Opus 5.5 $4/$20. Batch API -50%; cache hits muy baratos.",
+     "limitations": [
+      "Structured outputs (output_config.format, JSON Schema) GA en todos los modelos, pero incompatibles con Citations (error 400)",
+      "Subconjunto de JSON Schema con límites de complejidad"
+     ],
+     "risks": [
+      "Costo si se usa el modelo grande en bucles multiagente: usar Haiku/Sonnet en especialistas",
+      "Los documentos del cliente salen a la nube: aclarar confidencialidad en el pitch"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+      "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "https://pypi.org/project/anthropic/"
+     ]
+    },
+    {
+     "name": "OpenAI API",
+     "kind": "paid",
+     "license": "Propietario (API comercial); SDK Python 'openai' Apache-2.0",
+     "url": "https://developers.openai.com/api/docs/pricing",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "SDK openai 3.74.1 (2026-12-18); familia gpt-6.x y gpt-5.4-mini/nano listadas en precios.",
+     "docs": "buena",
+     "install": "pip install openai",
+     "setup_effort": "bajo",
+     "compute": "Nube; sin GPU local.",
+     "cost": "No se encontró free tier de API en la página oficial. Ejemplos por MTok: gpt-6-luna $0.10/$0.50, gpt-5.4-mini $0.75/$4.50, gpt-6.2-sol $2/$10.",
+     "limitations": [
+      "Structured Outputs estricto (Responses API: text.format json_schema, strict) soporta solo un subconjunto de JSON Schema",
+      "Primera llamada con esquema nuevo tiene latencia extra"
+     ],
+     "risks": [
+      "Costo por tokens",
+      "Datos a la nube"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://developers.openai.com/api/docs/pricing",
+      "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "https://pypi.org/project/openai/"
+     ]
+    },
+    {
+     "name": "Google Gemini API (free tier)",
+     "kind": "freemium",
+     "license": "Propietario; SDK 'google-genai' Apache-2.0",
+     "url": "https://aistudio.google.com/docs/pricing",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "SDK google-genai 3.12.0 (2026-12-18); free tier incluye Gemini 3.8 Flash, 3.6 Flash, 3.5/3.1/2.5 Flash-Lite, Gemini 4 Hydrogen, Gemini Helium.",
+     "docs": "buena",
+     "install": "pip install google-genai",
+     "setup_effort": "bajo",
+     "compute": "Nube; sin GPU local.",
+     "cost": "Free tier sin costo para varios modelos Flash/Flash-Lite y embeddings; pago más barato: Gemini 2.5 Flash-Lite $0.10/$0.40 por MTok. Límites de tasa del free tier: no publicados por modelo en la doc (ver panel AI Studio) — no verificado.",
+     "limitations": [
+      "Structured output vía response_format (mime_type application/json + schema)",
+      "Gemini 4 Carbon/Neon y 3.1 Pro no están en free tier",
+      "Límites de tasa 'no garantizados'"
+     ],
+     "risks": [
+      "El free tier USA el contenido para mejorar productos de Google: no subir documentos confidenciales de constructoras",
+      "Cuotas bajas pueden cortar la demo en vivo"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://aistudio.google.com/docs/pricing",
+      "https://aistudio.google.com/docs/structured-output",
+      "https://aistudio.google.com/docs/rate-limits",
+      "https://pypi.org/project/google-genai/"
+     ]
+    },
+    {
+     "name": "Ollama (local)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://ollama.com",
+     "repo": "https://github.com/ollama/ollama",
+     "maturity": "alta",
+     "maturity_evidence": "v0.40.24 (2026-12-17); ~190k estrellas (2026-12-18); cliente Python ollama 0.6.5.",
+     "docs": "buena",
+     "install": "Instalador desde ollama.com + pip install ollama",
+     "setup_effort": "medio",
+     "compute": "Local; RAM/VRAM según el modelo elegido (guía de hardware no verificada en docs oficiales).",
+     "cost": "Gratis (cómputo propio).",
+     "limitations": [
+      "Structured outputs con JSON Schema en el campo 'format' (y response_format vía API compatible OpenAI); NO soportado en Ollama cloud",
+      "Modelos locales pequeños razonan peor en tareas largas multi-documento"
+     ],
+     "risks": [
+      "Latencia alta en laptops sin GPU durante la demo",
+      "Descarga de modelos pesados con wifi del evento"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/ollama/ollama",
+      "https://docs.ollama.com/capabilities/structured-outputs",
+      "https://pypi.org/project/ollama/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "structured",
+   "name": "Salidas estructuradas y validación",
+   "why": "Asegurar que cada agente devuelva JSON validado (hallazgos, impactos, faltantes) que el orquestador y el dashboard puedan consumir sin romperse.",
+   "options": [
+    {
+     "name": "Pydantic v2",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://docs.pydantic.dev",
+     "repo": "https://github.com/pydantic/pydantic",
+     "maturity": "alta",
+     "maturity_evidence": "v2.14.4 (2026-11-19); ~30k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install pydantic",
+     "setup_effort": "bajo",
+     "compute": "CPU, despreciable.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Solo valida/serializa; no obliga al LLM a cumplir el esquema por sí mismo"
+     ],
+     "risks": [
+      "Ninguno relevante para hackathon"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/pydantic/pydantic",
+      "https://pypi.org/project/pydantic/"
+     ]
+    },
+    {
+     "name": "Instructor",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://python.useinstructor.com",
+     "repo": "https://github.com/567-labs/instructor",
+     "maturity": "alta",
+     "maturity_evidence": "v1.18.0 (2026-11-26); ~14,2k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install instructor",
+     "setup_effort": "bajo",
+     "compute": "CPU, despreciable.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Capa extra redundante si el proveedor ya soporta JSON Schema nativo",
+      "Reintentos de validación multiplican tokens"
+     ],
+     "risks": [
+      "Dependencia adicional que sigue cambios de SDKs de proveedores"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/567-labs/instructor",
+      "https://pypi.org/project/instructor/"
+     ]
+    },
+    {
+     "name": "Structured outputs nativos del proveedor (Anthropic / OpenAI / Gemini / Ollama)",
+     "kind": "freemium",
+     "license": "Depende del proveedor (APIs propietarias; Ollama MIT)",
+     "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Anthropic: GA ('stable') en todos los modelos vía output_config.format; OpenAI: text.format json_schema strict; Gemini: response_format con schema; Ollama: campo format.",
+     "docs": "buena",
+     "install": "Incluido en cada SDK (p. ej. client.messages.parse(output_format=ModeloPydantic) en anthropic)",
+     "setup_effort": "bajo",
+     "compute": "N/A (lado proveedor).",
+     "cost": "Sin costo extra salvo tokens del prompt de sistema adicional.",
+     "limitations": [
+      "Cada proveedor soporta un subconjunto distinto de JSON Schema",
+      "Anthropic: incompatible con Citations; OpenAI: primera llamada con esquema nuevo más lenta",
+      "Ollama cloud no lo soporta"
+     ],
+     "risks": [
+      "Cambiar de proveedor obliga a revisar compatibilidad de esquemas: mantener esquemas simples"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "https://aistudio.google.com/docs/structured-output",
+      "https://docs.ollama.com/capabilities/structured-outputs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pdf",
+   "name": "Parsing de PDF y documentos",
+   "why": "Convertir EETT, memorias, estudios de suelo y bases técnicas en markdown/JSON con tablas para RAG y extracción.",
+   "options": [
+    {
+     "name": "Docling (IBM / docling-project)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://docling-project.github.io/docling/",
+     "repo": "https://github.com/docling-project/docling",
+     "maturity": "alta",
+     "maturity_evidence": "v2.159.1 (2026-12-16); ~72k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install docling",
+     "setup_effort": "medio",
+     "compute": "Ejecución local; usa modelos de IA para layout/tablas/OCR (requisitos exactos de RAM/GPU no verificados).",
+     "cost": "Gratis (MIT).",
+     "limitations": [
+      "Más lento que parsers puramente heurísticos en PDFs grandes",
+      "Planos (dibujos vectoriales) no se convierten en información estructurada útil"
+     ],
+     "risks": [
+      "Descarga de modelos en la primera ejecución: precalentar caché antes del evento"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/docling-project/docling",
+      "https://pypi.org/project/docling/"
+     ]
+    },
+    {
+     "name": "PyMuPDF",
+     "kind": "open_core",
+     "license": "AGPL-3.0 o licencia comercial de Artifex (dual)",
+     "url": "https://pymupdf.readthedocs.io",
+     "repo": "https://github.com/pymupdf/PyMuPDF",
+     "maturity": "alta",
+     "maturity_evidence": "v2.3 (2026-12-18); ~11,4k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install pymupdf",
+     "setup_effort": "bajo",
+     "compute": "CPU, muy rápido.",
+     "cost": "Gratis bajo AGPL; uso en producto cerrado/SaaS requiere licencia comercial (precio no verificado).",
+     "limitations": [
+      "Extracción de tablas y layout complejo menos robusta que Docling"
+     ],
+     "risks": [
+      "TRAMPA AGPL: si el producto se ofrece como servicio en red, obliga a liberar el código o comprar licencia comercial"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/pymupdf/PyMuPDF",
+      "https://pypi.org/project/pymupdf/"
+     ]
+    },
+    {
+     "name": "Unstructured (open source)",
+     "kind": "open_core",
+     "license": "Apache-2.0",
+     "url": "https://docs.unstructured.io",
+     "repo": "https://github.com/Unstructured-IO/unstructured",
+     "maturity": "alta",
+     "maturity_evidence": "v0.27.39 (2026-12-02); ~16k estrellas (2026-12-18).",
+     "docs": "regular",
+     "install": "pip install \"unstructured[pdf]\" + dependencias de sistema (libmagic, poppler, tesseract, LibreOffice)",
+     "setup_effort": "alto",
+     "compute": "CPU; dependencias de sistema pesadas (hay imagen Docker oficial con todo incluido).",
+     "cost": "Librería gratis; la plataforma/API gestionada es paga (precio no verificado).",
+     "limitations": [
+      "Requiere Python >=3.11,<3.15",
+      "Instalación pesada por dependencias nativas"
+     ],
+     "risks": [
+      "Tiempo de setup alto en un fin de semana"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/Unstructured-IO/unstructured",
+      "https://pypi.org/project/unstructured/"
+     ]
+    },
+    {
+     "name": "Marker (datalab)",
+     "kind": "open_core",
+     "license": "Código Apache-2.0 (relicenciado desde GPL-3.0 el 2026-07-17); pesos de modelos: AI Pubs Open Rail-M modificada (gratis para investigación, uso personal y startups con < USD 5M de financiamiento/ingresos)",
+     "url": "https://www.datalab.to",
+     "repo": "https://github.com/datalab-to/marker",
+     "maturity": "alta",
+     "maturity_evidence": "v2.2.1 (2026-12-07 GitHub / 2026-11-27 PyPI); ~41k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install marker-pdf",
+     "setup_effort": "medio",
+     "compute": "GPU recomendada para velocidad (README menciona fixes CPU/GPU); CPU posible pero lento (no verificado en cifras).",
+     "cost": "Gratis bajo la licencia de pesos para startups < USD 5M; uso comercial mayor requiere plan pago.",
+     "limitations": [
+      "Modelos pesados; primera ejecución descarga pesos"
+     ],
+     "risks": [
+      "Licencia de pesos NO es OSI: revisar si la constructora cliente supera USD 5M"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/datalab-to/marker",
+      "https://pypi.org/project/marker-pdf/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ocr",
+   "name": "OCR",
+   "why": "Leer planos escaneados, certificados y anexos sin capa de texto.",
+   "options": [
+    {
+     "name": "Tesseract (+ pytesseract)",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://tesseract-ocr.github.io",
+     "repo": "https://github.com/tesseract-ocr/tesseract",
+     "maturity": "alta",
+     "maturity_evidence": "v5.5.5 (2026-11-26); ~78k estrellas (2026-12-18); pytesseract 0.3.13 (2024-08).",
+     "docs": "regular",
+     "install": "Paquete del sistema tesseract-ocr + datos de idioma español; pip install pytesseract",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Calidad limitada en texto pequeño/rotado de planos y en tablas"
+     ],
+     "risks": [
+      "Wrapper pytesseract sin releases desde 2024-08"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/tesseract-ocr/tesseract",
+      "https://pypi.org/project/pytesseract/"
+     ]
+    },
+    {
+     "name": "PaddleOCR",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://www.paddleocr.ai",
+     "repo": "https://github.com/PaddlePaddle/PaddleOCR",
+     "maturity": "alta",
+     "maturity_evidence": "v3.8.0 (2026-12-03); ~94,7k estrellas (2026-12-18); PP-OCRv6 (50 idiomas en un modelo, incl. latinos), PaddleOCR-VL-1.8 (0,9B) y PP-StructureV3 a Markdown/JSON.",
+     "docs": "regular",
+     "install": "pip install paddleocr (requiere framework PaddlePaddle)",
+     "setup_effort": "alto",
+     "compute": "CPU posible; GPU recomendada para el modelo VL (no verificado en cifras).",
+     "cost": "Gratis.",
+     "limitations": [
+      "Depende del framework PaddlePaddle (ecosistema distinto a PyTorch)"
+     ],
+     "risks": [
+      "Instalación y compatibilidad de versiones pueden consumir horas"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/PaddlePaddle/PaddleOCR",
+      "https://pypi.org/project/paddleocr/"
+     ]
+    },
+    {
+     "name": "docTR (Mindee)",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://mindee.github.io/doctr/",
+     "repo": "https://github.com/mindee/doctr",
+     "maturity": "media",
+     "maturity_evidence": "v1.2.0 (2026-11-24); ~6,5k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install python-doctr",
+     "setup_effort": "medio",
+     "compute": "CPU posible; GPU acelera (modelos deep learning).",
+     "cost": "Gratis.",
+     "limitations": [
+      "Requiere Python >=3.11",
+      "Comunidad más pequeña"
+     ],
+     "risks": [
+      "Menos ejemplos para español técnico"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/mindee/doctr",
+      "https://pypi.org/project/python-doctr/"
+     ]
+    },
+    {
+     "name": "EasyOCR",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://www.jaided.ai/easyocr/",
+     "repo": "https://github.com/JaidedAI/EasyOCR",
+     "maturity": "media",
+     "maturity_evidence": "Última release v1.7.2 (2024-09-24); ~30k estrellas; commits hasta 2026-11.",
+     "docs": "regular",
+     "install": "pip install easyocr",
+     "setup_effort": "bajo",
+     "compute": "CPU posible; GPU (PyTorch) recomendada.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Sin releases en más de 2 años"
+     ],
+     "risks": [
+      "Mantenimiento lento: posibles incompatibilidades con versiones nuevas de PyTorch/Python"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/JaidedAI/EasyOCR",
+      "https://pypi.org/project/easyocr/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tables",
+   "name": "Extracción de tablas y Excel",
+   "why": "Llevar partidas de presupuestos (Excel) y tablas de cubicaciones/EETT en PDF a datos tabulares comparables con proyectos históricos.",
+   "options": [
+    {
+     "name": "Camelot",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://camelot-py.readthedocs.io",
+     "repo": "https://github.com/camelot-dev/camelot",
+     "maturity": "media",
+     "maturity_evidence": "v2.2.0 (2026-11-21); ~3,9k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install camelot-py (extras [ml] y [ml,ocr] opcionales)",
+     "setup_effort": "bajo",
+     "compute": "CPU; backend pdfium sin dependencias de sistema; extra 'ml' usa Table Transformer.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Parsers base (lattice/stream/network/hybrid) requieren PDF con capa de texto",
+      "Escaneados solo con flavor 'ml' + extra OCR"
+     ],
+     "risks": [
+      "Ajuste de parámetros por tipo de tabla consume tiempo"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/camelot-dev/camelot",
+      "https://pypi.org/project/camelot-py/"
+     ]
+    },
+    {
+     "name": "pdfplumber (tablas)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://github.com/jsvine/pdfplumber",
+     "repo": "https://github.com/jsvine/pdfplumber",
+     "maturity": "alta",
+     "maturity_evidence": "v0.11.11 (2026-11-21); ~11k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install pdfplumber",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "'Funciona mejor en PDFs generados por máquina que en escaneados' (README)"
+     ],
+     "risks": [
+      "Aún 0.x"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/jsvine/pdfplumber",
+      "https://pypi.org/project/pdfplumber/"
+     ]
+    },
+    {
+     "name": "pandas + openpyxl",
+     "kind": "open_source",
+     "license": "pandas BSD-3-Clause; openpyxl MIT",
+     "url": "https://pandas.pydata.org",
+     "repo": "https://github.com/pandas-dev/pandas",
+     "maturity": "alta",
+     "maturity_evidence": "pandas 3.1.2 (2026-11-30), ~50,8k estrellas; openpyxl 3.1.5 (2024-06-28).",
+     "docs": "buena",
+     "install": "pip install pandas openpyxl",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Presupuestos reales traen celdas combinadas, subtotales y formatos heterogéneos: requiere normalización",
+      "openpyxl sin releases desde 2024-06"
+     ],
+     "risks": [
+      "pandas 3.x cambió APIs respecto a 2.x: usar ejemplos recientes"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/pandas-dev/pandas",
+      "https://pypi.org/project/pandas/",
+      "https://pypi.org/project/openpyxl/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bim",
+   "name": "BIM/IFC y visores 3D",
+   "why": "Leer modelos IFC (elementos, pisos, cantidades) y visualizarlos para mostrar el efecto dominó de un cambio.",
+   "options": [
+    {
+     "name": "IfcOpenShell",
+     "kind": "open_source",
+     "license": "LGPL-3.0-or-later",
+     "url": "https://ifcopenshell.org",
+     "repo": "https://github.com/IfcOpenShell/IfcOpenShell",
+     "maturity": "alta",
+     "maturity_evidence": "PyPI ifcopenshell 0.9.0.post1 (2026-10-15); ~3,1k estrellas (2026-12-18).",
+     "docs": "regular",
+     "install": "pip install ifcopenshell",
+     "setup_effort": "medio",
+     "compute": "CPU; geometría de modelos grandes consume RAM.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Requiere Python >=3.10,<3.16",
+      "API extensa; documentación dispersa"
+     ],
+     "risks": [
+      "LGPL: OK para uso como librería; modificar la librería implica liberar cambios"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/IfcOpenShell/IfcOpenShell",
+      "https://pypi.org/project/ifcopenshell/"
+     ]
+    },
+    {
+     "name": "That Open Engine (@thatopen/components)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://docs.thatopen.com/intro",
+     "repo": "https://github.com/ThatOpen/engine_components",
+     "maturity": "media",
+     "maturity_evidence": "npm @thatopen/components 3.6.1 (2026-12-08); ~0,8k estrellas. Sucesor de IFC.js: el org IFCjs redirige a ThatOpen y web-ifc-viewer dice 'DEPRECATED, use components'.",
+     "docs": "regular",
+     "install": "npm i @thatopen/components @thatopen/fragments three",
+     "setup_effort": "medio",
+     "compute": "Navegador con WebGL (basado en Three.js).",
+     "cost": "Gratis (MIT).",
+     "limitations": [
+      "Requiere conocer la API de Three.js",
+      "Conversión IFC a Fragments para rendimiento"
+     ],
+     "risks": [
+      "Cambios de API entre versiones mayores (2.x a 3.x)"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://docs.thatopen.com/intro",
+      "https://github.com/ThatOpen/engine_components",
+      "https://www.npmjs.com/package/@thatopen/components",
+      "https://github.com/ThatOpen/web-ifc-viewer"
+     ]
+    },
+    {
+     "name": "web-ifc",
+     "kind": "open_source",
+     "license": "MPL-2.0",
+     "url": "https://github.com/ThatOpen/engine_web-ifc",
+     "repo": "https://github.com/ThatOpen/engine_web-ifc",
+     "maturity": "media",
+     "maturity_evidence": "npm web-ifc 0.0.81 (2026-11-23), aún 0.0.x; ~1,1k estrellas.",
+     "docs": "regular",
+     "install": "npm i web-ifc",
+     "setup_effort": "medio",
+     "compute": "Navegador/Node con WebAssembly.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Bajo nivel: lectura/escritura IFC, sin visor"
+     ],
+     "risks": [
+      "Versión 0.0.x: API inestable"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/ThatOpen/engine_web-ifc",
+      "https://www.npmjs.com/package/web-ifc"
+     ]
+    },
+    {
+     "name": "xeokit SDK",
+     "kind": "open_core",
+     "license": "AGPL-3.0 o licencia comercial (Creoox)",
+     "url": "https://xeokit.io",
+     "repo": "https://github.com/xeokit/xeokit-sdk",
+     "maturity": "alta",
+     "maturity_evidence": "v2.6.115 (2026-12-15); ~1k estrellas.",
+     "docs": "buena",
+     "install": "npm i @xeokit/xeokit-sdk",
+     "setup_effort": "medio",
+     "compute": "Navegador con WebGL.",
+     "cost": "Gratis bajo AGPL; licencia comercial a consultar (precio no verificado).",
+     "limitations": [
+      "Integración IFC suele requerir conversión previa (no verificado en detalle)"
+     ],
+     "risks": [
+      "TRAMPA AGPL: integrarlo obliga a liberar el proyecto bajo AGPLv3 o comprar licencia"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/xeokit/xeokit-sdk",
+      "https://www.npmjs.com/package/@xeokit/xeokit-sdk"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cad",
+   "name": "CAD DXF/DWG",
+   "why": "Leer planos DWG/DXF (capas, textos, bloques) para detectar elementos y referencias faltantes.",
+   "options": [
+    {
+     "name": "ezdxf",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://ezdxf.mozman.at",
+     "repo": "https://github.com/mozman/ezdxf",
+     "maturity": "alta",
+     "maturity_evidence": "v1.4.5 (2026-10-16); ~1,6k estrellas (2026-12-18).",
+     "docs": "buena",
+     "install": "pip install ezdxf",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Solo DXF nativo; DWG vía add-on 'odafc' que llama a ODA File Converter"
+     ],
+     "risks": [
+      "Planos reales con XREF/bloques anidados requieren limpieza"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/mozman/ezdxf",
+      "https://pypi.org/project/ezdxf/"
+     ]
+    },
+    {
+     "name": "LibreDWG (GNU)",
+     "kind": "open_source",
+     "license": "GPL-3.0-or-later",
+     "url": "https://www.gnu.org/software/libredwg/",
+     "repo": "https://github.com/LibreDWG/libredwg",
+     "maturity": "media",
+     "maturity_evidence": "v0.15 (2026-11-28); ~1,7k estrellas; lee todas las versiones DWG, algunos objetos avanzados R2010+ se omiten.",
+     "docs": "regular",
+     "install": "Compilar desde fuente o paquete de distro (herramientas dwg2dxf, dwgread)",
+     "setup_effort": "alto",
+     "compute": "CPU (librería C).",
+     "cost": "Gratis.",
+     "limitations": [
+      "API en C; bindings Python limitados (no verificado)"
+     ],
+     "risks": [
+      "GPL: enlazarla en un producto distribuido obliga a GPL; usarla como herramienta CLI externa evita mezclar"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/LibreDWG/libredwg"
+     ]
+    },
+    {
+     "name": "ODA File Converter",
+     "kind": "freemium",
+     "license": "Propietario gratuito; probablemente bajo 'ODA Community User Agreement 09-2025' (licencia limitada, revocable; prohíbe redistribuirlo dentro de aplicaciones comerciales) — aplicabilidad explícita al conversor no verificada",
+     "url": "https://www.opendesign.com/guestfiles/oda_file_converter",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "ODA Platform 27.11 (2026-11-27); descargas para Windows, macOS y Linux (GUI y CLI).",
+     "docs": "regular",
+     "install": "Descarga .deb/.rpm/.dmg/.exe desde opendesign.com",
+     "setup_effort": "medio",
+     "compute": "CPU; Linux con Qt6 incluido en el paquete.",
+     "cost": "Gratis para uso como herramienta; SDK de ODA es pago.",
+     "limitations": [
+      "Binario cerrado; no se puede empaquetar dentro del producto comercial"
+     ],
+     "risks": [
+      "Términos de licencia pueden cambiar; ODA puede retirar descargas (Wikipedia reporta retiro temporal en 2024, sin cita)"
+     ],
+     "hackathon_fit": 4,
+     "verified": false,
+     "sources": [
+      "https://www.opendesign.com/guestfiles/oda_file_converter",
+      "https://www.opendesign.com/files/2025-09/ODA%20Community%20User%20Agreement%2009-2025.pdf"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "relational",
+   "name": "Base de datos relacional",
+   "why": "Persistir proyectos, documentos, hallazgos, ejecuciones de agentes y eventos en un solo lugar consultable.",
+   "options": [
+    {
+     "name": "PostgreSQL",
+     "kind": "open_source",
+     "license": "PostgreSQL License (permisiva)",
+     "url": "https://www.postgresql.org",
+     "repo": "https://github.com/postgres/postgres",
+     "maturity": "alta",
+     "maturity_evidence": "PostgreSQL 19.0 publicado 2026-11-19; 18.7 vigente. Repo GitHub es mirror (~23k estrellas).",
+     "docs": "buena",
+     "install": "Imagen Docker oficial 'postgres' + extensión pgvector",
+     "setup_effort": "bajo",
+     "compute": "CPU; pocos GB de RAM para una demo (estimación, no verificada).",
+     "cost": "Gratis.",
+     "limitations": [
+      "Búsqueda full-text con configuración 'spanish' (stemmer Snowball incluido), pero ranking ts_rank no es BM25"
+     ],
+     "risks": [
+      "PG19 es muy reciente: verificar compatibilidad de extensiones (pgvector/AGE) o usar PG18"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://www.postgresql.org/support/versioning/",
+      "https://www.postgresql.org/docs/current/textsearch-controls.html",
+      "https://github.com/postgres/postgres"
+     ]
+    },
+    {
+     "name": "SQLite",
+     "kind": "open_source",
+     "license": "Dominio público",
+     "url": "https://www.sqlite.org",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "v3.55.0 (2026-12-07).",
+     "docs": "buena",
+     "install": "Incluido en Python (módulo sqlite3)",
+     "setup_effort": "bajo",
+     "compute": "CPU, embebido.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Un escritor a la vez; no apto para workers concurrentes intensivos",
+      "Sin LISTEN/NOTIFY para eventos"
+     ],
+     "risks": [
+      "Migrar luego a Postgres duplica trabajo"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://www.sqlite.org/index.html"
+     ]
+    },
+    {
+     "name": "Neon (Postgres serverless)",
+     "kind": "freemium",
+     "license": "Apache-2.0 (repo neondatabase/neon); servicio gestionado propietario",
+     "url": "https://neon.com/pricing",
+     "repo": "https://github.com/neondatabase/neon",
+     "maturity": "alta",
+     "maturity_evidence": "Página de precios actualizada 2026-12-14; repo ~23,5k estrellas (último push 2026-08-31).",
+     "docs": "buena",
+     "install": "Crear proyecto en neon.com y usar connection string",
+     "setup_effort": "bajo",
+     "compute": "Gestionado; autoscaling hasta 2 CU (8 GB RAM) en Free.",
+     "cost": "Free permanente sin tarjeta: 100 proyectos, 1 GB/proyecto (20 GB total), 100 CU-hora/proyecto/mes, 10 branches, scale-to-zero tras 5 min (no desactivable), pgvector incluido.",
+     "limitations": [
+      "Cold start tras scale-to-zero",
+      "Egress público 5 GB/proyecto"
+     ],
+     "risks": [
+      "Dependencia de internet del evento",
+      "Repo principal sin pushes desde 2026-08 (no verificado si se movió)"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://neon.com/pricing",
+      "https://github.com/neondatabase/neon"
+     ]
+    },
+    {
+     "name": "Supabase",
+     "kind": "freemium",
+     "license": "Apache-2.0 (repo); servicio gestionado propietario",
+     "url": "https://supabase.com/pricing",
+     "repo": "https://github.com/supabase/supabase",
+     "maturity": "alta",
+     "maturity_evidence": "~116k estrellas (2026-12-18); self-host release v1.26.08 (2026-08-07).",
+     "docs": "buena",
+     "install": "Crear proyecto en supabase.com; CREATE EXTENSION vector",
+     "setup_effort": "bajo",
+     "compute": "Gestionado; Free con CPU compartida y 500 MB RAM.",
+     "cost": "Free: 2 proyectos activos, DB 500 MB, pausa tras 1 semana inactivo, 5 GB egress, 1 GB storage, 500k invocaciones Edge Functions, Realtime 200 conexiones.",
+     "limitations": [
+      "DB de 500 MB limita embeddings de muchos documentos",
+      "Doc de pgvector no indica restricción por plan (asumido disponible en Free, no verificado)"
+     ],
+     "risks": [
+      "Pausa por inactividad: reactivar antes de la demo"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://supabase.com/pricing",
+      "https://supabase.com/docs/guides/database/extensions/pgvector",
+      "https://github.com/supabase/supabase"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vector",
+   "name": "Búsqueda vectorial",
+   "why": "Almacenar embeddings de documentos y proyectos históricos para búsqueda semántica.",
+   "options": [
+    {
+     "name": "pgvector",
+     "kind": "open_source",
+     "license": "PostgreSQL License",
+     "url": "https://github.com/pgvector/pgvector",
+     "repo": "https://github.com/pgvector/pgvector",
+     "maturity": "alta",
+     "maturity_evidence": "v1.0.0 (2026-12-08, primera versión mayor: HNSW con iterative scans por defecto, I/O asíncrono); ~24k estrellas.",
+     "docs": "buena",
+     "install": "CREATE EXTENSION vector; pip install pgvector (0.5.1)",
+     "setup_effort": "bajo",
+     "compute": "Dentro de Postgres; HNSW consume RAM según volumen.",
+     "cost": "Gratis.",
+     "limitations": [
+      "v1.0 cambia defaults (probes IVFFlat, iterative scans): revisar notas de upgrade"
+     ],
+     "risks": [
+      "Disponibilidad de 1.0 en Neon/Supabase no verificada"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/pgvector/pgvector",
+      "https://pypi.org/project/pgvector/"
+     ]
+    },
+    {
+     "name": "Qdrant",
+     "kind": "open_core",
+     "license": "Apache-2.0",
+     "url": "https://qdrant.tech",
+     "repo": "https://github.com/qdrant/qdrant",
+     "maturity": "alta",
+     "maturity_evidence": "v1.20.4 (2026-12-15); ~36k estrellas; qdrant-client 1.20.1.",
+     "docs": "buena",
+     "install": "docker run qdrant/qdrant; pip install qdrant-client",
+     "setup_effort": "medio",
+     "compute": "Servicio aparte (Rust); Cloud free: 0,5 vCPU, 1 GB RAM, 4 GB disco.",
+     "cost": "OSS gratis; Cloud Free Tier gratis indefinido (sin SLA, sin backups, sin escalado).",
+     "limitations": [
+      "Otro servicio que operar además de Postgres"
+     ],
+     "risks": [
+      "Duplicar datos entre Postgres y Qdrant complica consistencia"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://qdrant.tech/pricing/",
+      "https://github.com/qdrant/qdrant",
+      "https://pypi.org/project/qdrant-client/"
+     ]
+    },
+    {
+     "name": "Chroma",
+     "kind": "open_core",
+     "license": "Apache-2.0",
+     "url": "https://www.trychroma.com",
+     "repo": "https://github.com/chroma-core/chroma",
+     "maturity": "alta",
+     "maturity_evidence": "PyPI chromadb 1.5.9 (2026-05-05); ~29,9k estrellas; repo activo (push 2026-12-18) pero sin release en ~7 meses.",
+     "docs": "buena",
+     "install": "pip install chromadb",
+     "setup_effort": "bajo",
+     "compute": "Embebido en el proceso o servidor; CPU.",
+     "cost": "OSS gratis; Chroma Cloud aparte (precio no verificado).",
+     "limitations": [
+      "Búsqueda híbrida/filtros menos potentes que SQL"
+     ],
+     "risks": [
+      "Ritmo de releases irregular en 2026"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/chroma-core/chroma",
+      "https://pypi.org/project/chromadb/"
+     ]
+    },
+    {
+     "name": "sqlite-vec",
+     "kind": "open_source",
+     "license": "MIT o Apache-2.0 (dual)",
+     "url": "https://github.com/asg017/sqlite-vec",
+     "repo": "https://github.com/asg017/sqlite-vec",
+     "maturity": "baja",
+     "maturity_evidence": "v0.1.9 (2026-03-31), pre-1.0; último push 2026-05-18; ~8,3k estrellas.",
+     "docs": "regular",
+     "install": "pip install sqlite-vec",
+     "setup_effort": "bajo",
+     "compute": "Embebido en SQLite; CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Búsqueda por fuerza bruta/índices limitados (no verificado en detalle)"
+     ],
+     "risks": [
+      "Pre-1.0 y sin actividad desde mayo 2026"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/asg017/sqlite-vec",
+      "https://pypi.org/project/sqlite-vec/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "graph",
+   "name": "Grafo de dependencias",
+   "why": "Modelar dependencias entre elementos y decisiones de diseño para propagar el impacto de un cambio (efecto dominó).",
+   "options": [
+    {
+     "name": "NetworkX",
+     "kind": "open_source",
+     "license": "BSD-3-Clause",
+     "url": "https://networkx.org",
+     "repo": "https://github.com/networkx/networkx",
+     "maturity": "alta",
+     "maturity_evidence": "v3.7 (2026-09-21); ~17,5k estrellas.",
+     "docs": "buena",
+     "install": "pip install networkx",
+     "setup_effort": "bajo",
+     "compute": "En memoria; CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Sin persistencia: serializar a JSON/Postgres",
+      "Requiere Python >=3.12 (excluye 3.14.1)"
+     ],
+     "risks": [
+      "Ninguno relevante a escala de hackathon"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/networkx/networkx",
+      "https://pypi.org/project/networkx/"
+     ]
+    },
+    {
+     "name": "Neo4j Community Edition",
+     "kind": "open_core",
+     "license": "GPL-3.0 (Community); Enterprise bajo acuerdo comercial",
+     "url": "https://neo4j.com/licensing/",
+     "repo": "https://github.com/neo4j/neo4j",
+     "maturity": "alta",
+     "maturity_evidence": "~17,6k estrellas; driver Python neo4j 6.4.1 (2026-10-15, Apache-2.0).",
+     "docs": "buena",
+     "install": "docker run neo4j; pip install neo4j",
+     "setup_effort": "medio",
+     "compute": "Servicio JVM; >=1-2 GB RAM recomendable (no verificado).",
+     "cost": "Gratis Community; la página de licencias describe las ofertas para desarrolladores como 'generalmente gratis y para uso interno no productivo'.",
+     "limitations": [
+      "Otro servicio y otro lenguaje de consulta (Cypher)"
+     ],
+     "risks": [
+      "GPL-3.0 y términos de uso de ofertas developer: revisar antes de producción"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://neo4j.com/licensing/",
+      "https://github.com/neo4j/neo4j",
+      "https://pypi.org/project/neo4j/"
+     ]
+    },
+    {
+     "name": "Apache AGE",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://age.apache.org",
+     "repo": "https://github.com/apache/age",
+     "maturity": "media",
+     "maturity_evidence": "Último release PG18/v1.8.0-rc0 (2026-07-09, release candidate); soporta Postgres 11-18; ~5k estrellas.",
+     "docs": "regular",
+     "install": "Compilar extensión o imagen Docker de AGE",
+     "setup_effort": "alto",
+     "compute": "Dentro de Postgres.",
+     "cost": "Gratis.",
+     "limitations": [
+      "No soporta PostgreSQL 19",
+      "Disponibilidad en Neon/Supabase no verificada"
+     ],
+     "risks": [
+      "Release actual es RC"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/apache/age"
+     ]
+    },
+    {
+     "name": "Kùzu",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://kuzudb.github.io/docs",
+     "repo": "https://github.com/kuzudb/kuzu",
+     "maturity": "baja",
+     "maturity_evidence": "ARCHIVADO el 2025-10-10; última versión v0.11.3. README: 'Kuzu is working on something new'.",
+     "docs": "regular",
+     "install": "pip install kuzu",
+     "setup_effort": "bajo",
+     "compute": "Embebido; CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Sin mantenimiento ni correcciones de seguridad"
+     ],
+     "risks": [
+      "Proyecto archivado: no usar en proyecto nuevo"
+     ],
+     "hackathon_fit": 1,
+     "verified": true,
+     "sources": [
+      "https://github.com/kuzudb/kuzu",
+      "https://pypi.org/project/kuzu/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "retrieval",
+   "name": "Búsqueda híbrida / RAG",
+   "why": "Encontrar proyectos históricos y normas similares combinando coincidencia léxica (códigos, partidas, artículos) y semántica.",
+   "options": [
+    {
+     "name": "Postgres full-text + pgvector + Reciprocal Rank Fusion",
+     "kind": "open_source",
+     "license": "PostgreSQL License",
+     "url": "https://github.com/pgvector/pgvector#hybrid-search",
+     "repo": "https://github.com/pgvector/pgvector",
+     "maturity": "alta",
+     "maturity_evidence": "README de pgvector (sección Hybrid Search) recomienda combinar con full-text de Postgres y enlaza ejemplo oficial de RRF en pgvector-python.",
+     "docs": "buena",
+     "install": "SQL: to_tsvector('spanish', ...) + índice GIN + columna vector; fusión RRF en SQL o Python",
+     "setup_effort": "medio",
+     "compute": "Dentro de Postgres.",
+     "cost": "Gratis.",
+     "limitations": [
+      "ts_rank/ts_rank_cd no son BM25 (no usan estadísticas globales)",
+      "Hay que escribir la fusión a mano"
+     ],
+     "risks": [
+      "Calidad depende de normalizar texto técnico (abreviaturas, códigos)"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/pgvector/pgvector",
+      "https://www.postgresql.org/docs/current/textsearch-controls.html"
+     ]
+    },
+    {
+     "name": "rank_bm25",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://github.com/dorianbrown/rank_bm25",
+     "repo": "https://github.com/dorianbrown/rank_bm25",
+     "maturity": "baja",
+     "maturity_evidence": "Última release 0.2.2 (2022-02-16); ~1,4k estrellas.",
+     "docs": "pobre",
+     "install": "pip install rank-bm25",
+     "setup_effort": "bajo",
+     "compute": "En memoria; CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Índice en memoria: reconstruir al reiniciar",
+      "Sin tokenización en español incluida"
+     ],
+     "risks": [
+      "Sin releases desde 2022"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/dorianbrown/rank_bm25",
+      "https://pypi.org/project/rank-bm25/"
+     ]
+    },
+    {
+     "name": "LlamaIndex",
+     "kind": "open_core",
+     "license": "MIT",
+     "url": "https://www.llamaindex.ai",
+     "repo": "https://github.com/run-llama/llama_index",
+     "maturity": "alta",
+     "maturity_evidence": "v0.14.26 (2026-11-13); ~53k estrellas; el repo ahora se describe como 'document processing platform'.",
+     "docs": "regular",
+     "install": "pip install llama-index",
+     "setup_effort": "medio",
+     "compute": "CPU.",
+     "cost": "Framework gratis; servicios cloud (parsing) pagos, precio no verificado.",
+     "limitations": [
+      "Muchas abstracciones; ocultan el SQL que queremos mostrar"
+     ],
+     "risks": [
+      "Aún 0.x; cambios de API frecuentes"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/run-llama/llama_index",
+      "https://pypi.org/project/llama-index/"
+     ]
+    },
+    {
+     "name": "Haystack (deepset)",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://haystack.deepset.ai",
+     "repo": "https://github.com/deepset-ai/haystack",
+     "maturity": "alta",
+     "maturity_evidence": "v3.6.0 (2026-12-10); ~27k estrellas.",
+     "docs": "buena",
+     "install": "pip install haystack-ai",
+     "setup_effort": "medio",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Requiere Python >=3.11",
+      "Pipelines propios: otra capa de orquestación paralela a la de agentes"
+     ],
+     "risks": [
+      "Solapamiento con el framework de agentes elegido"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/deepset-ai/haystack",
+      "https://pypi.org/project/haystack-ai/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "embeddings",
+   "name": "Embeddings multilingües (español)",
+   "why": "Vectorizar documentos y consultas en español para la búsqueda semántica de proyectos y normativa.",
+   "options": [
+    {
+     "name": "Voyage AI",
+     "kind": "freemium",
+     "license": "Propietario (API); SDK voyageai MIT",
+     "url": "https://docs.voyageai.com/docs/pricing",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Familia voyage-4 (large/estándar/lite) vigente; SDK voyageai 0.6.1 (2026-12-07).",
+     "docs": "buena",
+     "install": "pip install voyageai",
+     "setup_effort": "bajo",
+     "compute": "Nube.",
+     "cost": "200M tokens gratis por modelo actual (voyage-4, -4-lite, -4-large, context-4, code-4); luego voyage-4 $0.06/MTok, voyage-4-lite $0.02, voyage-4-large $0.12. Modelos antiguos (p. ej. voyage-multilingual-2) sin tokens gratis.",
+     "limitations": [
+      "Soporte de español de voyage-4: no indicado en la página de precios (no verificado)"
+     ],
+     "risks": [
+      "Datos a la nube"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://docs.voyageai.com/docs/pricing",
+      "https://pypi.org/project/voyageai/"
+     ]
+    },
+    {
+     "name": "OpenAI text-embedding-3-small",
+     "kind": "paid",
+     "license": "Propietario (API)",
+     "url": "https://developers.openai.com/api/docs/pricing",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Listado en precios vigentes: text-embedding-3-small $0.02/MTok; -large $0.13/MTok.",
+     "docs": "buena",
+     "install": "pip install openai",
+     "setup_effort": "bajo",
+     "compute": "Nube.",
+     "cost": "$0.02 por millón de tokens; sin free tier de API encontrado.",
+     "limitations": [
+      "Modelo de generación anterior; calidad en español no verificada"
+     ],
+     "risks": [
+      "Datos a la nube"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://developers.openai.com/api/docs/pricing"
+     ]
+    },
+    {
+     "name": "BAAI/bge-m3",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://huggingface.co/BAAI/bge-m3",
+     "repo": "https://github.com/FlagOpen/FlagEmbedding",
+     "maturity": "alta",
+     "maturity_evidence": "Ficha HF: >100 idiomas, hasta 8192 tokens, dense + sparse + multi-vector (ColBERT); FlagEmbedding v1.4.2 (2026-08-24), ~12,4k estrellas.",
+     "docs": "buena",
+     "install": "pip install FlagEmbedding (o sentence-transformers)",
+     "setup_effort": "medio",
+     "compute": "Local; tamaño de parámetros no indicado en la ficha (no verificado); GPU recomendada para indexar volumen.",
+     "cost": "Gratis (cómputo propio).",
+     "limitations": [
+      "Indexar muchos PDFs en CPU es lento"
+     ],
+     "risks": [
+      "Descarga del modelo con wifi del evento: precargar"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://huggingface.co/BAAI/bge-m3",
+      "https://github.com/FlagOpen/FlagEmbedding"
+     ]
+    },
+    {
+     "name": "intfloat/multilingual-e5-large-instruct",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://huggingface.co/intfloat/multilingual-e5-large-instruct",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Ficha HF: 24 capas, dimensión 1024, máx. 512 tokens, ~100 idiomas (base XLM-RoBERTa).",
+     "docs": "buena",
+     "install": "pip install sentence-transformers",
+     "setup_effort": "medio",
+     "compute": "Local; GPU recomendada para volumen.",
+     "cost": "Gratis (cómputo propio).",
+     "limitations": [
+      "Trunca a 512 tokens: requiere chunking fino",
+      "Las consultas requieren instrucción de tarea"
+     ],
+     "risks": [
+      "Olvidar el prefijo de instrucción degrada resultados"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://huggingface.co/intfloat/multilingual-e5-large-instruct"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "events",
+   "name": "Eventos, colas y programación",
+   "why": "Monitoreo continuo: re-evaluar cuando cambia un documento o decisión y emitir eventos al dashboard en vivo.",
+   "options": [
+    {
+     "name": "asyncio + APScheduler 3.x",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://apscheduler.readthedocs.io",
+     "repo": "https://github.com/agronholm/apscheduler",
+     "maturity": "alta",
+     "maturity_evidence": "APScheduler 3.11.3 (2026-06-28) estable; 4.0 sigue en alfa (4.0.0a6); ~7,8k estrellas.",
+     "docs": "regular",
+     "install": "pip install \"apscheduler<4\"",
+     "setup_effort": "bajo",
+     "compute": "En proceso; CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Sin durabilidad entre reinicios salvo jobstore persistente",
+      "Un solo proceso"
+     ],
+     "risks": [
+      "No usar 4.0 alfa (API distinta)"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/agronholm/apscheduler",
+      "https://pypi.org/project/apscheduler/"
+     ]
+    },
+    {
+     "name": "Postgres LISTEN/NOTIFY",
+     "kind": "open_source",
+     "license": "PostgreSQL License",
+     "url": "https://www.postgresql.org/docs/current/sql-notify.html",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Funcionalidad nativa documentada en PostgreSQL 19.",
+     "docs": "buena",
+     "install": "NOTIFY canal, 'payload'; LISTEN canal (psycopg 3.3.10, LGPL-3.0)",
+     "setup_effort": "bajo",
+     "compute": "Dentro de Postgres.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Payload < 8000 bytes (enviar solo IDs)",
+      "Se entrega solo al hacer commit",
+      "Solo llega a sesiones que ya hicieron LISTEN: no es cola durable (inferido de la doc)"
+     ],
+     "risks": [
+      "Poolers de conexión pueden interferir con LISTEN (no verificado)"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://www.postgresql.org/docs/current/sql-notify.html",
+      "https://pypi.org/project/psycopg/"
+     ]
+    },
+    {
+     "name": "Redis + RQ",
+     "kind": "open_source",
+     "license": "RQ: BSD-2-Clause; licencia del servidor Redis no verificada aquí",
+     "url": "https://python-rq.org",
+     "repo": "https://github.com/rq/rq",
+     "maturity": "alta",
+     "maturity_evidence": "RQ v3.1 (2026-12-10); ~10,7k estrellas.",
+     "docs": "buena",
+     "install": "pip install rq + servidor Redis",
+     "setup_effort": "medio",
+     "compute": "Servicio Redis aparte.",
+     "cost": "Gratis (self-host).",
+     "limitations": [
+      "Agrega un servicio más",
+      "Workers separados del API"
+     ],
+     "risks": [
+      "Más piezas que operar durante la demo"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/rq/rq",
+      "https://pypi.org/project/rq/"
+     ]
+    },
+    {
+     "name": "Temporal",
+     "kind": "open_core",
+     "license": "MIT (servidor y SDK)",
+     "url": "https://temporal.io",
+     "repo": "https://github.com/temporalio/temporal",
+     "maturity": "alta",
+     "maturity_evidence": "Servidor v1.33.0 (2026-12-17); SDK temporalio 1.38.0; ~25k estrellas.",
+     "docs": "buena",
+     "install": "pip install temporalio + servidor Temporal",
+     "setup_effort": "alto",
+     "compute": "Servidor dedicado + workers.",
+     "cost": "OSS gratis; Temporal Cloud pago (precio no verificado).",
+     "limitations": [
+      "Modelo de workflows deterministas exige disciplina de código"
+     ],
+     "risks": [
+      "OVERKILL para un fin de semana: costo de setup > beneficio"
+     ],
+     "hackathon_fit": 1,
+     "verified": true,
+     "sources": [
+      "https://github.com/temporalio/temporal",
+      "https://pypi.org/project/temporalio/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "observability",
+   "name": "Observabilidad y trazas de agentes",
+   "why": "Trazar cada ejecución (prompts, tokens, latencia, costo) para depurar y mostrar al jurado la cadena de razonamiento.",
+   "options": [
+    {
+     "name": "Langfuse",
+     "kind": "open_core",
+     "license": "MIT (núcleo) + licencia EE para directorios ee/; copyright ClickHouse, Inc.",
+     "url": "https://langfuse.com",
+     "repo": "https://github.com/langfuse/langfuse",
+     "maturity": "alta",
+     "maturity_evidence": "v4.101.0 (2026-12-17); ~38,8k estrellas; SDK langfuse 5.3.0.",
+     "docs": "buena",
+     "install": "pip install langfuse (Cloud) o docker compose (self-host)",
+     "setup_effort": "medio",
+     "compute": "Self-host: Postgres + ClickHouse + Redis/Valkey + S3 + web + worker.",
+     "cost": "Cloud Hobby gratis: 50k unidades/mes, 30 días de datos, 2 usuarios, sin tarjeta. Self-host gratis.",
+     "limitations": [
+      "Self-host pesado (4 componentes de almacenamiento)",
+      "Algunas funciones requieren licencia EE"
+     ],
+     "risks": [
+      "Cloud implica enviar prompts/documentos a terceros"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://langfuse.com/pricing",
+      "https://langfuse.com/self-hosting",
+      "https://github.com/langfuse/langfuse",
+      "https://pypi.org/project/langfuse/"
+     ]
+    },
+    {
+     "name": "Arize Phoenix",
+     "kind": "open_core",
+     "license": "Elastic License 2.0 (source-available, no OSI)",
+     "url": "https://arize.com/docs/phoenix",
+     "repo": "https://github.com/Arize-ai/phoenix",
+     "maturity": "alta",
+     "maturity_evidence": "v23.2.0 (2026-12-19); ~12,7k estrellas.",
+     "docs": "buena",
+     "install": "pip install arize-phoenix (o contenedor Docker)",
+     "setup_effort": "bajo",
+     "compute": "Un solo contenedor con SQLite o PostgreSQL.",
+     "cost": "Self-host gratis con todas las funciones (según README).",
+     "limitations": [
+      "ELv2 restringe ofrecerlo como servicio gestionado a terceros (cláusula estándar ELv2)"
+     ],
+     "risks": [
+      "No es open source OSI: revisar si se integra al producto"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/Arize-ai/phoenix",
+      "https://pypi.org/project/arize-phoenix/"
+     ]
+    },
+    {
+     "name": "OpenTelemetry (SDK + GenAI semconv)",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://opentelemetry.io",
+     "repo": "https://github.com/open-telemetry/opentelemetry-python",
+     "maturity": "alta",
+     "maturity_evidence": "opentelemetry-sdk 1.46.2 (2026-12-17). Convenciones GenAI movidas a repo propio open-telemetry/semantic-conventions-genai (estado de estabilidad no verificado).",
+     "docs": "regular",
+     "install": "pip install opentelemetry-sdk",
+     "setup_effort": "medio",
+     "compute": "CPU; requiere backend (Phoenix/Langfuse/Jaeger).",
+     "cost": "Gratis.",
+     "limitations": [
+      "Solo instrumentación: necesita backend para visualizar"
+     ],
+     "risks": [
+      "Convenciones GenAI aún en evolución"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/open-telemetry/opentelemetry-python",
+      "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+      "https://github.com/open-telemetry/semantic-conventions-genai"
+     ]
+    },
+    {
+     "name": "LangSmith",
+     "kind": "freemium",
+     "license": "Propietario (servicio); SDK langsmith MIT",
+     "url": "https://www.langchain.com/pricing",
+     "repo": "https://github.com/langchain-ai/langsmith-sdk",
+     "maturity": "alta",
+     "maturity_evidence": "SDK langsmith 0.18.0 (2026-12-17). Repo langsmith-sdk ARCHIVADO el 2026-10-16: SDK Python movido a langchain-ai/langsmith-python.",
+     "docs": "buena",
+     "install": "pip install langsmith",
+     "setup_effort": "bajo",
+     "compute": "Nube.",
+     "cost": "Developer gratis: 5k trazas base/mes, 1 asiento, retención 14 días (trazas base). Self-host solo Enterprise.",
+     "limitations": [
+      "Propietario; self-host solo en plan Enterprise"
+     ],
+     "risks": [
+      "Datos a la nube de terceros"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://www.langchain.com/pricing",
+      "https://github.com/langchain-ai/langsmith-sdk",
+      "https://pypi.org/project/langsmith/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gis",
+   "name": "Mapas y GIS",
+   "why": "Ubicar el terreno y mostrar contexto territorial/municipal (zonificación, infraestructura) junto al análisis.",
+   "options": [
+    {
+     "name": "MapLibre GL JS",
+     "kind": "open_source",
+     "license": "BSD-3-Clause",
+     "url": "https://maplibre.org",
+     "repo": "https://github.com/maplibre/maplibre-gl-js",
+     "maturity": "alta",
+     "maturity_evidence": "v6.23.0 (2026-12-18); ~12,4k estrellas.",
+     "docs": "buena",
+     "install": "npm i maplibre-gl",
+     "setup_effort": "medio",
+     "compute": "Navegador con WebGL.",
+     "cost": "Gratis; requiere fuente de teselas/estilo (puede tener costo).",
+     "limitations": [
+      "No incluye teselas ni geocodificación"
+     ],
+     "risks": [
+      "Elegir proveedor de teselas con términos compatibles"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/maplibre/maplibre-gl-js",
+      "https://www.npmjs.com/package/maplibre-gl"
+     ]
+    },
+    {
+     "name": "Leaflet",
+     "kind": "open_source",
+     "license": "BSD-2-Clause",
+     "url": "https://leafletjs.com",
+     "repo": "https://github.com/Leaflet/Leaflet",
+     "maturity": "alta",
+     "maturity_evidence": "Estable 1.9.4 (2023-05-18); 2.0.0-beta.6 en npm; ~46k estrellas.",
+     "docs": "buena",
+     "install": "npm i leaflet",
+     "setup_effort": "bajo",
+     "compute": "Navegador.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Raster/2D; menos adecuado para capas vectoriales pesadas"
+     ],
+     "risks": [
+      "Transición 1.x a 2.0 (beta): fijar 1.9.4"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/Leaflet/Leaflet",
+      "https://www.npmjs.com/package/leaflet"
+     ]
+    },
+    {
+     "name": "Nominatim (API pública OSM)",
+     "kind": "open_source",
+     "license": "Software GPL-3.0; datos ODbL; API pública sujeta a política de uso OSMF",
+     "url": "https://operations.osmfoundation.org/policies/nominatim/",
+     "repo": "https://github.com/osm-search/Nominatim",
+     "maturity": "alta",
+     "maturity_evidence": "Nominatim v5.3.3 (2026-10-14).",
+     "docs": "buena",
+     "install": "HTTP GET a nominatim.openstreetmap.org con User-Agent propio",
+     "setup_effort": "bajo",
+     "compute": "Servicio externo.",
+     "cost": "Gratis con límites: máximo 1 req/s por aplicación, User-Agent/Referer identificable, atribución, caché obligatoria.",
+     "limitations": [
+      "Prohibido autocompletar, consultas sistemáticas y reventa",
+      "Bulk geocoding desaconsejado (4 req/min en scripts recurrentes)",
+      "Política exige que código generado por LLM la cumpla"
+     ],
+     "risks": [
+      "Bloqueo en plena demo si se excede: cachear direcciones de antemano",
+      "No enviar datos confidenciales"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://operations.osmfoundation.org/policies/nominatim/",
+      "https://github.com/osm-search/Nominatim"
+     ]
+    },
+    {
+     "name": "Shapely + GeoPandas",
+     "kind": "open_source",
+     "license": "BSD-3-Clause (ambos)",
+     "url": "https://geopandas.org",
+     "repo": "https://github.com/geopandas/geopandas",
+     "maturity": "alta",
+     "maturity_evidence": "Shapely 2.2.0 (2026-10-07); GeoPandas 1.2.1 (2026-12-02); ~4,6k / ~5,3k estrellas.",
+     "docs": "buena",
+     "install": "pip install shapely geopandas",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Requieren Python >=3.11"
+     ],
+     "risks": [
+      "Capas municipales chilenas en formatos variados (no verificado disponibilidad)"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/shapely/shapely",
+      "https://github.com/geopandas/geopandas",
+      "https://pypi.org/project/geopandas/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "frontend",
+   "name": "Frontend del dashboard",
+   "why": "Dashboard que muestra en vivo el grafo de agentes, el efecto dominó, costos y faltantes.",
+   "options": [
+    {
+     "name": "React + Vite",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://vite.dev",
+     "repo": "https://github.com/vitejs/vite",
+     "maturity": "alta",
+     "maturity_evidence": "Vite 8.4.4 (2026-12-15), ~84,5k estrellas; React 19.3.1 (2026-10-14). Alternativa: Next.js 16.5.3 (MIT, 2026-12-17) si se requiere SSR.",
+     "docs": "buena",
+     "install": "npm create vite@latest",
+     "setup_effort": "bajo",
+     "compute": "Navegador; build local rápido.",
+     "cost": "Gratis.",
+     "limitations": [
+      "SPA sin SSR (no necesario para demo)"
+     ],
+     "risks": [
+      "Ninguno relevante"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/vitejs/vite",
+      "https://www.npmjs.com/package/vite",
+      "https://www.npmjs.com/package/react",
+      "https://github.com/vercel/next.js"
+     ]
+    },
+    {
+     "name": "shadcn/ui + Tailwind CSS",
+     "kind": "open_source",
+     "license": "MIT (ambos)",
+     "url": "https://ui.shadcn.com",
+     "repo": "https://github.com/shadcn-ui/ui",
+     "maturity": "alta",
+     "maturity_evidence": "CLI shadcn 4.24.1 (2026-12-04), ~131k estrellas; Tailwind 4.3.5 (2026-11-06), ~99k estrellas.",
+     "docs": "buena",
+     "install": "npx shadcn@latest init",
+     "setup_effort": "bajo",
+     "compute": "Navegador.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Componentes se copian al repo (mantenimiento propio)"
+     ],
+     "risks": [
+      "Tailwind 4 cambió configuración respecto a v3: usar guías actuales"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/shadcn-ui/ui",
+      "https://github.com/tailwindlabs/tailwindcss",
+      "https://www.npmjs.com/package/shadcn",
+      "https://www.npmjs.com/package/tailwindcss"
+     ]
+    },
+    {
+     "name": "React Flow (@xyflow/react)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://reactflow.dev",
+     "repo": "https://github.com/xyflow/xyflow",
+     "maturity": "alta",
+     "maturity_evidence": "@xyflow/react 13.1.0 (2026-12-10); ~39,4k estrellas. Paquete antiguo 'reactflow' quedó en 11.11.4 (2024).",
+     "docs": "buena",
+     "install": "npm i @xyflow/react",
+     "setup_effort": "bajo",
+     "compute": "Navegador.",
+     "cost": "Gratis (MIT); suscripción Pro opcional (no verificada).",
+     "limitations": [
+      "Layout automático de grafos requiere librería extra (p. ej. dagre/elk)"
+     ],
+     "risks": [
+      "Tutoriales viejos usan el paquete 'reactflow' obsoleto"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/xyflow/xyflow",
+      "https://www.npmjs.com/package/@xyflow/react",
+      "https://www.npmjs.com/package/reactflow"
+     ]
+    },
+    {
+     "name": "Recharts",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://recharts.org",
+     "repo": "https://github.com/recharts/recharts",
+     "maturity": "alta",
+     "maturity_evidence": "v3.11.3 (2026-11-29); ~27,9k estrellas.",
+     "docs": "buena",
+     "install": "npm i recharts",
+     "setup_effort": "bajo",
+     "compute": "Navegador.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Menos flexible que D3 para visualizaciones a medida"
+     ],
+     "risks": [
+      "Ninguno relevante"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/recharts/recharts",
+      "https://www.npmjs.com/package/recharts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "backend",
+   "name": "Backend / API",
+   "why": "API que expone ingesta, ejecuciones de agentes y stream de eventos (SSE/WebSocket) al dashboard.",
+   "options": [
+    {
+     "name": "FastAPI",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://fastapi.tiangolo.com",
+     "repo": "https://github.com/fastapi/fastapi",
+     "maturity": "alta",
+     "maturity_evidence": "v0.168.3 (2026-12-17); ~105,5k estrellas.",
+     "docs": "buena",
+     "install": "pip install \"fastapi[standard]\"",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Requiere Python >=3.11",
+      "Versionado aún 0.x"
+     ],
+     "risks": [
+      "Ninguno relevante: mismo lenguaje que agentes y parsing"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/fastapi/fastapi",
+      "https://pypi.org/project/fastapi/"
+     ]
+    },
+    {
+     "name": "Hono (TypeScript)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://hono.dev",
+     "repo": "https://github.com/honojs/hono",
+     "maturity": "alta",
+     "maturity_evidence": "v5.0.3 (2026-12-14); ~33k estrellas.",
+     "docs": "buena",
+     "install": "npm create hono@latest",
+     "setup_effort": "bajo",
+     "compute": "Node/Bun/edge.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Divide el stack en dos lenguajes (agentes en Python)"
+     ],
+     "risks": [
+      "v5 recién publicada: ejemplos aún de v4"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/honojs/hono",
+      "https://www.npmjs.com/package/hono"
+     ]
+    },
+    {
+     "name": "Express (TypeScript/JS)",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://expressjs.com",
+     "repo": "https://github.com/expressjs/express",
+     "maturity": "alta",
+     "maturity_evidence": "v5.3.0 (2026-10-09); ~70k estrellas.",
+     "docs": "buena",
+     "install": "npm i express",
+     "setup_effort": "bajo",
+     "compute": "Node.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Divide el stack en dos lenguajes"
+     ],
+     "risks": [
+      "Ninguno relevante"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/expressjs/express",
+      "https://www.npmjs.com/package/express"
+     ]
+    },
+    {
+     "name": "Django",
+     "kind": "open_source",
+     "license": "BSD-3-Clause",
+     "url": "https://www.djangoproject.com",
+     "repo": "https://github.com/django/django",
+     "maturity": "alta",
+     "maturity_evidence": "v6.1.4 (2026-12-02); ~90k estrellas.",
+     "docs": "buena",
+     "install": "pip install django",
+     "setup_effort": "medio",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Requiere Python >=3.12",
+      "Más estructura de la necesaria para una API de demo"
+     ],
+     "risks": [
+      "Async/streaming menos directo que FastAPI"
+     ],
+     "hackathon_fit": 2,
+     "verified": true,
+     "sources": [
+      "https://github.com/django/django",
+      "https://pypi.org/project/django/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Testing",
+   "why": "Proteger contratos JSON entre agentes y asegurar que la demo no se rompa en vivo.",
+   "options": [
+    {
+     "name": "pytest",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://docs.pytest.org",
+     "repo": "https://github.com/pytest-dev/pytest",
+     "maturity": "alta",
+     "maturity_evidence": "v9.2.0 (2026-10-27); ~14,9k estrellas.",
+     "docs": "buena",
+     "install": "pip install pytest",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Tests con LLM real son lentos/no deterministas: usar fixtures grabadas"
+     ],
+     "risks": [
+      "Ninguno relevante"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/pytest-dev/pytest",
+      "https://pypi.org/project/pytest/"
+     ]
+    },
+    {
+     "name": "Vitest",
+     "kind": "open_source",
+     "license": "MIT",
+     "url": "https://vitest.dev",
+     "repo": "https://github.com/vitest-dev/vitest",
+     "maturity": "alta",
+     "maturity_evidence": "v5.1.2 (2026-11-25); ~17,6k estrellas.",
+     "docs": "buena",
+     "install": "npm i -D vitest",
+     "setup_effort": "bajo",
+     "compute": "CPU.",
+     "cost": "Gratis.",
+     "limitations": [
+      "Solo frontend"
+     ],
+     "risks": [
+      "Ninguno relevante"
+     ],
+     "hackathon_fit": 4,
+     "verified": true,
+     "sources": [
+      "https://github.com/vitest-dev/vitest",
+      "https://www.npmjs.com/package/vitest"
+     ]
+    },
+    {
+     "name": "Playwright",
+     "kind": "open_source",
+     "license": "Apache-2.0",
+     "url": "https://playwright.dev",
+     "repo": "https://github.com/microsoft/playwright",
+     "maturity": "alta",
+     "maturity_evidence": "@playwright/test 1.66.1 (2026-12-17); ~103k estrellas.",
+     "docs": "buena",
+     "install": "npm i -D @playwright/test && npx playwright install",
+     "setup_effort": "medio",
+     "compute": "Descarga navegadores (cientos de MB).",
+     "cost": "Gratis.",
+     "limitations": [
+      "Tests E2E lentos de escribir"
+     ],
+     "risks": [
+      "Descarga de navegadores con wifi del evento"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://github.com/microsoft/playwright",
+      "https://www.npmjs.com/package/@playwright/test"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deploy",
+   "name": "Despliegue",
+   "why": "Correr la demo de forma reproducible y, si conviene, publicar un enlace para el jurado.",
+   "options": [
+    {
+     "name": "Docker Compose (local)",
+     "kind": "open_source",
+     "license": "Apache-2.0 (Compose); Docker Desktop con licencia comercial propia",
+     "url": "https://docs.docker.com/compose/",
+     "repo": "https://github.com/docker/compose",
+     "maturity": "alta",
+     "maturity_evidence": "Compose v5.8.1 (2026-11-27); ~39k estrellas.",
+     "docs": "buena",
+     "install": "docker compose up",
+     "setup_effort": "bajo",
+     "compute": "Laptop con 8-16 GB RAM según servicios (estimación, no verificada).",
+     "cost": "Gratis. Docker Desktop gratis solo para empresas < 250 empleados Y < USD 10M de ingresos, uso personal, educación y OSS no comercial; Docker Engine en Linux sin cambios de licencia.",
+     "limitations": [
+      "Demo depende de la laptop del presentador"
+     ],
+     "risks": [
+      "Imágenes pesadas (modelos OCR/embeddings): construir antes del evento"
+     ],
+     "hackathon_fit": 5,
+     "verified": true,
+     "sources": [
+      "https://github.com/docker/compose",
+      "https://docs.docker.com/subscription/desktop-license/"
+     ]
+    },
+    {
+     "name": "Vercel Hobby",
+     "kind": "freemium",
+     "license": "Propietario (servicio)",
+     "url": "https://vercel.com/docs/plans/hobby",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Doc Hobby actualizada 2026-11-12; Fair Use 2026-12-15.",
+     "docs": "buena",
+     "install": "npx vercel@latest",
+     "setup_effort": "bajo",
+     "compute": "Serverless; funciones hasta 300 s.",
+     "cost": "Gratis: 100 GB Fast Data Transfer, 1M invocaciones, 4 h Active CPU, 360 GB-h memoria/mes; si se excede, pausa hasta 30 días.",
+     "limitations": [
+      "Términos (§4): Hobby solo para uso personal o NO comercial",
+      "Funciones de 300 s máx.: no apto para corridas largas de agentes en Python"
+     ],
+     "risks": [
+      "Proyecto de equipo/empresa puede violar la cláusula no comercial"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://vercel.com/docs/plans/hobby",
+      "https://vercel.com/docs/limits/fair-use-guidelines",
+      "https://vercel.com/legal/terms"
+     ]
+    },
+    {
+     "name": "Render (free)",
+     "kind": "freemium",
+     "license": "Propietario (servicio)",
+     "url": "https://render.com/docs/free",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Documentación de free tier vigente (consultada 2026-12-18).",
+     "docs": "buena",
+     "install": "Deploy desde repo GitHub en el dashboard",
+     "setup_effort": "bajo",
+     "compute": "Una instancia; FS efímero.",
+     "cost": "Web services gratis: se duermen tras 15 min sin tráfico (~1 min en despertar), 750 h/mes por workspace. Postgres gratis 1 GB que EXPIRA a los 30 días (+14 días de gracia).",
+     "limitations": [
+      "Sin disco persistente ni shell",
+      "Un Postgres gratis por workspace, sin backups"
+     ],
+     "risks": [
+      "Cold start de ~1 min frente al jurado: precalentar"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://render.com/docs/free"
+     ]
+    },
+    {
+     "name": "Railway",
+     "kind": "freemium",
+     "license": "Propietario (servicio)",
+     "url": "https://railway.com/pricing",
+     "repo": null,
+     "maturity": "alta",
+     "maturity_evidence": "Página de precios vigente (consultada 2026-12-18).",
+     "docs": "regular",
+     "install": "Deploy desde repo GitHub en el dashboard (CLI no verificado)",
+     "setup_effort": "bajo",
+     "compute": "Free: hasta 1 vCPU y 0,5 GB RAM por servicio.",
+     "cost": "Plan Free $0 con USD 5 de crédito/mes sin tarjeta: 1 proyecto, hasta 3 servicios, contenedores duermen tras 5-10 min sin tráfico saliente. Trial 30 días con USD 5 únicos (2 vCPU/1 GB). Hobby USD 5/mes.",
+     "limitations": [
+      "0,5 GB RAM no alcanza para modelos locales"
+     ],
+     "risks": [
+      "Créditos pueden agotarse si los agentes corren en bucle"
+     ],
+     "hackathon_fit": 3,
+     "verified": true,
+     "sources": [
+      "https://railway.com/pricing"
+     ]
+    }
+   ]
+  }
+ ]
+}

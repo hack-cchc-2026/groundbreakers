@@ -1,0 +1,183 @@
+{
+  "big_idea": "La oficina técnica puede decidir qué ofrecer cuando un cambio de diseño, una aclaración o un cierre vial modifica superficie, plazo o margen.",
+  "sections": [
+    {
+      "id": "apertura",
+      "title": "Apertura",
+      "seconds": 15,
+      "message": "Dos pisos más pueden ser la solución equivocada para conseguir 800 m².",
+      "content": "Abrir con el objetivo del mandante y una decisión de oferta que aún necesita respaldo."
+    },
+    {
+      "id": "problema",
+      "title": "Problema",
+      "seconds": 25,
+      "message": "La información del proyecto está fragmentada y las consecuencias de un cambio no se ven a tiempo.",
+      "content": "Planos, EETT, presupuestos, cronogramas y normativa viven en herramientas y personas distintas. Las dependencias entre decisiones no están escritas en ninguna parte."
+    },
+    {
+      "id": "evidencia",
+      "title": "Evidencia chilena",
+      "seconds": 25,
+      "message": "No es una intuición: está medido en Chile.",
+      "content": "E4–E5: 2.690 RFI en 17 edificios; 1.098 aclaraciones por información insuficiente y 506 por conflictos. Contextualizar muestra y distinguir evidencia pública de la simulación."
+    },
+    {
+      "id": "cliente",
+      "title": "Cliente",
+      "seconds": 15,
+      "message": "La oficina técnica de la constructora: usuario y punto de dolor.",
+      "content": "Profesional de estudio de propuestas y jefatura de oficina técnica usan la herramienta. Gerencia técnica evalúa el piloto y decide la compra."
+    },
+    {
+      "id": "solucion",
+      "title": "Solución",
+      "seconds": 25,
+      "message": "Un equipo de agentes que evalúa el proyecto, simula cambios y sigue vigilando.",
+      "content": "Match con proyectos históricos propios → orquestador → agentes de Arquitectura, Ingeniería, Costos y Plazos y Normativo → estado, riesgos y alternativas → validación humana → monitoreo continuo."
+    },
+    {
+      "id": "demo",
+      "title": "Demo",
+      "seconds": 90,
+      "message": "Providencia EA5: de dos pisos inviables a una oferta con 50 UF de holgura simulada.",
+      "content": "Guion en DEMO_SCRIPT.md: respaldo sanitario, A–D, cierre frente al acceso, edición del costo de acopio y revisión humana."
+    },
+    {
+      "id": "diferenciacion",
+      "title": "Diferenciación",
+      "seconds": 20,
+      "message": "Memoria histórica propia + efecto dominó explicable + normativa chilena por comuna.",
+      "content": "Comparar primero con Join y contrastar con TrunkChange, Procore AI, TestFit y referentes chilenos. Probar la combinación Excel propio + norma local citada + alerta que modifica el margen, frente al mismo expediente."
+    },
+    {
+      "id": "impacto",
+      "title": "Impacto",
+      "seconds": 15,
+      "message": "Más oportunidades evaluadas con el mismo equipo y menos problemas detectados tarde.",
+      "content": "Presentar el ahorro como hipótesis a validar en piloto (horas por evaluación), separado de las pérdidas documentadas del sector."
+    },
+    {
+      "id": "negocio",
+      "title": "Modelo de negocio",
+      "seconds": 15,
+      "message": "Suscripción por oficina técnica, con piloto de bajo costo.",
+      "content": "Piloto con expedientes cerrados. Evaluar suscripción por oficina o proyecto y costo de incorporación; TAM/SAM/SOM, precio y ahorro son hipótesis."
+    },
+    {
+      "id": "vision",
+      "title": "Visión",
+      "seconds": 10,
+      "message": "Que el diseño siga vivo mientras se construye.",
+      "content": "Conectores con Presto/ERP, normativa multi-comuna y CIP, IFC/BIM, aprendizaje organizacional con cada decisión validada."
+    },
+    {
+      "id": "cierre",
+      "title": "Cierre",
+      "seconds": 10,
+      "message": "Buscamos una oficina técnica para probar cinco cambios ya resueltos.",
+      "content": "Solicitar cinco casos de dos tipologías, con fuentes originales y desenlace reservado para medir aciertos, omisiones y tiempo."
+    }
+  ],
+  "scripts": {
+    "s60": "El mandante pide dos pisos más para ganar 800 m². En nuestro caso simulado de Providencia, seis pisos exceden el límite base. GroundZero compara cuatro opciones, recupera un antecedente sanitario de obras anteriores y muestra por qué una planta ampliada queda pendiente de verificación. Entonces llega un cierre vial que cruza las entregas. Adelantarlas deja 50 UF de holgura frente al margen mínimo; si el acopio sube más, la recomendación cambia. La oficina técnica puede revisar la fuente, repetir la cuenta y decidir qué ofrecer. Buscamos una constructora para probar cinco cambios ya resueltos y medir tiempo, omisiones y trazabilidad.",
+    "s180": "Apertura y problema (20 s). Evidencia y comprador (20 s). Flujo, fuentes y control humano (15 s). Demo de 90 s (ver DEMO_SCRIPT.md). Diferenciación frente a Join y prueba con el mismo expediente (15 s). Piloto y cierre (20 s). Si el jurado reduce la demo a 60 s, llevar el expediente precargado y mostrar A/B, cierre y margen.",
+    "s300": "Contexto, evidencia y usuario (55 s). Solución y fuentes (30 s). Demo (90 s). Competencia frente al mismo expediente (35 s). Modelo comercial y protocolo del piloto (45 s). Trazabilidad, controles y visión (30 s). Pedido de cinco casos cerrados (15 s)."
+  },
+  "qa": [
+    {
+      "q": "¿Esto no lo hace ya Procore, Autodesk o Trunk Tools?",
+      "a": "Join es el primer comparador preconstrucción, seguido de Procore AI, TrunkChange y soluciones locales. Hay que probar el mismo Excel, la regla comunal y el evento que cambia el margen antes de afirmar una ventaja.",
+      "owner": "javi"
+    },
+    {
+      "q": "¿Cómo saben que la normativa que muestran es correcta?",
+      "a": "Mostramos el control base EA5 con artículo, cuadro y página. La zona del caso es simulada; para un predio real corresponde confirmar plano, CIP y condiciones aplicables. B queda en revisión.",
+      "owner": "camilo"
+    },
+    {
+      "q": "¿Los resultados de la demo son reales o están guionados?",
+      "a": "Explicar el modo usado en el ensayo: ejecución sobre datos sintéticos o replay etiquetado. La traza enlaza datos, modelo, versión y evidencia. El cálculo determinista se ejecuta con la entrada actual.",
+      "owner": "lucho"
+    },
+    {
+      "q": "¿Qué pasa si el LLM inventa cifras?",
+      "a": "No calcula cifras: costos, plazos, propagación y estado se calculan en código. El LLM extrae, explica y redacta, con salidas validadas contra un esquema.",
+      "owner": "lucho"
+    },
+    {
+      "q": "¿De dónde sacan los datos históricos si las constructoras los tienen en Excel?",
+      "a": "El diseño usa Excel y PDF con revisión y localizador. El piloto necesita autorización para usar el expediente vigente de cada uno de cinco cambios, con desenlace reservado.",
+      "owner": "camilo"
+    },
+    {
+      "q": "¿Qué tan preciso es el costo estimado?",
+      "a": "Mostramos montos incrementales simulados con fórmula reproducible y costo tope. Un rango depende de la cobertura histórica; el dato faltante abre una consulta.",
+      "owner": "camilo"
+    },
+    {
+      "q": "¿Cuánto tiempo ahorra?",
+      "a": "Es la hipótesis principal del piloto: medimos horas por evaluación antes y después. No presentamos pérdidas del sector como ahorro nuestro.",
+      "owner": "javi"
+    },
+    {
+      "q": "¿Quién paga y cuánto?",
+      "a": "La gerencia técnica, por suscripción por oficina técnica. Hipótesis de precio basada en comparables públicos; la validamos en entrevistas.",
+      "owner": "javi"
+    },
+    {
+      "q": "¿Qué pasa con la privacidad de los datos de la constructora?",
+      "a": "Despliegue por cliente, datos que no se comparten entre empresas y opción de proveedor de LLM con retención controlada. En la demo todos los datos son sintéticos.",
+      "owner": "lucho"
+    },
+    {
+      "q": "¿Por qué agentes y no un sistema de reglas?",
+      "a": "Es ambas cosas: reglas para lo calculable y agentes para leer documentos, detectar inconsistencias en texto, explicar y proponer alternativas. El orquestador decide qué correr según el impacto.",
+      "owner": "lucho"
+    },
+    {
+      "q": "¿Cómo escala a otras comunas?",
+      "a": "Cada comuna es un conjunto de reglas con cita; la visión es cargar PRC y leer el CIP de forma asistida. MINVU publica la zonificación por servicio de mapas.",
+      "owner": "camilo"
+    },
+    {
+      "q": "¿Qué hacen con BIM?",
+      "a": "La ficha paramétrica es el puente; IFC es el siguiente paso (IfcOpenShell, That Open Engine) para resaltar elementos afectados.",
+      "owner": "vicho"
+    },
+    {
+      "q": "¿Cómo se integra al trabajo diario?",
+      "a": "Recibe Excel/PDF que ya existen y entrega informes y solicitudes de información listas para correo; la interfaz es un complemento.",
+      "owner": "vicho"
+    },
+    {
+      "q": "¿Y las externalidades?",
+      "a": "El monitor recibe eventos externos (obras cercanas, cambios normativos) y reevalúa solo lo afectado; en la demo el evento es simulado y etiquetado.",
+      "owner": "lucho"
+    },
+    {
+      "q": "¿Por qué ustedes?",
+      "a": "Tenemos definido el usuario, el caso reproducible y el protocolo. Citar avances que el equipo pueda demostrar y resultados de entrevistas documentadas.",
+      "owner": "javi"
+    },
+    {
+      "q": "¿Qué validaron con usuarios?",
+      "a": "Responder con el estado de H1–H9 y citas de entrevistas (RES-06).",
+      "owner": "javi"
+    }
+  ],
+  "checklist": [
+    "Storyline aprobado por los 4",
+    "Fuentes públicas citadas y todos los datos de la demo marcados como sintéticos o simulados.",
+    "Responde las 4 indicaciones del track",
+    "Capturas reales del producto en el deck",
+    "Demo cabe en su bloque de tiempo",
+    "Video de respaldo grabado y offline",
+    "Guion 60 s cronometrado",
+    "Guion 3 min cronometrado",
+    "Guion 5 min cronometrado",
+    "Banco de preguntas repasado por cada responsable",
+    "Disclaimer de datos sintéticos y validación humana visible",
+    "Pedido de cierre concreto"
+  ]
+}

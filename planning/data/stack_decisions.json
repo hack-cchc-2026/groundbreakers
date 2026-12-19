@@ -1,0 +1,232 @@
+{
+  "principles": [
+    "Una sola base de datos para relacional, texto y vectores (PostgreSQL + pgvector).",
+    "Cálculos de impacto, costo y normativa en código determinista; el LLM extrae, explica y sintetiza.",
+    "Sin servicios pagados salvo tokens del LLM; todo lo demás open source y local.",
+    "Nada en P0 que requiera GPU, cuentas corporativas o integraciones con terceros.",
+    "Evitar licencias AGPL/GPL en el producto (PyMuPDF, xeokit, LibreDWG) para no cerrar opciones comerciales."
+  ],
+  "choices": [
+    {
+      "category": "agents",
+      "pick": "Orquestador propio (asyncio + Pydantic)",
+      "backup": "LangGraph",
+      "priority": "P0",
+      "why": "El flujo es un DAG pequeño y conocido (Match → hasta 4 agentes → consolidación). ~300 líneas propias dan control total de la activación selectiva, la trazabilidad y el replay; LangGraph queda como plan B si el equipo ya lo domina."
+    },
+    {
+      "category": "llm",
+      "pick": "Mistral AI directo u OpenRouter",
+      "backup": "Caché de replay offline (AGT-02)",
+      "priority": "P0",
+      "why": "Chat Completions con proveedor y modelo configurables. Validar las salidas estructuradas de los agentes con Pydantic cuando se integre AGT-01."
+    },
+    {
+      "category": "structured",
+      "pick": "Pydantic v2 + structured outputs nativos",
+      "backup": "Instructor",
+      "priority": "P0",
+      "why": "Los mismos modelos Pydantic definen el contrato, validan la salida del LLM y generan los tipos TypeScript."
+    },
+    {
+      "category": "pdf",
+      "pick": "pdfplumber",
+      "backup": "Docling",
+      "priority": "P0",
+      "why": "MIT, liviano y suficiente para PDFs nacidos digitales (EETT de la demo). Docling (MIT) si hay layouts complejos. Se descarta PyMuPDF por AGPL-3.0."
+    },
+    {
+      "category": "ocr",
+      "pick": "Fuera de P0",
+      "backup": "Tesseract",
+      "priority": "P3",
+      "why": "Los documentos de la demo son digitales. OCR solo si un entrevistado aporta un escaneado real."
+    },
+    {
+      "category": "tables",
+      "pick": "pandas + openpyxl",
+      "backup": "pdfplumber (tablas)",
+      "priority": "P0",
+      "why": "Los presupuestos viven en Excel (exportes de Presto/ERP); pandas los normaliza en minutos."
+    },
+    {
+      "category": "bim",
+      "pick": "Fuera de P0 (visión): IfcOpenShell + That Open Engine",
+      "backup": "web-ifc",
+      "priority": "P3",
+      "why": "No construir un BIM. La ficha paramétrica representa el proyecto; IFC es la evolución natural (LGPL y MIT). Se evita xeokit por AGPL."
+    },
+    {
+      "category": "cad",
+      "pick": "Fuera de P0 (visión): ezdxf",
+      "backup": "ODA File Converter (licencia no verificada)",
+      "priority": "P3",
+      "why": "Leer DXF es posible, pero interpretar planos no aporta a la demo en un fin de semana."
+    },
+    {
+      "category": "relational",
+      "pick": "PostgreSQL en Docker Compose",
+      "backup": "Neon (free tier) o SQLite",
+      "priority": "P0",
+      "why": "Idéntico en las 3 máquinas y sin depender de internet en la demo. Neon si alguien no puede correr Docker; SQLite como modo degradado sin vectores."
+    },
+    {
+      "category": "vector",
+      "pick": "pgvector",
+      "backup": "Sin vectores (solo full-text)",
+      "priority": "P1",
+      "why": "Vive en la misma base; con 10 comparables sintéticos los vectores son un plus, no el núcleo del Match."
+    },
+    {
+      "category": "graph",
+      "pick": "NetworkX (DDG en memoria, definido en YAML)",
+      "backup": "Tablas nodes/edges en Postgres",
+      "priority": "P0",
+      "why": "El grafo de dependencias tiene decenas de nodos: no justifica Neo4j (GPL) ni una base de grafos."
+    },
+    {
+      "category": "retrieval",
+      "pick": "Full-text de Postgres (config spanish) + pgvector con Reciprocal Rank Fusion",
+      "backup": "rank_bm25 en memoria",
+      "priority": "P0",
+      "why": "Búsqueda híbrida sin framework extra; el puntaje del Match es explicable porque combina atributos estructurados con texto."
+    },
+    {
+      "category": "embeddings",
+      "pick": "BAAI/bge-m3 local, vectores precalculados en el dataset",
+      "backup": "Voyage AI",
+      "priority": "P1",
+      "why": "MIT, multilingüe y sin clave adicional; se calcula una vez y se versiona con el dataset."
+    },
+    {
+      "category": "events",
+      "pick": "asyncio + tabla events (+ APScheduler 3.x en P1)",
+      "backup": "Postgres LISTEN/NOTIFY",
+      "priority": "P0",
+      "why": "Un solo proceso basta para la demo. APScheduler 4 sigue en alfa: usar 3.x. Redis/Celery/Temporal son excesivos."
+    },
+    {
+      "category": "observability",
+      "pick": "Trazas propias (AgentRun en DB, visibles en la UI)",
+      "backup": "Langfuse self-hosted",
+      "priority": "P0",
+      "why": "La trazabilidad es parte del producto, no solo depuración: el jurado debe verla en la interfaz."
+    },
+    {
+      "category": "gis",
+      "pick": "MapLibre GL JS + Shapely para distancias",
+      "backup": "Leaflet",
+      "priority": "P2",
+      "why": "Solo para externalidades; respetar la política de uso de Nominatim (o geocodificar a mano la dirección demo)."
+    },
+    {
+      "category": "frontend",
+      "pick": "React + Vite + TypeScript + Tailwind + shadcn/ui + React Flow + Recharts",
+      "backup": "Mismo stack sin shadcn",
+      "priority": "P0",
+      "why": "React Flow resuelve la vista de agentes en vivo; shadcn acelera una UI profesional."
+    },
+    {
+      "category": "backend",
+      "pick": "FastAPI",
+      "backup": "—",
+      "priority": "P0",
+      "why": "Python comparte modelos Pydantic con los agentes; SSE y OpenAPI listos."
+    },
+    {
+      "category": "testing",
+      "pick": "pytest + Vitest (+ Playwright smoke en P1)",
+      "backup": "Solo pytest de API",
+      "priority": "P0",
+      "why": "El test E2E de API (INT-04) es el que protege la demo."
+    },
+    {
+      "category": "deploy",
+      "pick": "Local con Docker Compose en la laptop de presentación",
+      "backup": "Laptop B con modo replay",
+      "priority": "P0",
+      "why": "Sin dependencia de deploys externos el día del pitch. Vercel Hobby es solo para uso personal o no comercial; no hace falta."
+    }
+  ],
+  "stacks": [
+    {
+      "id": "speed",
+      "name": "Optimizado para velocidad",
+      "summary": "Servicios gestionados para no tocar infraestructura.",
+      "items": [
+        "Mistral AI / OpenRouter",
+        "Supabase o Neon (Postgres + pgvector gestionado)",
+        "FastAPI",
+        "React + Vite + shadcn/ui + React Flow",
+        "LangGraph o Pydantic AI para agentes",
+        "Voyage AI para embeddings",
+        "Vercel/Render para publicar"
+      ],
+      "pros": [
+        "Menos setup local",
+        "URL pública para el jurado"
+      ],
+      "cons": [
+        "Dependencia de internet y de planes gratuitos con límites",
+        "Términos de uso (Vercel Hobby no comercial)",
+        "Más cuentas que administrar"
+      ],
+      "fit": 3
+    },
+    {
+      "id": "oss",
+      "name": "Optimizado para autonomía y open source",
+      "summary": "Todo corre en las laptops, sin APIs externas.",
+      "items": [
+        "Ollama con modelo local",
+        "Docling",
+        "PostgreSQL + pgvector local",
+        "bge-m3",
+        "Langfuse self-hosted",
+        "React + Vite + React Flow",
+        "FastAPI"
+      ],
+      "pros": [
+        "Sin costos por token",
+        "Funciona sin internet",
+        "Datos de la constructora nunca salen"
+      ],
+      "cons": [
+        "Calidad y velocidad del LLM local en español y JSON estructurado",
+        "Requiere RAM/GPU",
+        "Más tiempo de setup"
+      ],
+      "fit": 2
+    },
+    {
+      "id": "hybrid",
+      "name": "Híbrido equilibrado (recomendado)",
+      "summary": "LLM de calidad vía API; todo lo demás open source y local.",
+      "items": [
+        "Mistral AI / OpenRouter + caché de replay",
+        "Orquestador propio (asyncio + Pydantic)",
+        "PostgreSQL + pgvector + full-text en Docker",
+        "NetworkX para el DDG",
+        "pdfplumber + pandas",
+        "FastAPI + SSE",
+        "React + Vite + shadcn/ui + React Flow",
+        "pytest + Vitest"
+      ],
+      "pros": [
+        "Calidad de razonamiento y extracción",
+        "Demo reproducible offline con replay",
+        "Un solo costo variable (tokens)",
+        "Licencias permisivas"
+      ],
+      "cons": [
+        "Requiere crédito de API",
+        "Docker en las 3 máquinas"
+      ],
+      "fit": 5
+    }
+  ],
+  "recommendation": {
+    "main": "hybrid",
+    "contingency": "Mismo stack con SQLite en lugar de Postgres, sin embeddings, y DEMO_REPLAY=1 si la API o la red fallan. Si el equipo no consigue acceso a la API del LLM antes de la hora 3, decidir en el kickoff otro proveedor con su propio adaptador en el runtime (una sola clase) y registrar la decisión."
+  }
+}

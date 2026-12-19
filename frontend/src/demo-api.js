@@ -1,0 +1,66 @@
+const apiBase = (import.meta.env.VITE_DOMINO_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '') + '/api'
+
+export async function request(path, { body, ...options } = {}) {
+  const response = await fetch(apiBase + path, {
+    ...options,
+    ...(body === undefined ? {} : {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  })
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null)
+    throw new Error(payload?.error?.message || `La API respondió con HTTP ${response.status}.`)
+  }
+  return response.json()
+}
+
+const eventTypes = [
+  'evaluation_started', 'impact_plan', 'agent_skipped', 'agent_started',
+  'agent_finished', 'agent_failed', 'consolidated', 'alternatives_ready',
+  'evaluation_finished', 'error',
+]
+
+export async function followEvaluation(id, onEvent, onConnection) {
+  const path = `/evaluations/${id}`
+  const completedByStream = await new Promise(resolve => {
+    const stream = new EventSource(apiBase + path + '/stream')
+    const deadline = setTimeout(() => finish(false), 20000)
+    let reconnect
+    function finish(completed) {
+      clearTimeout(deadline)
+      clearTimeout(reconnect)
+      stream.close()
+      resolve(completed)
+    }
+    stream.onopen = () => {
+      clearTimeout(reconnect)
+      reconnect = undefined
+      onConnection('Eventos en vivo')
+    }
+    stream.onerror = event => {
+      if (event instanceof MessageEvent) return
+      if (stream.readyState === EventSource.CLOSED) {
+        finish(false)
+        return
+      }
+      onConnection('Reconectando al flujo de eventos…')
+      reconnect ??= setTimeout(() => finish(false), 5000)
+    }
+    for (const type of eventTypes) {
+      stream.addEventListener(type, event => {
+        if (!(event instanceof MessageEvent)) return
+        onEvent({ id: event.lastEventId, type, data: JSON.parse(event.data) })
+        if (type === 'evaluation_finished') finish(true)
+      })
+    }
+  })
+  if (!completedByStream) onConnection('Consultando el estado de la evaluación…')
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const result = await request(path)
+    if (result.finished_at) return result
+    await new Promise(resolve => setTimeout(resolve, 1000))
+  }
+  throw new Error('La evaluación sigue en curso. Vuelve a consultar su estado.')
+}

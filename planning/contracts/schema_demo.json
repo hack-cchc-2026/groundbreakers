@@ -1,0 +1,1629 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intercambio P0 de GroundZero · borrador para M0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_version",
+    "agent_input",
+    "match_output",
+    "external_closure",
+    "case_inputs",
+    "revisions",
+    "external_closure_controls",
+    "approved_version_id",
+    "supplier_draft"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_version": {
+      "$ref": "#/$defs/ProjectVersion"
+    },
+    "agent_input": {
+      "$ref": "#/$defs/AgentInput"
+    },
+    "match_output": {
+      "$ref": "#/$defs/MatchOutput"
+    },
+    "external_closure": {
+      "$ref": "#/$defs/ExternalClosure"
+    },
+    "case_inputs": {
+      "$ref": "#/$defs/DemoInputs"
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DemoRevision"
+      }
+    },
+    "external_closure_controls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExternalClosure"
+      }
+    },
+    "approved_version_id": {
+      "type": "string",
+      "pattern": "^rev_[A-Z]+$"
+    },
+    "supplier_draft": {
+      "$ref": "#/$defs/SupplierDraft"
+    }
+  },
+  "$defs": {
+    "Evidence": {
+      "type": "object",
+      "required": [
+        "source_type",
+        "ref",
+        "data_origin"
+      ],
+      "properties": {
+        "source_type": {
+          "enum": [
+            "document",
+            "regulation",
+            "historical_project",
+            "calculation",
+            "external"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data_origin": {
+          "enum": [
+            "real",
+            "historico",
+            "simulado",
+            "sintetico"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "Location": {
+      "type": "object",
+      "required": [
+        "comuna",
+        "zona_prc"
+      ],
+      "properties": {
+        "comuna": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zona_prc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "direccion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "BudgetItem": {
+      "type": "object",
+      "required": [
+        "code",
+        "name",
+        "unit",
+        "qty",
+        "unit_cost_uf",
+        "data_origin"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qty": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit_cost_uf": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "data_origin": {
+          "enum": [
+            "real",
+            "historico",
+            "simulado",
+            "sintetico"
+          ]
+        }
+      }
+    },
+    "ProjectSheet": {
+      "type": "object",
+      "required": [
+        "name",
+        "typology",
+        "location",
+        "terreno_m2",
+        "pisos",
+        "altura_m",
+        "superficie_planta_m2",
+        "superficie_total_m2",
+        "unidades",
+        "sup_media_unidad_m2",
+        "estacionamientos",
+        "estructura",
+        "materialidad",
+        "especialidades",
+        "documentos_presentes",
+        "data_origin"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "typology": {
+          "enum": [
+            "residencial",
+            "oficinas",
+            "mixto",
+            "equipamiento"
+          ]
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        },
+        "terreno_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pisos": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "altura_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "altura_entrepiso_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subterraneos": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "superficie_planta_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "superficie_total_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unidades": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sup_media_unidad_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estacionamientos": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "estructura": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "materialidad": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "especialidades": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "budget_items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BudgetItem"
+          }
+        },
+        "presupuesto_total_uf": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "plazo_dias": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "documentos_presentes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "field_evidence": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Evidence"
+            }
+          }
+        },
+        "data_origin": {
+          "enum": [
+            "real",
+            "historico",
+            "simulado",
+            "sintetico"
+          ]
+        }
+      }
+    },
+    "ProjectVersion": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "version",
+        "sheet",
+        "created_at",
+        "version_id"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sheet": {
+          "$ref": "#/$defs/ProjectSheet"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^rev_[A-Z]+$"
+        }
+      }
+    },
+    "OfferConstraints": {
+      "type": "object",
+      "required": [
+        "area_extra_min_m2",
+        "plazo_extra_max_dias",
+        "precio_venta_uf",
+        "margen_min_ratio",
+        "evidence"
+      ],
+      "properties": {
+        "area_extra_min_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "plazo_extra_max_dias": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "precio_venta_uf": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "margen_min_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      }
+    },
+    "ParamChange": {
+      "type": "object",
+      "required": [
+        "param",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "param": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "after": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "ChangeSet": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "from_version",
+        "to_version",
+        "changes"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "to_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ParamChange"
+          }
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requested_by": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offer_constraints": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OfferConstraints"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ImpactNode": {
+      "type": "object",
+      "required": [
+        "node",
+        "before",
+        "after",
+        "path"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "after": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "AgentActivation": {
+      "type": "object",
+      "required": [
+        "agent",
+        "reason",
+        "watched"
+      ],
+      "properties": {
+        "agent": {
+          "enum": [
+            "match",
+            "architecture",
+            "engineering",
+            "regulatory",
+            "cost_schedule"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "watched": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "ImpactPlan": {
+      "type": "object",
+      "required": [
+        "changeset",
+        "affected",
+        "activations",
+        "skipped"
+      ],
+      "properties": {
+        "changeset": {
+          "$ref": "#/$defs/ChangeSet"
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ImpactNode"
+          }
+        },
+        "activations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentActivation"
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentActivation"
+          }
+        }
+      }
+    },
+    "Impact": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "cost_uf_p10": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_uf_p50": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_uf_p90": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schedule_days": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "agent",
+        "kind",
+        "severity",
+        "title",
+        "detail",
+        "evidence",
+        "data_origin",
+        "confidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent": {
+          "enum": [
+            "match",
+            "architecture",
+            "engineering",
+            "regulatory",
+            "cost_schedule"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "risk",
+            "inconsistency",
+            "missing_info",
+            "impact",
+            "recommendation",
+            "compliance"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compliance": {
+          "anyOf": [
+            {
+              "enum": [
+                "cumple",
+                "no_cumple",
+                "no_verificable"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "impact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Impact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "data_origin": {
+          "enum": [
+            "real",
+            "historico",
+            "simulado",
+            "sintetico"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "requires_human": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AttributeScore": {
+      "type": "object",
+      "required": [
+        "attribute",
+        "current",
+        "historical",
+        "similarity",
+        "weight"
+      ],
+      "properties": {
+        "attribute": {
+          "type": "string",
+          "minLength": 1
+        },
+        "current": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "historical": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "similarity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "MatchResult": {
+      "type": "object",
+      "required": [
+        "historical_project_id",
+        "name",
+        "score",
+        "breakdown",
+        "text_score",
+        "differences",
+        "recurring_risks",
+        "preliminary_estimate",
+        "confidence",
+        "explanation",
+        "evidence",
+        "data_origin"
+      ],
+      "properties": {
+        "historical_project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AttributeScore"
+          }
+        },
+        "text_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "recurring_risks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preliminary_estimate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Impact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        },
+        "data_origin": {
+          "enum": [
+            "real",
+            "historico",
+            "simulado",
+            "sintetico"
+          ]
+        }
+      }
+    },
+    "MatchHistory": {
+      "type": "object",
+      "required": [
+        "eligible_count",
+        "sanitary_adjustment_count",
+        "mean_adjustment_uf",
+        "evidence"
+      ],
+      "properties": {
+        "eligible_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sanitary_adjustment_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_adjustment_uf": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          }
+        }
+      }
+    },
+    "MatchExclusion": {
+      "type": "object",
+      "required": [
+        "historical_project_id",
+        "reason"
+      ],
+      "properties": {
+        "historical_project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "AgentOutput": {
+      "type": "object",
+      "required": [
+        "agent",
+        "status",
+        "findings",
+        "summary",
+        "agent_run_id"
+      ],
+      "properties": {
+        "agent": {
+          "enum": [
+            "match",
+            "architecture",
+            "engineering",
+            "regulatory",
+            "cost_schedule"
+          ]
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "failed"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          }
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "MatchOutput": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/AgentOutput"
+        },
+        {
+          "type": "object",
+          "required": [
+            "agent",
+            "evaluation_id",
+            "project_id",
+            "version",
+            "matches",
+            "history_summary",
+            "excluded",
+            "version_id",
+            "sanitary_records"
+          ],
+          "properties": {
+            "agent": {
+              "const": "match"
+            },
+            "evaluation_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "project_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "matches": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MatchResult"
+              }
+            },
+            "history_summary": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/MatchHistory"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "excluded": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MatchExclusion"
+              }
+            },
+            "version_id": {
+              "type": "string",
+              "pattern": "^rev_[A-Z]+$"
+            },
+            "sanitary_records": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "obra": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hallazgo": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "riesgo": {
+                    "enum": [
+                      "alto",
+                      "medio",
+                      "bajo"
+                    ]
+                  },
+                  "costo_ajuste_uf": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "evidence": {
+                    "$ref": "#/$defs/Evidence"
+                  }
+                },
+                "required": [
+                  "id",
+                  "obra",
+                  "hallazgo",
+                  "riesgo",
+                  "costo_ajuste_uf",
+                  "evidence"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "AgentInput": {
+      "type": "object",
+      "required": [
+        "evaluation_id",
+        "project_id",
+        "version",
+        "sheet",
+        "impact_plan",
+        "match_context",
+        "previous_findings",
+        "version_id"
+      ],
+      "properties": {
+        "evaluation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sheet": {
+          "$ref": "#/$defs/ProjectSheet"
+        },
+        "impact_plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImpactPlan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "match_context": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MatchResult"
+          }
+        },
+        "previous_findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Finding"
+          }
+        },
+        "offer_constraints": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OfferConstraints"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^rev_[A-Z]+$"
+        }
+      }
+    },
+    "ExternalClosure": {
+      "type": "object",
+      "required": [
+        "segment_id",
+        "start_day",
+        "end_day",
+        "evidence"
+      ],
+      "properties": {
+        "segment_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start_day": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_day": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      }
+    },
+    "DemoRevision": {
+      "type": "object",
+      "properties": {
+        "version_id": {
+          "type": "string",
+          "pattern": "^rev_[A-Z]+$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pisos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "altura_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "superficie_planta_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "superficie_total_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "superficie_adicional_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "costo_extra_uf": {
+          "type": "number",
+          "minimum": 0
+        },
+        "plazo_extra_dias": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "base",
+            "incumple",
+            "pendiente"
+          ]
+        },
+        "pendientes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      },
+      "required": [
+        "version_id",
+        "version",
+        "pisos",
+        "altura_m",
+        "superficie_planta_m2",
+        "superficie_total_m2",
+        "superficie_adicional_m2",
+        "costo_extra_uf",
+        "plazo_extra_dias",
+        "status",
+        "pendientes",
+        "evidence"
+      ]
+    },
+    "DemoInputs": {
+      "type": "object",
+      "properties": {
+        "data_origin": {
+          "const": "simulado"
+        },
+        "base": {
+          "type": "object",
+          "properties": {
+            "pisos": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "altura_entrepiso_m": {
+              "type": "number",
+              "minimum": 0
+            },
+            "superficie_planta_m2": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "pisos",
+            "altura_entrepiso_m",
+            "superficie_planta_m2"
+          ]
+        },
+        "constraints": {
+          "type": "object",
+          "properties": {
+            "area_extra_min_m2": {
+              "type": "number",
+              "minimum": 0
+            },
+            "plazo_extra_max_dias": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "precio_venta_uf": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "margen_min_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "area_extra_min_m2",
+            "plazo_extra_max_dias",
+            "precio_venta_uf",
+            "margen_min_ratio"
+          ]
+        },
+        "zone": {
+          "type": "object",
+          "properties": {
+            "pisos_max": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "altura_max_m": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "pisos_max",
+            "altura_max_m"
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "pisos": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "superficie_planta_m2": {
+                "type": "number",
+                "minimum": 0
+              },
+              "costo_uf": {
+                "type": "number",
+                "minimum": 0
+              },
+              "plazo_dias": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "version_id": {
+                "type": "string",
+                "pattern": "^rev_[A-Z]+$"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "pisos",
+              "superficie_planta_m2",
+              "costo_uf",
+              "plazo_dias"
+            ]
+          }
+        },
+        "logistics": {
+          "type": "object",
+          "properties": {
+            "delivery_segment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "delivery_start_day": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "delivery_end_day": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "wait_extra_uf": {
+              "type": "number",
+              "minimum": 0
+            },
+            "wait_extra_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "storage_extra_days": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "storage_costs_uf": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "delivery_segment",
+            "delivery_start_day",
+            "delivery_end_day",
+            "wait_extra_uf",
+            "wait_extra_days",
+            "storage_extra_days",
+            "storage_costs_uf"
+          ]
+        },
+        "history": {
+          "type": "object",
+          "properties": {
+            "comparables": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sanitary_adjustments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mean_adjustment_uf": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "comparables",
+            "sanitary_adjustments",
+            "mean_adjustment_uf"
+          ]
+        }
+      },
+      "required": [
+        "data_origin",
+        "base",
+        "constraints",
+        "zone",
+        "alternatives",
+        "logistics",
+        "history"
+      ]
+    },
+    "SupplierDraft": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version_id": {
+          "type": "string",
+          "pattern": "^rev_[A-Z]+$"
+        },
+        "destinatario": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asunto": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cuerpo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cantidad": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unidad": {
+          "type": "string",
+          "minLength": 1
+        },
+        "semana_entrega": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "estado": {
+          "const": "pendiente_aprobacion_humana"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        }
+      },
+      "required": [
+        "id",
+        "version_id",
+        "destinatario",
+        "asunto",
+        "cuerpo",
+        "cantidad",
+        "unidad",
+        "semana_entrega",
+        "estado",
+        "evidence"
+      ]
+    }
+  }
+}

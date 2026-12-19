@@ -1,0 +1,368 @@
+{
+  "generated_at": "2026-12-18",
+  "sources": [
+    {
+      "id": "minvu-ide-prc",
+      "name": "Geoportal IDE MINVU – geoservicios de Planes Reguladores (PRC, PRMS, límites urbanos, patrimonio)",
+      "institution": "Ministerio de Vivienda y Urbanismo (MINVU)",
+      "info": "Polígonos de zonificación de PRC por comuna con zona, usos permitidos/prohibidos y decreto. Servicio RM Norte incluye Ñuñoa (capa 17), Providencia, Santiago y Estación Central; RM Sur incluye La Florida y Macul. Consulta punto-en-polígono probada el 18-12-2026: coordenada en Ñuñoa devolvió zona 'Z-2'; existe la zona 'Z-1D'. También shapefiles de PRC en la sección Descargas.",
+      "access": "api",
+      "api_url": "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer/17/query",
+      "auth": "ninguna",
+      "format": "ArcGIS REST (JSON; GeoJSON con f=geojson; SR por defecto EPSG:32719, usar outSR=4326); shapefile en descargas",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Los atributos solo traen zona y usos de suelo: NO traen altura, constructibilidad, ocupación ni densidad (hay que cargarlas desde la ordenanza local). El campo de decreto muestra D. 129 de 1989 aunque la capa ya incluye zonas de la MPRC-18 (Z-1D): no sirve para determinar vigencia. El portal declara estar 'en actualización'.",
+      "simulate": "Tabla de normas urbanísticas por zona (cargada a mano desde la ordenanza) y el Certificado de Informaciones Previas del predio demo.",
+      "mvp_priority": "P0",
+      "verified": true,
+      "sources": [
+        "https://ide.minvu.cl/",
+        "https://ide.minvu.cl/pages/geoservicios",
+        "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Norte/FeatureServer?f=json",
+        "https://geoide.minvu.cl/server/rest/services/IPT/PRC_RM_Sur/FeatureServer?f=json"
+      ]
+    },
+    {
+      "id": "prc-comunales",
+      "name": "Planes Reguladores Comunales – ordenanzas locales y planos publicados por cada municipio",
+      "institution": "Municipalidades (Asesoría Urbana / DOM)",
+      "info": "Ordenanza local (normas urbanísticas por zona, estacionamientos, usos), planos y memorias. Ejemplo verificado: Ñuñoa publica texto refundido de la ordenanza (abril 2025, 76 págs., texto extraíble) y plano refundido PRC 2019 con MPRC-18.",
+      "access": "descarga",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "PDF (texto o escaneado, según comuna)",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Formato y calidad heterogéneos entre comunas; textos refundidos municipales no reemplazan al decreto oficial publicado en el Diario Oficial; hay que revisar modificaciones, planes seccionales y fallos posteriores. La vigencia exacta para un predio se acredita con el CIP.",
+      "simulate": "EA5 es un supuesto del caso ficticio. Para un predio real, confirmar zona y condiciones con CIP.",
+      "mvp_priority": "P0",
+      "verified": true,
+      "sources": [
+        "https://providencia.cl/provi/municipalidad/servicios/plan-regulador-comunal/plan-regulador-comunal-providencia",
+        "https://www.nunoa.cl/plan-regulador-comunal/",
+        "https://www.nunoa.cl/app/uploads/2025/06/Ordenanza-PRC-Texto-Refundido-incluye-Fallo-Enmienda-1-1.pdf"
+      ]
+    },
+    {
+      "id": "bcn-leychile",
+      "name": "Ley Chile – servicio XML de normas (OGUC DS 47/1992 y LGUC DFL 458/1975)",
+      "institution": "Biblioteca del Congreso Nacional (BCN)",
+      "info": "Texto vigente completo de una norma por idNorma, con fecha de versión. OGUC = idNorma 8201 (versión 2026-10-02, descargada y parseada); LGUC = idNorma 13560 ('Aprueba nueva Ley General de Urbanismo y Construcciones').",
+      "access": "api",
+      "api_url": "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=8201",
+      "auth": "ninguna",
+      "format": "XML (esquema EsquemaIntercambioNorma-v1-0); imágenes embebidas en base64",
+      "usable_in_hackathon": "sí",
+      "restrictions": "El XML de la OGUC pesa ~5 MB; algunas tablas vienen como imagen (p. ej., ángulos de rasante del art. 2.6.3), no como texto. Cachear localmente y citar la fuente; no golpear el servicio en cada consulta.",
+      "simulate": "Nada: descargar una vez y fragmentar por artículo para el RAG normativo.",
+      "mvp_priority": "P0",
+      "verified": true,
+      "sources": [
+        "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=8201",
+        "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=13560",
+        "https://www.bcn.cl/leychile/consulta/legislacion_abierta_web_service",
+        "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+      ]
+    },
+    {
+      "id": "mop-visor-obras",
+      "name": "MOP – Visor de Obras y servicio ArcGIS VISOR_OBRA_MOP",
+      "institution": "Ministerio de Obras Públicas (DGOP)",
+      "info": "Contratos MOP georreferenciados (puntos y líneas): nombre, servicio, comuna, estado, montos, contratista, fechas, avance físico, N° de modificaciones (NUM_MODIF), modificación en proceso y link a Mercado Público. Capa 0 'Puntos de Contratos': 1.047 registros al 18-12-2026. El mismo servidor publica Red Vial, APR y Embalses.",
+      "access": "api",
+      "api_url": "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGOP/VISOR_OBRA_MOP/MapServer/0/query",
+      "auth": "ninguna",
+      "format": "ArcGIS REST (JSON/GeoJSON), KML; visor web Angular",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Solo contratos MOP: no incluye obras SERVIU, municipales ni Metro (consulta por comuna Ñuñoa devolvió 0 contratos). Es el backend del visor, no una API documentada: puede cambiar sin aviso. Contiene nombres de inspectores fiscales: no exhibirlos en la demo.",
+      "simulate": "Obras públicas urbanas vecinas al predio demo (SERVIU/municipales/Metro) con fechas e impacto, para el monitor de externalidades.",
+      "mvp_priority": "P1",
+      "verified": true,
+      "sources": [
+        "https://ide.mop.gob.cl/VisorObras/",
+        "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGOP/VISOR_OBRA_MOP/MapServer/0?f=json"
+      ]
+    },
+    {
+      "id": "mercado-publico",
+      "name": "API Mercado Público",
+      "institution": "Dirección ChileCompra (Ministerio de Hacienda)",
+      "info": "Licitaciones, órdenes de compra, proveedores (por RUT) y organismos compradores; filtros por código, fecha (ddmmaaaa) y estado.",
+      "access": "api",
+      "api_url": "https://api.mercadopublico.cl/servicios/v1/publico/licitaciones.json",
+      "auth": "registro/ticket gratuito",
+      "format": "JSON, JSONP, XML",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "El ticket se pide con ClaveÚnica y un formulario con nombre, RUT y email (1 ticket por persona); sin ticket responde 'Ticket no válido' (probado). Límite 10.000 consultas/día; se debe citar a ChileCompra; el servicio puede modificarse o suspenderse. MOP y MINVU no están obligados a emitir por Mercado Público las órdenes de compra de contratos de obra pública: cobertura parcial de obras.",
+      "simulate": "Fixtures JSON de licitaciones/obras cercanas al predio si ningún integrante obtiene ticket.",
+      "mvp_priority": "P2",
+      "verified": true,
+      "sources": [
+        "https://www.chilecompra.gob.cl/api/",
+        "https://api.mercadopublico.cl/servicios/v1/publico/licitaciones.json?estado=activas",
+        "https://datos-abiertos.chilecompra.cl/"
+      ]
+    },
+    {
+      "id": "chilecompra-datos-abiertos",
+      "name": "ChileCompra – Datos Abiertos (descarga masiva)",
+      "institution": "Dirección ChileCompra",
+      "info": "Fichas de organismos y proveedores, montos por mecanismo y rubro, y herramientas de descarga masiva de órdenes de compra y licitaciones.",
+      "access": "descarga",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "CSV (según el portal); visualizaciones web",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Datos agregados de compras; misma limitación de cobertura de obra pública MOP/MINVU. Términos y condiciones de ChileCompra.",
+      "simulate": "No es necesario para el MVP.",
+      "mvp_priority": "P3",
+      "verified": true,
+      "sources": [
+        "https://datos-abiertos.chilecompra.cl/"
+      ]
+    },
+    {
+      "id": "contraloria",
+      "name": "Contraloría General de la República – dictámenes e informes de auditoría",
+      "institution": "Contraloría General de la República (CGR)",
+      "info": "Buscador web de dictámenes e informes finales de auditoría/investigación especial (PDF). Estudio CGR 2016: 2.291 contratos de obra pública fiscalizados, 907 con observaciones relevantes (39,6%), 85 observaciones por 'falencias en proceso de diseño'.",
+      "access": "web",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "HTML / PDF",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "No se verificó API oficial; informes en PDF heterogéneos. Útil como evidencia y 'lecciones aprendidas', no como fuente en tiempo real.",
+      "simulate": "Base de 3-5 casos reales resumidos a mano (Corredor Independencia, Ruta 66, Puerto Natales) como memoria de lecciones aprendidas.",
+      "mvp_priority": "P2",
+      "verified": true,
+      "sources": [
+        "https://www.contraloria.cl/web/cgr/",
+        "https://www.ceacgr.cl/CEA/pdf/publicaciones/Estudio-OOPP-CGR.pdf"
+      ]
+    },
+    {
+      "id": "dom-municipal",
+      "name": "Direcciones de Obras Municipales – permisos, CIP y DOM en Línea",
+      "institution": "Municipalidades / MINVU (plataforma DOM en Línea)",
+      "info": "Permisos de edificación, anteproyectos, recepciones y Certificado de Informaciones Previas (CIP, OGUC art. 1.4.4). DOM en Línea es la plataforma MINVU de trámites ante las DOM. Algunos municipios publican listados de permisos en datos.gob.cl (p. ej. Maule, Coquimbo, La Reina, San Bernardo).",
+      "access": "web",
+      "api_url": null,
+      "auth": "ClaveÚnica",
+      "format": "PDF / XLS / CSV, variable por municipio",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "Sin API; formatos y periodicidad heterogéneos. El CIP se emite a petición (máx. 7 días, 15 sin catastro), no se consulta masivamente. Trámites requieren ClaveÚnica (no usar cuentas personales para la demo). Portal Transparencia rechazó acceso automatizado (HTTP 403).",
+      "simulate": "CIP simulado del predio demo en Providencia EA5; validar con DOM para casos reales.",
+      "mvp_priority": "P1",
+      "verified": true,
+      "sources": [
+        "https://domenlinea.minvu.cl/",
+        "https://datos.gob.cl/api/3/action/package_search?q=permisos%20edificacion"
+      ]
+    },
+    {
+      "id": "ide-chile",
+      "name": "IDE Chile – Geoportal y catálogo nacional de información geoespacial",
+      "institution": "Infraestructura de Datos Geoespaciales de Chile (IDE Chile)",
+      "info": "Catálogo de metadatos de capas del Estado; cada ficha indica origen, fecha y acceso por WMS/WFS o descarga; el catálogo publica servicio CSW; visor y portafolio de visores.",
+      "access": "web",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "WMS / WFS / CSW / descarga de archivos (según capa)",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "Calidad y vigencia dispar por capa; hay que elegir y probar capa por capa. No se probó un endpoint WMS/WFS concreto.",
+      "simulate": "No necesario: para el MVP bastan las capas MINVU y MOP.",
+      "mvp_priority": "P2",
+      "verified": true,
+      "sources": [
+        "https://www.ide.cl/",
+        "https://www.ide.cl/productos-y-servicios/herramientas/geoportal/",
+        "https://www.geoportal.cl/catalog"
+      ]
+    },
+    {
+      "id": "sea-seia",
+      "name": "SEA – e-SEIA (proyectos en evaluación ambiental)",
+      "institution": "Servicio de Evaluación Ambiental (SEA)",
+      "info": "Proyectos DIA/EIA: titular, tipología, estado, región, expediente; buscador avanzado, mapas interactivos y 'Buscador + IA' sobre expedientes.",
+      "access": "scraping",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "HTML / PDF",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "No se verificó API ni descarga masiva oficial; la página de búsqueda carga con JavaScript ofuscado (dificulta scraping). Expedientes voluminosos. Respetar carga del servidor.",
+      "simulate": "2-3 proyectos SEIA cercanos al predio demo (fixtures) para el monitor de externalidades.",
+      "mvp_priority": "P2",
+      "verified": true,
+      "sources": [
+        "https://www.sea.gob.cl/",
+        "https://www.sea.gob.cl/acceso-la-informacion-ambiental",
+        "https://seia.sea.gob.cl/busqueda/buscarProyecto.php"
+      ]
+    },
+    {
+      "id": "minvu-ddu",
+      "name": "MINVU – Circulares DDU (División de Desarrollo Urbano)",
+      "institution": "MINVU",
+      "info": "Circulares que instruyen la aplicación de LGUC/OGUC; listado por número (313 PDF, hasta DDU 555 al 18-12-2026) y por tema (planificación, permisos, etc.).",
+      "access": "descarga",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "HTML / PDF",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Varias circulares modifican o derogan otras: revisar el índice antes de citar. Algunos PDF pueden ser escaneados.",
+      "simulate": "Nada: cargar 5-10 circulares sobre alturas, rasantes, constructibilidad y estacionamientos al RAG.",
+      "mvp_priority": "P1",
+      "verified": true,
+      "sources": [
+        "https://www.minvu.gob.cl/elementos-tecnicos/circulares-division-de-desarrollo-urbano-ddu/circulares-generales-por-numero/"
+      ]
+    },
+    {
+      "id": "minvu-centro-estudios",
+      "name": "MINVU Centro de Estudios de Ciudad y Territorio (observatoriourbano.minvu.cl redirige aquí) – estadísticas",
+      "institution": "MINVU",
+      "info": "Permisos de edificación de viviendas (unidades y superficie) por año/mes y comuna, 2002–octubre 2026; parque habitacional SII por comuna.",
+      "access": "descarga",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "Archivos descargables vía catálogo (formato no verificado)",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Agregado por comuna, no por proyecto. Uso autorizado citando la fuente.",
+      "simulate": "No necesario; solo contexto de mercado para el pitch.",
+      "mvp_priority": "P3",
+      "verified": true,
+      "sources": [
+        "https://observatoriourbano.minvu.cl/",
+        "https://centrodeestudios.minvu.gob.cl/?sfid=1119&_sft_categoria_repositorio=estadisticas"
+      ]
+    },
+    {
+      "id": "ine-permisos",
+      "name": "INE – Estadísticas de permisos de edificación",
+      "institution": "Instituto Nacional de Estadísticas (INE)",
+      "info": "Superficie y unidades autorizadas (indicadores mensuales), boletines PDF y visor ArcGIS 'Certificados de Recepción Final y Permisos de Edificación'.",
+      "access": "web",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "PDF; visor ArcGIS (formato de cuadros/bases no verificado)",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "No se confirmó API ni formato de descarga. Desde dic-2020 se eliminó el número de permiso de bases y plataformas geográficas: no se puede enlazar a un expediente.",
+      "simulate": "No necesario para el MVP.",
+      "mvp_priority": "P3",
+      "verified": true,
+      "sources": [
+        "https://www.ine.gob.cl/estadisticas/economia/edificacion-y-construccion/permisos-de-edificacion",
+        "https://ine-chile.maps.arcgis.com/apps/webappviewer/index.html?id=2c09e6be8f2f49af922fcb7184ea0ecf"
+      ]
+    },
+    {
+      "id": "cchc-indicadores",
+      "name": "CChC – Indicadores de la construcción",
+      "institution": "Cámara Chilena de la Construcción (CChC)",
+      "info": "Panel de indicadores sectoriales publicado como reporte Power BI en cchc.cl/indicadores.",
+      "access": "web",
+      "api_url": null,
+      "auth": "ninguna",
+      "format": "Power BI embebido",
+      "usable_in_hackathon": "parcial",
+      "restrictions": "Sin descarga ni API verificada. No se confirmó en fuente oficial la serie vigente del Índice de Costo de Edificación (una fuente secundaria menciona 'ICE Altura' desde 2011). Preguntar a mentores CChC por acceso a datos.",
+      "simulate": "Índice de costo y precios unitarios (UF/m²) para el agente de costos, rotulados explícitamente como supuestos.",
+      "mvp_priority": "P3",
+      "verified": true,
+      "sources": [
+        "https://cchc.cl/indicadores"
+      ]
+    },
+    {
+      "id": "datos-gob-cl",
+      "name": "datos.gob.cl – Portal de datos abiertos del Estado (CKAN)",
+      "institution": "Gobierno de Chile",
+      "info": "Catálogo nacional con API CKAN probada: 41 resultados para 'permisos edificacion' (datasets municipales) y datasets DGOP 'contratos-de-obra-publica-st-31' y 'pagos-asociados-a-contratos-de-obra-publica-st-31' (CSV).",
+      "access": "api",
+      "api_url": "https://datos.gob.cl/api/3/action/package_search",
+      "auth": "ninguna",
+      "format": "JSON (API CKAN); recursos CSV/XLS/XLSX",
+      "usable_in_hackathon": "sí",
+      "restrictions": "Calidad y actualización dispares; algunos datasets están restringidos (package_show 'situacion-contratos' → error de autorización).",
+      "simulate": "Nada.",
+      "mvp_priority": "P2",
+      "verified": true,
+      "sources": [
+        "https://datos.gob.cl/api/3/action/package_search?q=permisos%20edificacion",
+        "https://datos.gob.cl/api/3/action/package_search?q=obras%20publicas%20contratos"
+      ]
+    }
+  ],
+  "demo_comuna": {
+    "comuna": "Providencia",
+    "zone": "EA5 (supuesto del predio ficticio)",
+    "instrument": "Ordenanza Local Refundida PRCP 2007, mayo de 2025. Referencia de simulación.",
+    "document_url": "https://www.providencia.cl/provi/site/docs/20260105/20260105103237/ordenanza_refundida.pdf#page=49",
+    "parameters": [
+      {
+        "name": "Máximo base de pisos",
+        "value": "5",
+        "unit": "pisos",
+        "reference": "Art. 4.3.11, cuadro 16, p. 49",
+        "verified": true
+      },
+      {
+        "name": "Máximo base de altura",
+        "value": "16",
+        "unit": "m",
+        "reference": "Art. 4.3.11, cuadro 16, p. 49",
+        "verified": true
+      }
+    ],
+    "notes": "Verificado en la ordenanza municipal enlazada. La aplicabilidad a un predio real requiere plano oficial, normativa vigente y CIP de la DOM. Ocupación, distanciamientos, constructibilidad y estructura de B quedan en revisión."
+  },
+  "oguc_articles": [
+    {
+      "article": "1.1.2",
+      "topic": "Definiciones (constructibilidad, ocupación de suelo, densidad)",
+      "summary": "Define coeficiente de constructibilidad (número que multiplicado por la superficie del predio fija los m² máximos construibles), coeficiente de ocupación de suelo, densidad y densidad bruta.",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "1.4.4",
+      "topic": "Certificado de Informaciones Previas (CIP)",
+      "summary": "La DOM emite en máx. 7 días (15 sin información catastral) el CIP con las normas urbanísticas del IPT aplicables al predio: usos, agrupamiento, constructibilidad, ocupación, alturas, adosamientos, distanciamientos, antejardines, rasantes, entre otras.",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "2.4.1",
+      "topic": "Estacionamientos",
+      "summary": "Todo edificio debe proyectarse con la dotación mínima de estacionamientos que fije el Instrumento de Planificación Territorial, con excepciones (monumentos nacionales, zonas típicas, conservación histórica, etc.).",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "2.6.1",
+      "topic": "Sistemas de agrupamiento",
+      "summary": "El agrupamiento (aislado, pareado o continuo) se determina en los Planes Reguladores Comunales o Seccionales.",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "2.6.2",
+      "topic": "Adosamiento",
+      "summary": "Regula la edificación contigua a deslindes; la longitud del adosamiento no puede exceder el 40% del deslinde común, entre otras condiciones.",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "2.6.3",
+      "topic": "Distanciamientos y rasantes",
+      "summary": "Las edificaciones aisladas deben cumplir distanciamientos a deslindes y no sobrepasar las rasantes, cuyo ángulo máximo se fija en una tabla (en el XML de BCN viene como imagen).",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "2.6.11",
+      "topic": "Alternativa a rasantes (volumen teórico / sombras)",
+      "summary": "Permite sobrepasar rasantes si la sombra proyectada sobre vecinos no supera la del volumen teórico edificable, acreditado con plano comparativo.",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    },
+    {
+      "article": "5.1.6",
+      "topic": "Permiso de edificación de obra nueva",
+      "summary": "Lista los documentos que deben presentarse al Director de Obras Municipales para obtener el permiso de edificación de obra nueva.",
+      "url": "https://www.bcn.cl/leychile/navegar?idNorma=8201"
+    }
+  ]
+}

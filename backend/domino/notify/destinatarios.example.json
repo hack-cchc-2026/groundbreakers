@@ -1,0 +1,9 @@
+{
+  "_nota": "Ejemplo con direcciones ficticias. Copiar a destinatarios.json (no versionado) y registrar a los trabajadores reales.",
+  "trabajadores": [
+    {"id": "jefe-obra", "nombre": "Jefatura de obra", "correo": "jefe.obra@example.com", "rol": "Jefe de obra", "grupos": ["obra"]},
+    {"id": "oficina-tecnica", "nombre": "Oficina técnica", "correo": "oficina.tecnica@example.com", "rol": "Oficina técnica", "grupos": ["oficina"]},
+    {"id": "prevencion", "nombre": "Prevención de riesgos", "correo": "prevencion@example.com", "rol": "Prevencionista", "grupos": ["obra"]},
+    {"id": "adquisiciones", "nombre": "Adquisiciones", "correo": "adquisiciones@example.com", "rol": "Compras", "grupos": ["oficina"]}
+  ]
+}
