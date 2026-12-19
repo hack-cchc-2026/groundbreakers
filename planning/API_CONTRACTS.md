@@ -40,6 +40,27 @@ Campos nuevos en rutas existentes:
 
 La traza `agent` de cada respuesta lleva `task`, `tier`, `status` (`ok` o `fallback`), `source` (`live`, `replay` o `deterministic`), `provider`, `model`, `tokens_in`, `tokens_out`, `latency_ms`, `steps` y `errors`. `fallback` significa que ningún proveedor entregó una respuesta válida y el resultado sale de un cálculo sin modelo.
 
+### Espacio de trabajo vivo (`/api/workspace`)
+
+La app de `frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`datasets/demo/workspace.json`](../datasets/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../backend/domino/api/workspace.py) y [`domino/workspace`](../backend/domino/workspace/__init__.py).
+
+| Ruta | Qué hace | Respuesta |
+|---|---|---|
+| `GET /api/workspace` | Arranca el espacio de trabajo la primera vez (el agente revisa los casos y lee los avisos iniciales) y entrega el estado | `mode`, `data_origin`, `projects`, `cases` (por obra), `notices`, `feed` (`seconds`, `waiting`, `next_at`), `activity`, `running`, `reading`, `cursor` |
+| `POST /api/workspace/reset` | Vuelve al estado del dataset y avisa `reset` por SSE | Estado nuevo |
+| `GET /api/workspace/projects/{id}` | Una obra | `project`, `cases`, `notices` |
+| `GET /api/workspace/notices` | Avisos ya leídos por el agente | `notices`, `processing` |
+| `POST /api/workspace/monitor/check` `{project_id?}` | Libera el siguiente aviso de la bandeja (de una obra o de todas) | `released` (id o `null`), `waiting` |
+| `POST /api/workspace/projects/{id}/monitor/simulate` | Libera los avisos opcionales de la obra o, si no quedan, el siguiente | `released` (lista de ids) |
+| `POST /api/workspace/inbox` `{project_id, texto, origen?, canal?, asunto?, remitente?, url?}` | Agrega un aviso escrito por el usuario (20–2000 caracteres) | `202` con `id` |
+| `POST /api/workspace/reviews` `{project_id, description}` | Pide al agente revisar un caso | `202` con `id` |
+| `GET /api/workspace/reviews/{id}` | Estado de la revisión | `status` (`running`, `ok`, `fallback`), `report` (`status` ok/blocked/missing, `topic`, `reason`, `steps`), `options` (`title`, `detail`, `draft`, `topic`), `comparisons`, `agent` |
+| `GET /api/workspace/stream` | SSE; acepta `Last-Event-ID` | Eventos abajo |
+
+Eventos SSE: `activity` (inicio y fin de cada tarea, con `label`, `project`, `provider`, `model`, `source`, `latency_ms`, `tools` y `subagents`), `case` (`{project, case}` cuando termina la revisión de un caso del dataset), `review`, `inbox` (aviso en lectura), `notice` (aviso leído) y `reset`.
+
+Un aviso publicado trae `id`, `project`, `time`, `source`, `origin` (`{type: "web", url}` o `{type: "email", sender, subject}`), `raw` (texto original), `title`, `finding`, `impact`, `description` (caso propuesto), `category`, `priority` (`Alta` o `Media`), `weeks`, `comparisons`, `options` (tríos título, detalle y borrador), `review`, `agent` y `review_agent`. Si el agente no responde, `agent.status` es `fallback` y el aviso queda pendiente de revisión.
+
 ## 1. Tipos base
 
 ```python

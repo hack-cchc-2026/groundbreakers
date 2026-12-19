@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "43dd4c822a012f2c82fe0b565964f07556fdf45bb4d8a088a9c3d80b13025c8a",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Presupuesto\", \"requerido\": 17800, \"disponible\": 17850, \"unidad\": \"UF\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "geOaYk7yA",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "revisar_caso",
+  "tokens_in": 1481,
+  "tokens_out": 48
+}

@@ -1,0 +1,34 @@
+.gz-report {display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.gz-report .report-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0 16px}
+.gz-report .report-stats>div {display:flex;flex-direction:column;background:#f5f8fd;border-radius:13px;gap:5px;padding:16px}
+.report-stats span {display:flex;align-items:center;gap:7px;font-size:.87rem;color:#425774;font-weight:560}
+.report-stats span svg,.report-line svg {color:var(--blue);flex:none}
+.report-stats strong {font-size:clamp(1.4rem,2vw,1.85rem);letter-spacing:-.04em;font-weight:670}
+.studio .report-stats small {font-size:.78rem}
+.report-help summary {font-size:.9rem;color:#3551bd;cursor:pointer;font-weight:550}
+.gz-report h4 {font-size:1rem;margin:19px 0 8px}
+.gz-report .report-line {display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr 1fr 18px;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid #e8edf5;text-align:left;width:100%;font-size:.92rem;line-height:1.45;color:#243959;font-variant-numeric:tabular-nums}
+.gz-report .report-columns {margin-top:10px;font-size:.82rem;color:#576888;font-weight:555}
+.report-line b,.risk-row b {display:block;font-weight:590}
+.gz-report .report-line:hover b {color:var(--blue)}
+.report-line span:nth-child(n+3) small {display:none}
+.gz-report .risk-row>span:first-child {flex:1}
+.gz-report .risk-row small {display:block}
+.gz-report .risk-row b {margin:4px 0}
+@media(max-width:1020px){
+  .gz-report .report-stats {grid-template-columns:1fr 1fr;gap:9px}
+  .gz-report .report-line {grid-template-columns:1fr 1fr auto;gap:9px}
+  .gz-report .report-line>span:first-child {grid-column:1/3}
+  .gz-report .report-line>svg {grid-row:1;grid-column:3}
+  .gz-report .report-columns {display:none}
+  .gz-report .report-line span:nth-child(n+3) small {display:block}
+}
+@media(max-width:600px){
+  .gz-report .report-stats>div {padding:11px}
+  .gz-report .report-stats span {font-size:.81rem}
+  .gz-report .report-stats svg {display:none}
+  .gz-report .report-line {grid-template-columns:1fr 1fr 16px}
+  .gz-report .report-line>span.pill {grid-column:1/-1}
+  .gz-report .risk-row {flex-wrap:wrap}
+  .gz-report .risk-row>span:first-child {flex-basis:100%}
+}

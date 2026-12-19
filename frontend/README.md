@@ -1,6 +1,6 @@
-# Groundbreakers · Acceso y demo de Providencia
+# GroundZero · Acceso y proyectos
 
-Interfaz de GroundZero con una pantalla de acceso visual y una demo conectada a la API. Usa Node.js 22.12 o superior.
+Boceto de interfaz en React con Vite y Three.js. Usa Node.js 22.12 o superior.
 
 ## Desarrollo local
 
@@ -9,33 +9,78 @@ npm ci
 npm run dev
 ```
 
-## Demo de Providencia
+## Conexión con los agentes
 
-Con las dependencias de la [API](../README.md#correr-la-demo-de-providencia) instaladas, inicia el servidor desde la raíz del repositorio con `DEMO_REPLAY=1 make api`. Abre [la demo](http://127.0.0.1:5173/demo) directamente o entra desde el enlace en la pantalla de acceso.
+Al abrir `/#/proyectos`, la app busca la API en `VITE_DOMINO_API_URL` (por defecto `http://127.0.0.1:8000`). Si responde, entra en modo vivo; si no responde en 2,5 segundos, usa la simulación local descrita más abajo.
 
-1. Pulsa **Reiniciar demo** al comenzar un ensayo. Esto reinicia el estado de la API local.
-2. Evalúa la ficha base. El **Resumen del agente** explica los hallazgos.
-3. En **Solicitud del mandante**, pulsa **Interpretar y evaluar** con el texto de ejemplo. El agente lo lee como 6 pisos y se reevalúa esa versión. **Evaluar sin agente** envía el mismo cambio sin pasar por el modelo. Comprueba los eventos, la comparación A–D, la columna **Agente** y la **Propuesta del agente**, que llega en segundo plano.
-4. Elige B y comprueba que figura como **Pendiente de revisión** y que la versión aprobada sigue siendo `rev_A`.
-5. En **Cierre vial simulado**, pulsa **Leer aviso con el agente** y luego **Evaluar aviso leído**. **Usar aviso del contrato** envía el aviso estructurado del mock. La tabla compara espera y acopio, con el margen y la holgura de cada escenario, y la **Respuesta del agente** recomienda una de ellas. Usa **Probar aviso sin cruce** para verificar el control.
+```sh
+# Terminal 1, desde la raíz del repositorio (modo replay: sin red ni costo)
+DEMO_REPLAY=1 make api
+# Terminal 2
+npm run dev
+```
 
-Cada respuesta del agente indica el proveedor, el modelo y si es grabada o en vivo. La cabecera muestra qué modelo atiende las tareas simples y las complejas. Con `DEMO_REPLAY=1` solo los textos de ejemplo tienen respuesta grabada; otro texto recibe un cálculo sin modelo y la pantalla lo indica. Los textos de ejemplo llegan desde `GET /api/agent/status`.
+En modo vivo:
 
-El frontend apunta a `http://127.0.0.1:8000`. Si cambias el origen de la API, fija `VITE_DOMINO_API_URL` antes de ejecutar el frontend. Si sirves la web desde otro origen, agrégalo a `DOMINO_WEB_ORIGINS` al iniciar la API.
+- La cartera, la ficha de cada obra y los casos iniciales vienen de `GET /api/workspace`. Los datos de la cartera son simulados (`datasets/demo/workspace.json`). El costo y el plazo de Edificio Providencia los calcula el agente de dominio Costos y plazos.
+- Cada caso nuevo lo revisa el agente (`revisar_caso`: Mistral para lo simple, OpenRouter si hay que escalar). Las cifras se comparan con la herramienta `comparar_cifras`, no con el modelo. Si el agente no responde o no hay respuesta grabada, el informe usa las reglas locales y lo indica.
+- Los avisos llegan a una bandeja del servidor. El agente los lee (`clasificar_aviso`) y los publica por `GET /api/workspace/stream` (SSE). La bandeja suelta un aviso cada `WORKSPACE_FEED_SECONDS` segundos (45 por defecto; 0 lo desactiva). «Revisar ahora» y «Simular alertas» piden el siguiente aviso. «Pegar un aviso» agrega un correo o una publicación escritos por ti.
+- El botón «Agentes» de la cabecera muestra qué agente trabaja, con qué proveedor y modelo, si la respuesta es grabada o en vivo, y qué agentes de dominio usó.
+- `/demo` conserva el recorrido guiado de Providencia conectado a la API.
+
+Siguen siendo locales en ambos modos: el estudio de alternativas de la ampliación, los informes y la generación de documentos. El modo vivo guarda en el navegador con el prefijo `gb.live.` y la simulación con `gb.demo.`. **Estos datos no se sincronizan entre dispositivos ni navegadores.** Si se reinicia la API, la cartera vuelve al estado inicial del dataset.
+
+El código de esta capa está en `src/live/` (`client.js`, `LiveContext.js`, `Activity.jsx`).
 
 ## Compilación
 
 ```sh
 npm run build
-npm run preview -- --port 5173 --strictPort
+npm run preview
 ```
 
-El formulario es visual. No envía datos ni autentica cuentas. Los botones de proveedores, registro y recuperación son solo para diseño. Para probar los campos usa valores ficticios.
+Pulsa «Iniciar sesión» con los campos vacíos o abre directamente `/#/proyectos`. El acceso es simulado y las credenciales no se envían. Los proyectos son ficticios. Lo que sigue describe la simulación local, que se usa cuando la API no está disponible. Busca varias obras separándolas con comas, por ejemplo `clínica, maipo`. La vista, los favoritos y los proyectos creados se guardan en este navegador. Los casos y sus revisiones se guardan por proyecto en el almacenamiento local. La demostración usa reglas sobre el texto ingresado. No lee los archivos ni conecta con servicios de IA. Para probarla, abre una obra, elige «Nuevo caso» y selecciona «Plazo». Ajusta la propuesta y vuelve a evaluarla para comparar resultados.
 
-- `src/main.jsx` contiene la pantalla de acceso y la entrada a `/demo`.
-- `src/Demo.jsx` muestra ficha, evaluación, alternativas, aviso vial y las respuestas del agente. `src/demo-api.js` sigue los eventos SSE, consulta el resultado por HTTP si se interrumpe la conexión y sigue las tareas del agente en `/api/agent/jobs/{id}`.
-- La carga de archivos y el formulario de decisión humana figuran en [las ideas de la app](../ORGANIZACION.md#ideas-para-implementar-en-la-app).
+La campana abre las notificaciones. Mientras el catálogo o los casos estén abiertos, cada minuto se revisan incidentes de ejemplo y casos locales con observaciones. «Revisar ahora» adelanta la comprobación. Elige una alternativa para editarla y evaluarla dentro de la obra correspondiente. La demo no consulta fuentes externas ni envía avisos al sistema operativo.
+
+- `src/Projects.jsx` y `src/projects.css` definen el catálogo.
+- `src/projectData.js` contiene las obras de ejemplo, la búsqueda.
+- `src/Cases.jsx`, `src/cases.css` y `src/caseReview.js` contienen el panel y las reglas de la demostración. Ejecuta `node --test` para comprobarlas.
+
+- `src/main.jsx` contiene los componentes y textos.
 - `src/styles.css` controla color, tipografía y composición adaptable.
 - `src/Scene.jsx` administra cámara, iluminación, animación y preferencias de movimiento.
 - `src/model.js` define la geometría de la obra y la grúa.
 - `public/obra.webp` muestra la maqueta cuando falta WebGL 2.
+
+## Monitoreo por proyecto
+
+En Edificio Providencia hay seis eventos de ejemplo. Selecciona una semana para filtrar los que coinciden o usa «Simular eventos» para incorporar varios a la vez. Las fechas se refieren al programa de ejemplo. Cada alerta tiene su fuente, impacto, prioridad y alternativas. Los impactos individuales no se suman automáticamente. El simulador de logística se abre desde el cierre del acceso de camiones.
+
+Leer un aviso no lo resuelve. Al resolverlo se mueve a «Resueltos», donde se puede reabrir. Los casos vinculados conservan su propio estado. Los cambios de versión se consultan en el historial de Monitoreo.
+
+## Entrega del proyecto
+
+Al terminar cada entrega, adjuntar el ZIP actualizado. Con Node.js y Python 3, ejecutar desde la raíz del proyecto los siguientes comandos, usando un nombre distinto para cada entrega.
+
+```sh
+npm ci
+npm run build
+python3 scripts/export-zip.py ../GroundZero-entrega.zip
+```
+
+El script incluye el código, los recursos, las pruebas y la carpeta compilada. Comprueba la integridad del ZIP y ejecuta las pruebas en una copia extraída.
+
+## Informes y decisiones
+
+Cada caso tiene un informe que muestra la evaluación de su revisión vigente. Permite solicitar antecedentes, devolver la propuesta para ajustes o aprobarla cuando cumple los controles. El caso de ampliación de Providencia tiene verificaciones técnicas por versión. El estado abierto o cerrado del caso es independiente de su aprobación.
+
+El informe general agrupa todos los casos y las alertas activas de una obra. Los totales incluyen solo los cambios netos registrados en aprobaciones vigentes. El responsable debe descontar importes compartidos y días de trabajo simultáneo al confirmar. Un campo vacío queda sin estimar. Para la ampliación, se sugiere la variación frente a la primera versión, con siete días por semana. Las revisiones anteriores se conservan fuera del total. La viabilidad se basa en los casos y alertas locales de la demo.
+
+## Preparación de entregas
+
+Entra a **Edificio Providencia → Generación de documentos → Gestión interna → Informe ejecutivo**. Genera el borrador y confirma la revisión para descargar PDF, Word, Excel o ZIP. Para probar los faltantes, elige Licitaciones y abre una oferta de construcción.
+
+Los originales nuevos se conservan en IndexedDB en modo local. Los archivos de ejemplo, las referencias históricas y los adjuntos anteriores por nombre requieren volver a adjuntar el original. La lectura de contenido es manual. El prototipo usa datos de prueba y carece de autenticación real.
+
+Consulta [la guía de integración](docs/INTEGRACION.md) para activar el adaptador HTTP y [las referencias de Chile](docs/GroundZero-expedientes-Chile.md) para ajustar las listas al trámite.

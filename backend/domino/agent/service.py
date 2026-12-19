@@ -140,3 +140,17 @@ def respond_to_closure(alternative_id: str, closure: dict, delivery: dict) -> Ru
 
 def mail_note(event: dict, description: str) -> Run:
     return run("nota_correo", {"evento": event, "descripcion": description})
+
+
+def site(project: dict) -> dict:
+    """Lo que el modelo sabe de la obra: nombre y ubicación (el resto está en el texto)."""
+    return {"nombre": project["name"], "ubicacion": project["location"]}
+
+
+def review_case(project: dict, text: str) -> Run:
+    return run("revisar_caso", {"obra": site(project), "caso": text.strip(), "origen_datos": "simulado"})
+
+
+def classify_notice(project: dict, entry: dict) -> Run:
+    notice = {key: entry[key] for key in ("canal", "origen", "remitente", "asunto", "texto") if entry.get(key)}
+    return run("clasificar_aviso", {"obra": site(project), "aviso": notice, "origen_datos": "simulado"})

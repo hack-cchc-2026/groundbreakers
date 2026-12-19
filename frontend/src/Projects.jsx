@@ -1,0 +1,277 @@
+import React, { useState, useEffect, useRef } from 'react'
+import CoverPicker from "./CoverPicker"
+import { Box, LayoutGrid, List, X, FolderKanban, Plus, MapPin, FolderOpen, Search,
+  ChevronDown, Star, LogOut, SlidersHorizontal, SearchX } from 'lucide-react'
+import { examples, stages, templates, matchProjects } from './projectData.js'
+import './projects.css'
+import {useCaseReviews,useLiveReviews} from './Cases'
+import {initialCases} from './caseReview'
+import Notices,{Alerts,useMonitor} from './Notices'
+import {seedNotices,inboxFor} from './monitor'
+import Studio from './study/Studio'
+import {seedStudy,reviewAlert} from './study/study'
+import ProjectWizard from './ProjectWizard.jsx'
+import {LiveContext,useWorkspace,mergeProjects} from './live/LiveContext.js'
+import {subscribe} from './live/client.js'
+import {AgentActivity} from './live/Activity.jsx'
+
+// La simulación local guarda en gb.demo.*; con la API, gb.live.* (lo que hizo el agente no se mezcla con lo simulado).
+function useStored(key, fallback, space='gb.demo.'){
+  const [data,update] = useState(()=>{
+    try {return JSON.parse(localStorage.getItem(space+key)) ?? fallback}
+    catch {return fallback}
+  })
+  const [error,setError]=useState(false)
+  useEffect(()=>{
+    try {localStorage.setItem(space+key,JSON.stringify(data));setError(false)}
+    catch { setError(true) }
+  },[key,data,space])
+  return [data,update,error]
+}
+
+function theme(model){
+  const {color,bg} = templates[model]
+  return {'--accent':color,'--tint':bg}
+}
+
+function Header({starred,tab,alerts}){
+  const [menu,setMenu]=useState(false)
+  const ref=useRef(null)
+  useEffect(()=>{
+    const dismiss=e=>{if(e.key==='Escape'||!ref.current?.contains(e.target)) setMenu(false)}
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('keydown',dismiss)
+    return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',dismiss)}
+  },[])
+  return <header className="top">
+    <div className="top-inner">
+      <button className="brand" onClick={()=>tab(false)}><img src="/mark.svg" alt=""/>GroundZero</button>
+      <nav aria-label="Proyectos">
+        <button aria-current={!starred?'page':undefined} onClick={()=>tab(false)}><FolderKanban/>Proyectos</button>
+        <button aria-current={starred?'page':undefined} onClick={()=>tab(true)}><Star/>Favoritos</button>
+      </nav>
+      {alerts}
+      <div className="profile" ref={ref}>
+        <button aria-label="Menú de perfil" aria-expanded={menu} onClick={()=>setMenu(!menu)}>
+          <span>LC</span><b>Luis-Felipe</b><ChevronDown size={16}/>
+        </button>
+        {menu && <div className="user-menu"><small>Oficina técnica · Demo</small>
+          <button onClick={()=>{window.location.hash='/login'}}><LogOut size={17}/>Cerrar sesión</button>
+        </div>}
+      </div>
+    </div>
+  </header>
+}
+
+function Artwork({project:p,edit}){
+  const key=p.cover||p.model
+  return <div className={'art model-'+key}>
+    <img src={templates[key].image} alt="" draggable="false"/>
+    {edit&&<button type="button" title="Cambiar maqueta 3D" aria-label={'Cambiar maqueta de '+p.name}
+      className="cover-edit" onClick={edit}><Box size={17}/></button>}
+  </div>
+}
+function Stage({project:p}){
+  return <span className={'stage-tag stage-'+p.stage}>{stages[p.stage]}</span>
+}
+function Project({project:p,open,openCases,toggle,edit,count,unread,showNotices}){
+  const label = (p.favorite?'Quitar de favoritos: ':'Agregar a favoritos: ')+p.name
+  return <article className="project" style={theme(p.cover||p.model)}>
+    <Artwork project={p} edit={edit}/>
+    <div className="project-info">
+      <h2><button onClick={open}>{p.name}</button></h2>
+      <p><MapPin size={15}/>{p.location}</p>
+    </div>
+    <Stage project={p}/>
+    <button className="favorite" title={label} aria-label={label} aria-pressed={!!p.favorite}
+      onClick={toggle}><Star size={18} fill={p.favorite?'currentColor':'none'}/></button>
+    {unread>0&&<button className="project-unread" onClick={showNotices}
+      title={unread+(unread===1?' notificación sin leer':' notificaciones sin leer')}
+      aria-label={'Notificaciones de '+p.name+', '+unread+' sin leer'}>{unread}</button>}
+    <button className="cases-link" onClick={openCases} title="Ver casos" aria-label={'Ver casos de '+p.name+', '+count+(count===1?' abierto':' abiertos')}>
+      <FolderOpen size={18}/><span>Casos</span>{count>0&&<b>{count}</b>}
+    </button>
+  </article>
+}
+
+function EditCover({project,close,save}){
+  const [cover,setCover]=useState(project.cover||project.model)
+  return <Modal className="edit-cover" onClose={close}>
+    <h2 id="modal-title">Cambiar maqueta</h2>
+    <p>{project.name}</p>
+    <CoverPicker value={cover} select={setCover}/>
+    <button className="primary" onClick={()=>save(cover)}>Guardar portada</button>
+  </Modal>
+}
+
+function Modal({children,onClose,className,showClose=true,label="modal-title"}){
+  const ref=useRef(null)
+  useEffect(()=>{
+    const el=ref.current
+    el.showModal()
+    return ()=>el.close()
+  },[])
+  return <dialog aria-labelledby={label} className={className} ref={ref} onCancel={onClose}
+    onClick={e=>{if(e.target===ref.current) onClose()}}>
+    <div className="modal-body">
+      {showClose&&<button className="close-dialog" type="button" onClick={onClose} aria-label="Cerrar"><X size={21}/></button>}
+      {children}
+    </div>
+  </dialog>
+}
+
+export default function Projects(){
+  const workspace=useWorkspace()
+  if(workspace.status==='connecting')return <div className="workspace connecting" role="status">Conectando con los agentes…</div>
+  return <Portfolio key={workspace.status} server={workspace.snapshot}/>
+}
+
+// Con la API, la cartera, los casos y los avisos vienen del espacio de trabajo del agente.
+function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
+  const [live,setLive]=useState(()=>server&&{mode:server.mode,feed:server.feed,activity:server.activity,
+    running:server.running,reading:server.reading,cases:server.cases,online:true})
+  const handlers=useRef({})
+  handlers.current={
+    activity:item=>setLive(prev=>({...prev,
+      running:item.phase==='start'?[...prev.running.filter(r=>r.id!==item.id),item]:prev.running.filter(r=>r.id!==item.id),
+      activity:item.phase==='end'?[item,...prev.activity.filter(a=>a.id!==item.id)].slice(0,60):prev.activity})),
+    inbox:item=>setLive(prev=>({...prev,reading:[...prev.reading.filter(r=>r.id!==item.id),item]})),
+    notice:notice=>{
+      setLive(prev=>({...prev,reading:prev.reading.filter(r=>r.id!==notice.id)}))
+      monitorRef.current?.arrive(notice)
+    },
+    case:({project,case:row})=>{
+      setLive(prev=>({...prev,cases:{...prev.cases,[project]:(prev.cases[project]||[]).map(c=>c.id===row.id?row:c)}}))
+      // Si el caso ya está en este navegador y seguía en revisión, toma la revisión del agente.
+      setRecords(prev=>prev[project]?{...prev,[project]:prev[project].map(c=>c.id===row.id&&c.source==='api'&&c.pending?{...c,...row}:c)}:prev)
+    },
+    reset:()=>window.location.reload(),
+    offline:()=>setLive(prev=>prev&&{...prev,online:false}),
+    online:()=>setLive(prev=>prev&&{...prev,online:true})
+  }
+  useEffect(()=>{
+    if(!server)return
+    setProjects(rows=>mergeProjects(rows,server.projects))
+    return subscribe(handlers)
+  },[server,setProjects])
+  return live
+}
+
+function Portfolio({server}){
+  const space=server?'gb.live.':'gb.demo.'
+  const [projects,setProjects,projectError]=useStored('portfolio',server?server.projects:examples,space)
+  useEffect(()=>{
+    if(projects.some(p=>!p.versions)){
+      const now=Date.now()
+      setProjects(rows=>rows.map(p=>p.versions?p:{...p,versions:seedStudy(p,now)}))
+    }
+  },[projects,setProjects])
+  const [list,setList]=useStored('list',false)
+  const [starred,setStarred]=useState(false)
+  const [stage,setStage]=useState('')
+  const [search,setSearch]=useState('')
+  const [modal,setModal]=useState(null)
+  const [records,setRecords,caseError]=useStored('cases',{},space)
+  const [deliveries,setDeliveries,storageError]=useStored('deliveries',{},space)
+  const monitorRef=useRef(null)
+  const live=useLiveWorkspace(server,setProjects,setRecords,monitorRef)
+  useCaseReviews(records,setRecords,!live)
+  useLiveReviews(records,setRecords,!!live)
+  const [initialFeed]=useState(()=>live?{checked:Date.now(),items:server.notices}:seedNotices(projects))
+  const [feed,setFeed]=useStored('notifications',initialFeed,space)
+  const monitor=useMonitor(projects,records,feed,setFeed,live)
+  monitorRef.current=monitor
+  function updateProject(next,v){
+    setProjects(prev=>prev.map(p=>p.id===next.id?next:p))
+    if(v&&v.changes.some(k=>['closure','strategy','extra','start','end','sale','base','floor','deadline','duration'].includes(k))){
+      setFeed(prev=>({...prev,items:[reviewAlert(next,v),...prev.items]}))
+    }
+  }
+  function startFromNotice(event,related,option){
+    monitor.close()
+    setModal({project:event.project,page:'cases',notice:event.id,scope:monitor.scope,caseId:related?.id,option,launch:crypto.randomUUID()})
+  }
+  function cancelNotice(){
+    monitor.open(modal.notice,modal.scope)
+    setModal({project:modal.project,page:'cases'})
+  }
+  const casesFor=p=>records[p.id]??(live?live.cases[p.id]||[]:initialCases(p))
+  const input=useRef(null)
+  const filtered=matchProjects(projects,search,stage,starred)
+  const active=projects.find(p=>p.id===modal?.project)
+  const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active}/></>
+  const editing=projects.find(p=>p.id===modal?.editing)
+  function tab(value){
+    setStarred(value);setStage('');setSearch('')
+  }
+  useEffect(()=>{
+    const focus=e=>{
+      if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!modal&&!monitor.screen&&document.activeElement!==input.current){
+        e.preventDefault();input.current.focus()
+      }
+    }
+    window.addEventListener('keydown',focus)
+    return ()=>window.removeEventListener('keydown',focus)
+  },[modal,monitor.screen])
+  function create(p){
+    setProjects(prev=>[p,...prev])
+    tab(false);window.scrollTo(0,0)
+  }
+  return <LiveContext.Provider value={live}><div className="workspace">
+    <Header starred={starred} tab={tab} alerts={modal?null:alerts}/>
+    <main className="catalog">
+      <div className="heading">
+        <h1>{starred?'Favoritos':'Mis proyectos'} <span aria-live="polite">{filtered.length}</span></h1>
+        <button className="primary" onClick={()=>setModal('new')}><Plus size={19}/>Nuevo proyecto</button>
+      </div>
+      <div className="toolbar">
+        <div className="search-field">
+          <Search size={19}/><input aria-label="Buscar proyectos" ref={input} value={search}
+            placeholder="Buscar por proyecto o ubicación" onChange={e=>setSearch(e.target.value)}
+            onKeyDown={e=>{if(e.key==='Escape') setSearch('')}} />
+          {search?<button aria-label="Borrar búsqueda" onClick={()=>{setSearch('');input.current.focus()}}><X size={18}/></button>:<kbd>/</kbd>}
+          <span className="hint">Para buscar varios, sepáralos con comas.</span>
+        </div>
+        <div className="filter">
+          <SlidersHorizontal size={17}/><select aria-label="Filtrar por etapa" value={stage} onChange={e=>setStage(e.target.value)}>
+            <option value="">Todas las etapas</option>{stages.map((s,i)=><option key={s} value={i}>{s}</option>)}
+          </select><ChevronDown size={16}/>
+        </div>
+        <div className="switcher" role="group" aria-label="Vista de proyectos">
+          <button title="Vista de cuadrícula" aria-label="Vista de cuadrícula" aria-pressed={!list} onClick={()=>setList(false)}><LayoutGrid size={19}/></button>
+          <button title="Vista de lista" aria-label="Vista de lista" aria-pressed={list} onClick={()=>setList(true)}><List size={21}/></button>
+        </div>
+      </div>
+      {filtered.length ? <div className={list?'results list':'results tiles'}>
+        {filtered.map(p=><Project key={p.id} project={p} count={casesFor(p).filter(c=>!c.closed).length} open={()=>setModal({project:p.id})} openCases={()=>setModal({project:p.id,page:'cases'})} edit={()=>setModal({editing:p.id})}
+          unread={inboxFor(feed.items,p.id).unread} showNotices={()=>monitor.open(null,p.id)}
+          toggle={()=>setProjects(old=>old.map(item=>item.id===p.id?{...item,favorite:!item.favorite}:item))}/>)}
+      </div>:<div className="empty"><SearchX size={36}/>
+        <h2>{starred&&!search&&!stage?'Aún no tienes favoritos':'No encontramos proyectos'}</h2>
+        <p>{starred&&!search&&!stage?'Marca la estrella de un proyecto para verlo aquí.':'Prueba con otro nombre o ubicación.'}</p>
+        <button className="link" onClick={()=>tab(false)}>Ver todos los proyectos</button>
+      </div>}
+    </main>
+    {modal==='new' && <Modal onClose={()=>setModal(null)} className="create-project">
+      <ProjectWizard create={create} close={()=>setModal(null)}/>
+    </Modal>}
+    {editing&&<EditCover project={editing} close={()=>setModal(null)} save={cover=>{
+      setProjects(old=>old.map(p=>p.id===editing.id?{...p,cover}:p))
+      setModal(null)
+    }}/>}
+    {active&&<Modal className="cases" showClose={false} onClose={()=>setModal(null)}>
+      <Studio key={modal.launch||active.id} project={active} save={updateProject} exit={()=>setModal(null)}
+        storageError={storageError||projectError||caseError} deliveries={deliveries[active.id]||[]}
+        discardDelivery={id=>setDeliveries(prev=>({...prev,[active.id]:prev[active.id].filter(d=>d.id!==id||d.caseId||d.revision)}))}
+        saveDelivery={row=>setDeliveries(prev=>({...prev,[active.id]:[row,...(prev[active.id]||[]).filter(d=>d.id!==row.id)]}))}
+        alerts={alerts} items={casesFor(active)} notices={inboxFor(feed.items,active.id).notices}
+        monitor={monitor} initialEvent={modal.event} initialPage={modal.page} initialVersion={modal.version} openNotice={id=>monitor.open(id,active.id)}
+        initialCase={modal.notice?modal:null} cancelNotice={cancelNotice}
+        saveCases={items=>setRecords(old=>({...old,[active.id]:items}))}/>
+    </Modal>}
+    {monitor.screen&&<Modal className="cases" label="notice-title" showClose={false} onClose={monitor.close}>
+      <Notices monitor={monitor} projects={projects} records={records} act={startFromNotice}
+        openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':'monitor',launch:crypto.randomUUID()})}}/>
+    </Modal>}
+  </div></LiveContext.Provider>
+}

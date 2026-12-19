@@ -1,0 +1,255 @@
+import React, {useState,useEffect,useRef} from 'react'
+import {ClipboardCheck, GitCompareArrows, Bell, Plus, ChevronLeft, ChevronRight, CircleCheck, CircleAlert, Clock3, FileQuestion, FolderOpen, Archive, RotateCcw, PencilLine} from 'lucide-react'
+import {duration,numberOf,outcomes,analyze,suggestions,optionsFor,ownOption,proposalText} from './caseReview'
+import Meeting from './Meeting'
+import {subject} from './study/provenance'
+import {review,reviewStatus} from './live/client.js'
+import {AgentNote} from './live/Activity.jsx'
+import './cases.css'
+
+const icons={ok:CircleCheck,blocked:CircleAlert,missing:FileQuestion,pending:Clock3}
+function Result({status}){
+  const Icon=icons[status]
+  return <span className={'verdict '+status}><Icon size={16}/>{outcomes[status]}</span>
+}
+
+function Evaluation({project,source,submit,option}){
+  const [text,setText]=useState(option?.draft??source?.description??'')
+  const custom=option?.custom
+  const description=proposalText(text,option)
+  const incomplete=!description||text.includes('___')||description.length>900
+  const hint=custom&&option.limits.length?'Indica el nuevo costo o la duración total. Si das una sola cifra, se usará el límite original.':'Indica primero la estimación y luego el límite. Usa la misma unidad para ambas cifras.'
+  return <form className="assessment" onSubmit={e=>{e.preventDefault();if(!incomplete)submit(description)}}>
+    {option&&<div className="selected-option"><strong>{custom?'Situación original':option.title}</strong>
+      <p>{option.detail}</p>
+      <small>Simulación editable. {source?.closed?'Al evaluar se abrirá una nueva revisión del caso.':'Los cambios requieren aprobación del equipo.'}</small>
+    </div>}
+    <label htmlFor="case-text">{custom?'¿Qué alternativa propones?':option?'Propuesta para evaluar':'¿Qué quieres evaluar?'}</label>
+    <textarea autoFocus required id="case-text" rows={5} value={text} maxLength={900}
+      placeholder={option?.example||"Ej. La ampliación requiere 10 semanas y el límite es de 8 semanas."}
+      onChange={e=>setText(e.target.value)}/>
+    <small>{description.length>900?'Acorta la propuesta para que quepa junto con los límites del caso.':text.includes('___')?'Reemplaza los espacios marcados con ___ por las cifras del caso.':hint}</small>
+    {custom&&description!==text.trim()&&<small className="proposal-limit">{description.slice(text.trim().length).trim()}</small>}
+    {!source&&!option&&<div className="case-presets">
+      <small>Probar un ejemplo</small>
+      <div>{suggestions(project).map(([label,example])=>
+        <button key={label} type="button" onClick={()=>setText(example)}>{label}</button>)}</div>
+    </div>}
+    <button className="primary" disabled={incomplete}>{custom?'Analizar mi propuesta':source?'Volver a evaluar':'Iniciar caso'}</button>
+  </form>
+}
+
+function CaseReview({item}){
+  const [phase,setPhase]=useState(0)
+  const elapsed=useRef(Date.now()-item.started)
+  useEffect(()=>{
+    const tick=()=>setPhase(Math.min(2,Math.floor((Date.now()-item.started)/(duration/3))))
+    tick()
+    const timer=setInterval(tick,250)
+    return ()=>clearInterval(timer)
+  },[item.started])
+  return <div className="review">
+    <Meeting/>
+    <p role="status">{['Revisando el cambio propuesto…','Contrastando las restricciones…','Preparando recomendaciones…'][phase]}</p>
+    <div className="review-bar"><i style={{animationDelay:-elapsed.current+'ms'}}/></div>
+    <small>Puedes salir y consultar el resultado en Casos.</small>
+  </div>
+}
+
+export function Alternatives({description,options,choose,disabled=false}){
+  return (
+    <div className="case-options">
+      {options.map((opt,i)=><button key={opt.title} disabled={disabled} onClick={()=>choose(opt)}>
+        <span className="option-letter">{String.fromCharCode(65+i)}</span>
+        <strong>{opt.title}</strong>
+        <ChevronRight size={18}/>
+        <span className="option-info">{opt.detail}</span>
+      </button>)}
+      <button className="own-option" disabled={disabled} onClick={()=>choose(ownOption(description))}>
+        <PencilLine size={17}/>Proponer otra alternativa
+      </button>
+    </div>
+  )
+}
+
+function Report({item,edit,change,compareCase,hasDesign}){
+  const {report,description,history,closed}=item
+  return <section className="case-report">
+    {item.choice&&<small className="applied-option">Alternativa evaluada · {item.choice}</small>}
+    {hasDesign&&<h3 className="scenario-title">Revisión del plazo del caso</h3>}
+    <div className="case-request">{description}</div>
+    <div className={'decision '+report.status} role="status">
+      <Result status={report.status}/>
+      <p>{report.reason}</p>
+      {report.status==='missing'&&report.steps?.length>0&&<p>{report.steps.join(' ')}</p>}
+      <AgentNote agent={item.agent}/>
+    </div>
+    {item.approval&&<p className="approval-note">Propuesta aprobada por {item.approval.by}</p>}
+    <div className="case-compare">
+      <h3>{hasDesign?'Respuestas al plazo planteado':'Alternativas recomendadas'}</h3>
+      {!hasDesign&&<button className="textlink" onClick={()=>compareCase(item.id)}><GitCompareArrows size={17}/>Comparar alternativas</button>}
+    </div>
+    <Alternatives description={description} options={item.options?.length?item.options:optionsFor(description)} choose={edit}/>
+    {history.length>0&&<details><summary>Revisiones anteriores ({history.length})</summary>
+      {history.map((revision,i)=><div className="past-report" key={i}>
+        <Result status={revision.report.status}/>{revision.choice&&<small className="applied-option">{revision.choice}</small>}<p>{revision.description}</p>
+        <small>{revision.report.reason}</small>{revision.approval&&<small> · Aprobada por {revision.approval.by}</small>}
+      </div>)}
+    </details>}
+    <div className="case-actions">
+      {!closed&&<button className="primary" onClick={()=>edit(null)}><PencilLine size={17}/>Ajustar propuesta</button>}
+      <button className="secondary" onClick={change}>
+        {closed?<><RotateCcw size={16}/>Reabrir caso</>:<><Archive size={16}/>Cerrar caso</>}
+      </button>
+    </div>
+  </section>
+}
+
+function CaseNotices({events,open,title}){
+  if(!events?.length)return null
+  return <section className="case-notices" aria-label={title||'Notificaciones del caso'}>
+    {title&&<h3>{title}</h3>}
+    {events.map(n=><button key={n.id} className={n.read?'':'unread'} onClick={()=>open(n.id)}>
+      <Bell size={16}/><span>{n.title}</span>
+      {!n.read&&<b>Sin leer</b>}
+    </button>)}
+  </section>
+}
+
+export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0}}){
+  const [closed,setClosed]=useState(!!launch?.closed)
+  const [selected,select]=useState(launch?.caseId??null)
+  const [writing,write]=useState(!!launch?.option||!!launch?.newCase)
+  const [option,setOption]=useState(launch?.option??null)
+  const [fromNotice,setFromNotice]=useState(!!launch?.option&&!!launch.notice)
+  function startEdit(choice){
+    setOption(choice)
+    write(true)
+  }
+  const heading=useRef(null)
+  useEffect(()=>{if(selected!=null&&!items.find(c=>c.id===selected)?.deliveryId)onCaseChange(selected)},[selected,onCaseChange])
+  const item=items.find(c=>c.id===selected)
+  const hasDesign=!!item&&item.id===designId
+  const list=!writing&&!item
+  const visible=items.filter(c=>c.closed===closed)
+  const alertList=alerts?alerts(closed):[]
+  const title=list?'Casos':writing?(option?.custom?'Proponer otra alternativa':item?'Ajustar propuesta':'Nuevo caso'):item.pending?'Mesa de revisión':numberOf(item.id)+(hasDesign?' · '+subject(item):'')
+  useEffect(()=>{
+    const target=heading.current
+    target.closest('dialog').scrollTop=0
+    if(!writing)target.focus({preventScroll:true})
+  },[title,writing])
+  function back(){
+    if(fromNotice){cancelNotice();return}
+    if(writing){write(false);return}
+    setClosed(item.closed);select(null)
+  }
+  function submit(description){
+    const id=item?.id??Math.max(0,...items.map(c=>c.id))+1
+    const history=item?[{description:item.description,report:item.report,choice:item.choice,approval:item.approval,actions:item.actions,author:item.author},...item.history]:[]
+    const updated={id,description,noticeId:item?.noticeId||(fromNotice?launch.notice:undefined),choice:option?.title,author:!item&&!option?undefined:option?.custom||!option||description!==option.draft?.trim()?'Usuario':option.author,started:Date.now(),pending:true,closed:false,history}
+    save([updated,...items.filter(c=>c.id!==id)])
+    setFromNotice(false);select(id);write(false)
+  }
+  function change(){
+    save(items.map(c=>c.id===item.id?{...c,closed:!c.closed}:c))
+    setClosed(!item.closed);select(null)
+  }
+  return <>
+    <div className="studio-title">
+      <div>
+        {list?context:<button className="case-back" onClick={back}><ChevronLeft size={17}/>{fromNotice?(launch?.viaMonitor?'Volver al evento':'Notificación'):writing&&item?numberOf(item.id):'Casos'}</button>}
+        <h2 ref={heading} id="modal-title" tabIndex={-1}>{title}</h2>
+      </div>
+      {list?<button className="primary" onClick={()=>startEdit(null)}><Plus size={18}/>Nuevo caso</button>:
+        !writing&&<div className="tools"><span className={'pill '+(item.closed?'green':'blue')}>{item.closed?'Cerrado':'Abierto'}</span>
+          {item.deliveryId?<button className="primary" onClick={()=>openDelivery(item.deliveryId)}>Ir a la entrega</button>:<button className="primary" onClick={()=>openReport(item.id)}><ClipboardCheck size={17}/>Informe del caso</button>}</div>}
+    </div>
+    {hasDesign&&!writing&&!item.pending&&study}
+    <div className="case-surface">
+      {list&&<>
+        <div role="group" aria-label="Estado de los casos" className="case-tabs">
+          {[false,true].map(value=><button key={String(value)} aria-pressed={closed===value}
+            onClick={()=>setClosed(value)}>{value?'Cerrados':'Abiertos'} <span>{items.filter(c=>c.closed===value).length+(value?alertCount.closed:alertCount.open)}</span></button>)}
+        </div>
+        {!closed&&monitorBar}
+        <CaseNotices events={notices.get(null)} open={openNotice} title="Notificaciones del proyecto"/>
+        {visible.length||alertList.length?<div className="case-list">
+          {alertList}
+          {visible.map(c=><div className="case-row" key={c.id}>
+            <button className="case-summary" onClick={()=>select(c.id)}>
+            <div><small>{numberOf(c.id)}{c.report&&' · '+c.report.topic}</small>
+              <strong>{c.description.split(/\.(?:\s|$)/)[0]||c.description}</strong>
+              {c.deliveryId?<span className={'pill '+(c.closed?'green':'amber')}>{c.closed?'Resuelto':'Faltan antecedentes'}</span>:<Result status={c.pending?'pending':c.report.status}/>}
+            </div>
+            <ChevronRight size={19}/>
+            </button>
+            <CaseNotices events={notices.get(c.id)} open={openNotice}/>
+          </div>)}
+        </div>:<div className="no-cases">
+          <FolderOpen size={34}/>
+          <p>{closed?'No hay casos cerrados':'No hay casos abiertos'}</p>
+          <small>{closed?'Aquí aparecerán las revisiones y alertas cerradas.':'Inicia un caso para evaluar un cambio en esta obra. Las alertas del monitoreo también aparecerán aquí.'}</small>
+        </div>}
+      </>}
+      {writing&&<Evaluation project={p} source={item} submit={submit} option={option}/>}
+      {item&&!writing&&<CaseNotices events={notices.get(item.id)} open={openNotice} title="Notificaciones del caso"/>}
+      {item&&!writing&&(item.deliveryId?<section className="case-report">
+        <h3>{item.description}</h3>
+        <p>{item.report.reason} El estado se actualiza al revisar los antecedentes en la entrega.</p>
+        {item.report.steps.map((step,i)=><p key={i}>{step}</p>)}
+        <button className="textlink" onClick={()=>openDelivery(item.deliveryId)}>Revisar antecedentes <ChevronRight size={17}/></button>
+      </section>:item.pending?<CaseReview item={item}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change}/>)}
+    </div>
+  </>
+}
+
+// Keep pending reviews independent of the case view so users can leave or switch projects.
+export function useCaseReviews(records,setRecords,enabled=true){
+  useEffect(()=>{
+    if(!enabled)return
+    const pending=Object.values(records).flat().filter(item=>item.pending)
+    if(!pending.length)return
+    const next=Math.min(...pending.map(c=>c.started+duration))
+    const timer=setTimeout(()=>{
+      setRecords(prev=>Object.fromEntries(Object.entries(prev).map(([key,items])=>[key,items.map(c=>{
+        if(!c.pending||Date.now()<c.started+duration)return c
+        const report=analyze(c.description)
+        return {...c,report,pending:false,closed:report.status==='ok'}
+      })])))
+    },Math.max(0,next-Date.now()))
+    return ()=>clearTimeout(timer)
+  },[records,setRecords,enabled])
+}
+
+// Con la API, cada caso nuevo lo revisa el agente (revisar_caso). Si el agente no responde,
+// se usan las reglas locales y el informe lo indica.
+function localReview(c,agent){
+  const report=analyze(c.description)
+  return {pending:false,report,options:undefined,agent:agent||{status:'fallback'},fallback:true,closed:report.status==='ok'}
+}
+function fromReview(c,r){
+  if(r.status!=='ok'||!r.report)return localReview(c,r.agent)
+  return {pending:false,report:r.report,options:r.options,agent:r.agent,fallback:false,closed:r.report.status==='ok'}
+}
+export function useLiveReviews(records,setRecords,enabled){
+  const asked=useRef(new Set())
+  useEffect(()=>{
+    if(!enabled)return
+    const patch=(project,c,changes)=>setRecords(prev=>({...prev,[project]:(prev[project]||[]).map(x=>x.id===c.id&&x.started===c.started?{...x,...changes}:x)}))
+    for(const [project,items] of Object.entries(records))for(const c of items){
+      const key=project+'|'+c.id+'|'+c.started
+      if(!c.pending||c.source==='api'||c.reviewId||asked.current.has(key))continue
+      asked.current.add(key)
+      review(project,c.description).then(r=>patch(project,c,{reviewId:r.id})).catch(()=>patch(project,c,localReview(c)))
+    }
+    const waiting=Object.entries(records).flatMap(([project,items])=>items.filter(c=>c.pending&&c.reviewId).map(c=>[project,c]))
+    if(!waiting.length)return
+    const timer=setTimeout(()=>{
+      for(const [project,c] of waiting)reviewStatus(c.reviewId)
+        .then(r=>{if(r.status!=='running')patch(project,c,fromReview(c,r))})
+        .catch(()=>patch(project,c,localReview(c)))
+    },1000)
+    return ()=>clearTimeout(timer)
+  },[records,setRecords,enabled])
+}

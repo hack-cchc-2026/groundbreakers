@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "a4cef50b9f4ae9213ed5a507d1e553f404bd0b42aef2ea784414d2edb572cda0",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 3, \"disponible\": 1, \"unidad\": \"día\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "DeWBFxWox",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Logística\", \"prioridad\": \"Alta\", \"semanas\": [3, 4], \"titulo\": \"Conflicto en calendario de desvíos para traslado de grúa\", \"hallazgo\": \"El calendario de desvíos para la obra Puente Río Maipo indica que el traslado de la grúa ocuparía 3 días, pero el programa reserva solo 1 día para esta maniobra.\", \"impacto\": \"Excede el plazo disponible en 2 días.\", \"caso\": \"Traslado de grúa. La demora estimada es de 3 días y el programa reserva 1 día.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "pfF00I2qA",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1330,
+  "tokens_out": 188
+}

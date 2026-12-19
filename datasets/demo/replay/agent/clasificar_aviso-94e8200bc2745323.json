@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "94e8200bc2745323bfd0a8623d3644b179abde2e6776ed1e55bdcc180b0c5a96",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 4, \"disponible\": 3, \"unidad\": \"semana\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "npPPlI6DI",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Suministros\", \"prioridad\": \"Alta\", \"semanas\": [2, 3], \"titulo\": \"Retraso en entrega de equipos de climatización\", \"hallazgo\": \"El fabricante de los equipos de climatización para la Clínica Los Andes modificó la fecha de entrega, pasando de la semana 1 a la semana 4.\", \"impacto\": \"La instalación de los equipos quedaría fuera del programa, afectando las semanas 2 y 3 donde se requiere su disponibilidad.\", \"caso\": \"Entrega de equipos de climatización. La demora es de 4 semanas y el plazo disponible es de 3 semanas.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "pyr0kniQh",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1349,
+  "tokens_out": 194
+}

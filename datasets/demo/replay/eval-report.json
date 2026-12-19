@@ -1,6 +1,6 @@
 {
-  "passed": 25,
-  "total": 25,
+  "passed": 56,
+  "total": 56,
   "cases": [
     {
       "id": "resumen-base",
@@ -1589,6 +1589,1467 @@
           "La oficina técnica toma la decisión final."
         ],
         "alternativa_id": "B"
+      }
+    },
+    {
+      "id": "caso-p01-3",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3055,
+      "tokens_out": 396,
+      "latency_ms": 5,
+      "steps": 2,
+      "checks": {
+        "estado no_viable": true,
+        "dos o más alternativas": true,
+        "tema Plazo": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Plazo",
+        "estado": "no_viable",
+        "motivo": "El plazo requerido para la ampliación de 800 m² es de 9 semanas, pero el límite disponible es de 8 semanas, excediendo en 1 semana.",
+        "pasos": [
+          "Revisar la planificación actual para identificar actividades críticas que puedan optimizarse.",
+          "Evaluar la posibilidad de trabajar en paralelo en partidas no dependientes.",
+          "Solicitar al cliente una extensión del plazo en 1 semana."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Optimizar actividades críticas",
+            "detalle": "Reducir la duración de las actividades críticas para ajustarse al plazo de 8 semanas.",
+            "borrador": "Ampliación de 800 m². Sin acopio previo, la obra requiere optimizar actividades críticas para cumplir en 8 semanas."
+          },
+          {
+            "titulo": "Trabajar en paralelo",
+            "detalle": "Ejecutar partidas no dependientes simultáneamente para reducir el plazo total a 8 semanas.",
+            "borrador": "Ampliación de 800 m². Sin acopio previo, la obra requiere trabajar en paralelo en partidas no dependientes para cumplir en 8 semanas."
+          },
+          {
+            "titulo": "Solicitar extensión de plazo",
+            "detalle": "Pedir al cliente una extensión del plazo de 1 semana para cumplir con las 9 semanas requeridas.",
+            "borrador": "Ampliación de 800 m². Sin acopio previo, la obra requiere 9 semanas y se solicita al cliente extender el límite a 9 semanas."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "semana",
+            "requerido": 9,
+            "disponible": 8,
+            "estado": "excede",
+            "exceso": 1,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p01-2",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1463,
+      "tokens_out": 487,
+      "latency_ms": 3,
+      "steps": 1,
+      "checks": {
+        "estado no_viable": true,
+        "dos o más alternativas": true,
+        "tema Coordinación": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Coordinación",
+        "estado": "no_viable",
+        "motivo": "Existe un cruce físico entre especialidades (red sanitaria y estructura) que bloquea el avance de la obra. No hay cifras comparables en el texto, pero la interferencia directa entre especialidades es un bloqueo crítico.",
+        "pasos": [
+          "Coordinar reunión urgente con las especialidades de sanitarias y estructuras para revisar el diseño y proponer soluciones.",
+          "Evaluar la modificación del trazado de la red sanitaria o el refuerzo de la viga en obra, según lo que indique el cálculo estructural.",
+          "Generar un acta de coordinación con los cambios aprobados y plazos para implementarlos."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Modificar trazado de la red sanitaria",
+            "detalle": "Replantear la red sanitaria para evitar el cruce con la viga, ajustándose al espacio disponible.",
+            "borrador": "Caso de la obra: Replanteo de la red sanitaria en el segundo piso del Edificio Providencia, Providencia, Santiago, para evitar el cruce con la viga existente. La solución debe considerar el espacio disponible y no interferir con la estructura."
+          },
+          {
+            "titulo": "Reforzar la viga en obra",
+            "detalle": "Aumentar la capacidad de la viga existente para permitir el paso de la red sanitaria sin modificar su trazado.",
+            "borrador": "Caso de la obra: Reforzar la viga del segundo piso en el Edificio Providencia, Providencia, Santiago, para permitir el paso de la red sanitaria sin alterar su trazado actual. Se debe validar con cálculo estructural."
+          },
+          {
+            "titulo": "Revisar diseño original con proveedor",
+            "detalle": "Solicitar al proveedor o proyectista original una solución técnica que resuelva el cruce sin modificar la obra en curso.",
+            "borrador": "Caso de la obra: Solicitar al proveedor o proyectista original una solución técnica para el cruce entre la red sanitaria y la viga del segundo piso en el Edificio Providencia, Providencia, Santiago, que permita avanzar sin interferencias."
+          }
+        ],
+        "comparaciones": []
+      }
+    },
+    {
+      "id": "caso-p01-1",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3076,
+      "tokens_out": 426,
+      "latency_ms": 3,
+      "steps": 2,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Presupuesto",
+        "estado": "viable",
+        "motivo": "El costo de 17.800 UF está dentro del presupuesto disponible de 17.850 UF, con una holgura de 50 UF.",
+        "pasos": [
+          "Verificar disponibilidad de fondos en la cuenta de la obra.",
+          "Generar la orden de compra con los proveedores seleccionados.",
+          "Confirmar que los materiales cumplen con las especificaciones técnicas antes del despacho."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Ajustar presupuesto para mayor holgura",
+            "detalle": "Reducir el costo requerido a 17.800 UF para mantener la holgura actual.",
+            "borrador": "Compra anticipada de materiales. El costo es de 17.800 UF y el presupuesto es de 17.850 UF."
+          },
+          {
+            "titulo": "Reasignar recursos de otra partida",
+            "detalle": "Solicitar reasignación de 50 UF desde otra partida con holgura para cubrir el costo.",
+            "borrador": "Compra anticipada de materiales. El costo es de 17.850 UF y el presupuesto es de 17.850 UF."
+          },
+          {
+            "titulo": "Buscar descuentos adicionales",
+            "detalle": "Negociar con proveedores para reducir el costo a 17.800 UF sin afectar la calidad.",
+            "borrador": "Compra anticipada de materiales. El costo es de 17.800 UF y el presupuesto es de 17.850 UF."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 17800,
+            "disponible": 17850,
+            "estado": "holgura",
+            "exceso": 0,
+            "holgura": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p02-3",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1464,
+      "tokens_out": 462,
+      "latency_ms": 2,
+      "steps": 1,
+      "checks": {
+        "estado no_viable": true,
+        "dos o más alternativas": true,
+        "tema Coordinación": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Coordinación",
+        "estado": "no_viable",
+        "motivo": "Existe una interferencia o cruce entre especialidades (climatización y bandejas eléctricas) en el segundo piso, lo que bloquea el avance de la obra.",
+        "pasos": [
+          "Reunir a los jefes de especialidad (climatización y electricidad) para identificar el alcance exacto de la interferencia.",
+          "Generar un plan de acción conjunto para resolver el cruce, priorizando soluciones técnicas o de replanteo.",
+          "Actualizar el plan de trabajo y coordinar con producción para minimizar el impacto en el plazo."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Replantear bandejas eléctricas",
+            "detalle": "Modificar el trazado de las bandejas eléctricas para evitar la interferencia con climatización.",
+            "borrador": "Caso de la obra: Replantear el trazado de las bandejas eléctricas en el segundo piso para evitar la interferencia con los ductos de climatización. Obra: Clínica Los Andes, Las Condes, Santiago. Origen de datos: simulado."
+          },
+          {
+            "titulo": "Ajustar ductos de climatización",
+            "detalle": "Modificar el trazado de los ductos de climatización para evitar la interferencia con las bandejas eléctricas.",
+            "borrador": "Caso de la obra: Ajustar el trazado de los ductos de climatización en el segundo piso para evitar la interferencia con las bandejas eléctricas. Obra: Clínica Los Andes, Las Condes, Santiago. Origen de datos: simulado."
+          },
+          {
+            "titulo": "Revisar diseño conjunto",
+            "detalle": "Evaluar una solución conjunta que optimice ambos sistemas sin interferencias.",
+            "borrador": "Caso de la obra: Revisar el diseño conjunto de climatización y bandejas eléctricas en el segundo piso para proponer una solución integrada que evite interferencias. Obra: Clínica Los Andes, Las Condes, Santiago. Origen de datos: simulado."
+          }
+        ],
+        "comparaciones": []
+      }
+    },
+    {
+      "id": "caso-p02-2",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3236,
+      "tokens_out": 524,
+      "latency_ms": 3,
+      "steps": 2,
+      "checks": {
+        "estado faltan_datos": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Presupuesto",
+        "estado": "faltan_datos",
+        "motivo": "No hay cifras comparables para evaluar el costo del sistema de climatización frente al presupuesto asignado. La cotización está pendiente.",
+        "pasos": [
+          "Solicitar al proveedor la cotización formal del sistema de climatización.",
+          "Revisar si la cotización supera el presupuesto asignado una vez recibida."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Solicitar cotización con plazo ajustado",
+            "detalle": "Solicitar al proveedor que envíe la cotización en un plazo máximo de 5 días hábiles para evaluar viabilidad presupuestaria.",
+            "borrador": "Cotización pendiente del sistema de climatización con plazo ajustado a 5 días hábiles para recepción y evaluación."
+          },
+          {
+            "titulo": "Revisar presupuesto asignado",
+            "detalle": "Verificar si el presupuesto asignado para climatización permite ajustes o ampliaciones antes de recibir la cotización.",
+            "borrador": "Cotización pendiente del sistema de climatización. Revisar presupuesto asignado para determinar si requiere ajuste o ampliación."
+          }
+        ],
+        "comparaciones": []
+      }
+    },
+    {
+      "id": "caso-p02-1",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3031,
+      "tokens_out": 358,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Plazo",
+        "estado": "viable",
+        "motivo": "La coordinación de especialidades requiere 2 semanas y hay 3 semanas disponibles, lo que deja una holgura de 1 semana.",
+        "pasos": [
+          "Verificar en terreno que no existan interferencias entre especialidades que puedan afectar el plazo.",
+          "Coordinar con los jefes de especialidad para ajustar cronogramas detallados y confirmar disponibilidad de recursos.",
+          "Documentar los acuerdos y actualizar el plan de trabajo semanal."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Reducir el plazo requerido a 2 semanas",
+            "detalle": "Ajustar la coordinación para que se complete en 2 semanas, igualando el plazo disponible.",
+            "borrador": "Caso de la obra: Coordinación de especialidades. Se requieren 2 semanas y hay 2 semanas disponibles. Obra: Clínica Los Andes, Las Condes, Santiago. Origen de datos: simulado."
+          },
+          {
+            "titulo": "Aumentar el plazo disponible a 3 semanas",
+            "detalle": "Solicitar extender el plazo disponible a 3 semanas para mantener la holgura actual.",
+            "borrador": "Caso de la obra: Coordinación de especialidades. Se requieren 3 semanas y hay 3 semanas disponibles. Obra: Clínica Los Andes, Las Condes, Santiago. Origen de datos: simulado."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "semana",
+            "requerido": 2,
+            "disponible": 3,
+            "estado": "holgura",
+            "exceso": 0,
+            "holgura": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p03-2",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3047,
+      "tokens_out": 410,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "estado no_viable": true,
+        "dos o más alternativas": true,
+        "tema Plazo": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Plazo",
+        "estado": "no_viable",
+        "motivo": "La demora estimada para el despacho de ventanas del sector sur es de 7 semanas, lo que excede el límite disponible de 6 semanas en 1 semana.",
+        "pasos": [
+          "Verificar con el proveedor la posibilidad de reducir el plazo de entrega a 6 semanas o menos.",
+          "Evaluar alternativas de proveedores que puedan cumplir con el plazo de 6 semanas.",
+          "Revisar el cronograma de la obra para ajustar actividades dependientes y minimizar el impacto."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Reducir plazo de entrega con proveedor actual",
+            "detalle": "Negociar con el proveedor actual para que reduzca la demora de 7 a 6 semanas.",
+            "borrador": "Despacho de ventanas del sector sur. La entrega demora 6 semanas (antes 7 semanas) y el límite es de 6 semanas."
+          },
+          {
+            "titulo": "Buscar proveedor alternativo con plazo de 6 semanas",
+            "detalle": "Cotizar y contratar un proveedor que pueda entregar las ventanas en 6 semanas.",
+            "borrador": "Despacho de ventanas del sector sur. La entrega demora 6 semanas y el límite es de 6 semanas."
+          },
+          {
+            "titulo": "Ajustar cronograma de obra para compensar demora",
+            "detalle": "Reorganizar actividades posteriores para absorber la demora de 1 semana sin afectar el plazo total.",
+            "borrador": "Despacho de ventanas del sector sur. La entrega demora 7 semanas y el límite se extiende a 7 semanas."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "semana",
+            "requerido": 7,
+            "disponible": 6,
+            "estado": "excede",
+            "exceso": 1,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p03-1",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3080,
+      "tokens_out": 458,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Presupuesto",
+        "estado": "viable",
+        "motivo": "La cotización de 1.250 UF para las ventanas de la primera etapa queda dentro del presupuesto disponible de 1.300 UF, con una holgura de 50 UF.",
+        "pasos": [
+          "Verificar que la cotización incluya todos los materiales y especificaciones técnicas requeridas.",
+          "Confirmar la disponibilidad de los materiales con el proveedor antes de firmar el contrato.",
+          "Coordinar con el área de producción para programar la instalación dentro del cronograma de la obra."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Ajustar cotización a presupuesto exacto",
+            "detalle": "Reducir la cotización de 1.250 UF a 1.300 UF para igualar el presupuesto disponible.",
+            "borrador": "Ventanas de la primera etapa. La cotización es de 1.300 UF y el presupuesto es de 1.300 UF."
+          },
+          {
+            "titulo": "Revisar alternativas de proveedores",
+            "detalle": "Buscar proveedores que ofrezcan el mismo estándar de ventanas con un costo menor a 1.300 UF.",
+            "borrador": "Ventanas de la primera etapa. La cotización es de 1.100 UF (nuevo proveedor) y el presupuesto es de 1.300 UF."
+          },
+          {
+            "titulo": "Solicitar aumento de presupuesto",
+            "detalle": "Evaluar si es posible aumentar el presupuesto a 1.250 UF para cubrir la cotización actual.",
+            "borrador": "Ventanas de la primera etapa. La cotización es de 1.250 UF y el presupuesto es de 1.250 UF."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 1250,
+            "disponible": 1300,
+            "estado": "holgura",
+            "exceso": 0,
+            "holgura": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p04-2",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1463,
+      "tokens_out": 414,
+      "latency_ms": 2,
+      "steps": 1,
+      "checks": {
+        "estado no_viable": true,
+        "dos o más alternativas": true,
+        "tema Logística": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Logística",
+        "estado": "no_viable",
+        "motivo": "El acceso de la grúa está bloqueado, lo que impide el montaje de vigas. No hay cifras comparables para evaluar costos o plazos.",
+        "pasos": [
+          "Verificar el motivo del bloqueo del acceso (ej: interferencia de otra especialidad, obra externa, etc.).",
+          "Coordinar con la especialidad o entidad responsable para liberar el acceso en el menor tiempo posible.",
+          "Reprogramar el montaje de vigas una vez liberado el acceso, considerando posibles impactos en el cronograma."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Liberar acceso con prioridad máxima",
+            "detalle": "Solicitar la liberación inmediata del acceso bloqueado para retomar el montaje de vigas.",
+            "borrador": "Caso de la obra: Montaje de vigas con el acceso de la grúa bloqueado por interferencia de otra especialidad. Se requiere liberar el acceso para retomar el montaje."
+          },
+          {
+            "titulo": "Reubicar grúa en zona alternativa",
+            "detalle": "Evaluar la posibilidad de reubicar la grúa en un acceso alternativo si existe y es viable técnicamente.",
+            "borrador": "Caso de la obra: Montaje de vigas con el acceso de la grúa bloqueado. Se requiere evaluar y habilitar un acceso alternativo para la grúa y retomar el montaje."
+          },
+          {
+            "titulo": "Ajustar secuencia de montaje",
+            "detalle": "Revisar la secuencia de montaje para priorizar otras actividades que no dependan del acceso bloqueado.",
+            "borrador": "Caso de la obra: Montaje de vigas con el acceso de la grúa bloqueado. Se requiere ajustar la secuencia de montaje para priorizar actividades independientes del acceso bloqueado."
+          }
+        ],
+        "comparaciones": []
+      }
+    },
+    {
+      "id": "caso-p04-1",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3031,
+      "tokens_out": 298,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Plazo",
+        "estado": "viable",
+        "motivo": "El desvío temporal requiere 4 semanas y se dispone de 5 semanas, lo que deja una holgura de 1 semana.",
+        "pasos": [
+          "Verificar que el desvío temporal no interfiera con otras actividades críticas de la obra.",
+          "Coordinar con las especialidades involucradas para ajustar cronogramas locales.",
+          "Documentar el desvío y comunicar a todas las partes afectadas."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Acelerar el desvío para reducir holgura",
+            "detalle": "Reducir el plazo del desvío de 4 a 3 semanas para optimizar recursos.",
+            "borrador": "Desvío temporal. Se requieren 3 semanas y se dispone de 5 semanas."
+          },
+          {
+            "titulo": "Postergar otras actividades para aumentar holgura",
+            "detalle": "Ajustar el cronograma general para liberar recursos y dar mayor flexibilidad al desvío.",
+            "borrador": "Desvío temporal. Se requieren 4 semanas y se dispone de 6 semanas."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "semana",
+            "requerido": 4,
+            "disponible": 5,
+            "estado": "holgura",
+            "exceso": 0,
+            "holgura": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p05-2",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3059,
+      "tokens_out": 401,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "estado no_viable": true,
+        "dos o más alternativas": true,
+        "tema Presupuesto": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Presupuesto",
+        "estado": "no_viable",
+        "motivo": "La cotización de los portones (950 UF) excede el presupuesto disponible (820 UF) en 130 UF.",
+        "pasos": [
+          "Revisar si la cotización incluye elementos no esenciales que puedan ser eliminados o ajustados.",
+          "Evaluar la posibilidad de negociar el precio con el proveedor.",
+          "Buscar alternativas de proveedores con cotizaciones dentro del presupuesto."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Reducir el alcance de los portones",
+            "detalle": "Modificar las especificaciones de los portones para ajustar la cotización a 820 UF.",
+            "borrador": "Compra de cuatro portones con especificaciones reducidas. La cotización ajustada es de 820 UF y el presupuesto es de 820 UF."
+          },
+          {
+            "titulo": "Solicitar aumento de presupuesto",
+            "detalle": "Aumentar el presupuesto disponible a 950 UF para igualar la cotización.",
+            "borrador": "Compra de cuatro portones. La cotización es de 950 UF y el presupuesto ajustado es de 950 UF."
+          },
+          {
+            "titulo": "Buscar proveedor alternativo",
+            "detalle": "Obtener una nueva cotización dentro del presupuesto de 820 UF.",
+            "borrador": "Compra de cuatro portones. La nueva cotización es de 820 UF y el presupuesto es de 820 UF."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 950,
+            "disponible": 820,
+            "estado": "excede",
+            "exceso": 130,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p05-1",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 4893,
+      "tokens_out": 541,
+      "latency_ms": 3,
+      "steps": 3,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Plazo",
+        "estado": "viable",
+        "motivo": "El plazo requerido (8 días) no excede el disponible (10 días), con una holgura de 2 días.",
+        "pasos": [
+          "Verificar disponibilidad de recursos humanos y materiales para los 8 días.",
+          "Confirmar que no hay interferencias con otras especialidades durante este plazo.",
+          "Documentar el avance y ajustar cronograma si es necesario."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Reducir el plazo requerido a 8 días",
+            "detalle": "Ajustar la oferta para cumplir exactamente con los 10 días disponibles, liberando holgura.",
+            "borrador": "Revisión de la oferta. Se requieren 10 días y quedan 10 días."
+          },
+          {
+            "titulo": "Mantener el plazo y optimizar recursos",
+            "detalle": "Usar la holgura de 2 días para absorber posibles retrasos menores sin modificar la oferta.",
+            "borrador": "Revisión de la oferta. Se requieren 8 días y quedan 10 días."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 8,
+            "disponible": 10,
+            "estado": "holgura",
+            "exceso": 0,
+            "holgura": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p06-2",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 3094,
+      "tokens_out": 473,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "tema": "Presupuesto",
+        "estado": "viable",
+        "motivo": "El costo final de las dos torres es de 162.800 UF, lo que queda dentro del presupuesto disponible de 165.000 UF, con una holgura de 2.200 UF.",
+        "pasos": [
+          "Verificar que no existan partidas pendientes o ajustes no considerados en el costo final.",
+          "Documentar la diferencia favorable de 2.200 UF para posibles contingencias o reinversión en mejoras.",
+          "Cerrar el capítulo de costos de las torres y archivar la información para futuros proyectos similares."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Reasignar el excedente presupuestario",
+            "detalle": "Utilizar los 2.200 UF de holgura para mejorar especificaciones técnicas en las torres, sin modificar el costo total.",
+            "borrador": "Costo final de las dos torres. El costo fue de 162.800 UF y el presupuesto era de 165.000 UF. Se propone reasignar los 2.200 UF de holgura para mejorar especificaciones técnicas en las torres, manteniendo el presupuesto en 165.000 UF."
+          },
+          {
+            "titulo": "Reducir el presupuesto asignado",
+            "detalle": "Ajustar el presupuesto oficial de las torres a 162.800 UF, liberando 2.200 UF para otros usos en la obra.",
+            "borrador": "Costo final de las dos torres. El costo fue de 162.800 UF y el presupuesto ajustado será de 162.800 UF. Se libera un total de 2.200 UF para otros usos en la obra."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 162800,
+            "disponible": 165000,
+            "estado": "holgura",
+            "exceso": 0,
+            "holgura": 2200
+          }
+        ]
+      }
+    },
+    {
+      "id": "caso-p06-1",
+      "task": "revisar_caso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 8481,
+      "tokens_out": 1578,
+      "latency_ms": 9,
+      "steps": 3,
+      "checks": {
+        "estado viable": true,
+        "dos o más alternativas": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: la respuesta no pasó las verificaciones tras corregirla.",
+        "openrouter:mistralai/mistral-small-2603: la respuesta no pasó las verificaciones tras corregirla."
+      ],
+      "output": {
+        "tema": "Plazo",
+        "estado": "viable",
+        "motivo": "La obra tomó 18 meses y el plazo máximo era de 18 meses. La comparación queda en el límite: exceso 0 y holgura 0 meses. No hay bloqueos de coordinación, logística ni permisos en el texto. No se declara cumplimiento normativo, porque la zona y el CIP del predio están por confirmar.",
+        "pasos": [
+          "Confirmar con la persona responsable de la oficina técnica que no hay margen: cualquier desfase adicional excedería el plazo de 18 meses.",
+          "Verificar la zona y el CIP del predio, que siguen por confirmar, antes de cerrar la entrega.",
+          "Registrar la entrega de oficinas con la fecha real de término para respaldar los 18 meses."
+        ],
+        "alternativas": [
+          {
+            "titulo": "Confirmar zona y CIP del predio",
+            "detalle": "Se cambia solo el estado de la restricción normativa: zona y CIP confirmados, con las mismas cifras de plazo.",
+            "borrador": "Entrega de oficinas. La obra tomó 18 meses y el plazo máximo era de 18 meses. La zona y el CIP del predio ya fueron confirmados."
+          },
+          {
+            "titulo": "Pedir holgura al plazo máximo",
+            "detalle": "Se solicita formalmente que el plazo máximo tenga holgura sobre los 18 meses, sin fijar aún una cifra nueva.",
+            "borrador": "Entrega de oficinas. La obra tomó 18 meses y el plazo máximo era de 18 meses; se solicita ampliar el plazo máximo para tener holgura."
+          }
+        ],
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "mes",
+            "requerido": 18,
+            "disponible": 18,
+            "estado": "en_limite",
+            "exceso": 0,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p01-acceso",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1330,
+      "tokens_out": 208,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [3, 4]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Logística",
+        "prioridad": "Alta",
+        "semanas": [
+          3,
+          4
+        ],
+        "titulo": "Cierre de acceso norte afecta recepción de acero",
+        "hallazgo": "El programa de obras vecinas en Providencia cerrará el acceso norte de camiones durante las semanas 3 y 4 del programa de Edificio Providencia, lo que retrasaría la entrega de acero en 5 días.",
+        "impacto": "El programa de montaje solo tiene 2 días de margen, por lo que el retraso excede el plazo disponible en 3 días.",
+        "caso": "Recepción de acero. El retraso estimado es de 5 días y el margen del programa es de 2 días.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 5,
+            "disponible": 2,
+            "estado": "excede",
+            "exceso": 3,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p03-ventanas",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1369,
+      "tokens_out": 219,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [3]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Costos",
+        "prioridad": "Alta",
+        "semanas": [
+          3
+        ],
+        "titulo": "Aumento en cotización de ventanas para las primeras ocho viviendas",
+        "hallazgo": "El proveedor actualizó la cotización de ventanas para las primeras ocho viviendas a 1.450 UF, debido al nuevo valor del aluminio.",
+        "impacto": "El costo requerido (1.450 UF) excede el presupuesto disponible (1.300 UF) en 150 UF.",
+        "caso": "Compra de ventanas para las primeras ocho viviendas. El costo cotizado es de 1.450 UF y el presupuesto asignado es de 1.300 UF.",
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 1450,
+            "disponible": 1300,
+            "estado": "excede",
+            "exceso": 150,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p04-grua",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1330,
+      "tokens_out": 188,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [3, 4]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Logística",
+        "prioridad": "Alta",
+        "semanas": [
+          3,
+          4
+        ],
+        "titulo": "Conflicto en calendario de desvíos para traslado de grúa",
+        "hallazgo": "El calendario de desvíos para la obra Puente Río Maipo indica que el traslado de la grúa ocuparía 3 días, pero el programa reserva solo 1 día para esta maniobra.",
+        "impacto": "Excede el plazo disponible en 2 días.",
+        "caso": "Traslado de grúa. La demora estimada es de 3 días y el programa reserva 1 día.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 3,
+            "disponible": 1,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p02-climatizacion",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1349,
+      "tokens_out": 194,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [2, 3]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Suministros",
+        "prioridad": "Alta",
+        "semanas": [
+          2,
+          3
+        ],
+        "titulo": "Retraso en entrega de equipos de climatización",
+        "hallazgo": "El fabricante de los equipos de climatización para la Clínica Los Andes modificó la fecha de entrega, pasando de la semana 1 a la semana 4.",
+        "impacto": "La instalación de los equipos quedaría fuera del programa, afectando las semanas 2 y 3 donde se requiere su disponibilidad.",
+        "caso": "Entrega de equipos de climatización. La demora es de 4 semanas y el plazo disponible es de 3 semanas.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "semana",
+            "requerido": 4,
+            "disponible": 3,
+            "estado": "excede",
+            "exceso": 1,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p05-portones",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1352,
+      "tokens_out": 203,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [5]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Costos",
+        "prioridad": "Alta",
+        "semanas": [
+          5
+        ],
+        "titulo": "Oferta revisada para portones motorizados supera presupuesto",
+        "hallazgo": "La oferta revisada para cuatro portones motorizados asciende a 980 UF, mientras que el presupuesto asignado es de 820 UF.",
+        "impacto": "El costo excede el presupuesto en 160 UF, lo que afecta la partida de equipamiento.",
+        "caso": "Compra de portones motorizados. El costo de la oferta es de 980 UF y el presupuesto es de 820 UF.",
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 980,
+            "disponible": 820,
+            "estado": "excede",
+            "exceso": 160,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p01-acero",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1373,
+      "tokens_out": 229,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [3, 4]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Costos",
+        "prioridad": "Alta",
+        "semanas": [
+          3,
+          4
+        ],
+        "titulo": "Actualización de cotización de acero para estructura",
+        "hallazgo": "El proveedor actualizó la cotización de las barras de refuerzo para la estructura, aumentando el costo de 2.400 UF a 2.580 UF.",
+        "impacto": "El costo requerido (2.580 UF) excede el presupuesto disponible (2.400 UF) en 180 UF.",
+        "caso": "Compra de barras de refuerzo para estructura. El costo cotizado es de 2.580 UF y el presupuesto registrado es de 2.400 UF.",
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 2580,
+            "disponible": 2400,
+            "estado": "excede",
+            "exceso": 180,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p02-electrico",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 4592,
+      "tokens_out": 482,
+      "latency_ms": 2,
+      "steps": 3,
+      "checks": {
+        "semanas [3]": true,
+        "categoría": true,
+        "respuestas del agente": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Diseño",
+        "prioridad": "Alta",
+        "semanas": [
+          3
+        ],
+        "titulo": "Interferencia entre bandeja eléctrica y ducto de ventilación en planos",
+        "hallazgo": "En la nueva revisión de la lámina de instalaciones de la Clínica Los Andes se detectó una interferencia entre el recorrido de la bandeja eléctrica y un ducto de ventilación.",
+        "impacto": "La interferencia podría retrasar la liberación de la instalación programada para la semana 3 si no se resuelve a tiempo.",
+        "caso": "Revisión de interferencia en planos. La instalación está programada para liberarse en la semana 3.",
+        "comparaciones": []
+      }
+    },
+    {
+      "id": "aviso-p05-grua",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1334,
+      "tokens_out": 184,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [5]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Recursos",
+        "prioridad": "Alta",
+        "semanas": [
+          5
+        ],
+        "titulo": "Grúa de izaje no disponible a tiempo para montaje",
+        "hallazgo": "La grúa asignada para el montaje del Centro Logístico Norte quedó reservada en otra obra y estará disponible en 6 días.",
+        "impacto": "El montaje debe comenzar en 2 días, por lo que excede el plazo disponible en 4 días.",
+        "caso": "Montaje del Centro Logístico Norte. La grúa estará disponible en 6 días y el montaje debe comenzar en 2 días.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 6,
+            "disponible": 2,
+            "estado": "excede",
+            "exceso": 4,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p01-permiso",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1316,
+      "tokens_out": 221,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [2, 3]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Permisos",
+        "prioridad": "Alta",
+        "semanas": [
+          2,
+          3
+        ],
+        "titulo": "Observación en lámina de accesos retrasa revisión de permiso",
+        "hallazgo": "El expediente del permiso para Edificio Providencia tiene una observación: falta la lámina actualizada de accesos. La revisión de la respuesta demora 7 días.",
+        "impacto": "El plazo requerido para la revisión (7 días) excede el disponible (4 días), lo que podría retrasar la liberación de partidas programadas para las semanas 2 y 3.",
+        "caso": "Permiso de Edificio Providencia. La revisión de la respuesta demora 7 días y quedan 4 días antes de liberar las partidas.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 7,
+            "disponible": 4,
+            "estado": "excede",
+            "exceso": 3,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p03-lluvia",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 6257,
+      "tokens_out": 533,
+      "latency_ms": 3,
+      "steps": 4,
+      "checks": {
+        "semanas [4]": true,
+        "categoría": true,
+        "respuestas del agente": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Clima",
+        "prioridad": "Alta",
+        "semanas": [
+          4
+        ],
+        "titulo": "Lluvias intensas previstas",
+        "hallazgo": "El pronóstico local indica lluvias intensas durante 3 jornadas en la zona de Lo Barnechea, donde se ubica el Condominio El Arrayán.",
+        "impacto": "El programa de terminaciones exteriores reserva solo 1 día de holgura, pero las lluvias exceden ese margen en 2 días.",
+        "caso": "Terminaciones exteriores en semana 4. Las lluvias intensas previstas son 3 días y la holgura disponible es 1 día.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 3,
+            "disponible": 1,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p04-acero",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1367,
+      "tokens_out": 225,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [3, 4]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Costos",
+        "prioridad": "Alta",
+        "semanas": [
+          3,
+          4
+        ],
+        "titulo": "Aumento en cotización de acero para vigas del Puente Río Maipo",
+        "hallazgo": "El proveedor Javiera Ríos informó que la cotización del acero de refuerzo para el tablero del Puente Río Maipo subió de 2.400 a 2.580 UF por alza del insumo.",
+        "impacto": "El costo requerido excede el presupuesto disponible en 180 UF.",
+        "caso": "Compra de acero para vigas. El costo cotizado es de 2.580 UF y el presupuesto asignado es de 2.400 UF.",
+        "comparaciones": [
+          {
+            "tema": "Presupuesto",
+            "unidad": "UF",
+            "requerido": 2580,
+            "disponible": 2400,
+            "estado": "excede",
+            "exceso": 180,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p05-permiso",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 2929,
+      "tokens_out": 405,
+      "latency_ms": 2,
+      "steps": 3,
+      "checks": {
+        "semanas [2, 3]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Permisos",
+        "prioridad": "Alta",
+        "semanas": [
+          2,
+          3
+        ],
+        "titulo": "Observación en expediente: falta lámina de accesos al patio de maniobras",
+        "hallazgo": "El expediente del Centro Logístico Norte tiene una observación por falta de la lámina actualizada de accesos al patio de maniobras. La revisión de la respuesta demora 7 días.",
+        "impacto": "El plazo disponible para responder es de 4 días, pero la revisión demora 3 días más de lo disponible, lo que podría retrasar la obtención del permiso.",
+        "caso": "Permiso del Centro Logístico Norte. La revisión de la respuesta demora 7 días y quedan 4 días para responder.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 7,
+            "disponible": 4,
+            "estado": "excede",
+            "exceso": 3,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p01-moldajes",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1304,
+      "tokens_out": 192,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [4]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Recursos",
+        "prioridad": "Alta",
+        "semanas": [
+          4
+        ],
+        "titulo": "Moldajes reprogramados fuera del plazo crítico",
+        "hallazgo": "Los moldajes necesarios para la losa de la ampliación del Edificio Providencia estarán disponibles en 6 días, pero se requieren en 4 días según el programa de suministros.",
+        "impacto": "Excede el plazo disponible en 2 días, lo que podría retrasar la partida de la losa en la semana 4.",
+        "caso": "Retiro de moldajes. La disponibilidad es en 6 días y se necesitan en 4 días.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 6,
+            "disponible": 4,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p02-inspeccion",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1302,
+      "tokens_out": 187,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [6]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Permisos",
+        "prioridad": "Alta",
+        "semanas": [
+          6
+        ],
+        "titulo": "Cambio en agenda de inspección afecta plazo de recepción de partida",
+        "hallazgo": "La visita a la Clínica Los Andes se reprogramó para la semana 6, pero la recepción de la partida requiere 5 días desde la visita.",
+        "impacto": "Quedan 2 días menos de los necesarios para realizar la recepción de la partida.",
+        "caso": "Recepción de partida en Clínica Los Andes. La demora disponible es de 3 días y se requieren 5 días.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 5,
+            "disponible": 3,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p01-lluvia",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 4407,
+      "tokens_out": 365,
+      "latency_ms": 3,
+      "steps": 3,
+      "checks": {
+        "semanas [4]": true,
+        "categoría": true,
+        "respuestas del agente": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Clima",
+        "prioridad": "Alta",
+        "semanas": [
+          4
+        ],
+        "titulo": "Riesgo por lluvias intensas en faenas exteriores",
+        "hallazgo": "El pronóstico local indica lluvias intensas durante 3 jornadas en la semana 4, mientras que el programa de faenas exteriores reserva solo 1 día de holgura.",
+        "impacto": "Se excede el plazo disponible en 2 días, lo que podría retrasar las faenas exteriores.",
+        "caso": "Faenas exteriores en semana 4. Se prevén 3 días de lluvia y solo hay 1 día de holgura disponible.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 3,
+            "disponible": 1,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p03-acceso",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1348,
+      "tokens_out": 188,
+      "latency_ms": 2,
+      "steps": 2,
+      "checks": {
+        "semanas [4, 5]": true,
+        "categoría": true,
+        "respuestas del agente": true,
+        "prioridad Alta": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Diseño",
+        "prioridad": "Alta",
+        "semanas": [
+          4,
+          5
+        ],
+        "titulo": "Solicitud de ajuste al plano de acceso principal",
+        "hallazgo": "El mandante solicitó mover la entrada principal y actualizar el plano de circulación. La coordinación de planos requiere 5 días.",
+        "impacto": "Excede el plazo disponible en 2 días (requerido: 5 días, disponible: 3 días).",
+        "caso": "Actualización del plano de acceso principal. La coordinación requiere 5 días y quedan 3 días antes del envío a revisión.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 5,
+            "disponible": 3,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "aviso-p04-lluvia",
+      "task": "clasificar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "replay",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 4401,
+      "tokens_out": 387,
+      "latency_ms": 2,
+      "steps": 3,
+      "checks": {
+        "semanas [4]": true,
+        "categoría": true,
+        "respuestas del agente": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "categoria": "Clima",
+        "prioridad": "Alta",
+        "semanas": [
+          4
+        ],
+        "titulo": "Lluvias intensas previstas durante el montaje del puente",
+        "hallazgo": "El pronóstico local indica lluvias intensas durante 3 jornadas en la semana 4, mientras que el montaje del Puente Río Maipo reserva solo 1 día de holgura para condiciones climáticas.",
+        "impacto": "El requerido es 3 días de holgura y el disponible es 1 día, lo que genera un exceso de 2 días.",
+        "caso": "Montaje del Puente Río Maipo. Se prevén 3 días de lluvias intensas y solo se cuenta con 1 día de holgura para clima.",
+        "comparaciones": [
+          {
+            "tema": "Plazo",
+            "unidad": "día",
+            "requerido": 3,
+            "disponible": 1,
+            "estado": "excede",
+            "exceso": 2,
+            "holgura": 0
+          }
+        ]
       }
     }
   ]

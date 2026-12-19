@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "03e866af5c250aefc17c3a90cec6b12f104d34efaaee3e8108ac1dca4990638d",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Permisos\", \"prioridad\": \"Alta\", \"semanas\": [2, 3], \"titulo\": \"Observación en expediente: falta lámina de accesos al patio de maniobras\", \"hallazgo\": \"El expediente del Centro Logístico Norte tiene una observación por falta de la lámina actualizada de accesos al patio de maniobras. La revisión de la respuesta demora 7 días.\", \"impacto\": \"El plazo disponible para responder es de 4 días, pero la revisión demora 3 días más de lo disponible, lo que podría retrasar la obtención del permiso.\", \"caso\": \"Permiso del Centro Logístico Norte. La revisión de la respuesta demora 7 días y quedan 4 días para responder.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "yqpmIzLF4",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1617,
+  "tokens_out": 182
+}

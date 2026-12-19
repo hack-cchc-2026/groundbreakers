@@ -6,7 +6,7 @@ El agente decide qué consultar y redacta la respuesta. Los cálculos los hacen 
 
 | Nivel | Tareas | Modelo preferido | Respaldo |
 |---|---|---|---|
-| Simple | `resumir_evaluacion`, `interpretar_solicitud`, `interpretar_aviso`, `nota_correo` | Mistral `MISTRAL_MODEL` (`mistral-small-latest`) | OpenRouter `OPENROUTER_SIMPLE_MODEL` (`mistralai/mistral-small-2603`). Las tareas de interpretación y el resumen escalan al modelo fuerte si ninguno las resuelve. |
+| Simple | `resumir_evaluacion`, `interpretar_solicitud`, `interpretar_aviso`, `nota_correo`, `revisar_caso`, `clasificar_aviso` | Mistral `MISTRAL_MODEL` (`mistral-small-latest`) | OpenRouter `OPENROUTER_SIMPLE_MODEL` (`mistralai/mistral-small-2603`). Las tareas de interpretación, el resumen, la revisión de casos y la clasificación de avisos escalan al modelo fuerte si ninguno las resuelve. |
 | Complejo | `proponer_solucion`, `responder_cierre_vial` | OpenRouter `OPENROUTER_MODEL` (`anthropic/claude-sonnet-5.5`), con `OPENROUTER_FALLBACKS` en el arreglo `models` | Mistral `MISTRAL_COMPLEX_MODEL` (`mistral-large-latest`) |
 
 - **Respaldo.** Si un modelo no tiene clave, falla o no entrega una respuesta válida, se pasa al siguiente. Si fallan todos, la tarea devuelve su resultado determinista y la traza la marca como `fallback`.
@@ -35,6 +35,7 @@ El agente decide qué consultar y redacta la respuesta. Los cálculos los hacen 
 | `comparar_alternativas` | Admisibles, pendientes de evidencia y descartadas, con sus motivos |
 | `buscar_antecedentes` | Agente Match: comparables, modificaciones sanitarias y sobrecosto medio |
 | `verificar_configuracion` | Geometría y referencia EA5 de una configuración nueva. No estima costo: requiere cotización |
+| `comparar_cifras` | Compara lo requerido con lo disponible (UF, días, semanas, meses u horas) y devuelve exceso u holgura. La usan `revisar_caso` y `clasificar_aviso` |
 | `borrador_consulta_proveedor` | Borradores de consulta pendientes de aprobación y partidas sin cotización vigente |
 
 ## Uso desde la API
@@ -51,9 +52,19 @@ Los cambios son aditivos. Lo que ya consume el frontend sigue igual.
   - `GET /api/agent/status` incluye `examples`: los textos de solicitud y aviso que tienen respuesta grabada ([`DEMO_TEXTS`](service.py)).
 - **Correos.** Con `MAIL_AUTO=1`, [`notify/agent.py`](../notify/agent.py) envía un correo por evento de la tabla de [AGENTE_CORREO.md](../notify/AGENTE_CORREO.md). El código decide cuándo y a quién; `nota_correo` solo redacta la nota, sin cifras. El despachador evita duplicados por id de evento y tiene un tope de 10 correos por hora.
 
+## Espacio de trabajo vivo
+
+[`domino/workspace`](../workspace/__init__.py) convierte la plataforma en la zona de trabajo del agente. Las rutas están en [`api/workspace.py`](../api/workspace.py) y el contrato en [API_CONTRACTS.md](../../../planning/API_CONTRACTS.md).
+
+- **Cartera.** Las seis obras salen de [`datasets/demo/workspace.json`](../../../datasets/demo/workspace.json) (datos simulados). La ficha, el costo y el plazo de Edificio Providencia los calcula Costos y plazos (`project_overview` y `evaluate_alternative`), no un texto fijo.
+- **Casos.** Al arrancar, el agente revisa cada caso del dataset con `revisar_caso`. Los casos nuevos llegan por `POST /api/workspace/reviews`. La revisión entrega estado (`viable`, `no_viable`, `faltan_datos`), tema, motivo, pasos y 2–3 alternativas con borrador. Las cifras se comparan con `comparar_cifras`. El código exige que el estado coincida con la comparación, que las cifras comparadas estén en el texto y que una interferencia o un acceso cerrado se declare no viable.
+- **Avisos.** La bandeja tiene correos y publicaciones web simuladas. Cada aviso que se libera lo lee `clasificar_aviso` (categoría, prioridad, semanas del programa, hallazgo, impacto y un caso para revisar) y luego `revisar_caso` propone las alternativas. Se libera uno cada `WORKSPACE_FEED_SECONDS` (45 por defecto; 0 lo apaga), o a pedido con «Revisar ahora», «Simular alertas» o un aviso pegado por el usuario.
+- **Actividad.** [`loop.py`](loop.py) avisa el inicio y el fin de cada tarea a sus observadores. El espacio de trabajo publica esa actividad por SSE (`GET /api/workspace/stream`) con proveedor, modelo, origen de la respuesta y agentes de dominio usados.
+- **Sin modelo.** Si no hay grabación ni clave, la revisión queda marcada `fallback` y la interfaz usa sus reglas locales, indicándolo en pantalla.
+
 ## Interfaz
 
-La demo de [`frontend/`](../../../frontend/README.md) (`/demo`) usa todas las tareas:
+La app de [`frontend/`](../../../frontend/README.md) (`/#/proyectos`) usa el espacio de trabajo vivo. La demo guiada (`/demo`) usa las tareas de Providencia:
 
 - muestra el resumen de cada evaluación;
 - interpreta la solicitud escrita del mandante (**Interpretar y evaluar**);
@@ -85,9 +96,10 @@ Con `DEMO_REPLAY=1` (valor por defecto) la API reproduce esas respuestas sin cla
 - la solicitud y el aviso de ejemplo escritos en la interfaz;
 - soluciones de la reevaluación;
 - avisos relevante, leído desde texto, fuera de fecha, de otro tramo y sin tramo;
-- notas de correo.
+- notas de correo;
+- los 15 casos y los 17 avisos del espacio de trabajo, incluido el caso que propone cada aviso.
 
-Resultado de la batería (19-12-2026): 25/25 casos aprobados. Las tareas simples están grabadas con Mistral directo (`mistral-small-latest`) y las complejas con OpenRouter (`anthropic/claude-sonnet-5.5`). En vivo también se comprobó el respaldo: sin clave de OpenRouter, `mistral-large-latest` resolvió la propuesta de solución y la respuesta al cierre.
+Resultado de la batería (19-12-2026): 56/56 casos aprobados (25 del recorrido de Providencia y 31 del espacio de trabajo). Las tareas simples están grabadas con Mistral directo (`mistral-small-latest`) y las complejas con OpenRouter (`anthropic/claude-sonnet-5.5`). `revisar_caso` y `clasificar_aviso` se grabaron con Mistral directo; un caso (`caso-p06-1`) escaló a OpenRouter (`anthropic/claude-sonnet-5.5`) porque Mistral no pasó las verificaciones. En vivo también se comprobó el respaldo: sin clave de OpenRouter, `mistral-large-latest` resolvió la propuesta de solución y la respuesta al cierre.
 
 ## Pruebas
 

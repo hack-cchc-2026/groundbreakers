@@ -1,0 +1,33 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "9d5bc529732cb6da4830864d203f25d7e93d77ec6f94a49f67a8c5103b8fd632",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Presupuesto\", \"requerido\": 1450, \"disponible\": 1300, \"unidad\": \"UF\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "jpcqZU8OG",
+        "index": 0,
+        "type": "function"
+      },
+      {
+        "function": {
+          "arguments": "{\"categoria\": \"Costos\", \"prioridad\": \"Alta\", \"semanas\": [3], \"titulo\": \"Aumento en cotización de ventanas para las primeras ocho viviendas\", \"hallazgo\": \"El proveedor actualizó la cotización de ventanas para las primeras ocho viviendas a 1.450 UF, debido al nuevo valor del aluminio.\", \"impacto\": \"El costo requerido (1.450 UF) excede el presupuesto disponible (1.300 UF) en 150 UF.\", \"caso\": \"Compra de ventanas para las primeras ocho viviendas. El costo cotizado es de 1.450 UF y el presupuesto asignado es de 1.300 UF.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "4305jCawL",
+        "index": 1,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "clasificar_aviso",
+  "tokens_in": 1369,
+  "tokens_out": 219
+}

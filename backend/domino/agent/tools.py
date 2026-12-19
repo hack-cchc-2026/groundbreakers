@@ -234,6 +234,28 @@ def supplier_drafts(_: NoArgs) -> dict:
     }
 
 
+Unit = Literal["UF", "día", "semana", "mes", "hora"]
+
+
+class ComparisonArgs(Args):
+    tema: Literal["Presupuesto", "Plazo"] = Field(description="Presupuesto si compara montos en UF; Plazo si compara tiempos.")
+    requerido: float = Field(gt=0, description="Lo que se necesita: costo, cotización, demora o duración estimada.")
+    disponible: float = Field(ge=0, description="Lo que hay: presupuesto, tope, límite, plazo o días disponibles.")
+    unidad: Unit = Field(description="Unidad de ambas cifras. Si el texto mezcla unidades, no compares: faltan datos.")
+
+
+def compare_figures(args: ComparisonArgs) -> dict:
+    """Agente Costos y Plazos para cualquier partida: compara lo requerido con lo disponible."""
+    difference = round(args.requerido - args.disponible, 3)
+    plain = lambda value: int(value) if float(value).is_integer() else value  # noqa: E731
+    return {
+        "tema": args.tema, "unidad": args.unidad,
+        "requerido": plain(args.requerido), "disponible": plain(args.disponible),
+        "estado": "excede" if difference > 0 else "en_limite" if difference == 0 else "holgura",
+        "exceso": plain(max(difference, 0)), "holgura": plain(max(-difference, 0)),
+    }
+
+
 @dataclass(frozen=True)
 class Tool:
     name: str
@@ -304,6 +326,13 @@ TOOLS = {tool.name: tool for tool in (
         "Revisa una configuración nueva (pisos y superficie de planta) contra la referencia EA5 y la superficie "
         "pedida. No estima costo: una configuración nueva debe cotizarse.",
         ConfigurationArgs, check_configuration,
+    ),
+    Tool(
+        "comparar_cifras",
+        "Compara lo requerido con lo disponible para una partida (costo frente a presupuesto, o duración frente a "
+        "plazo) y devuelve si excede, queda en el límite o tiene holgura, con la diferencia exacta. Úsala una vez "
+        "por cada par de cifras comparables del texto.",
+        ComparisonArgs, compare_figures,
     ),
     Tool(
         "borrador_consulta_proveedor",

@@ -16,7 +16,7 @@ La [lista única de tareas por integrante](planning/TASKS.md#tareas-por-integran
 ## Estado del producto en `main`
 
 - **Interfaz y API.** El caso sintético de Providencia permite evaluar la ficha base, seguir eventos, comparar A–D, dejar B pendiente de revisión y medir el efecto del cierre vial. La API también registra decisiones humanas. La interfaz todavía muestra la selección para revisión, sin un formulario de aprobación o rechazo.
-- **Agente.** Resume cada evaluación, interpreta solicitudes y avisos escritos, propone la alternativa y responde al cierre vial. Las tareas simples van a Mistral y las complejas a OpenRouter. Usa los agentes de dominio de `data/` como herramientas y se verifica con 25 casos grabados.
+- **Agente.** Resume cada evaluación, interpreta solicitudes y avisos escritos, propone la alternativa y responde al cierre vial. Las tareas simples van a Mistral y las complejas a OpenRouter. Revisa los casos de cada obra y lee los avisos de la bandeja en el espacio de trabajo vivo. Usa los agentes de dominio de `data/` como herramientas y se verifica con 56 casos grabados.
 - **Datos.** `data/` ya tiene ingesta local, trazabilidad, Match, agentes de dominio y SQLite. El agente usa sus cálculos; falta conectar la ingesta al contrato que consume la API en memoria y exponer la carga de documentos en la app.
 - **Correo.** El servidor MCP prepara y envía resúmenes con confirmación y una lista cerrada de destinos. El despachador automático por evento existe y está apagado por defecto (`MAIL_AUTO`). La auditoría en la interfaz sigue pendiente.
 

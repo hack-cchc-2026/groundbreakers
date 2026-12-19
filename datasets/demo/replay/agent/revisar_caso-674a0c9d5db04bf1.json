@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "674a0c9d5db04bf18b5c64e0cfd7a8651a7c5b26e1169098895c57290712aecb",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tema\": \"Plazo\", \"requerido\": 4, \"disponible\": 3, \"unidad\": \"semana\"}",
+          "name": "comparar_cifras"
+        },
+        "id": "W7w7nkdKK",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "revisar_caso",
+  "tokens_in": 1473,
+  "tokens_out": 40
+}

@@ -11,7 +11,7 @@ body, h1, p { margin: 0; }
 button,input { font: inherit; color: inherit; }
 button { cursor: pointer; padding: 0; border: 0; background: transparent; }
 button:focus-visible, input[type=checkbox]:focus-visible { outline: 3px solid #889cff; outline-offset: 4px; }
-main { display: grid; grid-template-columns: 52% 48%; min-height: 100vh; min-height: 100svh; padding: 18px; }
+.signin { display: grid; grid-template-columns: 52% 48%; min-height: 100vh; min-height: 100svh; padding: 18px; }
 .showcase { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px;
   background: radial-gradient(ellipse at 68% 39%,#f4f8ff 0,transparent 65%),
   linear-gradient(155deg,#c0d4ff 0%, #d8e7ff 49%, #bbcfff 100%); }
@@ -68,9 +68,9 @@ h1 { font-size:clamp(2.375rem,3vw,2.8rem); font-weight:720; line-height:1.16; le
   .divider {margin-block:22px;}
   .account {margin-top:26px;}
 }
-@media(max-width:1000px) and (min-width:761px) {main {grid-template-columns:48% 52%; padding:12px;}.login {padding-inline:6%;}}
+@media(max-width:1000px) and (min-width:761px) {.signin {grid-template-columns:48% 52%; padding:12px;}.login {padding-inline:6%;}}
 @media (max-width:760px) {
-  main {display:block; padding:10px;}
+  .signin {display:block; padding:10px;}
   .showcase {height:clamp(204px,31svh,320px); border-radius:19px;}
   .brand {top:18px; left:17px; font-size:1.09rem;gap:6px;}
   .stage {top:38px; height:calc(100% - 40px);}
