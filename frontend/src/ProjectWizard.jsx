@@ -18,7 +18,16 @@ const guide = [
 ]
 // Archivos de ejemplo con datos sintéticos: pasan por la misma lectura que los archivos reales.
 const exampleFiles = ['ficha-proyecto-ejemplo.xlsx','especificaciones-ejemplo.pdf']
-const pastExamples = ['Planos finales.pdf','Plazos y costos reales.xlsx']
+// Solo en desarrollo, con ?ensayo=1. La compilación de producción excluye los PDF.
+const samples=import.meta.env.DEV && new URLSearchParams(location.search).get('ensayo')==='1'
+  ? ['PR-A01','NU-A02','LC-A03','PR-H09','PR-H10','PR-H11'] : []
+async function loadFixture(code){
+  if(import.meta.env.DEV && samples.includes(code)){
+    const {loadTestFiles}=await import('./testFiles.js')
+    return loadTestFiles(code)
+  }
+  throw new Error('El ensayo solo está disponible en desarrollo.')
+}
 const readable = /\.(xlsx|pdf)$/i
 const count = n=>n===1?'1 archivo':n+' archivos'
 const reference = ()=>({id:crypto.randomUUID(),name:'',files:[]})
@@ -40,17 +49,17 @@ function modelFor(fields){
   if(typology==='mixto')return 'obra'
   return null
 }
-function summary(fields,model){
+function summary(fields,model,change){
   const value=key=>fields[key]?.valor
   const parts=[templates[model].type+(value('pisos')?' de '+value('pisos')+' pisos':''),
     value('superficie_total_m2')&&'con '+number.format(value('superficie_total_m2'))+' m² construidos',
     value('location.comuna')&&'en '+value('location.comuna')].filter(Boolean)
-  const money=[value('presupuesto_total_uf')&&'presupuesto de '+number.format(value('presupuesto_total_uf'))+' UF',
+  const money=[change?.costo_cambio_uf&&'costo del cambio de '+number.format(change.costo_cambio_uf.valor)+' UF',value('presupuesto_total_uf')&&'presupuesto de '+number.format(value('presupuesto_total_uf'))+' UF',
     value('plazo_dias')&&'plazo de '+number.format(value('plazo_dias'))+' días'].filter(Boolean)
   return parts.join(' ')+'.'+(money.length?' Los archivos indican '+money.join(' y ')+'.':'')
 }
 
-function FilePicker({files,update,label,sample=pastExamples,load,cloudBusy,setCloudBusy}){
+function FilePicker({files,update,label,load,cloudBusy,setCloudBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
   const [loading,setLoading]=useState(false)
@@ -65,11 +74,12 @@ function FilePicker({files,update,label,sample=pastExamples,load,cloudBusy,setCl
     warn(repeated)
     update(all)
   }
-  async function examples(){
-    if(!load)return add(sample.map(name=>({name:name+' · Ejemplo'})))
+  const [sampleError,setSampleError]=useState('')
+  async function examples(loader){
+    setSampleError('')
     setLoading(true)
-    try{add(await load(),{example:true})}
-    catch{add(sample.map(name=>({name:name+' · Ejemplo'})))}
+    try{add(await loader(),{example:true})}
+    catch{setSampleError('No se pudieron abrir los ejemplos. Intenta de nuevo.')}
     finally{setLoading(false)}
   }
   return <div className="picker">
@@ -93,8 +103,14 @@ function FilePicker({files,update,label,sample=pastExamples,load,cloudBusy,setCl
     </div>}
     <div className="file-meta">
       <small aria-live="polite">{files.length?count(files.length):'Selecciona al menos un archivo.'}</small>
-      {!files.length&&<button type="button" className="text-action" disabled={loading||Boolean(cloudBusy)} onClick={examples}>{loading?'Cargando ejemplos…':'Usar archivos de ejemplo'}</button>}
+      {load&&!files.length&&<button type="button" className="text-action" disabled={loading||Boolean(cloudBusy)} onClick={()=>examples(load)}>{loading?'Cargando ejemplos…':'Usar archivos de ejemplo'}</button>}
     </div>
+    {sampleError&&<small role="alert">{sampleError}</small>}
+    {samples.length>0&&!files.length&&<div className="file-meta">Ensayo local
+      {samples.filter(code=>code.includes(load?'-A':'-H')).map(code=>
+        <button className="text-action" type="button" disabled={loading||Boolean(cloudBusy)} key={code}
+          onClick={()=>examples(()=>loadFixture(code))}>{code}</button>)}
+    </div>}
   </div>
 }
 
@@ -134,6 +150,8 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
         <small>{a.estado==='leido'?(a.campos===1?'1 dato':a.campos+' datos')+(a.partidas?' · '+a.partidas+' partidas':''):a.detalle}</small>
       </li>)}
     </ul>}
+    {!!result?.faltantes?.length&&<p className="notice" role="status">Documentos pendientes · {result.faltantes.join(' · ')}</p>}
+    {!!result?.conflictos?.length&&<p className="notice" role="alert">Revisa los datos en conflicto antes de continuar · {result.conflictos.map(c=>c.campo).join(', ')}</p>}
     <div className="data-fields">
       <div className="data-field"><label>Nombre del proyecto<input required pattern=".*\S.*" maxLength={55} placeholder="Ej. Edificio Alameda" {...field('name')}/></label>
         <Source item={fields.name}/></div>
@@ -151,6 +169,8 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
       <h4>Datos técnicos encontrados</h4>
       <dl>{found.map(([key,title,unit])=><div key={key}><dt>{title}</dt><dd>{show(fields[key].valor,unit)}</dd>
         <Source item={fields[key]}/></div>)}
+        {result.cambio?.costo_cambio_uf&&<div><dt>Costo del cambio</dt><dd>{show(result.cambio.costo_cambio_uf.valor,'UF')}</dd>
+          <Source item={result.cambio.costo_cambio_uf}/></div>}
         {result.partidas_presupuesto>0&&<div><dt>Partidas de presupuesto</dt><dd>{result.partidas_presupuesto}</dd>
           <small className="source"><FileSpreadsheet size={13}/>Para evaluar costos</small></div>}
       </dl>
@@ -200,6 +220,8 @@ export default function ProjectWizard({create,close}){
   const [cloudBusy,setCloudBusy]=useState('')
   const [previous,setPrevious]=useState([])
   const [compare,setCompare]=useState(false)
+  const [checking,setChecking]=useState(false)
+  const [reviewed,setReviewed]=useState([])
   const heading=useRef(null)
   const attempt=useRef(0)
   useEffect(()=>{
@@ -239,11 +261,41 @@ export default function ProjectWizard({create,close}){
       fill(result)
       setReading({status:'done',signature,result:{...result,archivos:[...result.archivos,...skipped]},
         error:Object.keys(result.campos).length?'':'Los archivos no traen datos reconocibles. Completa los datos a mano.'})
-    }catch{
+    }catch(problem){
       if(current!==attempt.current)return
       fill(null)
-      setReading({status:'done',signature:null,result:null,error:'No se pudo conectar con el agente para leer los archivos. Completa los datos a mano o vuelve a intentarlo.'})
+      setReading({status:'done',blocked:problem.status===422,signature:null,result:null,error:problem instanceof TypeError?'No se pudo conectar con el agente. Vuelve a intentarlo.':problem.message})
     }
+  }
+  async function checkHistory(){
+    setChecking(true)
+    fail('')
+    const fields=reading.result?.campos||{}
+    const compareWith={typology:fields.typology?.valor,comuna:details.location.trim(),
+      pisos:fields.pisos?.valor,superficie_total_m2:fields.superficie_total_m2?.valor,
+      materialidad:fields.materialidad?.valor}
+    const records=[]
+    try{
+      for(const item of historic){
+        const docs=item.files.filter(f=>f.file&&readable.test(f.name)).map(f=>f.file)
+        if(!docs.length)throw new Error('Adjunta la ficha histórica en PDF o XLSX.')
+        const result=await previewFiles(docs,{compareWith})
+        const record=result.historico
+        if(result.archivos.some(a=>a.estado==='sin_datos'||a.estado==='sin_lectura'))
+          throw new Error('Hay documentos sin lectura. Revisa el expediente histórico.')
+        if(!record)throw new Error('Falta la ficha con nombre, tipología y superficie o pisos.')
+        if(records.some(r=>r.id===record.id||record.cambio?.codigo&&r.code===record.cambio.codigo.valor))
+          throw new Error('Esta obra ya está incluida en las referencias.')
+        const match=result.comparacion?.matches?.[0]
+        records.push({id:record.id,code:record.cambio?.codigo?.valor,name:item.name.trim()||record.nombre,
+          files:item.files.map(f=>f.name),area:record.superficie_total_m2,floors:record.pisos,
+          days:record.plazo_dias,adjustment:record.ajuste_sanitario_uf,source:record.evidence,
+          score:match?.score,reason:result.comparacion?.excluded?.[0]?.reason})
+      }
+      setReviewed(records)
+      go(3)
+    }catch(err){fail('Proyecto anterior '+(records.length+1)+' · '+err.message)}
+    finally{setChecking(false)}
   }
   async function finish(){
     if(saving.current)return
@@ -252,10 +304,13 @@ export default function ProjectWizard({create,close}){
     let projectFiles
     try{projectFiles=await originals(id,files)}
     catch(err){saving.current=false;fail('No se pudieron guardar los archivos. '+err.message);go(0);return}
-    const fields=reading.result?.campos||{}
-    const ficha=Object.keys(fields).length?{campos:fields,partidas_presupuesto:reading.result.partidas_presupuesto||0,
-      data_origin:reading.result.data_origin,resumen:summary(fields,details.model)}:null
-    create({...details,id,projectFiles,ficha,request:request.trim(),documents:files.map(f=>f.name),previous:historic.map(h=>({name:h.name,files:h.files.map(f=>f.name)})),cover:cover||details.model,name:details.name.trim(),location:details.location.trim(),
+    const fields={...reading.result?.campos}
+    for(const [key,value] of [['name',details.name.trim()],['location.comuna',details.location.trim()]]){
+      if(fields[key]?.valor!==value)fields[key]={valor:value,fuente:{archivo:'Revisión humana',ubicacion:'Formulario'}}
+    }
+    const ficha=Object.keys(fields).length?{campos:fields,partidas_presupuesto:reading.result?.partidas_presupuesto||0,
+      data_origin:reading.result?.data_origin,faltantes:reading.result?.faltantes,cambio:reading.result?.cambio,resumen:summary(fields,details.model,reading.result?.cambio)}:null
+    create({...details,id,projectFiles,ficha,request:request.trim(),documents:files.map(f=>f.name),previous:reviewed,cover:cover||details.model,name:details.name.trim(),location:details.location.trim(),
       stage:Number(details.stage),agent:details.agent.trim()||'Asistente',favorite:false,
       overview:ficha?.resumen||'Archivos del proyecto en la demo: '+files.length+'. Proyectos anteriores: '+historic.length+'.',
       next:'Revisa los antecedentes seleccionados con el equipo antes de confirmar la planificación.'})
@@ -264,25 +319,29 @@ export default function ProjectWizard({create,close}){
   if(step===3)return <Review matched={!!historic.length} finish={finish}/>
   if(step===4)return <div className="review success" role="status">
     <div className="seal"><Check size={45}/></div>
-    <h2 id="modal-title" tabIndex={-1} ref={heading}>Válido</h2>
+    <h2 id="modal-title" tabIndex={-1} ref={heading}>Proyecto creado</h2>
     <p className="wizard-copy"><strong>{details.name}</strong> ya está en Mis proyectos.</p>
     <div className="summary">
       <span><Files size={19}/>{count(files.length)} del proyecto</span>
-      {Object.keys(reading.result?.campos||{}).length>0&&<span><ScanSearch size={19}/>{Object.keys(reading.result.campos).length} datos validados</span>}
+      {Object.keys(reading.result?.campos||{}).length>0&&<span><ScanSearch size={19}/>{Object.keys(reading.result.campos).length} datos extraídos</span>}
       {historic.length>0&&<span><FolderSync size={19}/>{historic.length===1?'1 proyecto anterior':historic.length+' proyectos anteriores'}</span>}
     </div>
+    {!!reading.result?.faltantes?.length&&<p className="notice">Pendiente · {reading.result.faltantes.join(', ')}</p>}
+    {reviewed.map(r=><small key={r.id}>{r.name} · {r.score!=null?'Similitud '+number.format(r.score*100)+' %':'Excluido · '+r.reason}</small>)}
     <small>Resultado de demostración. No acredita una revisión técnica.</small>
     <button className="primary" onClick={close}>Ver mis proyectos</button>
   </div>
-  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||!details.name.trim()||!details.location.trim():compare&&historic.length!==previous.length
+  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||reading.blocked||!!reading.result?.conflictos?.length||!details.name.trim()||!details.location.trim():checking||compare&&historic.length!==previous.length
   function next(){
     if(disabled)return
+    fail('')
+    if(step===2)return checkHistory()
     if(step===0)read()
     go(step+1)
   }
   return <>
     <h2 id="modal-title" tabIndex={-1} ref={heading}>Nuevo proyecto</h2>
-    {error&&step===0&&<p role="alert">{error}</p>}
+    {error&&(step===0||step===2)&&<p role="alert">{error}</p>}
     <ol className="wizard-steps">{['Archivos','Datos','Referencias'].map((title,i)=>
       <li key={title} aria-current={step===i?'step':undefined} className={step>=i?'current':''}>
         <span>{step>i?<Check size={15}/>:i+1}</span>{title}
@@ -302,27 +361,27 @@ export default function ProjectWizard({create,close}){
         <div><h3>¿Quieres subir proyectos anteriores?</h3>
           <p className="wizard-copy">Este paso es opcional.</p></div>
         <div className="compare-info"><FolderSync size={25}/><div><b>Encuentra coincidencias entre obras</b>
-          <p>El agente puede encontrar obras similares por tipo, superficie y partidas. Sus plazos y costos reales sirven de referencia para planificar el nuevo proyecto.</p></div></div>
+          <p>Agrega una obra por grupo, con su ficha y acta de cierre. Match compara tipología, superficie, pisos, comuna y materialidad según los datos disponibles.</p></div></div>
         <div className="choices">
-          <button type="button" aria-pressed={compare} onClick={()=>{setCompare(true);if(!previous.length)addProject()}}>Sí, subir proyectos</button>
-          <button type="button" aria-pressed={!compare} onClick={()=>setCompare(false)}>Omitir este paso</button>
+          <button type="button" disabled={checking} aria-pressed={compare} onClick={()=>{setCompare(true);if(!previous.length)addProject()}}>Sí, subir proyectos</button>
+          <button type="button" disabled={checking} aria-pressed={!compare} onClick={()=>setCompare(false)}>Omitir este paso</button>
         </div>
-        {compare&&<div className="references">
+        {compare&&<fieldset className="references" disabled={checking} style={{border:0,margin:0,padding:0,minWidth:0}}>
           {previous.map((item,i)=><fieldset key={item.id}>
             <div className="reference-title"><label htmlFor={item.id}>Proyecto anterior {i+1}</label>
               {previous.length>1&&<button type="button" aria-label={'Eliminar proyecto anterior '+(i+1)} onClick={()=>setPrevious(previous.filter(x=>x.id!==item.id))}><Trash2 size={17}/></button>}
             </div>
             <input id={item.id} placeholder="Nombre de la obra (opcional)" maxLength={60} value={item.name} onChange={e=>change(item.id,{name:e.target.value})}/>
-            <FilePicker sample={pastExamples} label={'Archivos del proyecto anterior '+(i+1)} files={item.files} update={files=>change(item.id,{files})}/>
+            <FilePicker label={'Archivos del proyecto anterior '+(i+1)} files={item.files} update={files=>change(item.id,{files})}/>
           </fieldset>)}
           <button type="button" className="text-action" onClick={addProject}><Plus size={17}/>Agregar otro proyecto</button>
-        </div>}
+        </fieldset>}
       </>}
-      {step!==1&&<small className="privacy"><LockKeyhole size={14}/>{step===0?(remote?'Se subirán los originales al servicio configurado.':'Los originales se conservan en este navegador. El agente solo lee los XLSX y PDF para proponer los datos.'):'De las obras anteriores solo se guardan los nombres de los archivos.'}</small>}
+      {step!==1&&<small className="privacy"><LockKeyhole size={14}/>{step===0?(remote?'Se subirán los originales al servicio configurado.':'Los originales se conservan en este navegador. El agente solo lee los XLSX y PDF para proponer los datos.'):'Las referencias y su comparación se guardan en este navegador. No se agregan al historial general.'}</small>}
       <footer>
-        {step>0&&<button type="button" className="back" onClick={()=>go(step-1)}>Atrás</button>}
+        {step>0&&<button type="button" className="back" disabled={checking} onClick={()=>{fail("");go(step-1)}}>Atrás</button>}
         {step===1&&reading.status==='done'&&!reading.signature&&<button type="button" className="back" onClick={read}>Reintentar lectura</button>}
-        <button type="submit" className="primary" disabled={disabled}>{step===1?<><Check size={18}/>Confirmar datos</>:step===2?<><ShieldCheck size={18}/>Validar proyecto</>:'Continuar'}</button>
+        <button type="submit" className="primary" disabled={disabled}>{step===1?<><Check size={18}/>Confirmar datos</>:step===2?<><ShieldCheck size={18}/>{checking?'Leyendo antecedentes…':'Crear proyecto'}</>:'Continuar'}</button>
       </footer>
     </form>
   </>

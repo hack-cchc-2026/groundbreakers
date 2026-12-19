@@ -30,7 +30,7 @@ from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
-from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, preview_fields, sheet_response
+from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -80,6 +80,8 @@ class DemoState:
         self.sheets: dict[str, tuple[dict, list[dict], set[str]]] = {base["version_id"]: (base, [], set())}
         self.corrections: list[dict] = []
         self.upload_signature: tuple | None = None
+        # Archivos del expediente leídos uno por uno, a la espera de unirse en una sola ficha.
+        self.staged: list[dict] = []
         self.runs: dict[str, Run] = {}
         self.timeline: list[dict] = []
         self.selected: dict[str, str] = {}
@@ -699,6 +701,8 @@ async def upload_document(
     data_origin: Annotated[Literal["sintetico", "simulado", "real", "historico"], Form()] = "sintetico",
 ):
     require_project(project_id)
+    if data_origin == "historico":
+        return await save_history(project_id, [file], revision, fecha)
     session = state.sheets
     previous = state.versions[0]
     baseline = state.fixture["project_version"]
@@ -719,8 +723,6 @@ async def upload_document(
             extract_sheet, content, filename, revision, document_date, data_origin, baseline["sheet"],
         )
     except (ValueError, OSError) as error:
-        if data_origin == "historico":
-            raise HTTPException(422, str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo.") from error
         if session is not state.sheets or previous is not state.versions[0]:
             raise HTTPException(409, "La ficha cambió durante la carga. Vuelve a intentarlo.") from error
         state.versions[0] = baseline
@@ -728,11 +730,6 @@ async def upload_document(
         message = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
         return {**state.current_sheet(), "fallback": True, "aviso": message}
 
-    if data_origin == "historico":
-        # Un proyecto antiguo no reemplaza la ficha: alimenta a Match y queda guardado en Neon.
-        record = match_proyecto.desde_ficha_subida(sheet, "HU-" + signature[-1][:10].upper(), document_date.isoformat())
-        stored_in = await asyncio.to_thread(old_projects_store.add, project_id, record)
-        return {"historico": record, "guardado_en": stored_in, "campos_faltantes": sorted(missing)}
     if session is not state.sheets:
         raise HTTPException(409, "La demo se reinició durante la carga.")
     if signature == state.upload_signature:
@@ -745,20 +742,143 @@ async def upload_document(
 
 
 PREVIEW_MAX_FILES = 12
+StagedOrigin = Literal["sintetico", "simulado", "real"]
+
+
+def staged_parts() -> list[tuple[dict, set[str], str]]:
+    return [(item["sheet"], item["missing"], item["archivo"]) for item in state.staged]
+
+
+def staged_report(item: dict) -> dict:
+    return {key: item[key] for key in ("id", "archivo", "estado", "campos", "partidas", "conflictos", "data_origin")}
+
+
+@api.post("/projects/{project_id}/documents/extract")
+async def extract_document(
+    project_id: str,
+    file: Annotated[UploadFile, File()],
+    revision: Annotated[str, Form(pattern=r"^[\w.-]{1,64}$")] = "rev_A",
+    fecha: Annotated[date | None, Form()] = None,
+    data_origin: Annotated[StagedOrigin, Form()] = "sintetico",
+):
+    """Lee un archivo del expediente y lo deja en cola. Se llama una vez por archivo; la ficha se crea al confirmar."""
+    require_project(project_id)
+    session = state.sheets
+    filename = PureWindowsPath(file.filename or "").name
+    if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
+        return {"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."}
+    if len(state.staged) >= PREVIEW_MAX_FILES:
+        raise HTTPException(422, f"Un expediente admite hasta {PREVIEW_MAX_FILES} archivos.")
+    if state.staged and state.staged[0]["data_origin"] != data_origin:
+        raise HTTPException(422, "Todos los archivos del expediente deben tener el mismo origen de datos.")
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        return {"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB."}
+    digest = sha256(content).hexdigest()
+    if any(item["sha256"] == digest for item in state.staged):
+        return {"archivo": filename, "estado": "repetido", "detalle": "Este archivo ya está en el expediente."}
+    document_date = fecha or datetime.now(timezone.utc).date()
+    try:
+        sheet, missing = await asyncio.to_thread(
+            extract_sheet, content, filename, revision, document_date, data_origin, state.fixture["project_version"]["sheet"],
+        )
+    except (ValueError, OSError) as error:
+        detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
+        return {"archivo": filename, "estado": "sin_datos", "detalle": detail}
+    if session is not state.sheets:
+        raise HTTPException(409, "La demo se reinició durante la lectura.")
+    item = {"id": digest[:12], "archivo": filename, "sha256": digest, "estado": "leido", "data_origin": data_origin,
+            "sheet": sheet, "missing": missing,
+            # Solo lo que salió del archivo: la identidad que rellena el mock no cuenta como dato extraído.
+            "campos": {key: value for key, value in preview_fields(sheet, filename).items() if from_document(sheet, key)},
+            "partidas": len(sheet["budget_items"])}
+    _, _, conflicts = merge_sheets([*staged_parts(), (sheet, missing, filename)])
+    item["conflictos"] = [conflict for conflict in conflicts if conflict["archivo"] == filename]
+    state.staged.append(item)
+    return {**staged_report(item), "en_cola": len(state.staged)}
+
+
+@api.get("/projects/{project_id}/documents/staged")
+async def staged_documents(project_id: str):
+    require_project(project_id)
+    return [staged_report(item) for item in state.staged]
+
+
+@api.post("/projects/{project_id}/documents/staged/clear")
+async def clear_staged(project_id: str):
+    require_project(project_id)
+    state.staged = []
+    return {"en_cola": 0}
+
+
+@api.post("/projects/{project_id}/documents/commit")
+async def commit_documents(project_id: str):
+    """Une los archivos en cola en una sola ficha versionada. La versión anterior se conserva."""
+    require_project(project_id)
+    if not state.staged:
+        raise HTTPException(409, "Sube y lee al menos un archivo antes de crear la ficha.")
+    sheet, missing, conflicts = merge_sheets(staged_parts())
+    files = [item["archivo"] for item in state.staged]
+    response = state.activate_sheet(sheet, new_sheet_version_id(), now(), missing)
+    state.staged = []
+    state.upload_signature = None
+    return {**response, "archivos": files, "conflictos": conflicts, "fallback": False}
+
+
+class MatchBase(BaseModel):
+    typology: str | None = None
+    comuna: str | None = None
+    pisos: int | None = Field(default=None, gt=0)
+    superficie_total_m2: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    materialidad: list[str] | None = None
 
 
 @api.post("/ingest/preview")
 async def preview_ingest(
     files: Annotated[list[UploadFile], File()],
     data_origin: Annotated[Literal["sintetico", "simulado", "real", "historico"], Form()] = "sintetico",
+    comparar_con: Annotated[str | None, Form(max_length=8192)] = None,
 ):
-    """Lee los archivos de un proyecto nuevo y propone su ficha base. No guarda nada: la persona valida antes de crear."""
+    """Lectura sin persistencia, también para el historial privado del asistente."""
+    result = await read_dossier(files, data_origin)
+    if comparar_con and result.get("historico"):
+        try:
+            base = MatchBase.model_validate_json(comparar_con)
+        except ValidationError as error:
+            raise HTTPException(422, "Revisa los datos del proyecto actual.") from error
+        sheet = {**base.model_dump(), "location": {"comuna": base.comuna}}
+        result["comparacion"] = match_proyecto.ejecutar(sheet, [result["historico"]])
+    return result
+
+
+@api.post("/projects/{project_id}/history/import")
+async def save_history(
+    project_id: str,
+    files: Annotated[list[UploadFile], File()],
+    revision: Annotated[str, Form(pattern=r"^[\w.-]{1,64}$")] = "rev_A",
+    fecha: Annotated[date | None, Form()] = None,
+):
+    """Una obra por expediente. No altera la ficha activa ni su cola de documentos."""
+    require_project(project_id)
+    result = await read_dossier(files, "historico", revision, fecha)
+    record = result.get("historico")
+    if not record:
+        raise HTTPException(422, "Falta una ficha histórica con nombre, tipología y superficie o pisos.")
+    failed = [r["archivo"] for r in result["archivos"] if r["estado"] not in ("leido", "repetido")]
+    if failed:
+        raise HTTPException(422, "Revisa los archivos sin lectura antes de guardar: " + ", ".join(failed))
+    stored_in = await asyncio.to_thread(old_projects_store.add, project_id, record)
+    return {"historico": record, "guardado_en": stored_in, "campos_faltantes": result["campos_faltantes"]}
+
+
+async def read_dossier(files, data_origin, revision="rev_A", fecha=None):
     if len(files) > PREVIEW_MAX_FILES:
         raise HTTPException(422, f"Sube hasta {PREVIEW_MAX_FILES} archivos a la vez.")
-    today = datetime.now(timezone.utc).date()
+    today = fecha or datetime.now(timezone.utc).date()
     empty = {"location": {}, "data_origin": data_origin}
     fields: dict[str, dict] = {}
-    budget_items, report = 0, []
+    report, parts, details = [], [], {}
+    seen = set()
     for upload in files:
         filename = PureWindowsPath(upload.filename or "").name
         if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
@@ -768,18 +888,64 @@ async def preview_ingest(
         if len(content) > MAX_UPLOAD_BYTES:
             report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB."})
             continue
+        digest = sha256(content).hexdigest()
+        if digest in seen:
+            report.append({"archivo": filename, "estado": "repetido", "detalle": "Contenido repetido."})
+            continue
+        seen.add(digest)
+        extra = {}
         try:
-            sheet, _ = await asyncio.to_thread(extract_sheet, content, filename, "rev_A", today, data_origin, empty)
+            sheet, missing = await asyncio.to_thread(extract_sheet, content, filename, revision, today, data_origin,
+                                                     empty, details=extra)
         except (ValueError, OSError) as error:
             detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
             report.append({"archivo": filename, "estado": "sin_datos", "detalle": detail})
             continue
-        found = preview_fields(sheet, filename)
-        for field, item in found.items():
-            fields.setdefault(field, item)  # gana el primer archivo que trae el dato
-        budget_items += len(sheet["budget_items"])
-        report.append({"archivo": filename, "estado": "leido", "campos": len(found), "partidas": len(sheet["budget_items"])})
-    return {"campos": fields, "partidas_presupuesto": budget_items, "archivos": report, "data_origin": data_origin}
+        for key, value in extra.items():
+            if key in details and value["valor"] != details[key]["valor"]:
+                raise HTTPException(422, f"Los archivos difieren en {key}. Revisa las obras y revisiones seleccionadas.")
+            details.setdefault(key, value)
+        parts.append((sheet, missing, filename))
+        count = len(sheet["budget_items"]) + sum(key.startswith("abono_") for key in extra)
+        report.append({"archivo": filename, "estado": "leido", "campos": len(preview_fields(sheet, filename)),
+                       "partidas": count})
+    result = {"campos": fields, "partidas_presupuesto": sum(r.get("partidas", 0) for r in report),
+              "archivos": report, "data_origin": data_origin, "cambio": details}
+    if not parts:
+        return result
+    merged, missing, conflicts = merge_sheets(parts)
+    if any(c["campo"] in ("name", "location.comuna", "typology") for c in conflicts):
+        raise HTTPException(422, "Los documentos corresponden a proyectos distintos. Sube una obra por vez.")
+    if conflicts and data_origin == "historico":
+        raise HTTPException(422, f"El historial tiene datos contradictorios en {conflicts[0]['campo']}. Revisa la revisión.")
+    result["conflictos"] = conflicts
+    for key, item in preview_fields(merged, "").items():
+        source = from_document(merged, key)
+        if source:
+            item["fuente"]["archivo"] = source["ref"].rsplit("@", 1)[0]
+            fields[key] = item
+    result["faltantes"] = [e["nombre"] for e in agente_ingenieria.evaluar(merged)["etapas"]
+                           if e["estado"] != "PRESENTE"]
+    if data_origin == "historico" and "-A" in details.get("codigo", {}).get("valor", ""):
+        raise HTTPException(422, "El expediente corresponde a una obra actual. Selecciona su cierre histórico.")
+    if data_origin == "historico" and merged["name"] and merged["typology"] and (
+            merged["pisos"] or merged["superficie_total_m2"]):
+        # El mismo lote, incluso en otro orden, produce un único antecedente.
+        digest = next(iter(seen)) if len(seen) == 1 else sha256("".join(sorted(seen)).encode()).hexdigest()
+        source = from_document(merged, "superficie_total_m2") or from_document(merged, "pisos")
+        record = match_proyecto.desde_ficha_subida(merged, "HU-" + digest[:10].upper(), source.get("date"))
+        record["hallazgo"] = details.get("hallazgo", {}).get("valor")
+        record["cambio"] = details
+        record["archivos"] = [r["archivo"] for r in report if r["estado"] == "leido"]
+        if "ajuste_sanitario_uf" in details:
+            item = details["ajuste_sanitario_uf"]
+            record["ajuste_sanitario_uf"] = item["valor"]
+            origin = item["fuente"]
+            record["evidence"] = {"source_type": "historical_project", "data_origin": "historico",
+                                  "ref": origin["archivo"] + "@" + (origin.get("revision") or revision), "locator": origin["ubicacion"],
+                                  "date": origin["fecha"] or record["fecha"]}
+        result.update(historico=record, campos_faltantes=sorted(missing))
+    return result
 
 
 @api.get("/projects/{project_id}/sheet")

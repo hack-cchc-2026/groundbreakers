@@ -1,19 +1,29 @@
 const apiBase = (import.meta.env.VITE_DOMINO_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '') + '/api'
 
-export async function request(path, { body, ...options } = {}) {
+export async function request(path, { body, form, ...options } = {}) {
   const response = await fetch(apiBase + path, {
     ...options,
     ...(body === undefined ? {} : {
-      method: 'POST',
+      method: options.method || 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
+    // Archivos: el navegador arma el multipart con su propio límite; no se fija Content-Type.
+    ...(form === undefined ? {} : { method: 'POST', body: form }),
   })
   if (!response.ok) {
     const payload = await response.json().catch(() => null)
-    throw new Error(payload?.error?.message || `La API respondió con HTTP ${response.status}.`)
+    const detail = payload?.error?.message || payload?.detail
+    throw new Error(typeof detail === 'string' ? detail : `La API respondió con HTTP ${response.status}.`)
   }
   return response.json()
+}
+
+export function uploadFile(path, file, fields = {}) {
+  const form = new FormData()
+  form.append('file', file)
+  for (const [key, value] of Object.entries(fields)) if (value != null) form.append(key, value)
+  return request(path, { form })
 }
 
 // Las tareas complejas del agente corren en segundo plano: se consulta su estado hasta que terminen.
@@ -78,8 +88,12 @@ export async function followEvaluation(id, onEvent, onConnection) {
 
 // Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
 // La API no guarda nada: la persona valida los datos antes de crear el proyecto.
-export async function previewFiles(files, { timeoutMs = 30000 } = {}) {
+export async function previewFiles(files, { timeoutMs = 30000, compareWith } = {}) {
   const data = new FormData()
+  if (compareWith) {
+    data.append('data_origin', 'historico')
+    data.append('comparar_con', JSON.stringify(compareWith))
+  }
   for (const file of files) data.append('files', file, file.name)
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -87,7 +101,7 @@ export async function previewFiles(files, { timeoutMs = 30000 } = {}) {
     const response = await fetch(apiBase + '/ingest/preview', { method: 'POST', body: data, signal: controller.signal })
     if (!response.ok) {
       const payload = await response.json().catch(() => null)
-      throw new Error(payload?.error?.message || `La API respondió con HTTP ${response.status}.`)
+      throw Object.assign(new Error(payload?.error?.message || 'No se pudo leer el expediente.'), {status:response.status})
     }
     return response.json()
   } finally {

@@ -1,0 +1,424 @@
+{
+  "id": "LC-A03",
+  "nombre": "Parque del Arrayán",
+  "comuna": "Las Condes",
+  "estado": "Actual",
+  "tipologia": "Residencial",
+  "fecha": "2026-12-11",
+  "base": {
+    "pisos": 5,
+    "altura_m": 15,
+    "planta_m2": 420,
+    "superficie_m2": 2100
+  },
+  "propuesta": {
+    "pisos": 5,
+    "altura_m": 15,
+    "planta_m2": 480,
+    "superficie_m2": 2400
+  },
+  "terreno_m2": 2360,
+  "zona": null,
+  "superficie_solicitada_m2": 300,
+  "superficie_intervenida_m2": 300,
+  "precio_contrato_uf": 10000,
+  "costo_base_uf": 8500,
+  "ajuste_sanitario_uf": null,
+  "otras_variaciones_uf": null,
+  "variacion_total_uf": 0,
+  "costo_total_uf": 8500,
+  "margen_minimo_pct": 15,
+  "inicio": "2027-01-18",
+  "plazo_dias": 47,
+  "plazo_maximo_dias": 49,
+  "termino": "2027-03-05",
+  "solicitud": "Ampliar las cinco plantas por el costado del patio, sin sumar altura.",
+  "hallazgo": "El costo de fachadas absorbe toda la holgura de la oferta. Se mantiene el plazo de fabricación.",
+  "accion": "Comprobar la igualdad exacta frente al umbral y pedir una cotización con vigencia ampliada.",
+  "documentos": {
+    "ARQ": true,
+    "EST": true,
+    "SAN": true,
+    "ELE": true,
+    "EETT": true,
+    "PRE": true
+  },
+  "cota_m": null,
+  "pendiente_pct": null,
+  "edificios_entorno": null,
+  "precio_mercado_uf_m2": null,
+  "predio_minimo_m2": null,
+  "simulado": true,
+  "partidas": [
+    {
+      "item": "01",
+      "glosa": "Instalación y protección de áreas",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 510.0,
+      "subtotal_uf": 510.0
+    },
+    {
+      "item": "02",
+      "glosa": "Desarmes, replanteo y empalmes",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 765.0,
+      "subtotal_uf": 765.0
+    },
+    {
+      "item": "03",
+      "glosa": "Obra gruesa y refuerzos",
+      "unidad": "m²",
+      "cantidad": 300,
+      "precio_unitario_uf": 5.95,
+      "subtotal_uf": 1785.0
+    },
+    {
+      "item": "04",
+      "glosa": "Envolvente y cierres",
+      "unidad": "m²",
+      "cantidad": 168,
+      "precio_unitario_uf": 6.58,
+      "subtotal_uf": 1105.44
+    },
+    {
+      "item": "05",
+      "glosa": "Tabiques y puertas",
+      "unidad": "m²",
+      "cantidad": 234,
+      "precio_unitario_uf": 2.91,
+      "subtotal_uf": 680.94
+    },
+    {
+      "item": "06",
+      "glosa": "Redes sanitarias",
+      "unidad": "pto",
+      "cantidad": 25,
+      "precio_unitario_uf": 27.2,
+      "subtotal_uf": 680.0
+    },
+    {
+      "item": "07",
+      "glosa": "Electricidad y corrientes débiles",
+      "unidad": "pto",
+      "cantidad": 50,
+      "precio_unitario_uf": 11.9,
+      "subtotal_uf": 595.0
+    },
+    {
+      "item": "08",
+      "glosa": "Terminaciones de recintos",
+      "unidad": "m²",
+      "cantidad": 300,
+      "precio_unitario_uf": 3.68,
+      "subtotal_uf": 1104.0
+    },
+    {
+      "item": "09",
+      "glosa": "Pruebas y entrega",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 340.0,
+      "subtotal_uf": 340.0
+    },
+    {
+      "item": "10",
+      "glosa": "Gastos generales del cambio",
+      "unidad": "gl",
+      "cantidad": 1,
+      "precio_unitario_uf": 934.62,
+      "subtotal_uf": 934.62
+    }
+  ],
+  "programa": [
+    {
+      "id": "01",
+      "actividad": "Revisión de antecedentes",
+      "inicio": "2027-01-18",
+      "fin": "2027-01-24",
+      "predecesoras": "Sin predecesora"
+    },
+    {
+      "id": "02",
+      "actividad": "Compras y reservas",
+      "inicio": "2027-01-25",
+      "fin": "2027-01-30",
+      "predecesoras": "01"
+    },
+    {
+      "id": "03",
+      "actividad": "Logística y recepción",
+      "inicio": "2027-01-25",
+      "fin": "2027-01-30",
+      "predecesoras": "01"
+    },
+    {
+      "id": "04",
+      "actividad": "Obra gruesa y refuerzos",
+      "inicio": "2027-01-31",
+      "fin": "2027-02-11",
+      "predecesoras": "02 / 03"
+    },
+    {
+      "id": "05",
+      "actividad": "Coordinación sanitaria",
+      "inicio": "2027-02-12",
+      "fin": "2027-02-20",
+      "predecesoras": "04"
+    },
+    {
+      "id": "06",
+      "actividad": "Montaje eléctrico",
+      "inicio": "2027-02-12",
+      "fin": "2027-02-19",
+      "predecesoras": "04"
+    },
+    {
+      "id": "07",
+      "actividad": "Cierres y terminaciones",
+      "inicio": "2027-02-21",
+      "fin": "2027-02-28",
+      "predecesoras": "05 / 06"
+    },
+    {
+      "id": "08",
+      "actividad": "Pruebas y entrega",
+      "inicio": "2027-03-01",
+      "fin": "2027-03-05",
+      "predecesoras": "07"
+    }
+  ],
+  "archivos": [
+    "LC-A03_00_Ficha.pdf",
+    "LC-A03_ARQ-01_Arquitectura.pdf",
+    "LC-A03_ARQ_R00_Base.ifc",
+    "LC-A03_ARQ_R01_Modelo.ifc",
+    "LC-A03_AV-01_Aviso.eml",
+    "LC-A03_EETT-01_Especificaciones.pdf",
+    "LC-A03_ELE-01_Eléctrico.pdf",
+    "LC-A03_EST-01_Estructura.pdf",
+    "LC-A03_PRE-01_Presupuesto.pdf",
+    "LC-A03_PRO-01_Carta_Gantt.pdf",
+    "LC-A03_RDI-01_Solicitud.pdf",
+    "LC-A03_SAN-01_Sanitario.pdf"
+  ],
+  "origen": {
+    "id": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "nombre": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "comuna": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "estado": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "tipologia": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "fecha": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "base": {
+      "archivo": "LC-A03_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "propuesta": {
+      "archivo": "LC-A03_ARQ-01_Arquitectura.pdf",
+      "localizador": "p. 1 · Cuadro de superficies",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "terreno_m2": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "zona": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.zona",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "superficie_solicitada_m2": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "superficie_intervenida_m2": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "precio_contrato_uf": {
+      "archivo": "LC-A03_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "costo_base_uf": {
+      "archivo": "LC-A03_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "ajuste_sanitario_uf": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.ajuste_sanitario_uf",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "otras_variaciones_uf": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.otras_variaciones_uf",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "variacion_total_uf": {
+      "archivo": "LC-A03_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "costo_total_uf": {
+      "archivo": "LC-A03_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "margen_minimo_pct": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Antecedentes de la evaluación",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "inicio": {
+      "archivo": "LC-A03_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "plazo_dias": {
+      "archivo": "LC-A03_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "plazo_maximo_dias": {
+      "archivo": "LC-A03_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "termino": {
+      "archivo": "LC-A03_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "solicitud": {
+      "archivo": "LC-A03_RDI-01_Solicitud.pdf",
+      "localizador": "p. 1 · 01",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "hallazgo": {
+      "archivo": "LC-A03_RDI-01_Solicitud.pdf",
+      "localizador": "p. 1 · 02",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "accion": {
+      "archivo": "LC-A03_RDI-01_Solicitud.pdf",
+      "localizador": "p. 1 · 03",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "documentos": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Control de antecedentes",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "cota_m": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.cota_m",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "pendiente_pct": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.pendiente_pct",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "edificios_entorno": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.edificios_entorno",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "precio_mercado_uf_m2": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.precio_mercado_uf_m2",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "predio_minimo_m2": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.predio_minimo_m2",
+      "fecha": "2026-12-11",
+      "naturaleza": "desconocido"
+    },
+    "simulado": {
+      "archivo": "LC-A03_00_Ficha.pdf",
+      "localizador": "p. 1 · Encabezado y pie",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "partidas": {
+      "archivo": "LC-A03_PRE-01_Presupuesto.pdf",
+      "localizador": "p. 1 · Indicadores y partidas por ítem",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "programa": {
+      "archivo": "LC-A03_PRO-01_Carta_Gantt.pdf",
+      "localizador": "p. 1 · Indicadores y secuencia por ID",
+      "fecha": "2026-12-11",
+      "naturaleza": "simulado"
+    },
+    "archivos": {
+      "archivo": "LC-A03_Datos.json",
+      "localizador": "$.archivos",
+      "fecha": "2026-12-11",
+      "naturaleza": "inventario"
+    }
+  }
+}
