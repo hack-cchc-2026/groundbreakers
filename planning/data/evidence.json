@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-18",
+  "claims": [
+    {
+      "id": "E1",
+      "claim": "~71% of modified projects analyzed in a productivity study had at least one design-related modification (likely Comisión Nacional de Productividad, 'Productividad en el Sector de la Construcción', 2020).",
+      "status": "verificado",
+      "verified_text": "\"Del total de proyectos en ejecución que fueron modificados, el 71% tuvo al menos una modificación asociada a diseño\" (nota 302: estimado por identificación de palabras clave en las observaciones de la base). Tabla 5.3: 'Modificación ingeniería (cambio de diseño)': frecuencia 71%, 154 proyectos, 52% aumenta plazos, 2,7 modificaciones promedio; universo: proyectos de obra pública evaluados ex post por MDSF 2014-2018 ejecutados por direcciones MOP (N=217). Ojo: es obra pública tradicional, no edificación privada; en concesiones la proporción es menor.",
+      "source_title": "Productividad en el Sector de la Construcción (informe final, noviembre 2020)",
+      "publisher": "Comisión Nacional de Productividad (hoy Comisión Nacional de Evaluación y Productividad, CNEP)",
+      "year": "2020",
+      "source_url": "https://web.archive.org/web/2021/https://www.comisiondeproductividad.cl/wp-content/uploads/2020/11/Comisi%C3%B3n-Nacional-de-Productividad-Informe-Productividad-en-la-Construccion.pdf",
+      "locator": "Cap. 4, pág. 171 (texto previo al Hallazgo 4.5, nota 302); Cap. 5, Tabla 5.3, pág. 221; también págs. 440 y 444. El sitio original comisiondeproductividad.cl ya no está en línea: copia en Internet Archive.",
+      "pitch_safe_wording": "Según la Comisión Nacional de Productividad (2020), en obra pública tradicional el 71% de los proyectos que se modificaron tuvo al menos un cambio de diseño."
+    },
+    {
+      "id": "E2",
+      "claim": "~35% of MOP contract modifications attributed to design or pre-investment deficiencies.",
+      "status": "verificado",
+      "verified_text": "Hallazgo 4.5: \"Aproximadamente, el 35% de las modificaciones de contrato que se llevan a cabo durante el año en el Ministerio de Obras Públicas se debe a actividades de preinversión o diseño deficiente.\" Es una deducción ('se puede deducir') que el informe hace en el mismo párrafo, a partir del 71% anterior y de que cerca del 50% de las modificaciones que tramita el MOP al año están asociadas a contratos de la fase de ejecución (fuente citada: datos.gob.cl 'situacion-contratos'). El resumen ejecutivo lo repite: las alteraciones de la etapa previa 'dan cuenta de hasta el 22% del presupuesto de un proyecto, y del 35% de las modificaciones de MOP en un año'.",
+      "source_title": "Productividad en el Sector de la Construcción (informe final, noviembre 2020)",
+      "publisher": "Comisión Nacional de Productividad (hoy Comisión Nacional de Evaluación y Productividad, CNEP)",
+      "year": "2020",
+      "source_url": "https://web.archive.org/web/2021/https://www.comisiondeproductividad.cl/wp-content/uploads/2020/11/Comisi%C3%B3n-Nacional-de-Productividad-Informe-Productividad-en-la-Construccion.pdf",
+      "locator": "Cap. 4, pág. 171 (Hallazgo 4.5, notas 303-304); Resumen ejecutivo pág. 29; versión inglesa del resumen ejecutivo pág. 6 (https://cnep.cl/cnep/english/completed-studies/productivity-in-the-construction-sector-november-2020/Productivity-in-the-Construction-Sector.pdf).",
+      "pitch_safe_wording": "La Comisión Nacional de Productividad estima que cerca del 35% de las modificaciones de contrato que tramita el MOP cada año se originan en una preinversión o un diseño deficientes."
+    },
+    {
+      "id": "E3",
+      "claim": "Cost overruns of 4%-22% in certain projects with design-related delays.",
+      "status": "verificado",
+      "verified_text": "Con datos EXPOST del SNI: ~50% de los proyectos finalizados al año tiene sobrecostos; \"entre un 25% y 60% de los proyectos con costos superiores a los recomendados también presentaron retrasos a causa de una fase de diseño deficiente. Los sobrecostos de estos proyectos están entre 4% y 22% respecto al costo original, representando entre el 30% y 45% del sobrecosto total de un año.\" Hallazgo 4.3: 'los sobrecostos por causa de factores previos a la ejecución representan entre 4% y 22% respecto al costo recomendado' (internacional: 3%-14%). La CNP advierte que no se puede establecer relación causal directa sobrecosto-diseño.",
+      "source_title": "Productividad en el Sector de la Construcción (informe final, noviembre 2020)",
+      "publisher": "Comisión Nacional de Productividad (hoy Comisión Nacional de Evaluación y Productividad, CNEP)",
+      "year": "2020",
+      "source_url": "https://web.archive.org/web/2021/https://www.comisiondeproductividad.cl/wp-content/uploads/2020/11/Comisi%C3%B3n-Nacional-de-Productividad-Informe-Productividad-en-la-Construccion.pdf",
+      "locator": "Cap. 4, pág. 170 (Hallazgo 4.3, notas 297-298).",
+      "pitch_safe_wording": "En inversión pública chilena, los proyectos con atrasos atribuibles a un diseño deficiente muestran sobrecostos de entre 4% y 22% sobre su costo original (CNP, 2020)."
+    },
+    {
+      "id": "E4",
+      "claim": "Study of 17 Chilean buildings analyzed 2,690 RFIs (requests for information) — MDPI Buildings 2022, 'Potential Application of BIM in RFI in Building Projects'.",
+      "status": "verificado",
+      "verified_text": "\"The 17 projects studied included a total of 2690 RFIs issued, with a simple average of 158 RFIs per project.\" Son 17 proyectos de edificación en altura, todos en Chile (regiones Metropolitana y Valparaíso; 15 de vivienda, promedio 16 pisos y 17.500 m²), ejecutados 2018-2019 por empresas de BIM Forum Chile. Tipos: 1.753 clarificación de información, 572 aprobación, 276 solución de diseño alternativa, resto 'otros'.",
+      "source_title": "Potential Application of BIM in RFI in Building Projects (Morales, Herrera, Muñoz-La Rivera, Atencio, Nuñez)",
+      "publisher": "MDPI – Buildings 12(2):145, doi:10.3390/buildings12020145",
+      "year": "2022",
+      "source_url": "https://www.mdpi.com/2075-5309/12/2/145",
+      "locator": "Secciones 2.2 (Tabla 1) y 4.3 (Figura 6).",
+      "pitch_safe_wording": "Un estudio de 17 edificios en altura en Chile registró 2.690 consultas formales (RFI): 158 por proyecto en promedio (Morales et al., Buildings, 2022)."
+    },
+    {
+      "id": "E5",
+      "claim": "Of those, 1,098 were insufficient information and 506 contradictory information.",
+      "status": "verificado",
+      "verified_text": "Dentro de las 1.753 RFIs de 'clarificación de información': \"the cause with the highest percentage is 'insufficient', with a total of 1098 issued, followed by 'conflict' at 506, 'questionable information' at 107, and finally 'incorrect' with 42 RFIs issued.\" Matiz: el artículo usa 'conflict', no 'contradictory'.",
+      "source_title": "Potential Application of BIM in RFI in Building Projects",
+      "publisher": "MDPI – Buildings 12(2):145",
+      "year": "2022",
+      "source_url": "https://www.mdpi.com/2075-5309/12/2/145",
+      "locator": "Sección 4.3, Figura 8.",
+      "pitch_safe_wording": "De esas consultas, 1.098 se originaron en información insuficiente y 506 en información en conflicto entre documentos del proyecto."
+    },
+    {
+      "id": "E6",
+      "claim": "Comisaría de Antofagasta case reported cost overruns tied to coordination problems and modifications (likely Contraloría report).",
+      "status": "no_encontrado",
+      "verified_text": "No se encontró ningún informe de Contraloría ni nota de prensa que vincule una comisaría de Antofagasta con sobrecostos por problemas de coordinación o modificaciones. Búsquedas en prensa, en el buscador de dictámenes CGR y en el informe CNP 2020 sin resultados. Hay informes CGR de Antofagasta sobre otras obras (p. ej., Servicio de Salud, SERVIU), pero no sobre una comisaría.",
+      "source_title": "",
+      "publisher": "",
+      "year": "",
+      "source_url": "",
+      "locator": "",
+      "pitch_safe_wording": "No usar en el pitch. Reemplazar por el caso Puerto Natales (E8) o Corredor Independencia (E7), que sí tienen fuente."
+    },
+    {
+      "id": "E7",
+      "claim": "Public works executed with incomplete engineering information (find a concrete Contraloría or press case).",
+      "status": "verificado",
+      "verified_text": "CGR (2016), sobre 2.291 contratos de obra pública fiscalizados (907 con observaciones relevantes, 39,6%): \"Al momento de licitar un proyecto, se ha identificado que una dificultad recurrente se asocia a la existencia de proyectos incompletos o sin el detalle necesario para ejecutar las obras\", con 'inconsistencias entre las especialidades de estructura y arquitectura' y falencias de coordinación entre especialidades de diseño. Casos concretos: (1) Corredor Independencia: según informe final CGR del 03-11-2020 reportado por Interferencia, el SERVIU RM licitó y contrató 'sin contar con la ingeniería de detalle de las conexiones de aguas lluvias, y demoró más de 2 años en realizarla'. (2) Ruta 66–Camino de La Fruta: Informe Final CGR N°592/2024 (Emol, 05-08-2025): el concesionario 'entregó de manera incompleta parte de los proyectos de ingeniería de detalle de la obra' sin que la inspección fiscal lo advirtiera.",
+      "source_title": "Estudio sobre observaciones y recomendaciones en la ejecución de contratos de obra pública",
+      "publisher": "Contraloría General de la República, División de Infraestructura y Regulación",
+      "year": "2016",
+      "source_url": "https://www.ceacgr.cl/CEA/pdf/publicaciones/Estudio-OOPP-CGR.pdf",
+      "locator": "Págs. impresas 10-11 (resultados), 16-17 (categorías: 'Falencias en proceso de diseño' 85 observaciones) y 62 ('Proyectos incompletos en la etapa de licitación'). Casos: https://interferencia.cl/articulos/obras-en-av-independencia-contraloria-ordena-serviu-reintegrar-201-millones-y-abre ; https://www.emol.com/noticias/Nacional/2025/08/05/1174132/contraloria-pagos-improcedentes-mop-concesionaria.html",
+      "pitch_safe_wording": "La Contraloría identifica como dificultad recurrente licitar obras con proyectos incompletos o sin el detalle necesario; en el Corredor Independencia, por ejemplo, se contrató sin la ingeniería de detalle de aguas lluvias, que tardó más de dos años."
+    },
+    {
+      "id": "E8",
+      "claim": "Contraloría reports on 'Eje Movilidad Independencia' coordination problems between independent public projects.",
+      "status": "parcialmente_verificado",
+      "verified_text": "Contraloría sí auditó el contrato 'Construcción Eje Movilidad Independencia Tramo 1' (SERVIU RM): Informe Final 111-2018 y un informe final de 03-11-2020. Sus hallazgos son atraso de 341 días en la entrega de terrenos expropiados (indemnización ~$2.494-2.634 millones), falta de ingeniería de detalle de aguas lluvias y pago improcedente de $201.834.117 por desvíos; no describen coordinación entre proyectos públicos independientes. La coordinación interinstitucional sí aparece en el informe CNP 2020 (no en Contraloría): en Eje Movilidad Independencia hubo nuevas obras de traslado de servicios entre 1 y 2 años después de aprobados proyectos y presupuestos, más de 17 meses en ejecutarse, algunas cercanas al 20% del presupuesto (~UF 15.000), y 130 días de extensión (24% del plazo). Caso alternativo de Contraloría con coordinación entre proyectos independientes: Puerto Natales (DF, 05-08-2026): Vialidad pavimentaba mientras la DOH excavaba zanjas para agua potable rural; el contrato vial quedó paralizado al menos 215 días; CGR lo calificó de 'observación compleja por vulnerar el principio de coordinación administrativa'.",
+      "source_title": "Serviu pagó $2.500 millones por atrasos en el corredor de Independencia (BioBioChile) / Productividad en el Sector de la Construcción (CNP)",
+      "publisher": "BioBioChile; Interferencia; Comisión Nacional de Productividad; Diario Financiero",
+      "year": "2019 / 2020 / 2026",
+      "source_url": "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2019/01/11/serviu-pago-5-millones-de-dolares-por-los-atrasos-en-el-corredor-de-independencia.shtml",
+      "locator": "CNP 2020: Tabla 6.4 (pág. 263) y págs. 266-267, notas 561-562 (https://web.archive.org/web/2021/https://www.comisiondeproductividad.cl/wp-content/uploads/2020/11/Comisi%C3%B3n-Nacional-de-Productividad-Informe-Productividad-en-la-Construccion.pdf). Interferencia: https://interferencia.cl/articulos/obras-en-av-independencia-contraloria-ordena-serviu-reintegrar-201-millones-y-abre . Puerto Natales: https://www.df.cl/regiones/magallanes/empresas/choque-de-obras-por-10-500-millones-contraloria-ordena-sumario-al-mop . No se obtuvo el PDF original de los informes CGR (solo prensa).",
+      "pitch_safe_wording": "No atribuir a Contraloría 'problemas de coordinación' en Independencia. Usar: 'En Puerto Natales, Contraloría constató que Vialidad pavimentaba mientras Obras Hidráulicas excavaba en los mismos caminos: el contrato vial quedó paralizado al menos 215 días por falta de coordinación'."
+    },
+    {
+      "id": "E9",
+      "claim": "GPR constructora change-management methodology (what is it, source).",
+      "status": "parcialmente_verificado",
+      "verified_text": "El enlace del PDF sí lleva a un artículo institucional de GPR sobre su metodología adaptativa. Describe prácticas propias y carece de mediciones independientes de costo, plazo o ahorro.",
+      "source_title": "Nuestra metodología: Gestión cambio manteniendo el control de la obra",
+      "publisher": "Constructora GPR",
+      "year": 2026,
+      "source_url": "https://www.gpr.cl/constructora/nuestra-metodologia-gestion-cambio-manteniendo-el-control-de-la-obra/",
+      "locator": "Artículo institucional del 19 de marzo de 2026",
+      "pitch_safe_wording": "Excluir del pitch. Referencia descriptiva de una empresa, sin resultados independientes."
+    }
+  ]
+}

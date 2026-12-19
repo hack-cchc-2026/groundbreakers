@@ -1,0 +1,26 @@
+# Entorno y credenciales locales
+.env
+.env.*
+!.env.example
+.aws/
+
+# Configuración local de asistentes
+.claude/settings.local.json
+.agents/
+.codex/
+graphify-out/
+
+# Dependencias, entornos y resultados de pruebas
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+coverage/
+dist/
+playwright-report/
+test-results/
+
+# Temporales locales
+.DS_Store
+*.log

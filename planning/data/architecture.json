@@ -1,0 +1,773 @@
+{
+  "columns": [
+    "Fuentes",
+    "Ingesta y conocimiento",
+    "Inteligencia",
+    "Agentes especializados",
+    "Decisión",
+    "Experiencia"
+  ],
+  "nodes": [
+    {
+      "id": "src-current",
+      "name": "Proyecto actual",
+      "col": 0,
+      "row": 0,
+      "owner": null,
+      "kind": "source",
+      "desc": "Planos, EETT, presupuesto, cronograma, CIP y requerimientos del mandante. En la demo: archivos sintéticos etiquetados.",
+      "inputs": [],
+      "outputs": [
+        "Documentos PDF/Excel"
+      ],
+      "tech": "Archivos",
+      "contract": "Document"
+    },
+    {
+      "id": "src-hist",
+      "name": "Proyectos históricos",
+      "col": 0,
+      "row": 1,
+      "owner": null,
+      "kind": "source",
+      "desc": "Diez comparables sintéticos y un descarte. Match enlaza revisiones y partidas de siete ajustes sanitarios de referencia.",
+      "inputs": [],
+      "outputs": [
+        "Fichas + partidas + lecciones"
+      ],
+      "tech": "JSON/Excel",
+      "contract": "ProjectSheet"
+    },
+    {
+      "id": "src-public",
+      "name": "Fuentes públicas",
+      "col": 0,
+      "row": 2,
+      "owner": "javi",
+      "kind": "source",
+      "desc": "PRC de la comuna demo, OGUC/LGUC (BCN), visores MOP, Mercado Público, SEA. Ver planning/data/sources.json.",
+      "inputs": [],
+      "outputs": [
+        "Reglas con cita",
+        "Obras cercanas"
+      ],
+      "tech": "Descarga/consulta manual, API si existe",
+      "contract": "RegulatoryRule, Event"
+    },
+    {
+      "id": "user",
+      "name": "Oficina técnica",
+      "col": 0,
+      "row": 3,
+      "owner": null,
+      "kind": "actor",
+      "desc": "Jefe de oficina técnica y estudio de propuestas. Carga antecedentes, pide cambios del mandante, valida y decide.",
+      "inputs": [
+        "Informe y alternativas"
+      ],
+      "outputs": [
+        "Cambios",
+        "Validación humana"
+      ],
+      "tech": "Navegador",
+      "contract": "ChangeSet, HumanReview"
+    },
+    {
+      "id": "ingest",
+      "name": "Ingesta y extracción",
+      "col": 1,
+      "row": 0,
+      "owner": "camilo",
+      "kind": "component",
+      "desc": "PDF/Excel → texto, tablas y partidas; extracción LLM con structured outputs a ficha paramétrica; versionado por hash.",
+      "inputs": [
+        "Documentos"
+      ],
+      "outputs": [
+        "ProjectSheet",
+        "Chunks",
+        "Document versionado"
+      ],
+      "tech": "pdfplumber o Docling, pandas, Claude structured outputs",
+      "contract": "ProjectSheet, Document"
+    },
+    {
+      "id": "kb",
+      "name": "Base de conocimiento",
+      "col": 1,
+      "row": 1,
+      "owner": "camilo",
+      "kind": "store",
+      "desc": "PostgreSQL + pgvector + full-text: proyectos, versiones, documentos, chunks, reglas, eventos, evaluaciones, AgentRuns y hallazgos.",
+      "inputs": [
+        "Fichas",
+        "Chunks",
+        "Reglas",
+        "Resultados"
+      ],
+      "outputs": [
+        "Consultas estructuradas, texto y vectores"
+      ],
+      "tech": "PostgreSQL 16 + pgvector, SQLAlchemy/SQLModel, Alembic",
+      "contract": "DATA_MODEL.md"
+    },
+    {
+      "id": "ext",
+      "name": "Externalidades",
+      "col": 1,
+      "row": 2,
+      "owner": "camilo",
+      "kind": "component",
+      "priority": "P2",
+      "desc": "Obras públicas y proyectos cercanos, cambios normativos: se convierten en eventos externos con distancia y relevancia.",
+      "inputs": [
+        "Fuentes públicas"
+      ],
+      "outputs": [
+        "external_event"
+      ],
+      "tech": "Integraciones simples o datos simulados etiquetados",
+      "contract": "Event"
+    },
+    {
+      "id": "match",
+      "name": "Agente Match",
+      "col": 2,
+      "row": 0,
+      "owner": "camilo",
+      "kind": "agent",
+      "desc": "Filtros duros + similitud ponderada por atributo + texto (full-text, embeddings en P1). Ranking explicable con desglose, riesgos recurrentes y estimación preliminar.",
+      "inputs": [
+        "ProjectSheet",
+        "Históricos"
+      ],
+      "outputs": [
+        "MatchResult[] + evidencia",
+        "Resumen y exclusiones",
+        "Hallazgos"
+      ],
+      "tech": "SQL + Python + Claude para explicación",
+      "contract": "AgentInput → MatchOutput"
+    },
+    {
+      "id": "ddg",
+      "name": "Motor de impacto (DDG)",
+      "col": 2,
+      "row": 1,
+      "owner": "lucho",
+      "kind": "component",
+      "desc": "Grafo de dependencias de diseño en YAML. Propaga un ChangeSet y devuelve el ImpactPlan: parámetros afectados, disciplinas, agentes y documentos.",
+      "inputs": [
+        "ChangeSet",
+        "ProjectSheet"
+      ],
+      "outputs": [
+        "ImpactPlan con cadena causal"
+      ],
+      "tech": "NetworkX, YAML, código determinista",
+      "contract": "ImpactPlan"
+    },
+    {
+      "id": "orch",
+      "name": "Agente Orquestador",
+      "col": 2,
+      "row": 2,
+      "owner": "lucho",
+      "kind": "agent",
+      "desc": "Planifica qué agentes correr (activación selectiva), ejecuta en paralelo, consolida, detecta contradicciones, calcula estado y escala a revisión humana.",
+      "inputs": [
+        "Versión",
+        "Matches",
+        "ImpactPlan"
+      ],
+      "outputs": [
+        "Evaluation"
+      ],
+      "tech": "asyncio, Pydantic, Claude para resumen",
+      "contract": "Evaluation"
+    },
+    {
+      "id": "runtime",
+      "name": "Runtime LLM y trazas",
+      "col": 2,
+      "row": 3,
+      "owner": "lucho",
+      "kind": "component",
+      "desc": "Cliente único del LLM con structured outputs, caché de replay para demo, AgentRun persistido y bus de eventos SSE.",
+      "inputs": [
+        "Prompts + schema"
+      ],
+      "outputs": [
+        "Objetos validados",
+        "AgentRun",
+        "Eventos"
+      ],
+      "tech": "SDK anthropic (Python), Pydantic",
+      "contract": "AgentRunTrace"
+    },
+    {
+      "id": "agt-arq",
+      "name": "Arquitectura",
+      "col": 3,
+      "row": 0,
+      "owner": "lucho",
+      "kind": "agent",
+      "desc": "Diff de versiones, superficies, unidades, recintos y láminas a actualizar.",
+      "inputs": [
+        "AgentInput"
+      ],
+      "outputs": [
+        "findings[]"
+      ],
+      "tech": "Python + Claude",
+      "contract": "AgentOutput"
+    },
+    {
+      "id": "agt-ing",
+      "name": "Técnico e Ingeniería",
+      "col": 3,
+      "row": 1,
+      "owner": "camilo",
+      "kind": "agent",
+      "desc": "Antecedentes faltantes, revisiones por especialista, inconsistencias EETT vs presupuesto.",
+      "inputs": [
+        "AgentInput",
+        "Chunks"
+      ],
+      "outputs": [
+        "findings[]"
+      ],
+      "tech": "Reglas + Claude",
+      "contract": "AgentOutput"
+    },
+    {
+      "id": "agt-cost",
+      "name": "Costos y Plazos",
+      "col": 3,
+      "row": 2,
+      "owner": "camilo",
+      "kind": "agent",
+      "desc": "Costo por ratios históricos, delta por cambio, rango p10–p90 y plazo. Incluye la evaluación temporal (decisión D-007).",
+      "inputs": [
+        "AgentInput",
+        "Matches"
+      ],
+      "outputs": [
+        "findings[] con impacto UF y días"
+      ],
+      "tech": "Python determinista + Claude para explicación",
+      "contract": "AgentOutput"
+    },
+    {
+      "id": "agt-norm",
+      "name": "Normativo",
+      "col": 3,
+      "row": 3,
+      "owner": "camilo",
+      "kind": "agent",
+      "desc": "Motor de reglas por zona del PRC y OGUC: cumple, no cumple o no verificable, siempre con cita.",
+      "inputs": [
+        "AgentInput",
+        "Reglas"
+      ],
+      "outputs": [
+        "findings[] con regulatory_rule_id"
+      ],
+      "tech": "Reglas deterministas + Claude para explicación",
+      "contract": "AgentOutput"
+    },
+    {
+      "id": "alts",
+      "name": "Alternativas",
+      "col": 4,
+      "row": 0,
+      "owner": "lucho",
+      "kind": "component",
+      "desc": "Genera 2–3 ChangeSets alternativos y los evalúa en modo what-if para compararlos.",
+      "inputs": [
+        "Conflictos",
+        "DDG"
+      ],
+      "outputs": [
+        "Alternative[]"
+      ],
+      "tech": "Python + Claude",
+      "contract": "Alternative"
+    },
+    {
+      "id": "monitor",
+      "name": "Monitoreo continuo",
+      "col": 4,
+      "row": 2,
+      "owner": "lucho",
+      "kind": "component",
+      "desc": "Compara tramo y fechas del aviso simulado con entregas. Reevalúa costo y plazo si hay cruce y conserva la última versión validada.",
+      "inputs": [
+        "Eventos"
+      ],
+      "outputs": [
+        "Nueva evaluación o 'ignorado' con motivo"
+      ],
+      "tech": "asyncio + tabla events (+ APScheduler P1)",
+      "contract": "Event"
+    },
+    {
+      "id": "review",
+      "name": "Validación humana",
+      "col": 4,
+      "row": 3,
+      "owner": "vicho",
+      "kind": "component",
+      "desc": "Selección de alternativa y decisión del profesional; el sistema no aprueba proyectos.",
+      "inputs": [
+        "Alternativa seleccionada"
+      ],
+      "outputs": [
+        "HumanReview"
+      ],
+      "tech": "API + UI",
+      "contract": "HumanReview"
+    },
+    {
+      "id": "api",
+      "name": "API + SSE",
+      "col": 5,
+      "row": 1,
+      "owner": "vicho",
+      "kind": "component",
+      "desc": "FastAPI con endpoints REST y stream SSE del progreso de agentes.",
+      "inputs": [
+        "HTTP"
+      ],
+      "outputs": [
+        "JSON",
+        "text/event-stream"
+      ],
+      "tech": "FastAPI, Uvicorn",
+      "contract": "API_CONTRACTS.md"
+    },
+    {
+      "id": "fe",
+      "name": "Frontend",
+      "col": 5,
+      "row": 2,
+      "owner": "vicho",
+      "kind": "component",
+      "desc": "Proyecto, Match, Agentes en vivo, Evaluación, Cambios, Alternativas y Monitoreo.",
+      "inputs": [
+        "API"
+      ],
+      "outputs": [
+        "Interfaz"
+      ],
+      "tech": "React + Vite + TypeScript + Tailwind + React Flow",
+      "contract": "Tipos TS generados"
+    },
+    {
+      "id": "contracts",
+      "name": "Contratos compartidos",
+      "col": 5,
+      "row": 0,
+      "owner": "lucho",
+      "kind": "component",
+      "desc": "Modelos Pydantic → JSON Schema → tipos TypeScript. Única fuente de verdad entre módulos.",
+      "inputs": [],
+      "outputs": [
+        "Schemas"
+      ],
+      "tech": "Pydantic v2, json-schema-to-typescript",
+      "contract": "API_CONTRACTS.md"
+    },
+    {
+      "id": "biz",
+      "name": "Negocio y pitch",
+      "col": 5,
+      "row": 3,
+      "owner": "javi",
+      "kind": "component",
+      "desc": "Validación del problema, evidencia, competencia, modelo de negocio, narrativa de demo y pitch.",
+      "inputs": [
+        "Entrevistas",
+        "Fuentes"
+      ],
+      "outputs": [
+        "Pitch",
+        "Datos de demo verificados"
+      ],
+      "tech": "Investigación",
+      "contract": "RESEARCH_PLAN.md"
+    }
+  ],
+  "edges": [
+    {
+      "from": "src-current",
+      "to": "ingest",
+      "type": "data",
+      "label": "documentos"
+    },
+    {
+      "from": "src-hist",
+      "to": "ingest",
+      "type": "data",
+      "label": "históricos"
+    },
+    {
+      "from": "src-public",
+      "to": "kb",
+      "type": "data",
+      "label": "reglas con cita"
+    },
+    {
+      "from": "src-public",
+      "to": "ext",
+      "type": "monitor",
+      "label": "obras cercanas"
+    },
+    {
+      "from": "ingest",
+      "to": "kb",
+      "type": "data",
+      "label": "ficha + chunks"
+    },
+    {
+      "from": "kb",
+      "to": "match",
+      "type": "data",
+      "label": "similares"
+    },
+    {
+      "from": "match",
+      "to": "orch",
+      "type": "control",
+      "label": "similitudes y recomendaciones"
+    },
+    {
+      "from": "ddg",
+      "to": "orch",
+      "type": "control",
+      "label": "ImpactPlan"
+    },
+    {
+      "from": "runtime",
+      "to": "orch",
+      "type": "control",
+      "label": "LLM + trazas"
+    },
+    {
+      "from": "orch",
+      "to": "agt-arq",
+      "type": "control",
+      "label": "AgentInput"
+    },
+    {
+      "from": "orch",
+      "to": "agt-ing",
+      "type": "control",
+      "label": "AgentInput"
+    },
+    {
+      "from": "orch",
+      "to": "agt-cost",
+      "type": "control",
+      "label": "AgentInput"
+    },
+    {
+      "from": "orch",
+      "to": "agt-norm",
+      "type": "control",
+      "label": "AgentInput"
+    },
+    {
+      "from": "agt-arq",
+      "to": "alts",
+      "type": "control",
+      "label": "hallazgos"
+    },
+    {
+      "from": "agt-ing",
+      "to": "alts",
+      "type": "control",
+      "label": "hallazgos"
+    },
+    {
+      "from": "agt-cost",
+      "to": "alts",
+      "type": "control",
+      "label": "impactos"
+    },
+    {
+      "from": "agt-norm",
+      "to": "alts",
+      "type": "control",
+      "label": "conflictos"
+    },
+    {
+      "from": "alts",
+      "to": "api",
+      "type": "data",
+      "label": "evaluación + alternativas"
+    },
+    {
+      "from": "api",
+      "to": "fe",
+      "type": "data",
+      "label": "REST + SSE"
+    },
+    {
+      "from": "fe",
+      "to": "review",
+      "type": "control",
+      "label": "selección"
+    },
+    {
+      "from": "review",
+      "to": "monitor",
+      "type": "monitor",
+      "label": "proyecto a monitoreo"
+    },
+    {
+      "from": "user",
+      "to": "monitor",
+      "type": "monitor",
+      "label": "cambio del mandante"
+    },
+    {
+      "from": "ext",
+      "to": "monitor",
+      "type": "monitor",
+      "label": "external_event"
+    },
+    {
+      "from": "monitor",
+      "to": "orch",
+      "type": "monitor",
+      "label": "reevaluación acotada"
+    },
+    {
+      "from": "kb",
+      "to": "agt-cost",
+      "type": "data",
+      "label": "ratios históricos"
+    },
+    {
+      "from": "kb",
+      "to": "agt-norm",
+      "type": "data",
+      "label": "reglas"
+    }
+  ],
+  "states": [
+    {
+      "id": "borrador",
+      "name": "Borrador",
+      "desc": "Proyecto creado, sin antecedentes procesados."
+    },
+    {
+      "id": "ingestado",
+      "name": "Ingestado",
+      "desc": "Ficha extraída y documentos versionados."
+    },
+    {
+      "id": "evaluando",
+      "name": "Evaluando",
+      "desc": "Orquestador ejecutando agentes."
+    },
+    {
+      "id": "riesgo_critico",
+      "name": "Riesgo crítico detectado",
+      "desc": "Al menos un hallazgo crítico verificado (p. ej. excede altura máxima)."
+    },
+    {
+      "id": "info_insuficiente",
+      "name": "Información insuficiente",
+      "desc": "Faltan antecedentes bloqueantes para evaluar."
+    },
+    {
+      "id": "requiere_correcciones",
+      "name": "Requiere correcciones",
+      "desc": "Hallazgos altos o inconsistencias sin resolver."
+    },
+    {
+      "id": "listo_revision",
+      "name": "Listo para revisión profesional",
+      "desc": "Sin bloqueos detectados; pasa a revisión de profesionales."
+    },
+    {
+      "id": "pendiente_validacion",
+      "name": "Pendiente de validación humana",
+      "desc": "Alternativa seleccionada a la espera de decisión profesional."
+    },
+    {
+      "id": "monitoreo",
+      "name": "Monitoreo",
+      "desc": "Evaluación vigente; el sistema escucha eventos."
+    }
+  ],
+  "transitions": [
+    [
+      "borrador",
+      "ingestado",
+      "documentos procesados"
+    ],
+    [
+      "ingestado",
+      "evaluando",
+      "evaluación solicitada"
+    ],
+    [
+      "evaluando",
+      "riesgo_critico",
+      "regla: hallazgo crítico verificado"
+    ],
+    [
+      "evaluando",
+      "info_insuficiente",
+      "regla: falta antecedente bloqueante"
+    ],
+    [
+      "evaluando",
+      "requiere_correcciones",
+      "regla: hallazgo alto abierto"
+    ],
+    [
+      "evaluando",
+      "listo_revision",
+      "regla: sin bloqueos"
+    ],
+    [
+      "riesgo_critico",
+      "pendiente_validacion",
+      "alternativa seleccionada"
+    ],
+    [
+      "requiere_correcciones",
+      "pendiente_validacion",
+      "alternativa seleccionada"
+    ],
+    [
+      "info_insuficiente",
+      "evaluando",
+      "nuevo documento"
+    ],
+    [
+      "listo_revision",
+      "pendiente_validacion",
+      "enviado a revisión"
+    ],
+    [
+      "pendiente_validacion",
+      "monitoreo",
+      "profesional aprueba"
+    ],
+    [
+      "pendiente_validacion",
+      "evaluando",
+      "profesional pide ajustes"
+    ],
+    [
+      "monitoreo",
+      "evaluando",
+      "evento relevante"
+    ]
+  ],
+  "events": [
+    {
+      "type": "document_uploaded",
+      "source": "interno",
+      "example": "Nueva versión de EETT",
+      "relevance": "Hash distinto + campos de ficha cambiados",
+      "agents": "Según parámetros cambiados"
+    },
+    {
+      "type": "version_created",
+      "source": "interno",
+      "example": "Corrección del arquitecto",
+      "relevance": "Diff de ficha no vacío",
+      "agents": "Según ImpactPlan + verificador de correcciones (P1)"
+    },
+    {
+      "type": "change_requested",
+      "source": "interno",
+      "example": "Mandante pide +2 pisos",
+      "relevance": "Siempre relevante si toca parámetros del DDG",
+      "agents": "Según ImpactPlan (+2 pisos → los 4 + re-match)"
+    },
+    {
+      "type": "external_event",
+      "source": "externo",
+      "example": "Obra MOP a 300 m",
+      "relevance": "Distancia < radio y fechas que se cruzan",
+      "agents": "Ingeniería y Costos y Plazos"
+    },
+    {
+      "type": "regulatory_update",
+      "source": "externo",
+      "example": "Modificación del PRC en la zona",
+      "relevance": "Regla de la zona del proyecto cambió",
+      "agents": "Normativo (+ Costos si cambia factibilidad)"
+    },
+    {
+      "type": "periodic_check",
+      "source": "programado",
+      "example": "Revisión diaria",
+      "relevance": "Solo si encuentra cambios en fuentes",
+      "agents": "Ninguno si no hay cambios"
+    }
+  ],
+  "monitor_loop": [
+    {
+      "n": 1,
+      "name": "Identificar qué cambió",
+      "desc": "El evento trae la nueva versión; se calcula el diff de la ficha y de los documentos (hash y campos).",
+      "owner": "lucho"
+    },
+    {
+      "n": 2,
+      "name": "Determinar qué se afecta",
+      "desc": "El grafo de dependencias (DDG) propaga el cambio y arma la cadena causal (ImpactPlan).",
+      "owner": "lucho"
+    },
+    {
+      "n": 3,
+      "name": "Recuperar contexto histórico",
+      "desc": "Match y base de conocimiento traen proyectos y lecciones ligados a los parámetros cambiados.",
+      "owner": "camilo"
+    },
+    {
+      "n": 4,
+      "name": "Reactivar al orquestador",
+      "desc": "Recibe el ImpactPlan y el contexto; decide el plan de ejecución.",
+      "owner": "lucho"
+    },
+    {
+      "n": 5,
+      "name": "Ejecutar solo lo necesario",
+      "desc": "Se activan los agentes que vigilan parámetros afectados; el motivo queda registrado.",
+      "owner": "camilo"
+    },
+    {
+      "n": 6,
+      "name": "Comparar con la evaluación anterior",
+      "desc": "Hallazgos nuevos y resueltos, delta de costo, plazo y estado normativo.",
+      "owner": "lucho"
+    },
+    {
+      "n": 7,
+      "name": "Generar nuevas recomendaciones",
+      "desc": "Alternativas evaluadas por los mismos agentes, con costo, plazo y riesgos.",
+      "owner": "lucho"
+    },
+    {
+      "n": 8,
+      "name": "Actualizar el estado",
+      "desc": "Reglas fijan el estado; si corresponde, pasa a validación humana con responsable.",
+      "owner": "vicho"
+    },
+    {
+      "n": 9,
+      "name": "Regresar al monitoreo",
+      "desc": "El proyecto vuelve a escuchar eventos internos, externos y revisiones periódicas.",
+      "owner": "lucho"
+    }
+  ]
+}

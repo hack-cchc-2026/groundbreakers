@@ -1,0 +1,831 @@
+{
+  "schema_version": "1.0",
+  "project_version": {
+    "project_id": "PRJ-PROV-001",
+    "version": 1,
+    "sheet": {
+      "name": "Edificio demo Providencia",
+      "typology": "residencial",
+      "location": {
+        "comuna": "Providencia",
+        "zona_prc": "EA5"
+      },
+      "terreno_m2": null,
+      "pisos": 4,
+      "altura_m": 12,
+      "altura_entrepiso_m": 3,
+      "superficie_planta_m2": 400,
+      "superficie_total_m2": 1600,
+      "unidades": null,
+      "sup_media_unidad_m2": null,
+      "estacionamientos": null,
+      "estructura": null,
+      "materialidad": [],
+      "especialidades": [
+        "arquitectura",
+        "sanitario"
+      ],
+      "documentos_presentes": [
+        "plano_base",
+        "eett",
+        "presupuesto",
+        "programa",
+        "solicitud"
+      ],
+      "field_evidence": {
+        "pisos": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "altura_m": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "superficie_planta_m2": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "superficie_total_m2": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "location.zona_prc": [
+          {
+            "source_type": "document",
+            "ref": "cip_simulado@1",
+            "locator": "p. 1, supuesto de simulación",
+            "data_origin": "sintetico"
+          }
+        ]
+      },
+      "data_origin": "sintetico"
+    },
+    "created_at": "2026-12-18T00:00:00Z",
+    "version_id": "rev_A"
+  },
+  "agent_input": {
+    "evaluation_id": "eval-providencia-v1",
+    "project_id": "PRJ-PROV-001",
+    "version": 1,
+    "sheet": {
+      "name": "Edificio demo Providencia",
+      "typology": "residencial",
+      "location": {
+        "comuna": "Providencia",
+        "zona_prc": "EA5"
+      },
+      "terreno_m2": null,
+      "pisos": 4,
+      "altura_m": 12,
+      "altura_entrepiso_m": 3,
+      "superficie_planta_m2": 400,
+      "superficie_total_m2": 1600,
+      "unidades": null,
+      "sup_media_unidad_m2": null,
+      "estacionamientos": null,
+      "estructura": null,
+      "materialidad": [],
+      "especialidades": [
+        "arquitectura",
+        "sanitario"
+      ],
+      "documentos_presentes": [
+        "plano_base",
+        "eett",
+        "presupuesto",
+        "programa",
+        "solicitud"
+      ],
+      "field_evidence": {
+        "pisos": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "altura_m": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "superficie_planta_m2": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "superficie_total_m2": [
+          {
+            "source_type": "document",
+            "ref": "plano_base@1",
+            "locator": "p. 2, corte y cuadro de superficies",
+            "data_origin": "sintetico"
+          }
+        ],
+        "location.zona_prc": [
+          {
+            "source_type": "document",
+            "ref": "cip_simulado@1",
+            "locator": "p. 1, supuesto de simulación",
+            "data_origin": "sintetico"
+          }
+        ]
+      },
+      "data_origin": "sintetico"
+    },
+    "impact_plan": null,
+    "match_context": [
+      {
+        "historical_project_id": "H01",
+        "name": "Edificio histórico H01",
+        "score": 0.924,
+        "breakdown": [
+          {
+            "attribute": "superficie_total_m2",
+            "current": 1600,
+            "historical": 1650,
+            "similarity": 0.96,
+            "weight": 1
+          }
+        ],
+        "text_score": 0.84,
+        "differences": [
+          "Trazado sanitario distinto"
+        ],
+        "recurring_risks": [
+          "Ajuste de redes después del cierre de arquitectura"
+        ],
+        "preliminary_estimate": null,
+        "confidence": 0.8,
+        "explanation": "Ficha residencial de escala comparable; revisar el trazado actual.",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D14",
+            "date": "2024-06-12",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico"
+      },
+      {
+        "historical_project_id": "H02",
+        "name": "Edificio histórico H02",
+        "score": 0.884,
+        "breakdown": [
+          {
+            "attribute": "superficie_total_m2",
+            "current": 1600,
+            "historical": 1570,
+            "similarity": 0.92,
+            "weight": 1
+          }
+        ],
+        "text_score": 0.8,
+        "differences": [
+          "Trazado sanitario distinto"
+        ],
+        "recurring_risks": [
+          "Ajuste de redes después del cierre de arquitectura"
+        ],
+        "preliminary_estimate": null,
+        "confidence": 0.8,
+        "explanation": "Ficha residencial de escala comparable; revisar el trazado actual.",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "rdi_historicos.pdf@1",
+            "locator": "Página 4",
+            "date": "2023-11-03",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico"
+      },
+      {
+        "historical_project_id": "H03",
+        "name": "Edificio histórico H03",
+        "score": 0.824,
+        "breakdown": [
+          {
+            "attribute": "superficie_total_m2",
+            "current": 1600,
+            "historical": 1710,
+            "similarity": 0.86,
+            "weight": 1
+          }
+        ],
+        "text_score": 0.74,
+        "differences": [
+          "Trazado sanitario distinto"
+        ],
+        "recurring_risks": [
+          "Ajuste de redes después del cierre de arquitectura"
+        ],
+        "preliminary_estimate": null,
+        "confidence": 0.8,
+        "explanation": "Ficha residencial de escala comparable; revisar el trazado actual.",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D22",
+            "date": "2024-08-19",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico"
+      }
+    ],
+    "previous_findings": [],
+    "offer_constraints": {
+      "area_extra_min_m2": 800,
+      "plazo_extra_max_dias": 56,
+      "precio_venta_uf": 21000,
+      "margen_min_ratio": 0.15,
+      "evidence": [
+        {
+          "source_type": "document",
+          "ref": "solicitud@1",
+          "locator": "p. 1, objetivos y límites comerciales",
+          "data_origin": "sintetico"
+        }
+      ]
+    },
+    "version_id": "rev_A"
+  },
+  "match_output": {
+    "evaluation_id": "eval-providencia-v1",
+    "project_id": "PRJ-PROV-001",
+    "version": 1,
+    "agent": "match",
+    "status": "ok",
+    "agent_run_id": "match-v1",
+    "summary": "Tres primeros resultados de diez comparables.",
+    "matches": [
+      {
+        "historical_project_id": "H01",
+        "name": "Edificio histórico H01",
+        "score": 0.924,
+        "breakdown": [
+          {
+            "attribute": "superficie_total_m2",
+            "current": 1600,
+            "historical": 1650,
+            "similarity": 0.96,
+            "weight": 1
+          }
+        ],
+        "text_score": 0.84,
+        "differences": [
+          "Trazado sanitario distinto"
+        ],
+        "recurring_risks": [
+          "Ajuste de redes después del cierre de arquitectura"
+        ],
+        "preliminary_estimate": null,
+        "confidence": 0.8,
+        "explanation": "Ficha residencial de escala comparable; revisar el trazado actual.",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D14",
+            "date": "2024-06-12",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico"
+      },
+      {
+        "historical_project_id": "H02",
+        "name": "Edificio histórico H02",
+        "score": 0.884,
+        "breakdown": [
+          {
+            "attribute": "superficie_total_m2",
+            "current": 1600,
+            "historical": 1570,
+            "similarity": 0.92,
+            "weight": 1
+          }
+        ],
+        "text_score": 0.8,
+        "differences": [
+          "Trazado sanitario distinto"
+        ],
+        "recurring_risks": [
+          "Ajuste de redes después del cierre de arquitectura"
+        ],
+        "preliminary_estimate": null,
+        "confidence": 0.8,
+        "explanation": "Ficha residencial de escala comparable; revisar el trazado actual.",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "rdi_historicos.pdf@1",
+            "locator": "Página 4",
+            "date": "2023-11-03",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico"
+      },
+      {
+        "historical_project_id": "H03",
+        "name": "Edificio histórico H03",
+        "score": 0.824,
+        "breakdown": [
+          {
+            "attribute": "superficie_total_m2",
+            "current": 1600,
+            "historical": 1710,
+            "similarity": 0.86,
+            "weight": 1
+          }
+        ],
+        "text_score": 0.74,
+        "differences": [
+          "Trazado sanitario distinto"
+        ],
+        "recurring_risks": [
+          "Ajuste de redes después del cierre de arquitectura"
+        ],
+        "preliminary_estimate": null,
+        "confidence": 0.8,
+        "explanation": "Ficha residencial de escala comparable; revisar el trazado actual.",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D22",
+            "date": "2024-08-19",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico"
+      }
+    ],
+    "history_summary": {
+      "eligible_count": 10,
+      "sanitary_adjustment_count": 7,
+      "mean_adjustment_uf": 850,
+      "evidence": [
+        {
+          "source_type": "historical_project",
+          "ref": "historial_obras.xlsx@1",
+          "locator": "Hoja2!D14",
+          "date": "2024-06-12",
+          "data_origin": "sintetico"
+        },
+        {
+          "source_type": "historical_project",
+          "ref": "rdi_historicos.pdf@1",
+          "locator": "Página 4",
+          "date": "2023-11-03",
+          "data_origin": "sintetico"
+        },
+        {
+          "source_type": "historical_project",
+          "ref": "historial_obras.xlsx@1",
+          "locator": "Hoja2!D22",
+          "date": "2024-08-19",
+          "data_origin": "sintetico"
+        },
+        {
+          "source_type": "historical_project",
+          "ref": "observaciones_dom.pdf@1",
+          "locator": "Página 7",
+          "date": "2025-02-10",
+          "data_origin": "sintetico"
+        },
+        {
+          "source_type": "historical_project",
+          "ref": "historial_obras.xlsx@1",
+          "locator": "Hoja2!D31",
+          "date": "2023-09-28",
+          "data_origin": "sintetico"
+        },
+        {
+          "source_type": "historical_project",
+          "ref": "ordenes_cambio.xlsx@1",
+          "locator": "OC!B9",
+          "date": "2024-04-15",
+          "data_origin": "sintetico"
+        },
+        {
+          "source_type": "historical_project",
+          "ref": "rdi_historicos.pdf@1",
+          "locator": "Página 11",
+          "date": "2025-05-22",
+          "data_origin": "sintetico"
+        }
+      ]
+    },
+    "excluded": [
+      {
+        "historical_project_id": "X01",
+        "reason": "Tipología de oficinas"
+      }
+    ],
+    "findings": [
+      {
+        "id": "match-v1-sanitario",
+        "agent": "match",
+        "kind": "risk",
+        "severity": "medium",
+        "title": "Revisar redes sanitarias",
+        "detail": "Siete comparables registraron un ajuste; solicitar el trazado vigente y la cota de conexión.",
+        "target": "plano_sanitario",
+        "evidence": [
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D14",
+            "date": "2024-06-12",
+            "data_origin": "sintetico"
+          },
+          {
+            "source_type": "historical_project",
+            "ref": "rdi_historicos.pdf@1",
+            "locator": "Página 4",
+            "date": "2023-11-03",
+            "data_origin": "sintetico"
+          },
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D22",
+            "date": "2024-08-19",
+            "data_origin": "sintetico"
+          },
+          {
+            "source_type": "historical_project",
+            "ref": "observaciones_dom.pdf@1",
+            "locator": "Página 7",
+            "date": "2025-02-10",
+            "data_origin": "sintetico"
+          },
+          {
+            "source_type": "historical_project",
+            "ref": "historial_obras.xlsx@1",
+            "locator": "Hoja2!D31",
+            "date": "2023-09-28",
+            "data_origin": "sintetico"
+          },
+          {
+            "source_type": "historical_project",
+            "ref": "ordenes_cambio.xlsx@1",
+            "locator": "OC!B9",
+            "date": "2024-04-15",
+            "data_origin": "sintetico"
+          },
+          {
+            "source_type": "historical_project",
+            "ref": "rdi_historicos.pdf@1",
+            "locator": "Página 11",
+            "date": "2025-05-22",
+            "data_origin": "sintetico"
+          }
+        ],
+        "data_origin": "sintetico",
+        "confidence": 0.8,
+        "requires_human": true
+      }
+    ],
+    "version_id": "rev_A",
+    "sanitary_records": [
+      {
+        "id": "HIST-SAN-01",
+        "obra": "Edificio Los Leones 2024",
+        "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+        "riesgo": "alto",
+        "costo_ajuste_uf": 700,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "historial_obras.xlsx@1",
+          "locator": "Hoja2!D14",
+          "date": "2024-06-12",
+          "data_origin": "sintetico"
+        }
+      },
+      {
+        "id": "HIST-SAN-02",
+        "obra": "Condominio Bilbao 2023",
+        "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+        "riesgo": "alto",
+        "costo_ajuste_uf": 900,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "rdi_historicos.pdf@1",
+          "locator": "Página 4",
+          "date": "2023-11-03",
+          "data_origin": "sintetico"
+        }
+      },
+      {
+        "id": "HIST-SAN-03",
+        "obra": "Torre Lyon 2024",
+        "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+        "riesgo": "medio",
+        "costo_ajuste_uf": 800,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "historial_obras.xlsx@1",
+          "locator": "Hoja2!D22",
+          "date": "2024-08-19",
+          "data_origin": "sintetico"
+        }
+      },
+      {
+        "id": "HIST-SAN-04",
+        "obra": "Edificio Pocuro 2025",
+        "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+        "riesgo": "alto",
+        "costo_ajuste_uf": 850,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "observaciones_dom.pdf@1",
+          "locator": "Página 7",
+          "date": "2025-02-10",
+          "data_origin": "sintetico"
+        }
+      },
+      {
+        "id": "HIST-SAN-05",
+        "obra": "Residencial Holanda 2023",
+        "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+        "riesgo": "medio",
+        "costo_ajuste_uf": 1100,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "historial_obras.xlsx@1",
+          "locator": "Hoja2!D31",
+          "date": "2023-09-28",
+          "data_origin": "sintetico"
+        }
+      },
+      {
+        "id": "HIST-SAN-06",
+        "obra": "Edificio Manuel Montt 2024",
+        "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+        "riesgo": "medio",
+        "costo_ajuste_uf": 750,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "ordenes_cambio.xlsx@1",
+          "locator": "OC!B9",
+          "date": "2024-04-15",
+          "data_origin": "sintetico"
+        }
+      },
+      {
+        "id": "HIST-SAN-07",
+        "obra": "Proyecto Tobalaba 2025",
+        "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+        "riesgo": "bajo",
+        "costo_ajuste_uf": 850,
+        "evidence": {
+          "source_type": "historical_project",
+          "ref": "rdi_historicos.pdf@1",
+          "locator": "Página 11",
+          "date": "2025-05-22",
+          "data_origin": "sintetico"
+        }
+      }
+    ]
+  },
+  "external_closure": {
+    "segment_id": "acceso-camiones",
+    "start_day": 15,
+    "end_day": 28,
+    "evidence": {
+      "source_type": "external",
+      "ref": "aviso_municipal_simulado.pdf@1",
+      "locator": "Página 1, acceso y semanas 3–4",
+      "data_origin": "simulado",
+      "date": "2026-12-19"
+    }
+  },
+  "case_inputs": {
+    "data_origin": "simulado",
+    "base": {
+      "pisos": 4,
+      "altura_entrepiso_m": 3,
+      "superficie_planta_m2": 400
+    },
+    "constraints": {
+      "area_extra_min_m2": 800,
+      "plazo_extra_max_dias": 56,
+      "precio_venta_uf": 21000,
+      "margen_min_ratio": 0.15
+    },
+    "zone": {
+      "pisos_max": 5,
+      "altura_max_m": 16
+    },
+    "alternatives": [
+      {
+        "id": "A",
+        "label": "Dos pisos más",
+        "pisos": 6,
+        "superficie_planta_m2": 400,
+        "costo_uf": 16000,
+        "plazo_dias": 56,
+        "version_id": "rev_B"
+      },
+      {
+        "id": "B",
+        "label": "Un piso más y planta ampliada",
+        "pisos": 5,
+        "superficie_planta_m2": 480,
+        "costo_uf": 17500,
+        "plazo_dias": 42,
+        "version_id": "rev_C"
+      },
+      {
+        "id": "C",
+        "label": "Redistribución interior",
+        "pisos": 4,
+        "superficie_planta_m2": 400,
+        "costo_uf": 12000,
+        "plazo_dias": 35
+      },
+      {
+        "id": "D",
+        "label": "Ampliación horizontal",
+        "pisos": 4,
+        "superficie_planta_m2": 600,
+        "costo_uf": 19000,
+        "plazo_dias": 63
+      }
+    ],
+    "logistics": {
+      "delivery_segment": "acceso-camiones",
+      "delivery_start_day": 15,
+      "delivery_end_day": 28,
+      "wait_extra_uf": 600,
+      "wait_extra_days": 21,
+      "storage_extra_days": 7,
+      "storage_costs_uf": [
+        300,
+        350,
+        400
+      ]
+    },
+    "history": {
+      "comparables": 10,
+      "sanitary_adjustments": 7,
+      "mean_adjustment_uf": 850
+    }
+  },
+  "revisions": [
+    {
+      "version_id": "rev_A",
+      "version": 1,
+      "pisos": 4,
+      "altura_m": 12,
+      "superficie_planta_m2": 400,
+      "superficie_total_m2": 1600,
+      "superficie_adicional_m2": 0,
+      "costo_extra_uf": 0,
+      "plazo_extra_dias": 0,
+      "status": "base",
+      "pendientes": [],
+      "evidence": {
+        "source_type": "document",
+        "ref": "plano_arq_revA.pdf@rev_A",
+        "locator": "Página 1",
+        "date": "2026-12-18",
+        "data_origin": "sintetico"
+      }
+    },
+    {
+      "version_id": "rev_B",
+      "version": 2,
+      "pisos": 6,
+      "altura_m": 18,
+      "superficie_planta_m2": 400,
+      "superficie_total_m2": 2400,
+      "superficie_adicional_m2": 800,
+      "costo_extra_uf": 16000,
+      "plazo_extra_dias": 56,
+      "status": "incumple",
+      "pendientes": [
+        "Excede cinco pisos y dieciséis metros"
+      ],
+      "evidence": {
+        "source_type": "document",
+        "ref": "solicitud_mandante_revB.pdf@rev_B",
+        "locator": "Página 2",
+        "date": "2026-12-18",
+        "data_origin": "sintetico"
+      }
+    },
+    {
+      "version_id": "rev_C",
+      "version": 3,
+      "pisos": 5,
+      "altura_m": 15,
+      "superficie_planta_m2": 480,
+      "superficie_total_m2": 2400,
+      "superficie_adicional_m2": 800,
+      "costo_extra_uf": 17500,
+      "plazo_extra_dias": 42,
+      "status": "pendiente",
+      "pendientes": [
+        "Trazado y conexión sanitaria",
+        "Revisión estructural",
+        "Ocupación, constructibilidad y distanciamientos",
+        "Cotizaciones vigentes"
+      ],
+      "evidence": {
+        "source_type": "document",
+        "ref": "propuesta_alternativa_revC.pdf@rev_C",
+        "locator": "Página 1",
+        "date": "2026-12-19",
+        "data_origin": "sintetico"
+      }
+    }
+  ],
+  "external_closure_controls": [
+    {
+      "segment_id": "acceso-camiones",
+      "start_day": 43,
+      "end_day": 56,
+      "evidence": {
+        "source_type": "external",
+        "ref": "aviso_municipal_simulado.pdf@2",
+        "locator": "Página 1, semanas 7–8",
+        "date": "2026-12-19",
+        "data_origin": "simulado"
+      }
+    },
+    {
+      "segment_id": "acceso-secundario",
+      "start_day": 15,
+      "end_day": 28,
+      "evidence": {
+        "source_type": "external",
+        "ref": "aviso_municipal_simulado.pdf@3",
+        "locator": "Página 1, tramo distinto",
+        "date": "2026-12-19",
+        "data_origin": "simulado"
+      }
+    },
+    {
+      "segment_id": null,
+      "start_day": 15,
+      "end_day": 28,
+      "evidence": {
+        "source_type": "external",
+        "ref": "aviso_municipal_simulado.pdf@4",
+        "locator": "Página 1, tramo por confirmar",
+        "date": "2026-12-19",
+        "data_origin": "simulado"
+      }
+    }
+  ],
+  "approved_version_id": "rev_A",
+  "supplier_draft": {
+    "id": "CONS-001",
+    "version_id": "rev_C",
+    "destinatario": "Proveedor sanitario / Adquisiciones",
+    "asunto": "Cotización vigente de tubería sanitaria",
+    "cuerpo": "Cotizar 120 m de tubería según especificación sanitaria adjunta, con entrega en Providencia durante la semana 2. Confirmar precio unitario, moneda, flete, despacho y vigencia. Verificar factibilidad de acopio con la oficina técnica.",
+    "cantidad": 120,
+    "unidad": "m",
+    "semana_entrega": 2,
+    "estado": "pendiente_aprobacion_humana",
+    "evidence": {
+      "source_type": "document",
+      "ref": "solicitud-cotizacion@1",
+      "locator": "PDF de contexto, p. 8",
+      "data_origin": "simulado"
+    }
+  }
+}

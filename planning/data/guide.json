@@ -1,0 +1,168 @@
+{
+  "questions": [
+    {
+      "q": "¿Qué estamos construyendo?",
+      "a": "Dominó: un sistema multiagente que acompaña a la oficina técnica de una constructora en la evaluación de viabilidad y en cada cambio de diseño. Compara con proyectos históricos propios, evalúa arquitectura, ingeniería, costo, plazo y normativa comunal, propone alternativas y sigue vigilando el proyecto. No es un chatbot ni un lector de PDF.",
+      "link": "#arquitectura",
+      "label": "Arquitectura"
+    },
+    {
+      "q": "¿Qué problema resolvemos?",
+      "a": "Un cambio de diseño (por ejemplo, +2 pisos) obliga a rehacer a mano normativa, cantidades, presupuesto y plazo con información repartida en Excel, PDF y correos, y sus consecuencias se ven tarde. Evidencia chilena: CNP 2020 (71% de proyectos de obra pública modificados con cambios de diseño) y 2.690 RFI en 17 edificios (Buildings 2022).",
+      "link": "#investigacion",
+      "label": "Evidencia"
+    },
+    {
+      "q": "¿Quién es nuestro cliente?",
+      "a": "Estudio de propuestas y oficina técnica usan la herramienta; gerencia técnica prueba el piloto y decide la compra.",
+      "link": "#investigacion",
+      "label": "Personas e hipótesis"
+    },
+    {
+      "q": "¿Qué acordamos primero?",
+      "a": "En CORE-01, Camilo, Lucho y Vicho revisan el mismo fixture de Providencia: ProjectVersion, AgentInput y MatchOutput, unidades y valores ausentes. CORE-03 congela v1; CORE-04 genera los tipos de UI.",
+      "link": "#kanban",
+      "label": "Kanban"
+    },
+    {
+      "q": "¿Cuál es el MVP?",
+      "a": "Providencia EA5: ficha versionada → Match → agentes → A–D → cierre vial simulado → margen y revisión humana.",
+      "link": "#demo",
+      "label": "Demo"
+    },
+    {
+      "q": "¿Qué herramientas utilizaremos?",
+      "a": "Python 3.12 + FastAPI + Pydantic v2, orquestador propio con asyncio, Claude API con structured outputs y caché de replay, PostgreSQL + pgvector + full-text en Docker, NetworkX para el grafo de dependencias, React + Vite + shadcn/ui + React Flow en el frontend.",
+      "link": "#stack",
+      "label": "Stack"
+    },
+    {
+      "q": "¿Qué debe desarrollar cada persona?",
+      "a": "Lucho: contratos, runtime LLM, orquestador, efecto dominó, alternativas y monitoreo. Camilo: base de datos, ingesta, Match, agentes Normativo, Costos y Plazos e Ingeniería. Vicho: API, SSE, frontend y prueba E2E. Javi: normativa real, proyecto demo, investigación, negocio y pitch.",
+      "link": "#equipo",
+      "label": "Equipo"
+    },
+    {
+      "q": "¿Qué puede comenzar ahora?",
+      "a": "Las tareas en 'Listo para empezar' y la 'Siguiente acción' de cada integrante en el panel general. En la hora 0: kickoff (CORE-01) y, en paralelo, Javi con el guion de entrevistas (RES-04).",
+      "link": "#dashboard",
+      "label": "Panel general"
+    },
+    {
+      "q": "¿De quién depende cada tarea?",
+      "a": "Cada tarjeta muestra lo que espera; la vista de cada integrante lista qué espera de otros y quién lo espera a él. El cronograma muestra las dependencias entre personas.",
+      "link": "#gantt",
+      "label": "Cronograma"
+    },
+    {
+      "q": "¿Qué contratos debemos respetar?",
+      "a": "Los modelos Pydantic de API_CONTRACTS.md (ProjectSheet, ChangeSet, ImpactPlan, AgentInput, AgentOutput, Finding, Evaluation, Alternative, Event, AgentRunTrace) y los endpoints REST + SSE. Se congelan en M0; cambios solo por PR revisado por los 3 devs.",
+      "link": "#arquitectura",
+      "label": "Componentes y contratos"
+    },
+    {
+      "q": "¿Cuándo debemos integrar?",
+      "a": "INT-01 en M1 (esqueleto con stubs, ~H10), INT-02 en M2 (evaluación real, ~H20), INT-03 en M3 (ciclo +2 pisos, ~H22), INT-04/INT-05 en M4 (E2E, replay y feature freeze, ~H24). Además, merge a main al menos cada 3 horas.",
+      "link": "#gantt",
+      "label": "Hitos"
+    },
+    {
+      "q": "¿Qué debe investigar Javi?",
+      "a": "Documentar PRC de Providencia EA5 y límites del caso, rangos, evidencia, Join como comparador directo y piloto con oficina técnica. Para un predio real, validar referencia con CIP.",
+      "link": "#investigacion",
+      "label": "Tareas de Javi"
+    },
+    {
+      "q": "¿Qué evidencia necesitamos?",
+      "a": "Estudio de RFI con muestra explícita, fuentes del caso simulado y entrevistas documentadas. Comisaría de Antofagasta y GPR quedan fuera del pitch; las cifras de mercado y precio siguen como hipótesis.",
+      "link": "#investigacion",
+      "label": "Evidencia"
+    },
+    {
+      "q": "¿Cómo será la demo?",
+      "a": "90 segundos: abrir expediente, respaldo sanitario 7/10, evaluar A–D, incorporar cierre vial y editar acopio para comprobar el umbral de 15% de margen.",
+      "link": "#demo",
+      "label": "Guion de demo"
+    },
+    {
+      "q": "¿Qué debemos mostrar al jurado?",
+      "a": "Agentes trabajando en vivo con trazas, la cadena causal de un cambio, cifras con método y rango, normativa con cita y 'no verificable' cuando falta dato, alternativas y validación humana. Y responder las 4 indicaciones del track.",
+      "link": "#pitch",
+      "label": "Pitch"
+    },
+    {
+      "q": "¿Qué hacemos si falla un componente?",
+      "a": "Cada paso de la demo tiene plan B: DEMO_REPLAY=1 para LLM o red, INGEST_FALLBACK=1 para ingesta, polling si falla SSE, SQLite si falla Docker, video de respaldo y laptop B.",
+      "link": "#demo",
+      "label": "Contingencia"
+    },
+    {
+      "q": "¿Qué podemos eliminar sin destruir la propuesta de valor?",
+      "a": "En orden: externalidades y mapa, embeddings, revisión periódica, RFIs y verificador de correcciones, ingesta real de PDF, y fusionar Arquitectura con Ingeniería. Nunca: match explicable, propagación del cambio, normativa con cita, costo con rango, trazas y validación humana.",
+      "link": "#demo",
+      "label": "Orden de recorte"
+    }
+  ],
+  "differentiators": [
+    {
+      "n": 1,
+      "name": "Inteligencia histórica",
+      "how": "Match explicable contra proyectos propios de la constructora; desviaciones históricas alimentan rangos de costo y plazo."
+    },
+    {
+      "n": 2,
+      "name": "Evaluación multidisciplinaria",
+      "how": "Cuatro agentes de dominio en paralelo bajo un orquestador que detecta contradicciones entre ellos."
+    },
+    {
+      "n": 3,
+      "name": "Efecto dominó",
+      "how": "Grafo de dependencias de diseño que traduce un cambio en una cadena causal visible y en agentes a reactivar."
+    },
+    {
+      "n": 4,
+      "name": "Evaluación continua",
+      "how": "Monitor por eventos: nuevas versiones, cambios del mandante, normativa, externalidades y revisiones periódicas."
+    },
+    {
+      "n": 5,
+      "name": "Proactividad",
+      "how": "Hallazgos de información faltante, partidas omitidas y contradicciones sin que el usuario pregunte."
+    },
+    {
+      "n": 6,
+      "name": "Contexto territorial",
+      "how": "Reglas de la zona del PRC con cita; zonificación MINVU por servicio de mapas; obras públicas cercanas (P2)."
+    },
+    {
+      "n": 7,
+      "name": "Impacto económico",
+      "how": "Cada riesgo técnico se traduce en delta de costo (UF, rango p10–p90) y de plazo (días)."
+    },
+    {
+      "n": 8,
+      "name": "Trazabilidad",
+      "how": "AgentRun con entrada, modelo, evidencia y motivo de activación, visible en la interfaz."
+    },
+    {
+      "n": 9,
+      "name": "Integración",
+      "how": "Entra Excel/PDF que ya existen y sale informe y solicitudes de información; complementa Presto, ERP y AutoCAD."
+    },
+    {
+      "n": 10,
+      "name": "Escalabilidad",
+      "how": "Agentes con contrato común (AgentInput → AgentOutput) y watches declarativos: sumar una especialidad o comuna es configuración + un módulo."
+    },
+    {
+      "n": 11,
+      "name": "Validación humana",
+      "how": "El estado lo fijan reglas, nunca se declara cumplimiento sin antecedentes y las alternativas pasan a revisión profesional."
+    },
+    {
+      "n": 12,
+      "name": "Aprendizaje organizacional",
+      "how": "Las decisiones validadas y las correcciones quedan como conocimiento histórico para el próximo match (P3 en la hackathon, visible en el pitch)."
+    }
+  ]
+}

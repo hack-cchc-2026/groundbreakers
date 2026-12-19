@@ -1,0 +1,481 @@
+[00:00:00 - 00:00:05] El impacto ambiental, las reglas que tiene cada comuna, y con eso te da un súper doloroso.
+[00:00:06 - 00:00:14] Esa es una parte, la segunda, y la tercera también la convivencia con los demás proyectos.
+[00:00:14 - 00:00:17] Porque ahí pasa, que nos chocan dos proyectos y puede ser que no van.
+[00:00:18 - 00:00:19] Por eso esto se va a implementar un poco.
+[00:00:22 - 00:00:24] Cuando estamos trabajando con nuestra arquitectura Jackson,
+[00:00:24 - 00:00:32] Ya datada o con proyectos que están desarrollando en paralelo, es posible que se afecten y se le dio sobre todo en las obras públicas
+[00:00:32 - 00:00:37] donde no han datado bien donde está cada cosa y a la hora de construir nuevamente sobre algo que ya estaba,
+[00:00:38 - 00:00:39] empiezan a quedar con dos cosas.
+[00:00:39 - 00:00:44] Se ha dado cuenta de que se caen las cosas, se caen las cosas, no queda nada por las grandes.
+[00:00:44 - 00:00:51] Entonces la idea es de que implementar este operador dentro de las bases de datos
+[00:00:51 - 00:00:57] que nos puedan generar reportes enterados a ciertos casos, considerando todas las tareas
+[00:00:57 - 00:01:04] como puede ser. Si yo voy a hacer un cambio en mi propuesta, en mi condición inicial,
+[00:01:04 - 00:01:10] qué implicancia puedo tener si no pueden adherir, si no hay implicancia aparente, sin bien mencionarlo.
+[00:01:10 - 00:01:20] También, en este proceso informe, reportar avances a nivel técnico, desde niveles de los permisos
+[00:01:20 - 00:01:28] Esa es la etapa del proyecto y la día del proyecto, mientras van siendo avanzadas o cumplidas el desarrollo por cumplir.
+[00:01:30 - 00:01:35] Y lo que habíamos conversado es la implicancia del cambio de diseño corporal,
+[00:01:35 - 00:01:42] tanto a los marcos legales y normativos para asegurar que el proyecto vaya siendo actualizado
+[00:01:42 - 00:01:47] de manera pertinente legal, de buena manera.
+[00:01:47 - 00:01:54] y eso, la principal porcentaje de valor es que esos reportes a cierto tiempo que se han entregado con un mínimo y un máximo de tiempo
+[00:01:54 - 00:01:59] lleguen a un nivel de coordinación entre los módulos que estén conversando.
+[00:01:59 - 00:02:05] Nosotros lo hacemos con el ejemplo de que si mi compadre acá está el lucho con las tuberías de agua y estas cosas de corriente
+[00:02:05 - 00:02:10] si yo voy y actualizo el nuestro dry y voy a tirar por acá una línea de corriente
+[00:02:10 - 00:02:15] y el lucho antes había pasado una cañería y el sistema alpiro que se convierte en el mapa
+[00:02:15 - 00:02:25] y los reportes al comunicador, no a nosotros, porque si no, nosotros podemos meter la mano al tiro y nuevamente a tocar.
+[00:02:25 - 00:02:31] Entonces todo es el son de la generación de la información y la evaluación. Esa es la propuesta.
+[00:02:31 - 00:02:37] Ya, destacaste algunas cosas, pero me hace sentido el impacto que puede generar el proyecto.
+[00:02:37 - 00:02:44] Tenís que pensar el impacto, la viabilidad del proyecto, la evolución del proyecto, lo que te apruebe en el proyecto en la comuna.
+[00:02:44 - 00:02:47] Lo que me gusta es que tenía acceso a información que es pública.
+[00:02:49 - 00:02:55] Ustedes pueden meterse a las municipalidades, pueden tomar una municipalidad demo pensando en la demo el domingo.
+[00:02:56 - 00:03:00] Pueden tratar de acceder a información de proyectos que se hayan ejecutado o que se están ejecutando,
+[00:03:00 - 00:03:01] cuáles son los requisitos de esa comuna.
+[00:03:02 - 00:03:08] Y podría ahí, no sé, presentarte o pedirle a Claude que te entregue como el formato tipo
+[00:03:08 - 00:03:12] y la información típica de un proyecto constructivo bajo ciertas condiciones
+[00:03:12 - 00:03:18] que se alineen con los requisitos de la comuna y de ahí podéis crear un agente que te evalúe
+[00:03:18 - 00:03:22] en base a los requisitos de la comuna, seleccionáis la comuna, tienen los requisitos cargados,
+[00:03:23 - 00:03:31] le pasáis obviamente los insumos de las especificaciones técnicas, el plano, ya luz verde, luz roja
+[00:03:31 - 00:03:37] y además después simuláis alguna modificación que te solicita tu mandante,
+[00:03:37 - 00:03:41] al final el mandante es quien envía la propuesta del proceso de construir,
+[00:03:42 - 00:03:46] no sé, te pide alguna modificación loca en tu planificación inicial, en tu diseño,
+[00:03:46 - 00:03:49] y ahí es donde pueden evidenciar ese cruce que está mencionando.
+[00:03:50 - 00:03:52] ¿Es viable o no es viable? ¿A qué costo?
+[00:03:53 - 00:03:55] ¿Cuánto debes incrementar tu propuesta comercial y económica?
+[00:03:55 - 00:04:01] Y además si hace match con la necesidad y la solicitud que te pide la columna.
+[00:04:02 - 00:04:03] Los requisitos de la columna.
+[00:04:04 - 00:04:06] Por ahí me hace sentido.
+[00:04:06 - 00:04:09] y al final
+[00:04:09 - 00:04:12] podría terminar con un productito
+[00:04:12 - 00:04:14] que te permite simular muy bien
+[00:04:14 - 00:04:16] porque va a ir en los requisitos de las comunas
+[00:04:16 - 00:04:18] te puede ir basar en ciertas comunas
+[00:04:18 - 00:04:20] de demo, te puede ir preparando
+[00:04:20 - 00:04:22] la documentación necesaria, un plano
+[00:04:22 - 00:04:23] la aplicación técnica
+[00:04:23 - 00:04:25] y puede ir interactuar con una gente
+[00:04:25 - 00:04:26] para pedirle una modificación
+[00:04:26 - 00:04:29] y que el mismo te prepare el cambio
+[00:04:29 - 00:04:32] en el plano, en la documentación técnica
+[00:04:32 - 00:04:33] te prepare el impacto
+[00:04:33 - 00:04:36] que tiene en la
+[00:04:36 - 00:04:44] La propuesta comercial y además te lo evalúes si contra la comuna tiene algún quiebre de los requisitos que tiene la comuna.
+[00:04:44 - 00:04:48] ¿Hay mucha variabilidad en las normas que solicitan la comuna?
+[00:04:48 - 00:04:56] O sea, cada comuna tiene sus restricciones. Chile tiene normas superestablecidas que fueron promovidas por la cámara hace mucho tiempo.
+[00:04:56 - 00:05:07] son buenas condiciones de construcción, construcciones antisísmicas y de calidad, por ejemplo, el hormigón y la densidad del fierro, el acero.
+[00:05:07 - 00:05:11] Pero cada comuna establece como políticas y prácticas súper claras.
+[00:05:11 - 00:05:18] Por ejemplo, Yuñoa no te permite construir desde tal parte a tal parte más de siete pisos, ya, dura.
+[00:05:18 - 00:05:28] Hay otros, no sé, que pueden encontrar con sectores que están protegidos y nunca van a hacer una obra de construcción.
+[00:05:28 - 00:05:32] Sectores que están protegidos gubernamentalmente.
+[00:05:32 - 00:05:36] Por eso va a depender mucho de la comuna. Esa información es pública, la van a encontrar.
+[00:05:36 - 00:05:40] Y pueden preparar alguna simulación que van a encontrar.
+[00:05:40 - 00:05:44] las excepciones que te piden para un proyecto que nos queda en la estación central, restos
+[00:05:44 - 00:05:48] metaduras, lo han despegado.
+[00:05:48 - 00:05:52] Yo tengo una duda, como por ejemplo la información del proyecto que viene haciendo al inicio obviamente,
+[00:05:52 - 00:05:57] como los planos, los permisos, todo eso. ¿Dónde vive? Porque claro, para no tener que hacer
+[00:05:57 - 00:06:01] una plataforma también integrarse a lo que ya usas.
+[00:06:01 - 00:06:07] Vive en múltiples proyectos. El plano lo desarrolla en AutoCAD y después vive en algún drive
+[00:06:07 - 00:06:13] del constructor o algún sistema de gestión. El presupuesto de la obra viene en sistemas
+[00:06:13 - 00:06:25] que se llaman Presto Primavera, como el ERP, el ERP es SAM, hay un área que se encarga
+[00:06:25 - 00:06:29] del evalúo comercial y la factibilidad de construir ese proyecto que se llama Oficina
+[00:06:29 - 00:06:35] Técnica en las constructoras. Y la Oficina Técnica lo que hace es evaluar los proyectos
+[00:06:35 - 00:06:55] Probablemente tal. Entonces, con CLOCK pueden investigar un poquito más la estructura de la oficina técnica, cuáles son los user-personas, porque en realidad tú crees que lo destaquen, y cuál es como su rol, porque la gente debiese ser pensado, o reemplazar a la persona de la oficina técnica, o ser un acompañante o un propietario para la oficina técnica.
+[00:06:55 - 00:06:58] es que la persona tenga que decidir, no tener que investigar y aceptar el tema.
+[00:06:58 - 00:07:02] Sí, pero la oficina técnica muchas veces tiene cinco constructores y tu propósito
+[00:07:02 - 00:07:04] va a ser que hayan enviado uno o dos.
+[00:07:04 - 00:07:05] Claro.
+[00:07:05 - 00:07:10] Entonces ahí se viene que enfocar mucho en la oficina técnica, en la oficina técnica
+[00:07:10 - 00:07:16] y en la oficina técnica es donde vive todo lo necesario para que se evalúe la viabilidad
+[00:07:16 - 00:07:17] de ese proyecto.
+[00:07:17 - 00:07:24] Siempre en la empresa constructora, un mandante solicita la adquisición de ese proyecto y
+[00:07:24 - 00:07:26] y la oficina técnica viene en la empresa constructora.
+[00:07:26 - 00:07:32] En la empresa constructora, en base al de traje, en base a las condiciones, en base a las comunas,
+[00:07:32 - 00:07:37] prepara todo lo que es sumo necesario para ver la viabilidad, el costo y la presentación en la comuna.
+[00:07:37 - 00:07:38] ¿Qué hace?
+[00:07:38 - 00:07:40] Es un día de vuelta.
+[00:07:40 - 00:07:43] Aquí para siempre es la cadena de valor, yo vengo de la minería,
+[00:07:43 - 00:07:47] que suele ser mucho más como...
+[00:07:47 - 00:07:50] y se van pasando el PN, tú quieres antipresar,
+[00:07:50 - 00:07:52] y se van paletando.
+[00:07:52 - 00:07:53] ¿Ya la construcción?
+[00:07:53 - 00:07:58] La taba previa es la oficina técnica, que se encarga de evaluar el proyecto de todo.
+[00:07:58 - 00:08:05] Lo que pasa es que hay constructoras, realmente una constructora tiene inmobiliaria y que son distintas,
+[00:08:05 - 00:08:08] la solución de esto lo va al recuerdo económico de su correo.
+[00:08:08 - 00:08:13] Pero hay otras, por ejemplo, empresas que se llegan solo a hacer proyectos inmobiliarios
+[00:08:13 - 00:08:18] y ellos diseñan el proyecto, definen el proyecto, lo presentan a la responsabilidad
+[00:08:18 - 00:08:21] y después subcontratan esos constructores.
+[00:08:21 - 00:08:26] que tiene cero relación, lo sustentan, tratan, y esa constructora si tiene la oficina técnica
+[00:08:26 - 00:08:31] para poder evaluar que un proyecto que está midiendo esta empuidiaria es factible a qué costo
+[00:08:31 - 00:08:34] y qué más se puede generar en la ejecución del servicio.
+[00:08:34 - 00:08:38] O sea, ahí sí, ahí igual se está paso con la moda.
+[00:08:38 - 00:08:40] ¿La etapa de entrada que hicieron?
+[00:08:40 - 00:08:45] ¿En la etapa de diseño, de presentación y evaluación del proyecto cómo?
+[00:08:45 - 00:08:47] es igual de...
+[00:08:47 - 00:08:49] a la estructura interna
+[00:08:49 - 00:08:52] y dentro de todo todo la cadena de valor interna
+[00:08:52 - 00:08:58] y a los que están en la edad más primatura de la edad
+[00:08:58 - 00:09:00] es solo en límite
+[00:09:00 - 00:09:05] depende con las que se enfoca en el proyecto
+[00:09:05 - 00:09:07] o sea todo se va a hacer de licitación
+[00:09:07 - 00:09:10] de licitación intrumulgual y licitación intrumulgual
+[00:09:10 - 00:09:12] todo siempre va a haber licitación
+[00:09:12 - 00:09:14] nunca te da a llegar con la primera la foto
+[00:09:14 - 00:09:21] invitar a todo otro, como el desarrollo del proyecto, en base a la misión comercial que hace la oficina técnica,
+[00:09:21 - 00:09:24] es como la constructora A, B o C.
+[00:09:24 - 00:09:27] Pero todo se va a hacer en las especificaciones técnicas.
+[00:09:27 - 00:09:31] Con las especificaciones técnicas tú puedes buscar proyectos en Google de especificaciones técnicas
+[00:09:31 - 00:09:35] para encontrar tal detalle de qué hormigón usar, qué procesos vas a usar,
+[00:09:35 - 00:09:39] todas las especificaciones de los materiales, de los principales materiales
+[00:09:39 - 00:09:42] que van a utilizar en esa obra en particular.
+[00:09:42 - 00:09:48] y con eso la oficina técnica valúa el costo de sabor y ahí le agregan el margen que necesita ganar la comisina
+[00:09:48 - 00:09:50] ¿Cuánto dos?
+[00:09:50 - 00:09:53] Entonces para entrar en un nivel me parece que van a ser...
+[00:09:53 - 00:09:58] La primera etapa de diseño en pico se encarga la oficina...
+[00:09:58 - 00:10:05] O sea, no, el diseño en pico es del arquitecto con el ingeniero civil que termina con el plano
+[00:10:05 - 00:10:09] y con la especificación técnica y con el renderizado
+[00:10:09 - 00:10:10] Ya.
+[00:10:10 - 00:10:11] Esa es la oficina de diseño.
+[00:10:11 - 00:10:15] El diseño está muy, muy informal, es muy leal.
+[00:10:15 - 00:10:21] Después de eso va a ser la oficina de diseño que se encarga de hacer el entinizado de
+[00:10:21 - 00:10:23] productos que se requieren, la viabilidad de la comida.
+[00:10:23 - 00:10:25] ¿No le ponen todavía material?
+[00:10:25 - 00:10:27] No, no, no, no, no.
+[00:10:27 - 00:10:29] Le ponen suficiencia.
+[00:10:29 - 00:10:31] Le ponen suficiencia y recomendaciones.
+[00:10:31 - 00:10:32] Ya.
+[00:10:32 - 00:10:37] Le ponen recomendaciones porque hay arquitectos que quieren que su obra tenga ciertas marcas
+[00:10:37 - 00:10:38] de productos.
+[00:10:38 - 00:10:41] y no dejan especificado en las especificaciones tecnologías.
+[00:10:41 - 00:10:44] Entonces se fijan más que nada en dimensiones y en diseños, formos y cosas.
+[00:10:44 - 00:10:45] Hay.
+[00:10:45 - 00:10:47] En teorías estructurales.
+[00:10:47 - 00:10:49] En la escena.
+[00:10:49 - 00:10:52] En la fase de las especificaciones tecnologías.
+[00:10:52 - 00:10:54] ¿Los valen de actos? ¿Lo matéran por después?
+[00:10:54 - 00:10:56] No, pero es el dibujo, el cuello.
+[00:10:56 - 00:10:58] Es un trabajo colaborativo del ser arquitecto y del ingeniero, sí.
+[00:10:58 - 00:10:59] ¿El ingeniero?
+[00:10:59 - 00:11:00] Sí.
+[00:11:00 - 00:11:03] Mucha cosa que el arquitecto y el ingeniero, sí.
+[00:11:03 - 00:11:04] Ah, sí.
+[00:11:04 - 00:11:07] De ahí van haciendo concesiones.
+[00:11:07 - 00:11:19] Hay interés que lo unificar con los pasos de datos para tener todo ordenado.
+[00:11:19 - 00:11:23] Es muy normal en el mundo la computación de que todo vive en el computador de un loco
+[00:11:23 - 00:11:25] que se envía mañana a seguir de la compañía.
+[00:11:25 - 00:11:26] Eso es muy complicado.
+[00:11:26 - 00:11:28] Eso pasa a la gente.
+[00:11:28 - 00:11:29] Muchachos.
+[00:11:29 - 00:11:30] Muchachos.
+[00:11:30 - 00:11:36] es que la construcción vive de llenar excel, fide de llenar excel o pdf que está en la carpeta
+[00:11:36 - 00:11:40] o recuperan con este programa y con este programa y con este programa.
+[00:11:40 - 00:11:45] Si, es decir, se propone un servicio de trabajo, de nuevo, de espacio, ¿no?
+[00:11:45 - 00:11:51] Pero recuerda que tu propósito es transformar un proceso actual en un proceso agente
+[00:11:51 - 00:11:54] o sea, es tan exceso en ese sentido.
+[00:11:54 - 00:11:56] Yo diría por un proceso particular
+[00:11:56 - 00:12:01] si eligen que el de la etapa diseño o si eligen que el de la etapa de la viabilidad
+[00:12:01 - 00:12:04] y como los cambios impactan en esa viabilidad y el costo,
+[00:12:04 - 00:12:06] lo eligería uno de los dos.
+[00:12:06 - 00:12:11] Creo que el de la viabilidad ha amarrado con la comuna y los datos públicos que hay
+[00:12:11 - 00:12:14] porque tiene más sentido para presentar el domingo.
+[00:12:14 - 00:12:17] Sería para viabilizar y no creo que va a ser una gente que está constantemente activa
+[00:12:17 - 00:12:20] y al final no era por el externalidad o cambio de diseño interno
+[00:12:20 - 00:12:23] y el mismo va a ir como automáticamente.
+[00:12:23 - 00:12:25] que tú le tengáis que expresar cuál es el cambio de diseño,
+[00:12:25 - 00:12:29] o le subáis un cambio en el plano,
+[00:12:29 - 00:12:33] y él evalúa al tiro cuál es el impacto de la viabilidad en la comuna,
+[00:12:33 - 00:12:36] el impacto económico, el impacto en tiempo,
+[00:12:36 - 00:12:38] pero también en el valor del tiempo.
+[00:12:38 - 00:12:40] ¿El plan va a ser como diferente a gente?
+[00:12:40 - 00:12:42] ¿Me va a ser la gente económica o la gente supreciera?
+[00:12:42 - 00:12:44] Por debajo sí, son de quién no suba gente,
+[00:12:44 - 00:12:45] pero tenían más gente que orquesta.
+[00:12:45 - 00:12:47] Sí, que va mal andando.
+[00:12:47 - 00:12:48] Es como la gente de la oficina de ahí.
+[00:12:48 - 00:12:52] Pero claro, a mí creo que me cuesta como tangibilizar en sí,
+[00:12:52 - 00:12:58] la idea es si es entregar como una plataforma o por ejemplo vale decir que ya yo tengo todo
+[00:12:58 - 00:13:04] su agente pero te va a hablar en whatsapp o sea así valen como el queso el canal por
+[00:13:04 - 00:13:09] ejemplo entonces pero o sea claro mi pregunta más que nada es como pero la oficina técnica
+[00:13:09 - 00:13:13] no es tan terreno la tapa que te eligieron no es de terreno, la tapa que ustedes han
+[00:13:13 - 00:13:17] sido elegidos si ustedes han elegido terreno es de cero hora, lo que ustedes más de
+[00:13:17 - 00:13:21] 16 o más de oficina para que tengan claridad de cuáles son los insumos que tiene el
+[00:13:21 - 00:13:23] y yo ser persona al cual te hace a nosotros.
+[00:13:23 - 00:13:24] Claro, aquí eso podemos intentar como pueden,
+[00:13:24 - 00:13:26] integrarnos como dos o canales que usan,
+[00:13:26 - 00:13:28] oigan, es que hay mucha información
+[00:13:28 - 00:13:31] y que se va actualizando sin tener que hacer una nueva aplicación.
+[00:13:31 - 00:13:32] Claro.
+[00:13:32 - 00:13:34] ¿Cuáles son los perfechos?
+[00:13:34 - 00:13:37] ¿Cómo tirados más malas y los perfechos?
+[00:13:37 - 00:13:40] ¿Cuáles son los perfechos más incorrosos que se vienen?
+[00:13:40 - 00:13:42] ¿Cuáles son los perfechos más incorrosos que se vienen?
+[00:13:42 - 00:13:44] ¿Qué más?
+[00:13:44 - 00:13:46] ¿Qué más que se vienen rebelobos?
+[00:13:46 - 00:13:48] ¿Qué más que son los perfechos en la prisión?
+[00:13:48 - 00:13:55] Eso no detende, depende de que cumple ahí, o sea, primero crees que cumplir con todas las políticas que hay.
+[00:13:55 - 00:13:56] A veces la gente lo va a...
+[00:13:56 - 00:13:59] Eso no debe ser de minimizar y criticar el agente.
+[00:13:59 - 00:14:01] Es que la gente rebote.
+[00:14:01 - 00:14:01] Claro.
+[00:14:01 - 00:14:02] Sí.
+[00:14:02 - 00:14:04] O sea, hay muchos rebotes del agente.
+[00:14:04 - 00:14:06] Ahí hay sector rebote y hay cambios de...
+[00:14:06 - 00:14:08] Porque eso ya es más político.
+[00:14:09 - 00:14:17] Ah, sé que sería bueno que también a la gente de una manera se podría alimentar de noticias, cambios que hay en externo y eso fuera y la actualización se va a hacer.
+[00:14:17 - 00:14:19] que se vaya a explorar.
+[00:14:19 - 00:14:21] ¿Ora duda es, quitan?
+[00:14:21 - 00:14:23] Regüentes, son los cambios de diseño,
+[00:14:23 - 00:14:25] cosas que afectan a la construcción
+[00:14:25 - 00:14:27] dentro del etapa.
+[00:14:27 - 00:14:29] ¿Hay algo que pasa o realmente
+[00:14:29 - 00:14:31] algo como un extra?
+[00:14:31 - 00:14:33] En la etapa de diseño
+[00:14:33 - 00:14:35] está ahí diseñando, entonces
+[00:14:35 - 00:14:37] lo afecta mucho.
+[00:14:37 - 00:14:39] No hay muchos cambios de diseño.
+[00:14:39 - 00:14:41] Podrían ser con normativas específicas.
+[00:14:41 - 00:14:43] Claro, es que el tema más que nada
+[00:14:43 - 00:14:45] de los cambios de diseño,
+[00:14:45 - 00:14:55] como leyendo el track en general. Tú tienes tu diseño, que lo formalizas, pero a lo largo de esta hora en sí, eso se va perdiendo.
+[00:14:55 - 00:15:03] Como esta comunicación se va perdiendo y la gente va olvidando si es todo objetivo, la idea es como que poner el foco e envolver a eso.
+[00:15:03 - 00:15:08] O sea, es imposible que es imposible, por supuesto, que es lo que es lo que es.
+[00:15:08 - 00:15:14] ¿Me pegaste en un plano? ¿Tú rendes? ¿Y en la que sigas en la técnica? ¿Y después no sabes lo que sale?
+[00:15:14 - 00:15:15] Por eso mismo, es imposible.
+[00:15:15 - 00:15:22] Entonces, la idea es que si hablamos esto de proponer cambios que sea a la marcha y revisar
+[00:15:22 - 00:15:26] precisamente a la marcha, decir, ok, yo quiero que mi casa, en vez de que sea roja, sea azul,
+[00:15:26 - 00:15:28] quiero ver que no haya problema.
+[00:15:28 - 00:15:29] Ya.
+[00:15:29 - 00:15:31] Porque tú estáis en la tapa del desarrollo.
+[00:15:31 - 00:15:33] Esa es la tapa del desarrollo, porque...
+[00:15:33 - 00:15:35] Si, previamente se metan ya la producción.
+[00:15:35 - 00:15:36] Ya, ok.
+[00:15:36 - 00:15:39] Ahí tenemos que decidir, entonces de por dónde nos vamos a meter la marcha.
+[00:15:39 - 00:15:41] Pero es que si no te digas lo que es una diseño, no te digas lo que es una diseño.
+[00:15:41 - 00:15:42] Claro.
+[00:15:42 - 00:15:43] Y ahí valga la pena.
+[00:15:43 - 00:15:47] con la etapa temprana de acte de reposición de conductivo.
+[00:15:47 - 00:15:53] La conversación de 2017 es una de las opciones de diseño y maya del trato.
+[00:15:53 - 00:15:58] Lo que está más cortado es que la oficina de esta técnica tiene que
+[00:15:58 - 00:16:01] cuantificar el costo del proyecto.
+[00:16:01 - 00:16:08] Con 500 materiales macro, hormigones, fierro, madera, cerámica por seronato,
+[00:16:08 - 00:16:14] Tincayería y esas conversaciones se hace mal, no hay correo a tus proveores porque los proveores
+[00:16:14 - 00:16:15] son de última condición.
+[00:16:15 - 00:16:21] En el B2B, no es que se venda la sódina a agachar, pero no lo dimos a materiales.
+[00:16:21 - 00:16:26] Entonces, en el B2B, esos precios no los tenían a disposición ni que salir a cotizar.
+[00:16:26 - 00:16:31] Esa es mi repotización entre que tú evaluas lo que dicen, la especificación técnica
+[00:16:31 - 00:16:36] y contactas a todos los proveores relevantes para que el neto de 90% de los costos demora
+[00:16:36 - 00:16:43] Si no tiene una oficina técnica, que atiende la N cantidad de proyectos que tú quieres
+[00:16:43 - 00:16:48] construir, realmente tiene una limitante de ese tiempo que te demoras el valor del costo
+[00:16:48 - 00:16:51] del proyecto, versus otros nuevos proyectos que podrían estar evaluados.
+[00:16:51 - 00:16:57] No sería juega, no se va a hacer nada, pero dentro del pecho, es que buscar la integración
+[00:16:57 - 00:17:00] con todos tus proveedores, como el de Carlos Carlos, la mayor integración con proveedores
+[00:17:00 - 00:17:02] así que no es con la base de las normas.
+[00:17:02 - 00:17:12] ¿Cuál es el momento de enviarle, de enexistir como entre 2,000 y 3,000 progres que son relevantes para el mundo?
+[00:17:12 - 00:17:15] Claro, este se sacaba no lo entenderíamos como más o menos al talento.
+[00:17:15 - 00:17:20] Es decir, si bien que había alguna gente que ha dado condiciones automatizadas, un accidente,
+[00:17:20 - 00:17:24] o sea que cualquier gente que ha dado condiciones automatizadas,
+[00:17:24 - 00:17:27] va a ir a la web y eso es lo que es lo que me diga.
+[00:17:27 - 00:17:28] No, no, no, no, no, no, no.
+[00:17:28 - 00:17:33] A mí me di cuenta que se me dan tu radio contacto aquí o...
+[00:17:33 - 00:17:35] Pero ya, podía hacerlo, pero...
+[00:17:35 - 00:17:37] La próxima día, oye, tengo proyecto de esta escala,
+[00:17:37 - 00:17:40] y tu inventas un material, y si no la despeg, si no lo tuve la solución...
+[00:17:40 - 00:17:44] O sea, y no sé, no tengo alguien sentado todos los días buscando...
+[00:17:44 - 00:17:45] Hay alguno?
+[00:17:45 - 00:17:46] Sí.
+[00:17:46 - 00:17:49] ¿Tiene que buscar también a ustedes que son populares?
+[00:17:49 - 00:17:51] No, a ninguno tenerla tan bien.
+[00:17:52 - 00:17:53] Eso se hace.
+[00:17:53 - 00:17:56] Eso no puede ser, bueno, no sabe por qué no han dobrabao en el radio.
+[00:17:56 - 00:17:58] porque los probores nunca exponen su precio.
+[00:17:58 - 00:18:00] Ya se lo han vuelto.
+[00:18:04 - 00:18:06] Entonces, no tenéis la información porque el problema es negocio
+[00:18:06 - 00:18:08] dependiendo del tamaño del proyecto,
+[00:18:08 - 00:18:10] cuánto proyecto vaya a cotizar conmigo,
+[00:18:10 - 00:18:12] un poco el pecorpo.
+[00:18:14 - 00:18:16] Los precios siempre los tienen cubiertos,
+[00:18:16 - 00:18:18] los tienen cubiertos.
+[00:18:19 - 00:18:21] No, no, no, la cotización lo puede hacer un robot,
+[00:18:21 - 00:18:23] pero igual vaya a perder el tiempo
+[00:18:23 - 00:18:25] y hay que probarte un poco.
+[00:18:25 - 00:18:34] ¿Pensas también en que mi solución tiene que captar un mercado objetivo y si tu solución
+[00:18:34 - 00:18:38] es solo hacer una organización o iría a un club que va a ser una solución?
+[00:18:38 - 00:18:42] Según yo, como habló que tenemos nosotros, es que la gente va a estar leyendo en cada
+[00:18:42 - 00:18:47] capa de este diseño y cada cambio lo va a ir registrando y va haciendo como la correspondiente
+[00:18:47 - 00:18:51] de la gente financiera, la gente de construcción, la gente va ir revisando todos los cambios.
+[00:18:51 - 00:18:53] Sí, me está gustando más ese lado también.
+[00:18:53 - 00:19:01] Me creo que si, como el principio me contaste tú, el propósito me hace sentido un paso a su agente.
+[00:19:01 - 00:19:07] El día puede doler, porque el evaluar el cambio de un proyecto o el evaluar las restricciones o condiciones
+[00:19:07 - 00:19:13] que te esplama una comuna en particular, así requiere de una persona que evalúa,
+[00:19:13 - 00:19:17] que se meta la municipalidad, entender cuáles son los requisitos,
+[00:19:17 - 00:19:22] los visitos, entienden si los especificadores, el diseño técnico, las especificaciones técnicas
+[00:19:22 - 00:19:25] junto con lo que manda esa cura.
+[00:19:25 - 00:19:30] Está bien, al final, igual como esta gente en internet, todo ese memoria y todo eso,
+[00:19:30 - 00:19:36] el manejo de todo eso, el mismo va a aparecer informe, van a poder regresar información
+[00:19:36 - 00:19:41] y, por ejemplo, va a poder ver, hacer lo que corresponde para mandar las visitaciones
+[00:19:41 - 00:19:42] y todo eso.
+[00:19:42 - 00:19:44] y se propone el cambio, hacerlo en color.
+[00:19:44 - 00:19:48] Entonces, todo eso, sin querer, sin hacer la información principal,
+[00:19:48 - 00:19:52] van a haber como soluciones, pequeñas cosas, sin ser lo que es posible.
+[00:19:52 - 00:19:54] O sea, la gente trata como muchas cosas.
+[00:19:54 - 00:19:57] Y tenéis que pensar en la información que tenéis disponible, para poder...
+[00:19:57 - 00:20:01] Te voy a mostrar una demo que sea factible, entiendo.
+[00:20:01 - 00:20:02] Claro.
+[00:20:02 - 00:20:05] Sí, o sea, yo creo que entonces la población va a ser como la sede de la compañía.
+[00:20:05 - 00:20:06] De más o menos.
+[00:20:06 - 00:20:07] Sí.
+[00:20:07 - 00:20:08] Sí.
+[00:20:08 - 00:20:09] Me gusta.
+[00:20:09 - 00:20:13] es que nosotros acá venimos, venimos como a pelo.
+[00:20:13 - 00:20:16] De hecho, han participado alguna vez de este tipo de...
+[00:20:16 - 00:20:19] Bueno, Lucho, la primera que participó la ganaba.
+[00:20:19 - 00:20:20] La ganaste tú?
+[00:20:20 - 00:20:22] Sí, yo lo ganaba.
+[00:20:22 - 00:20:23] ¿Y cómo fue tu bich?
+[00:20:23 - 00:20:25] ¿Conto de solución?
+[00:20:25 - 00:20:28] No, el bich fue porque nosotros pensábamos que nos iban a ganar,
+[00:20:28 - 00:20:29] entonces entendíamos, pero qué decimos,
+[00:20:29 - 00:20:31] la presentación y demo, nada más.
+[00:20:31 - 00:20:34] Era sobre, allá en 2025, como partiendo como...
+[00:20:34 - 00:20:40] Y era sobre agilizar el agendamiento médico, pero para adultos mayores.
+[00:20:40 - 00:20:44] Como que vimos el dolor, porque ahora ya existen muchas soluciones profesionales, entonces no había nada.
+[00:20:44 - 00:20:50] Se vimos el dolor, que putaba una horita o se le quedara una formulario o se le quedara una baza.
+[00:20:50 - 00:20:55] Entonces, hicimos un diseño web rápido para que lo que hace es que la gente escucha la horita.
+[00:20:55 - 00:20:56] Entonces, era el mismo agendamiento.
+[00:20:56 - 00:21:00] Y lo bacán de eso es que hicimos un escrave, iba a la red salud y agendada de la paz.
+[00:21:00 - 00:21:04] La verdad sí como falsa sino que iba poniendo tanta la persona ponía todo así.
+[00:21:04 - 00:21:06] En base a la conversación.
+[00:21:06 - 00:21:08] En base a todo la voz, sí.
+[00:21:08 - 00:21:13] Es decir eso y al final la demo sería el correo real de nosotros y al agendado resultante.
+[00:21:13 - 00:21:15] Eso fue nuestra presentación.
+[00:21:15 - 00:21:18] Y como que ya ya dijimos que el nuevo negocio iba a ser popular a las clínicas,
+[00:21:18 - 00:21:20] pero ahí estaba medio cludo.
+[00:21:20 - 00:21:22] Entonces eso fue como la primera vez.
+[00:21:22 - 00:21:24] Pero presentaste el modelo del negocio.
+[00:21:24 - 00:21:26] Sí, presentamos pero muy así como encima.
+[00:21:26 - 00:21:29] ¿Y lo presentaste el flujo de cada flujo?
+[00:21:29 - 00:21:33] No, no, solo como, es que además como impacto social, buscamos más que,
+[00:21:33 - 00:21:36] ayude a ayudar a la persona, entonces va a ser algo.
+[00:21:36 - 00:21:40] Acá tienen que pensar en la viabilidad para mí, en la viabilidad de llevarlo a cabo.
+[00:21:40 - 00:21:41] Sí, según yo...
+[00:21:41 - 00:21:49] La viabilidad del acceso a la información, la viabilidad de la inversión que tienen que hacer una empresa para poder usar la solución,
+[00:21:49 - 00:21:57] en tamaño de la oportunidad, o sea, cuánto, ¿a qué tipo de cliente te podría utilizar una solución?
+[00:21:57 - 00:22:02] Entonces, al final, el error, porque el error que nosotros estamos atacando con esto, es la oficina técnica.
+[00:22:02 - 00:22:07] Ese es como el error que estamos nosotros atacando, que, finalmente, es importante la construcción.
+[00:22:07 - 00:22:10] Por eso, mezclamos entre el área de diseño y la oficina técnica.
+[00:22:10 - 00:22:12] Conviven como entre los dos.
+[00:22:12 - 00:22:17] Si, si queríamos valorar impacto en la oficina técnica y en el diseño.
+[00:22:17 - 00:22:18] Y, además, sumamos...
+[00:22:18 - 00:22:21] ...sumado a lo que te pide la comuna.
+[00:22:21 - 00:22:25] En 10 minutos termina la segunda mentoría.
+[00:22:26 - 00:22:37] Por ahora tú no entiendes que está bien enfocado, como estamos hablando ahora, porque a mí me da miedo que se vea muy general, porque de repente va a pasar un raja acá donde es que nos dicen como su idea es buena, pero está como muy...
+[00:22:37 - 00:22:38] ...englobada.
+[00:22:38 - 00:22:40] Como que va abartando mucho.
+[00:22:40 - 00:22:43] Sí, así se va a encontrar, con esto que hablamos estamos...
+[00:22:43 - 00:22:47] No, yo creo que se causa en algo lo que sí, no casi tenés competencia, lo primero.
+[00:22:47 - 00:22:50] No, no, no casi tenés competencia o algún...
+[00:22:50 - 00:22:51] Ya.
+[00:22:51 - 00:23:03] que ya resuelve el paseo lo que quería que no, yo veo que tenia toda la informacion que podria empezar a escrapear y sacar informacion de la municipalidad en favor de el mano o no de lo que haces
+[00:23:05 - 00:23:11] y bueno, ya tenia experiencia pero tecnicamente que que es hardness como lo que tenemos que desarrollar
+[00:23:12 - 00:23:13] porque no?
+[00:23:13 - 00:23:15] porque es hardness, pero no es como hardness está, ¿no?
+[00:23:15 - 00:23:17] Si, la arquitectura...
+[00:23:17 - 00:23:20] Si, la facilidad de lidería y todo eso.
+[00:23:20 - 00:23:24] Hay tonos por backend, pero la facilidad de lidería y existen un montón de cosas.
+[00:23:24 - 00:23:28] Ya, pero ocupa algún tren que usted sabe ya, si no hay que vender tiempo en hacer este...
+[00:23:28 - 00:23:29] ¿Neon?
+[00:23:29 - 00:23:32] ¿Neon como backend sirve mucho?
+[00:23:32 - 00:23:33] ¿O suba esto?
+[00:23:33 - 00:23:34] Si.
+[00:23:35 - 00:23:37] Si, pero ahí vamos a ver, yo creo que es el que definimos todavía.
+[00:23:37 - 00:23:40] Si, que estamos tirando y grabando ahora, pero en Pueces como Mexico.
+[00:23:40 - 00:23:41] Si.
+[00:23:41 - 00:23:47] Igual hay de pensamiento que pensar cómo vamos a mostrar esto para que se dan de manera interesante.
+[00:23:47 - 00:23:48] Sí, en fin se le da lo mismo.
+[00:23:48 - 00:23:52] Según yo, va a ser como, por ejemplo, mostrar que pasa, ponte tú y que diga el tipo.
+[00:23:52 - 00:24:05] No, por ahí podemos mandar una animación de esta, la que estamos diciendo, pero, claro, algo que no es lo que va a ver generalmente, sino como para demostrar cómo sería el proceso en general de modificar y diseñar.
+[00:24:05 - 00:24:07] Esa estaría bueno.
+[00:24:07 - 00:24:09] Esa estaría aquí toda la noche, ¿no?
+[00:24:09 - 00:24:11] Sí, no sé si creo que habrá un procedimiento.
+[00:24:11 - 00:24:12] Yo te voy a comprar, yo me llevo.
+[00:24:12 - 00:24:13] ¿Te voy a comprar hoy día?
+[00:24:13 - 00:24:17] Sí, te voy a comprar hoy día y mi reflexión me da.
+[00:24:17 - 00:24:18] Sí, lo hace claro.
+[00:24:18 - 00:24:22] Pero nosotros no vamos a quedar ahí, los cabros van en el estado y vamos a ir...
+[00:24:22 - 00:24:23] Pues sí, vamos a trabajar con él.
+[00:24:23 - 00:24:26] Me llaman con autos y...
+[00:24:26 - 00:24:28] Sí, pero eso.
+[00:24:28 - 00:24:31] Tiene alguna duda, algo que quieras que te ayude?
+[00:24:31 - 00:24:36] Recomendaciones no mal, de último minuto que...
+[00:24:36 - 00:24:38] Descarte el rápido.
+[00:24:38 - 00:25:06] Ya se enfocaron, creo que se enfocaron una idea, esa misma idea escriba en la, salgan a buscarse que hay algún referente, ya, es clave, es clave de realmente demostrar que en una otra parte del mundo lo hacen, o ya están medio resolvidos, porque eso es más fácil la opción, es más fácil tener siempre un referente al cual están siguiendo, mirando y compartiendo la visión, que permite también saber en qué diferencia este,
+[00:25:06 - 00:25:11] como lo localizáis para la realidad chilena o el atampe de la región
+[00:25:11 - 00:25:13] y lo otro es ver si tenéis competidores también
+[00:25:13 - 00:25:15] ya, súper
+[00:25:15 - 00:25:17] sale el mejor segundo chavales
+[00:25:17 - 00:25:20] no, a veces llegas tarde, pero llegáis mejor
+[00:25:20 - 00:25:22] pues claro, puede ser que hayan son
+[00:25:22 - 00:25:24] como de diferencia
+[00:25:24 - 00:25:26] tal vez hay que ver como lo hacen los chinos
+[00:25:26 - 00:25:27] para que hayan algo mejor
+[00:25:27 - 00:25:29] si, no, es más que estar
+[00:25:30 - 00:25:32] yo también me gusta mucho más
+[00:25:32 - 00:25:37] pero en donde se le va el principal proleccion en los proyectos de la generación?
+[00:25:37 - 00:25:43] En el próximo diseño en general?
+[00:25:43 - 00:25:47] En el diseño en general.
+[00:25:47 - 00:25:53] En el diseño y en la oficina técnica es conozco dónde está como la mayor merma
+[00:25:53 - 00:25:59] del desarrollo productivo, siempre es en la generación.
+[00:25:59 - 00:26:03] O sea, cuantos tiempos más devoran ser llevados a cabo estos proyectos.
+[00:26:03 - 00:26:08] Eso es lo que es muy importante cada día, que se desplaza más el término de los proyectos.
+[00:26:08 - 00:26:11] Son millones de pesos, millones de dólares que afectan el 90%
+[00:26:11 - 00:26:13] ¿Este cuál es la tala?
+[00:26:13 - 00:26:15] Así que estamos deficientemente.
+[00:26:19 - 00:26:22] Yo creo que luego de un año le debo utilicar curvo y...
+[00:26:22 - 00:26:25] Acá se basa en el proyecto similar, en la trayectoria análica.
+[00:26:25 - 00:26:30] pero difícilmente hay alguien que viene a construir su primer proyecto de experiencia.
+[00:26:30 - 00:26:33] Estamos hablando de las negociaciones que están dando con terrorías,
+[00:26:33 - 00:26:39] porque quieren la capacidad de haber evaluado muchas ganes en el tiempo con la especificación de la similitaria.
+[00:26:39 - 00:26:41] Hay un punto sobre el punto.
+[00:26:41 - 00:26:42] No.
+[00:26:42 - 00:26:46] Hay un punto sobre el punto porque la que sería bueno es que la gente conociera proyectos anteriores
+[00:26:46 - 00:26:48] y se podría basar también como...
+[00:26:48 - 00:26:55] Es que es relevante, relevante poder establecer similitud en los tipos de obra.
+[00:26:55 - 00:27:02] Para la industria eso es clave, porque sabe si este proyecto es igual o similar a este,
+[00:27:02 - 00:27:07] va a ser similar a los costos, el tipo de material, los tipos de olor a los que tengo
+[00:27:07 - 00:27:12] que contactar, las especificaciones y eso lo voy a contratar con las especificaciones
+[00:27:12 - 00:27:13] técnicas.
+[00:27:13 - 00:27:15] Eso lo voy a hacer muy bueno como que voy a hacer el ingreso.
+[00:27:15 - 00:27:21] Lo voy a conservar su diseño, conservar su diseño, conservar como el utilizado de
+[00:27:21 - 00:27:27] los productos, los tipos de productos, por ahí va un poco la eficiencia también.
+[00:27:27 - 00:27:33] Tu cachaís más o menos este edificio lo construyendo en esta constructora porque tiene como un mismo la idea.
+[00:27:33 - 00:27:37] Es parte de la empresa que lo logró en la eficiencia actual que se quedaba en la construcción de los clientes.
+[00:27:37 - 00:27:43] O sea, todos los clientes, el excel del proyecto viene en la construcción de los clientes
+[00:27:43 - 00:27:48] y ahora lo que tenemos que hacer es explorar el precio de los clientes, el proyecto de la construcción de los clientes.
+[00:27:48 - 00:27:53] O sea, una constructora grande va a tener mucha información que va a ser mejor para la gente.
+[00:27:53 - 00:27:57] Claro, ahí entre todo eso va buscando similitud y ahí a la seguridad.
+[00:27:57 - 00:27:59] Además, además siento que...
+[00:27:59 - 00:28:01] Dos minutos para el cambio.
+[00:28:01 - 00:28:06] Le permiten cargar la historia y simular distintos documentos de prioridad que simularon el pasado
+[00:28:06 - 00:28:11] y le permiten cargar la historia y eso mismo te refleja una mejor proyección en tu...
+[00:28:11 - 00:28:12] Eso es bueno.
+[00:28:12 - 00:28:14] Ahí hay un clave importante.
+[00:28:14 - 00:28:16] ¿Para consultar a más de riqueza?
+[00:28:16 - 00:28:18] Sí, es un problema que también hayan...
+[00:28:18 - 00:28:21] Claro, piensa cuánto...
+[00:28:21 - 00:28:25] ¿Cuál es el costo para ello digitalizar lo que tiene hoy día sin fin de Excel?
+[00:28:25 - 00:28:30] ¿Y a meterle a una gente un LLM del Excel y que te estandarice la estructura en la banda de surf?
+[00:28:30 - 00:28:32] Hay ganas de digitalizar el seguido, ¿no?
+[00:28:32 - 00:28:33] Sí.
+[00:28:34 - 00:28:38] ¿A nivel de gerentes o dueños si hay ganas de ser más productivos?
+[00:28:38 - 00:28:40] ¿A nivel de laboreros?
+[00:28:40 - 00:28:42] Estamos acostumbrados ya a lo que hacen.
+[00:28:42 - 00:28:45] porque la vinera muere en las funciones de los días.
+[00:28:45 - 00:28:48] Acá es lo mismo, si la industria es muy similar.
+[00:28:48 - 00:28:51] Pero ni él de gerencia debiera algo.
+[00:28:51 - 00:28:53] Si, ayer se quiere coño.
+[00:28:53 - 00:28:55] Si, ayer se quiere coño.
+[00:28:58 - 00:29:00] Acá es muy similar.
+[00:29:00 - 00:29:02] Oye, me tengo que dejar, a mañanas nos vemos.
+[00:29:02 - 00:29:06] Si, ahí vamos a descarten lo más rápido posible.
+[00:29:06 - 00:29:08] Si, lo vamos a hacer.
+[00:29:10 - 00:29:11] Dale, éxito.
+[00:29:11 - 00:29:12] Gracias.
+[00:29:12 - 00:29:13] Gracias.
+[00:29:13 - 00:29:16] Bueno, entonces, al final, ya vamos a ver cómo se hace.
