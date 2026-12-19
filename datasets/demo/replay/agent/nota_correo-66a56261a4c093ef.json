@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "66a56261a4c093ef1e902a1e79c9aed260bea3750e134975a5e240154256c3e7",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"Se recibió un aviso de cierre vial sin tramo identificado. Confirme el tramo afectado para reevaluar el impacto en el proyecto.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "asLUzG8Ou",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "nota_correo",
+  "tokens_in": 527,
+  "tokens_out": 42
+}

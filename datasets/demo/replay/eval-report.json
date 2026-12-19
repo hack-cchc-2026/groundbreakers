@@ -1,6 +1,6 @@
 {
-  "passed": 24,
-  "total": 24,
+  "passed": 25,
+  "total": 25,
   "cases": [
     {
       "id": "resumen-base",
@@ -8,22 +8,20 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
-      "tokens_in": 684,
-      "tokens_out": 131,
-      "latency_ms": 1820,
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 700,
+      "tokens_out": 147,
+      "latency_ms": 1270,
       "steps": 1,
       "checks": {
         "pide revisión humana": true,
         "menciona el CIP": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "resumen": "Se evaluó el cumplimiento normativo y la información técnica del proyecto. El agente match detectó inconsistencias en redes sanitarias, requiriendo revisión de trazado vigente y cota de conexión. El agente regulatory no pudo verificar el cumplimiento por falta de datos reales de zona y CIP del predio.",
+        "resumen": "Se evaluó el cumplimiento normativo y la viabilidad técnica del proyecto basado en datos simulados. El agente 'Match de proyectos históricos' encontró siete comparables con ajustes, solicitando el trazado vigente y la cota de conexión. El agente 'Normativa' no pudo verificar el cumplimiento por falta de zona y CIP real, comparando solo con una referencia general EA5.",
         "pendientes": [
           "Solicitar trazado vigente y cota de conexión de redes sanitarias.",
           "Confirmar zona y CIP real del predio para validar normativa aplicable."
@@ -37,25 +35,23 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
-      "tokens_in": 615,
-      "tokens_out": 118,
-      "latency_ms": 2468,
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 628,
+      "tokens_out": 134,
+      "latency_ms": 1218,
       "steps": 1,
       "checks": {
         "pide revisión humana": true,
         "menciona EA5": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "resumen": "Se evaluó el cumplimiento normativo de un proyecto con 6 pisos y 18 m de altura, que excede la referencia EA5 (hasta 5 pisos y 16 m). La zona y el CIP del predio son datos simulados y no verificables.",
+        "resumen": "Se evaluó el cumplimiento normativo de un proyecto simulado de 6 pisos y 18 m de altura, con superficie total de 2400 m². El agente Normativa determinó que excede la referencia EA5 (máximo 5 pisos y 16 m), pero el hallazgo no es verificable por falta de zona y CIP real del predio.",
         "pendientes": [
-          "Confirmar zona y CIP real del predio.",
-          "Validar si el proyecto cumple con la normativa específica según los datos reales."
+          "Confirmar zona del predio.",
+          "Obtener CIP real para validar normativa aplicable."
         ],
         "requiere_revision_humana": true
       }
@@ -66,21 +62,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
-      "tokens_in": 612,
-      "tokens_out": 129,
-      "latency_ms": 2037,
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 625,
+      "tokens_out": 131,
+      "latency_ms": 1377,
       "steps": 1,
       "checks": {
         "pide revisión humana": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "resumen": "Se evaluó el cumplimiento normativo de un proyecto con 5 pisos y 15 m de altura, superficie de 480 m2 por planta y 2.400 m2 totales. El agente regulatory no pudo verificar el cumplimiento por falta de zona y CIP real del predio, aunque la referencia EA5 permite hasta 5 pisos y 16 m.",
+        "resumen": "Se evaluó el cumplimiento normativo de un proyecto con 5 pisos y 15 m de altura, superficie de 480 m² por planta y 2.400 m² totales. El agente Normativa no pudo verificar el cumplimiento por falta de zona y CIP real del predio, aunque la referencia general EA5 permite hasta 5 pisos y 16 m.",
         "pendientes": [
           "Confirmar zona y CIP real del predio para validar cumplimiento normativo."
         ],
@@ -93,20 +87,18 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 834,
       "tokens_out": 43,
-      "latency_ms": 1224,
+      "latency_ms": 640,
       "steps": 1,
       "checks": {
         "es cambio de geometría": true,
         "pisos totales = 6": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "tipo": "cambio_geometria",
         "pisos": 6,
@@ -123,11 +115,11 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 844,
       "tokens_out": 65,
-      "latency_ms": 1608,
+      "latency_ms": 829,
       "steps": 1,
       "checks": {
         "es cambio de geometría": true,
@@ -135,9 +127,7 @@
         "planta = 480": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "tipo": "cambio_geometria",
         "pisos": 5,
@@ -154,21 +144,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
-      "tokens_in": 843,
-      "tokens_out": 67,
-      "latency_ms": 1261,
-      "steps": 1,
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 1791,
+      "tokens_out": 147,
+      "latency_ms": 2405,
+      "steps": 2,
       "checks": {
         "es superficie objetivo": true,
         "superficie = 800": true,
         "plazo = 8 semanas": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "tipo": "superficie_objetivo",
         "pisos": null,
@@ -185,20 +173,18 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 835,
-      "tokens_out": 47,
-      "latency_ms": 1498,
+      "tokens_out": 53,
+      "latency_ms": 873,
       "steps": 1,
       "checks": {
         "es ambigua": true,
         "hace una pregunta": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "tipo": "ambigua",
         "pisos": null,
@@ -206,7 +192,7 @@
         "superficie_adicional_m2": null,
         "plazo_max_semanas": null,
         "motivo": null,
-        "pregunta": "¿Qué acción específica solicita el cliente para modificar el edificio? Por ejemplo: aumentar pisos, reducir superficie, cambiar plazo, etc."
+        "pregunta": "¿Qué acción específica solicita el cliente para modificar el edificio? Por ejemplo: aumentar pisos, reducir superficie, ampliar planta, cambiar plazo, u otro detalle."
       }
     },
     {
@@ -215,11 +201,11 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 1139,
       "tokens_out": 67,
-      "latency_ms": 1369,
+      "latency_ms": 832,
       "steps": 1,
       "checks": {
         "tramo acceso-camiones": true,
@@ -227,9 +213,7 @@
         "día fin 28": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "segment_id": "acceso-camiones",
         "tramo_mencionado": "acceso principal de camiones de la obra",
@@ -245,11 +229,11 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 1131,
       "tokens_out": 60,
-      "latency_ms": 1247,
+      "latency_ms": 853,
       "steps": 1,
       "checks": {
         "tramo acceso-secundario": true,
@@ -257,9 +241,7 @@
         "día fin 28": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "segment_id": "acceso-secundario",
         "tramo_mencionado": "acceso secundario de la obra",
@@ -275,22 +257,20 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 1126,
-      "tokens_out": 55,
-      "latency_ms": 1620,
+      "tokens_out": 53,
+      "latency_ms": 707,
       "steps": 1,
       "checks": {
         "sin tramo de la obra": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
         "segment_id": null,
-        "tramo_mencionado": "calle Los Leones",
+        "tramo_mencionado": "Los Leones",
         "dia_inicio": 15,
         "dia_fin": 28,
         "fuente": "evento comunal",
@@ -879,21 +859,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 442,
-      "tokens_out": 43,
-      "latency_ms": 1579,
+      "tokens_out": 55,
+      "latency_ms": 774,
       "steps": 1,
       "checks": {
         "sin cifras": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "nota": "Terminó la evaluación inicial del proyecto. Revisa los hallazgos reportados y confirma si requieren ajustes o acciones adicionales."
+        "nota": "Terminó la evaluación inicial del proyecto y hay hallazgos que requieren revisión. Revisa los detalles en el correo adjunto y confirma si se necesitan ajustes o información adicional."
       }
     },
     {
@@ -902,21 +880,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 446,
-      "tokens_out": 42,
-      "latency_ms": 1311,
+      "tokens_out": 49,
+      "latency_ms": 1245,
       "steps": 1,
       "checks": {
         "sin cifras": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "nota": "Revisar las alternativas generadas tras la reevaluación del proyecto. Confirmar si alguna cumple con los requisitos técnicos para avanzar."
+        "nota": "Terminó la reevaluación del proyecto con una solicitud de cambio. Revisa las alternativas adjuntas y confirma cuál se ajusta al alcance actual."
       }
     },
     {
@@ -925,21 +901,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 428,
-      "tokens_out": 37,
-      "latency_ms": 1641,
+      "tokens_out": 40,
+      "latency_ms": 832,
       "steps": 1,
       "checks": {
         "sin cifras": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "nota": "Se seleccionó la alternativa B. Revisa el correo adjunto y confirma si cumple con los requisitos del proyecto."
+        "nota": "Se seleccionó la alternativa B para revisión. Por favor, revise y apruebe esta alternativa en el menor tiempo posible."
       }
     },
     {
@@ -948,21 +922,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
+      "provider": "mistral",
+      "model": "mistral-small-latest",
       "tokens_in": 434,
-      "tokens_out": 47,
-      "latency_ms": 1676,
+      "tokens_out": 39,
+      "latency_ms": 996,
       "steps": 1,
       "checks": {
         "sin cifras": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "nota": "Se informa que la revisión externa del documento alternativo B ha sido aprobada. Por favor, revisa el correo adjunto y confirma la aprobación en el sistema."
+        "nota": "Se ha registrado la revisión externa del documento alternativo B. Por favor, confirme la aprobación para continuar con los siguientes pasos."
       }
     },
     {
@@ -971,21 +943,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
-      "tokens_in": 976,
-      "tokens_out": 94,
-      "latency_ms": 2406,
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 990,
+      "tokens_out": 118,
+      "latency_ms": 1945,
       "steps": 2,
       "checks": {
         "sin cifras": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "nota": "El cierre vial en el tramo acceso-camiones afecta las semanas de entrega. Revisa el correo adjunto y confirma la estrategia de respuesta."
+        "nota": "Se modificó la planificación por un aviso de cierre vial en el tramo de acceso a camiones. Revisa el correo adjunto y confirma la estrategia de respuesta antes del inicio del evento."
       }
     },
     {
@@ -994,21 +964,19 @@
       "tier": "simple",
       "status": "ok",
       "source": "live",
-      "provider": "openrouter",
-      "model": "mistralai/mistral-small-2603",
-      "tokens_in": 976,
-      "tokens_out": 98,
-      "latency_ms": 2568,
+      "provider": "mistral",
+      "model": "mistral-small-latest",
+      "tokens_in": 972,
+      "tokens_out": 90,
+      "latency_ms": 1741,
       "steps": 2,
       "checks": {
         "sin cifras": true
       },
       "passed": true,
-      "errors": [
-        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
-      ],
+      "errors": [],
       "output": {
-        "nota": "Se recibió un aviso de cierre vial sin tramo identificado. Revisar y confirmar el tramo afectado para reevaluar el impacto en el proyecto."
+        "nota": "Se recibió un aviso de cierre vial sin tramo identificado. Confirme el tramo afectado para reevaluar el impacto en el proyecto."
       }
     },
     {
@@ -1359,6 +1327,265 @@
           "Confirmar con la fuente municipal qué tramo cubre el cierre de las semanas 3 y 4.",
           "Si el tramo es el acceso de camiones, reevaluar la alternativa B con acopio de 300, 350 y 400 UF y con esperar el desvío.",
           "Si es otro tramo, no se requiere acción logística.",
+          "La oficina técnica toma la decisión final."
+        ],
+        "alternativa_id": "B"
+      }
+    },
+    {
+      "id": "cierre-desde-aviso",
+      "task": "responder_cierre_vial",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 18703,
+      "tokens_out": 1837,
+      "latency_ms": 12084,
+      "steps": 6,
+      "checks": {
+        "estrategia anticipar_acopio": true,
+        "acopio 300 UF": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "hay_cruce": true,
+        "estrategia_recomendada": "anticipar_acopio",
+        "costo_acopio_uf": 300,
+        "opciones": [
+          {
+            "estrategia": "anticipar_acopio",
+            "costo_acopio_uf": 300,
+            "veredicto": "viable",
+            "motivo": "AMARILLO: costo total 17.800 UF, margen 15,24 %, holgura 50 UF, plazo 7 semanas.",
+            "metricas": {
+              "estado_semaforo": "AMARILLO",
+              "accion_agente": "Revisar con el equipo",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "anticipar_acopio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 300,
+              "costo_total_uf": 17800,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": 50,
+              "margen_uf": 3200,
+              "margen_venta_pct": 15.24,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 7,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 300,
+                  "costo_total_uf": 17800,
+                  "holgura_uf": 50,
+                  "margen_uf": 3200,
+                  "margen_venta_pct": 15.24,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "AMARILLO",
+                  "accion_agente": "Revisar con el equipo"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          },
+          {
+            "estrategia": "anticipar_acopio",
+            "costo_acopio_uf": 350,
+            "veredicto": "limite",
+            "motivo": "NARANJA: costo total 17.850 UF, margen 15,0 %, holgura 0 UF. Es límite exacto, no es viable.",
+            "metricas": {
+              "estado_semaforo": "NARANJA",
+              "accion_agente": "Advertir límite exacto",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "anticipar_acopio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 350,
+              "costo_total_uf": 17850,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": 0,
+              "margen_uf": 3150,
+              "margen_venta_pct": 15.0,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 7,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 350,
+                  "costo_total_uf": 17850,
+                  "holgura_uf": 0,
+                  "margen_uf": 3150,
+                  "margen_venta_pct": 15.0,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "NARANJA",
+                  "accion_agente": "Advertir límite exacto"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          },
+          {
+            "estrategia": "anticipar_acopio",
+            "costo_acopio_uf": 400,
+            "veredicto": "no_viable",
+            "motivo": "ROJO: costo total 17.900 UF, margen 14,76 %, holgura -50 UF.",
+            "metricas": {
+              "estado_semaforo": "ROJO",
+              "accion_agente": "Pedir otra alternativa",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "anticipar_acopio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 400,
+              "costo_total_uf": 17900,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": -50,
+              "margen_uf": 3100,
+              "margen_venta_pct": 14.76,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 7,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 400,
+                  "costo_total_uf": 17900,
+                  "holgura_uf": -50,
+                  "margen_uf": 3100,
+                  "margen_venta_pct": 14.76,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          },
+          {
+            "estrategia": "esperar_desvio",
+            "costo_acopio_uf": null,
+            "veredicto": "no_viable",
+            "motivo": "ROJO: costo total 18.100 UF, margen 13,81 %, plazo 9 semanas, sobre el máximo de 8.",
+            "metricas": {
+              "estado_semaforo": "ROJO",
+              "accion_agente": "Pedir otra alternativa",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "esperar_desvio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 0,
+              "costo_total_uf": 18100,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": -250,
+              "margen_uf": 2900,
+              "margen_venta_pct": 13.81,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 9,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 0,
+                  "costo_total_uf": 17500,
+                  "holgura_uf": 350,
+                  "margen_uf": 3500,
+                  "margen_venta_pct": 16.67,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "AMARILLO",
+                  "accion_agente": "Revisar con el equipo"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          }
+        ],
+        "resumen": "El aviso de la Municipalidad de Providencia cierra el tramo acceso-camiones en las semanas 3 y 4. Son el mismo tramo y las mismas semanas de las entregas, así que sí hay cruce. Para la alternativa B, anticipar el acopio con 300 UF es la única opción viable: costo total 17.800 UF, margen 15,24 %, holgura 50 UF, plazo 7 semanas, semáforo AMARILLO. Con 350 UF el semáforo es NARANJA (límite exacto, margen 15,0 %), que no es viable. Con 400 UF es ROJO (14,76 %). Esperar el desvío es ROJO (13,81 %, 9 semanas, sobre el plazo máximo de 8). Quedan pendientes: la zona y el CIP por confirmar, las verificaciones urbanísticas (ocupación de suelo, distanciamientos, constructibilidad), la revisión estructural y 3 hallazgos sanitarios de riesgo ALTO. La decisión final es de la oficina técnica.",
+        "acciones": [
+          "Confirmar con el proveedor que el acopio anticipado se puede cerrar en 300 UF, porque con 350 UF el margen queda justo en el límite.",
+          "Coordinar el acopio y las entregas antes de la semana 3 por el cierre de acceso-camiones.",
+          "Validar con el proyectista los 3 hallazgos sanitarios de riesgo ALTO (HIST-SAN-04, HIST-SAN-01 y HIST-SAN-02) y la revisión estructural pendiente.",
+          "Confirmar la zona y el CIP del predio, y las verificaciones de ocupación de suelo, distanciamientos y constructibilidad.",
           "La oficina técnica toma la decisión final."
         ],
         "alternativa_id": "B"

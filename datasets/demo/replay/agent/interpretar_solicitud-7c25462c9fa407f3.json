@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "7c25462c9fa407f3096a5f180c8480e7795760617526b00966f07f25215e4333",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tipo\": \"superficie_objetivo\", \"superficie_adicional_m2\": 800, \"superficie_total_m2\": 2400, \"plazo_max_semanas\": 8, \"motivo\": \"Solicitud de 800 m² adicionales sin superar 8 semanas de plazo.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "oF0BaoDaD",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "interpretar_solicitud",
+  "tokens_in": 843,
+  "tokens_out": 80
+}

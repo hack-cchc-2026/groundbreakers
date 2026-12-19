@@ -3,8 +3,9 @@ DEMO_URL ?= http://127.0.0.1:8000
 
 .PHONY: api seed e2e mail-mcp agent-status agent-eval agent-record
 
+# Carga .env sin pisar lo que venga en la línea de comandos (DEMO_REPLAY=1 make api).
 api:
-	$(PYTHON) -m uvicorn --app-dir backend domino.api.main:app --host 127.0.0.1 --port 8000
+	PYTHONPATH=backend $(PYTHON) -m domino.api
 
 seed:
 	curl --fail --silent --show-error -X POST "$(DEMO_URL)/api/demo/reset"

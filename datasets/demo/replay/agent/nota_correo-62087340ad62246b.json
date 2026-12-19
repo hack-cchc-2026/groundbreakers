@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "62087340ad62246bc450699f515fed27d00ecff8f01d5bed971a0778313f5abb",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"Se ha registrado la revisión externa del documento alternativo B. Por favor, confirme la aprobación para continuar con los siguientes pasos.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "FPo5Fx6nN",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "nota_correo",
+  "tokens_in": 434,
+  "tokens_out": 39
+}

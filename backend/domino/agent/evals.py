@@ -74,10 +74,10 @@ def cases() -> list[Case]:
             "pide revisión humana": equals("requiere_revision_humana", True),
         }, demo=True),
         Case("solicitud-dos-pisos", "interpretar_solicitud",
-             lambda: service.interpret_change("El mandante quiere construir dos pisos más sobre el edificio.", base), {
+             lambda: service.interpret_change(service.DEMO_TEXTS["solicitud"], base), {
                  "es cambio de geometría": equals("tipo", "cambio_geometria"),
                  "pisos totales = 6": equals("pisos", 6),
-             }),
+             }, demo=True),
         Case("solicitud-piso-y-planta", "interpretar_solicitud",
              lambda: service.interpret_change("Agreguen un piso y amplíen la planta a 480 m² para ganar superficie.", base), {
                  "es cambio de geometría": equals("tipo", "cambio_geometria"),
@@ -96,13 +96,11 @@ def cases() -> list[Case]:
                  "hace una pregunta": lambda output: bool(output.get("pregunta")),
              }),
         Case("aviso-acceso-principal", "interpretar_aviso",
-             lambda: service.interpret_notice(
-                 "La Municipalidad de Providencia informa el cierre total del acceso principal de camiones de la obra "
-                 "durante las semanas 3 y 4 de obra por trabajos de repavimentación.", logistics), {
+             lambda: service.interpret_notice(service.DEMO_TEXTS["aviso"], logistics), {
                  "tramo acceso-camiones": equals("segment_id", "acceso-camiones"),
                  "día inicio 15": equals("dia_inicio", 15),
                  "día fin 28": equals("dia_fin", 28),
-             }),
+             }, demo=True),
         Case("aviso-acceso-secundario", "interpretar_aviso",
              lambda: service.interpret_notice(
                  "Aviso: se cierra el acceso secundario de la obra entre los días 15 y 28 por una conexión de gas.",
@@ -163,6 +161,19 @@ def cases() -> list[Case]:
         result.append(Case(label, "responder_cierre_vial",
                            lambda closure=closure: service.respond_to_closure("B", closure, logistics),
                            checks, demo=True))
+
+    def closure_from_text() -> Run:
+        """El recorrido de la interfaz: Mistral lee el aviso en texto y OpenRouter responde al cierre leído."""
+        reading = service.interpret_notice(service.DEMO_TEXTS["aviso"], logistics)
+        closure = service.closure_from_notice(reading.output)
+        if closure is None:
+            return reading
+        return service.respond_to_closure("B", closure, logistics)
+
+    result.append(Case("cierre-desde-aviso", "responder_cierre_vial", closure_from_text, {
+        "estrategia anticipar_acopio": equals("estrategia_recomendada", "anticipar_acopio"),
+        "acopio 300 UF": equals("costo_acopio_uf", 300),
+    }, demo=True))
     return result
 
 

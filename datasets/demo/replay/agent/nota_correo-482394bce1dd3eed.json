@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "482394bce1dd3eed4020e2795dc21329b13041317fdac9a87278c4af56900bfe",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"Terminó la evaluación inicial del proyecto y hay hallazgos que requieren revisión. Revisa los detalles en el correo adjunto y confirma si se necesitan ajustes o información adicional.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "MHlv1nAdy",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "nota_correo",
+  "tokens_in": 442,
+  "tokens_out": 55
+}

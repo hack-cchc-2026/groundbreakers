@@ -47,6 +47,13 @@ def solution_request(constraints: dict, changes: list[dict] | None = None) -> st
     return text
 
 
+# Nombres en español de los agentes de dominio: el resumen se muestra tal cual en la interfaz.
+AGENT_NAMES = {
+    "match": "Match de proyectos históricos", "regulatory": "Normativa",
+    "cost_schedule": "Costos y plazos", "engineering": "Ingeniería",
+}
+
+
 def summarize_evaluation(version: dict, findings: list[dict], status_reason: str) -> Run:
     sheet = version["sheet"]
     return run("resumir_evaluacion", {
@@ -56,7 +63,7 @@ def summarize_evaluation(version: dict, findings: list[dict], status_reason: str
         },
         "hallazgos": [
             {
-                "agente": item["agent"], "titulo": item["title"], "detalle": item["detail"],
+                "agente": AGENT_NAMES.get(item["agent"], item["agent"]), "titulo": item["title"], "detalle": item["detail"],
                 "severidad": item["severity"], "cumplimiento": item.get("compliance"),
                 "requiere_revision_humana": item.get("requires_human", False),
             }
@@ -89,6 +96,26 @@ def interpret_notice(text: str, delivery: dict) -> Run:
             "entregas_programadas": {"segment_id": delivery["delivery_segment"], "dia_inicio": first, "dia_fin": last},
         },
     })
+
+
+# Textos del recorrido de la demo. Sus respuestas están grabadas, así que con DEMO_REPLAY=1 la
+# interfaz los procesa con el modelo sin red. La interfaz los recibe desde /api/agent/status.
+DEMO_TEXTS = {
+    "solicitud": "El mandante quiere construir dos pisos más sobre el edificio.",
+    "aviso": ("La Municipalidad de Providencia informa el cierre total del acceso principal de camiones de la obra "
+              "durante las semanas 3 y 4 de obra por trabajos de repavimentación."),
+}
+
+
+def closure_from_notice(reading: dict) -> dict | None:
+    """El aviso estructurado que recibe `/api/events/external`, o None si la lectura no fija los días."""
+    if not (reading.get("dia_inicio") and reading.get("dia_fin")):
+        return None
+    return {
+        "segment_id": reading.get("segment_id"), "start_day": reading["dia_inicio"], "end_day": reading["dia_fin"],
+        "evidence": {"source_type": "external", "ref": reading.get("fuente") or "aviso_en_texto",
+                     "locator": reading.get("tramo_mencionado"), "data_origin": "simulado"},
+    }
 
 
 def propose_solution(request: str, scenario: dict | None = None) -> Run:

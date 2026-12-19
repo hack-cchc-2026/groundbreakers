@@ -128,9 +128,13 @@ def summary_fallback(inputs: dict) -> dict:
 
 def summary_check(output: EvaluationSummary, context: Context) -> list[str]:
     needs = any(item.get("requiere_revision_humana") for item in context.inputs.get("hallazgos", []))
+    problems = []
     if needs and not output.requiere_revision_humana:
-        return ["Hay hallazgos que piden revisión humana: requiere_revision_humana debe ser true."]
-    return []
+        problems.append("Hay hallazgos que piden revisión humana: requiere_revision_humana debe ser true.")
+    text = " ".join([output.resumen, *output.pendientes]).lower()
+    if any(word in text for word in ("regulatory", "cost_schedule", "engineering")):
+        problems.append("Nombra a los agentes en español, con el nombre que trae cada hallazgo.")
+    return problems
 
 
 # ---------------------------------------------------------------- interpretar_solicitud
@@ -451,7 +455,7 @@ TASKS = {task.name: task for task in (
         description="Resume los hallazgos de una evaluación y lista lo pendiente.",
         instructions=(
             "Tarea: resume la evaluación para el jefe de oficina técnica. Di qué se evaluó, qué encontró cada agente "
-            "y qué falta para decidir. Si un hallazgo pide revisión humana, márcalo. No agregues recomendaciones nuevas."
+            "(con el nombre en español que trae el hallazgo) y qué falta para decidir. Si un hallazgo pide revisión humana, márcalo. No agregues recomendaciones nuevas."
         ),
         output=EvaluationSummary, render=as_json("Evaluación"), fallback=summary_fallback,
         texts=lambda output: [output.resumen, *output.pendientes], check=summary_check, escalate=True,

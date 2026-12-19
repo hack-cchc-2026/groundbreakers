@@ -1,6 +1,6 @@
 {
   "finish_reason": "tool_calls",
-  "key": "7b3081b268292cacf3e6853415ef05bd737ac0f209a29a86eaab85571f355405",
+  "key": "7b680993f923fd0dc751b731416832c4da2d14488c61f10b73ac57afacacda60",
   "message": {
     "content": "",
     "role": "assistant",
@@ -10,14 +10,14 @@
           "arguments": "{\"segment_id\": \"acceso-secundario\", \"tramo_mencionado\": \"acceso secundario de la obra\", \"dia_inicio\": 15, \"dia_fin\": 28, \"fuente\": \"Aviso\"}",
           "name": "entregar_respuesta"
         },
-        "id": "IcFo1fImt",
+        "id": "5uYDqR6zW",
         "index": 0,
         "type": "function"
       }
     ]
   },
-  "model": "mistralai/mistral-small-2603",
-  "provider": "openrouter",
+  "model": "mistral-small-latest",
+  "provider": "mistral",
   "task": "interpretar_aviso",
   "tokens_in": 1131,
   "tokens_out": 60

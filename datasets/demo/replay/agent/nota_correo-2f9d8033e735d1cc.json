@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "2f9d8033e735d1ccbd29ff799818ba677605ca1b701b99fe3ee56c97bdb6df59",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"Se recibió un aviso de cierre vial sin tramo identificado. Confirme el tramo afectado antes del día 28 para reevaluar el impacto en el proyecto.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "IkdmrP8Vw",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "nota_correo",
+  "tokens_in": 445,
+  "tokens_out": 48
+}

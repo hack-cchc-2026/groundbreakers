@@ -271,3 +271,66 @@ class ApiAgentTest(TestCase):
             time.sleep(0.05)
         self.assertEqual(result["output"]["recomendacion_id"], "B")
         self.assertEqual(result["tier"], "complex")
+
+
+class DemoReplayTest(TestCase):
+    """El recorrido de la interfaz /demo con las respuestas grabadas: ninguna pieza del agente cae al cálculo sin modelo."""
+
+    project = "/api/projects/PRJ-PROV-001"
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"DEMO_REPLAY": "1", "MAIL_AUTO": "0"}))
+        os.environ.pop("AGENT_REPLAY_DIR", None)
+        from domino.api.main import app
+        self.http = self.enterContext(TestClient(app))
+        self.http.post("/api/demo/reset").raise_for_status()
+
+    def finished(self, evaluation_id: str) -> dict:
+        self.http.get(f"/api/evaluations/{evaluation_id}/stream")
+        return self.http.get(f"/api/evaluations/{evaluation_id}").json()
+
+    def job(self, job_id: str) -> dict:
+        for _ in range(200):
+            result = self.http.get(f"/api/agent/jobs/{job_id}").json()
+            if result["status"] != "running":
+                return result
+            time.sleep(0.05)
+        self.fail(f"La tarea {job_id} no terminó.")
+
+    def assert_recorded(self, trace: dict, provider: str) -> None:
+        self.assertEqual((trace["status"], trace["source"], trace["provider"]), ("ok", "replay", provider), trace)
+
+    def test_interface_flow_uses_recorded_answers(self):
+        examples = self.http.get("/api/agent/status").json()["examples"]
+
+        base = self.finished(self.http.post(f"{self.project}/evaluations", json={"version": 1}).json()["evaluation_id"])
+        self.assert_recorded(base["summary_agent"], "mistral")
+        self.assertTrue(base["summary"])
+
+        change = self.http.post(f"{self.project}/change-requests", json={"text": examples["solicitud"]})
+        self.assertEqual(change.status_code, 202, change.text)
+        self.assert_recorded(change.json()["interpretation"]["agent"], "mistral")
+        self.assertEqual(change.json()["version"], 2)
+        proposal = self.finished(change.json()["evaluation_id"])
+        self.assert_recorded(proposal["summary_agent"], "mistral")
+        solution = self.job(proposal["agent_jobs"]["solution"])
+        self.assert_recorded(solution["trace"], "openrouter")
+        self.assertEqual(solution["output"]["recomendacion_id"], "B")
+
+        picked = self.http.post(f"/api/alternatives/{proposal['id']}-B/select", json={"reviewer": "Oficina técnica"})
+        self.assertEqual(picked.status_code, 200, picked.text)
+
+        reading = self.http.post("/api/agent/interpret-notice", json={"text": examples["aviso"]}).json()
+        self.assert_recorded(reading["agent"], "mistral")
+        self.assertEqual((reading["closure"]["segment_id"], reading["closure"]["start_day"],
+                          reading["closure"]["end_day"]), ("acceso-camiones", 15, 28))
+        event = self.http.post("/api/events/external", json={
+            "project_id": "PRJ-PROV-001", "type": "external_event", "source": "simulado", "payload": reading["closure"],
+        }).json()
+        self.assertTrue(event["event"]["relevant"])
+        response = self.job(event["agent_job_id"])
+        self.assert_recorded(response["trace"], "openrouter")
+        self.assertEqual((response["output"]["estrategia_recomendada"], response["output"]["costo_acopio_uf"]),
+                         ("anticipar_acopio", 300))
+        closure = self.finished(event["evaluation_id"])
+        self.assert_recorded(closure["summary_agent"], "mistral")

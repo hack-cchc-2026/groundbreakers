@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "47f9198d479a26f24af1e5108550f1c35b5330b213cc3d5bd6dbf941779f218f",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"Se modificó la planificación por un aviso de cierre vial en el tramo de acceso a camiones entre los días 15 y 28. Revisa el correo adjunto y confirma la estrategia de respuesta antes del inicio del evento.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "2Dda5TsQZ",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "nota_correo",
+  "tokens_in": 446,
+  "tokens_out": 64
+}

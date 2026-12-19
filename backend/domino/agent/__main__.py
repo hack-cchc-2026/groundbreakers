@@ -12,20 +12,11 @@ from pathlib import Path
 import sys
 
 from ..runtime import replay
+from ..runtime.env import load_dotenv
 from ..runtime.router import describe
 from .evals import cases, score
 from .loop import run
 from .tasks import TASKS
-
-
-def load_dotenv(path: Path) -> None:
-    """Carga .env sin pisar variables ya definidas (las claves nunca se imprimen)."""
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        key, sep, value = line.strip().partition("=")
-        if sep and key and not key.startswith("#"):
-            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     single.add_argument("inputs")
     args = parser.parse_args(argv)
 
-    load_dotenv(replay.ROOT / ".env")
+    load_dotenv()
     if getattr(args, "record", False):
         os.environ.update(DEMO_REPLAY="0", AGENT_RECORD="1")
 

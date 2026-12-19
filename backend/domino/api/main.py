@@ -27,7 +27,7 @@ from .demo import DESIGN_FIELDS, alternatives, closure_impact, load_case, projec
 
 log = logging.getLogger("groundzero.api")
 
-app = FastAPI(title="Dominó · API de demo", version="0.1.0")
+app = FastAPI(title="GroundZero · API de demo", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -181,6 +181,7 @@ async def agent_status():
         "models": describe_models(),
         "tasks": [{"name": task.name, "tier": task.tier, "description": task.description} for task in AGENT_TASKS.values()],
         "mail_auto": mail_agent.enabled(),
+        "examples": agent.DEMO_TEXTS,
     }
 
 
@@ -302,7 +303,8 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
         "findings_count": 1, "latency_ms": trace["latency_ms"],
     })
 
-    evaluation.update(status=status, status_reason=status_reason, summary=trace["output"]["summary"])
+    evaluation.update(status=status, status_reason=status_reason, summary=trace["output"]["summary"],
+                      summary_agent=trace["agent"])
     if not baseline:
         plan = evaluation.get("impact_plan")
         request = agent.solution_request(fixture["case_inputs"]["constraints"], plan["changeset"]["changes"] if plan else None)
@@ -656,13 +658,7 @@ async def agent_interpret_change(payload: TextRequest):
 async def agent_interpret_notice(payload: TextRequest):
     logistics = state.fixture["case_inputs"]["logistics"]
     reading = await asyncio.to_thread(agent.interpret_notice, payload.text, logistics)
-    output = reading.output
-    closure = None
-    if output.get("dia_inicio") and output.get("dia_fin"):
-        closure = {"segment_id": output["segment_id"], "start_day": output["dia_inicio"], "end_day": output["dia_fin"],
-                   "evidence": {"source_type": "external", "ref": output.get("fuente") or "aviso_en_texto",
-                                "locator": output.get("tramo_mencionado"), "data_origin": "simulado"}}
-    return {**output, "closure": closure, "agent": reading.trace()}
+    return {**reading.output, "closure": agent.closure_from_notice(reading.output), "agent": reading.trace()}
 
 
 app.include_router(api)
