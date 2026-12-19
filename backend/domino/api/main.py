@@ -20,7 +20,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from ..agent import service as agent
 from ..agent.loop import Run as AgentRun
 from ..agent.tasks import TASKS as AGENT_TASKS
-from ..agent.tools import ScenarioArgs, check_configuration, compare_alternatives, ConfigurationArgs
+from ..agent.tools import (ScenarioArgs, check_configuration, compare_alternatives, ConfigurationArgs, MarketArgs,
+                           analyze_market, market_comunas, case as domain_case)
+from ..kb import history as old_projects_store
+from ..kb.snapshot import reload as reload_real_data, status as real_data_status
+from data import agente_ingenieria, agente_plazos, match_proyecto
 from ..notify import agent as mail_agent
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
@@ -265,10 +269,67 @@ def version_diff(first: dict, second: dict) -> dict:
     }
 
 
+def old_projects(project_id: str) -> list[dict]:
+    """Proyectos antiguos de la constructora: los sintéticos de la demo y los subidos como histórico (Neon)."""
+    seed = match_proyecto.semilla_demo(state.dataset, state.fixture["match_output"]["sanitary_records"])
+    uploaded, _ = old_projects_store.records(project_id)
+    return seed + uploaded
+
+
 @api.get("/projects/{project_id}/matches")
 async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3):
     require_project(project_id)
-    return state.fixture["match_output"]["matches"][:k]
+    history = await asyncio.to_thread(old_projects, project_id)
+    return match_proyecto.ejecutar(state.versions[0]["sheet"], history, k=k)["matches"]
+
+
+@api.get("/projects/{project_id}/history")
+async def project_history(project_id: str):
+    """Proyectos antiguos que usa Match, con su origen."""
+    require_project(project_id)
+    seed = match_proyecto.semilla_demo(state.dataset, state.fixture["match_output"]["sanitary_records"])
+    uploaded, stored_in = await asyncio.to_thread(old_projects_store.records, project_id)
+    return {"demo": seed, "subidos": uploaded, "subidos_guardados_en": stored_in, "total": len(seed) + len(uploaded)}
+
+
+@api.post("/projects/{project_id}/history/{record_id}/remove")
+async def remove_history(project_id: str, record_id: str):
+    require_project(project_id)
+    if not await asyncio.to_thread(old_projects_store.remove, project_id, record_id):
+        raise not_found("el proyecto antiguo")
+    return {"removed": record_id}
+
+
+def rule_finding(version: dict, agent: str, index: int, item: dict, evidence: list[dict], origin: str) -> dict:
+    """Hallazgo del contrato a partir de una regla de dominio (sin modelo)."""
+    return {
+        "id": f"{version['version_id']}-{agent}-{index}", "agent": agent, "kind": item["kind"], "severity": item["severity"],
+        "title": item["title"], "detail": item["detail"], "target": item.get("target"),
+        "compliance": item.get("compliance"), "evidence": evidence, "data_origin": origin, "confidence": 1.0,
+        "requires_human": True, **({"needs": item["needs"]} if item.get("needs") else {}),
+    }
+
+
+def rule_agent(run: Run, evaluation: dict, agent: str, reason: str, version: dict, compute) -> list[dict]:
+    """Corre un agente de reglas con los mismos eventos y traza que un agente con modelo."""
+    run_id = f"{evaluation['id']}-{agent}"
+    run.emit("agent_started", {"agent": agent, "agent_run_id": run_id, "reason": reason})
+    start = monotonic()
+    output, findings = compute()
+    run.traces[run_id] = {
+        "id": run_id, "evaluation_id": evaluation["id"], "agent": agent, "activation_reason": reason, "status": "ok",
+        "model": None, "replay": False, "input_hash": sha256(json.dumps(version, sort_keys=True).encode()).hexdigest(),
+        "tokens_in": None, "tokens_out": None, "latency_ms": round((monotonic() - start) * 1000), "error": None,
+        "input": version, "output": {"agent": agent, "agent_run_id": run_id, "findings": findings, "detail": output,
+                                     "status": "ok"},
+    }
+    run.emit("agent_finished", {"agent": agent, "agent_run_id": run_id, "status": "ok",
+                                "findings_count": len(findings), "latency_ms": run.traces[run_id]["latency_ms"]})
+    return findings
+
+
+def present_documents(sheet: dict) -> set[str]:
+    return set(sheet.get("documentos_presentes") or []) | {key for key in WITHDRAWABLE_DOCUMENTS if key not in state.withdrawn}
 
 
 class EvaluationRequest(BaseModel):
@@ -284,13 +345,9 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
     run.emit("evaluation_started", {"evaluation_id": evaluation_id, "version": version["version"], "mode": mode})
     if "impact_plan" in evaluation:
         run.emit("impact_plan", evaluation["impact_plan"])
-    if baseline:
-        match = fixture["match_output"]
-        evaluation["matches"] = match["matches"]
-        evaluation["findings"] = match["findings"].copy()
-        run.emit("agent_skipped", {"agent": "match", "reason": "Se cargaron los comparables del contrato de demo."})
-    else:
-        run.emit("agent_skipped", {"agent": "match", "reason": "Fixture de Match disponible para la ficha base."})
+    sheet = version["sheet"]
+    history = await asyncio.to_thread(old_projects, version["project_id"])
+    match = match_proyecto.ejecutar(sheet, history)
 
     run_id = f"{evaluation_id}-regulatory"
     reason = "Comparar la ficha con los límites generales EA5 del ejercicio."
@@ -306,10 +363,36 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
     start = monotonic()
     finding = regulatory_finding(version, dataset)
     evaluation["findings"].append(finding)
+    if not match["activo"]:
+        run.emit("agent_skipped", {"agent": "match", "reason": match["motivo"]})
+    else:
+        evaluation["matches"] = match["matches"]
+        evaluation["match_history"] = match["history_summary"]
+        evaluation["findings"] += rule_agent(
+            run, evaluation, "match", f"Comparar la ficha con {len(history)} proyectos antiguos.", version,
+            lambda: (match, [rule_finding(version, "match", index, item, item["evidence"], item["data_origin"])
+                             for index, item in enumerate(match["findings"])]))
+
+    base_sheet = fixture["project_version"]["sheet"] if not baseline else None
+    engineering = agente_ingenieria.evaluar({**sheet, "documentos_presentes": sorted(present_documents(sheet))},
+                                            base_sheet, state.withdrawn)
+    engineering_evidence = sheet["field_evidence"].get("documentos_presentes", [])
+    engineering_findings = [rule_finding(version, "engineering", index, item, engineering_evidence, sheet["data_origin"])
+                            for index, item in enumerate(engineering["hallazgos"])]
     if "plano_sanitario" in state.withdrawn:
-        pending = sanitary_pending_finding(version, fixture)
-        evaluation["findings"].append(pending)
-        run.emit("agent_skipped", {"agent": "engineering", "reason": pending["title"], "needs": pending["needs"]})
+        engineering_findings.append(sanitary_pending_finding(version, match["history_summary"]))
+    evaluation["findings"] += rule_agent(
+        run, evaluation, "engineering", "Revisar las etapas de ingeniería del expediente.", version,
+        lambda: (engineering, engineering_findings))
+
+    schedule = agente_plazos.evaluar(sheet, fixture["case_inputs"]["constraints"], fixture["case_inputs"]["alternatives"],
+                                     match["plazos_comparables"])
+    schedule_evidence = (sheet["field_evidence"].get("plazo_dias")
+                         or [fixture["agent_input"]["offer_constraints"]["evidence"]])
+    evaluation["findings"] += rule_agent(
+        run, evaluation, "cost_schedule", "Comparar los plazos del expediente con lo que acepta el mandante.", version,
+        lambda: (schedule, [rule_finding(version, "cost_schedule", index, item, schedule_evidence, sheet["data_origin"])
+                            for index, item in enumerate(schedule["hallazgos"])]))
     status, status_reason = agent.consolidate(evaluation["findings"], dataset)
     summary = await asyncio.to_thread(agent.summarize_evaluation, version, evaluation["findings"], status_reason)
     if summary.status == "fallback" and not replay:
@@ -634,6 +717,8 @@ async def upload_document(
             extract_sheet, content, filename, revision, document_date, data_origin, baseline["sheet"],
         )
     except (ValueError, OSError) as error:
+        if data_origin == "historico":
+            raise HTTPException(422, str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo.") from error
         if session is not state.sheets or previous is not state.versions[0]:
             raise HTTPException(409, "La ficha cambió durante la carga. Vuelve a intentarlo.") from error
         state.versions[0] = baseline
@@ -641,6 +726,11 @@ async def upload_document(
         message = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
         return {**state.current_sheet(), "fallback": True, "aviso": message}
 
+    if data_origin == "historico":
+        # Un proyecto antiguo no reemplaza la ficha: alimenta a Match y queda guardado en Neon.
+        record = match_proyecto.desde_ficha_subida(sheet, "HU-" + signature[-1][:10].upper(), document_date.isoformat())
+        stored_in = await asyncio.to_thread(old_projects_store.add, project_id, record)
+        return {"historico": record, "guardado_en": stored_in, "campos_faltantes": sorted(missing)}
     if session is not state.sheets:
         raise HTTPException(409, "La demo se reinició durante la carga.")
     if signature == state.upload_signature:
@@ -785,6 +875,54 @@ async def timeline(project_id: str):
 class SolutionRequest(BaseModel):
     request: str | None = Field(default=None, max_length=1500, description="Solicitud del mandante; por defecto la del caso.")
     scenario: ScenarioArgs = Field(default_factory=ScenarioArgs)
+
+
+@api.get("/agents/data-sources")
+async def agents_data_sources():
+    """Qué datos reales usa cada agente de dominio, de dónde salen y qué sigue simulado."""
+    from data.agentes_dominio import verificar_suelo
+
+    data = domain_case()
+    sources = data["fuentes_datos"]["por_agente"]
+    land = {item["id"]: verificar_suelo(item, data["ubicacion"]) for item in data["alternativas_ampliacion"]}
+    return {
+        "base_de_conocimiento": real_data_status(),
+        "agentes": [{"agente": name, "datos_reales": items, "estado": "real" if items else "simulado"}
+                    for name, items in sources.items()],
+        "normativa": {"limite_base": data["ubicacion"]["limite_base"], "norma_real": data["ubicacion"].get("norma_real"),
+                      "verificacion_suelo": land},
+        "valor_uf": data.get("valor_uf"),
+        "margen_minimo_pct": data["parametros_comerciales"]["margen_minimo_pct"],
+    }
+
+
+@api.post("/agents/data-sources/reload")
+async def agents_data_sources_reload():
+    """Vuelve a leer la base (después de `make kb-load`) sin reiniciar la API."""
+    from ..agent import tools
+
+    reload_real_data()
+    tools._case.cache_clear()
+    tools._market.cache_clear()
+    return real_data_status()
+
+
+@api.get("/market/comunas")
+async def market_communes():
+    return {"comunas": market_comunas(), "origen_datos": "sintetico"}
+
+
+@api.get("/market")
+async def market(
+    comuna: str = "Providencia",
+    alternative: Literal["A", "B", "C", "D"] = "B",
+    storage_cost_uf: Annotated[int, Query(ge=0, le=5000)] = 0,
+):
+    """Agente de Mercado (P1): entorno, precios y topografía. No modifica la evaluación."""
+    result = analyze_market(MarketArgs(comuna=comuna, alternativa_id=alternative, costo_acopio_uf=storage_cost_uf))
+    if "error" in result:
+        raise HTTPException(404, result["error"])
+    return result
 
 
 @api.post("/agent/solutions", status_code=202)

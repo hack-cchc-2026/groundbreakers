@@ -211,5 +211,6 @@ class LiveControlsTest(TestCase):
         restored = self.http.put(f"{self.project}/documents/plano_sanitario", json={"present": True}).json()
         self.http.get(f"/api/evaluations/{restored['evaluation_id']}/stream").raise_for_status()
         again = self.http.get(f"/api/evaluations/{restored['evaluation_id']}").json()
-        self.assertFalse([item for item in again["findings"] if item["kind"] == "missing_info"])
+        self.assertFalse([item for item in again["findings"]
+                          if item["kind"] == "missing_info" and item["target"] == "plano_sanitario"])
         self.assertEqual(self.http.put(f"{self.project}/documents/otro", json={"present": False}).status_code, 404)
