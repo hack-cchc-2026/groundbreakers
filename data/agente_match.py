@@ -9,6 +9,15 @@ def cargar_datos(ruta: Path = DATA_PATH) -> dict:
         return json.load(f)
 
 
+def similitud_proporcional(actual: float, historico: float) -> float:
+    return max(0.0, 1.0 - abs(historico - actual) / actual) if actual > 0 and historico > 0 else 0.0
+
+
+def similitud_conjuntos(actual: set, historico: set) -> float:
+    union = actual | historico
+    return len(actual & historico) / len(union) if union else 0.0
+
+
 def calcular_similitud(proyecto_actual: dict, caso: dict) -> tuple[float, list[str]]:
     """Calcula similitud ponderada (0 a 1) y explica diferencias relevantes."""
     score = 0.0
@@ -37,18 +46,15 @@ def calcular_similitud(proyecto_actual: dict, caso: dict) -> tuple[float, list[s
 
     mat_actual = set(proyecto_actual.get("materiales", []))
     mat_caso = set(caso.get("materiales", []))
-    union = mat_actual | mat_caso
-    if union:
-        jaccard = len(mat_actual & mat_caso) / len(union)
+    if mat_actual or mat_caso:
+        jaccard = similitud_conjuntos(mat_actual, mat_caso)
         score += 0.15 * jaccard
         if jaccard == 0:
             diferencias.append("Sin materiales en común")
 
-    sup_actual = float(proyecto_actual.get("superficie_total_m2", 0))
-    sup_caso = float(caso.get("superficie_m2", 0))
-    if sup_actual > 0 and sup_caso > 0:
-        prox = max(0.0, 1.0 - abs(sup_caso - sup_actual) / sup_actual)
-        score += 0.15 * prox
+    sup_actual = float(proyecto_actual.get("superficie_total_m2") or 0)
+    sup_caso = float(caso.get("superficie_m2") or 0)
+    score += 0.15 * similitud_proporcional(sup_actual, sup_caso)
 
     return round(score, 2), diferencias
 

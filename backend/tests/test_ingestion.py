@@ -71,6 +71,41 @@ class IngestionTest(TestCase):
         trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").raise_for_status().json()
         return evaluation, trace
 
+    def test_match_uses_the_corrected_sheet_and_preserves_previous_rankings(self):
+        sheet = self.upload("expediente.pdf", pdf(["Pisos: 4", "Superficie total: 1600"])).raise_for_status().json()
+        path = f"{self.project}/matches"
+        before = self.http.get(path).raise_for_status().json()
+        self.assertEqual([item["historical_project_id"] for item in before], ["H02", "H01", "H04"])
+
+        revised = self.http.post(f"{self.project}/sheet/corrections", json={
+            "campo": "superficie_total_m2", "nuevo_valor": 1260, "responsable": "Oficina técnica",
+            "motivo": "Cuadro de superficies verificado", "version_id": sheet["version_id"],
+        }).raise_for_status().json()
+        after = self.http.get(path).raise_for_status().json()
+        self.assertEqual(after[0]["historical_project_id"], "H09")
+        self.assertEqual(after[0]["score"], 1.0)
+        self.assertEqual(self.http.get(path, params={"version_id": sheet["version_id"]}).json(), before)
+        self.assertEqual(self.http.get(path, params={"version_id": "desconocida"}).status_code, 404)
+
+        evaluation, _ = self.evaluate()
+        trace = self.http.get(f"/api/agent-runs/{evaluation['id']}-match").raise_for_status().json()
+        output = trace["output"]["detail"]
+        self.assertEqual(trace["input"]["version_id"], revised["version_id"])
+        self.assertEqual(evaluation["matches"], after)
+        self.assertEqual([item["historical_project_id"] for item in output["excluded"]], ["X01"])
+        self.assertEqual(output["history_summary"]["sanitary_adjustment_count"], 7)
+        self.assertEqual(output["history_summary"]["mean_adjustment_uf"], 850)
+
+    def test_match_without_same_typology_leaves_history_unknown(self):
+        self.upload("expediente.pdf", pdf(["Tipologia: equipamiento"])).raise_for_status()
+        self.assertEqual(self.http.get(f"{self.project}/matches").json(), [])
+        evaluation, _ = self.evaluate()
+        output = self.http.get(f"/api/agent-runs/{evaluation['id']}-match").raise_for_status().json()["output"]["detail"]
+        self.assertEqual(evaluation["matches"], [])
+        self.assertEqual(output["matches"], [])
+        self.assertEqual(output["findings"], [])
+        self.assertIsNone(output["history_summary"])
+
     def test_excel_sets_version_one_with_exact_cells_and_twelve_budget_items(self):
         content = excel()
         upload = self.upload("expediente.xlsx", content, revision="rev_X", fecha="2026-12-19", data_origin="simulado")
@@ -165,3 +200,42 @@ class IngestionTest(TestCase):
             self.assertTrue(self.upload("expediente.xlsx", excel()).raise_for_status().json()["fallback"])
         self.http.post("/api/demo/reset").raise_for_status()
         self.assertEqual(self.http.get(f"{self.project}/sheet", params={"version_id": active["version_id"]}).status_code, 404)
+
+
+class PreviewTest(TestCase):
+    """Proyecto nuevo: la API propone la ficha desde los archivos y no toca la ficha de la demo."""
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"DEMO_REPLAY": "1", "INGEST_FALLBACK": "0", "MAIL_AUTO": "0"}))
+        self.http = self.enterContext(TestClient(app))
+        self.http.post("/api/demo/reset").raise_for_status()
+
+    def preview(self, *files):
+        return self.http.post("/api/ingest/preview", files=[("files", item) for item in files])
+
+    def test_fields_come_with_file_and_cell_and_demo_sheet_is_untouched(self):
+        before = self.http.get("/api/projects/PRJ-PROV-001/sheet").raise_for_status().json()["version_id"]
+        result = self.preview(
+            ("ficha.xlsx", excel()),
+            ("eett.pdf", pdf(["estructura: Hormigon armado", "especialidades: arquitectura, calculo"])),
+            ("Modelo.ifc", b"ISO-10303-21;"),
+        ).raise_for_status().json()
+        fields = result["campos"]
+        self.assertEqual(fields["name"], {"valor": "Edificio de ensayo", "fuente": {"archivo": "ficha.xlsx", "ubicacion": "Ficha!A2"}})
+        self.assertEqual(fields["pisos"]["valor"], 6)
+        self.assertEqual(fields["estructura"]["fuente"]["archivo"], "eett.pdf")
+        self.assertEqual(fields["especialidades"]["valor"], ["arquitectura", "calculo"])
+        self.assertNotIn("altura_m", fields)  # celda vacía: no se inventa
+        self.assertNotIn("location.comuna", fields)  # no viene de la ficha de la demo
+        self.assertEqual(result["partidas_presupuesto"], 12)
+        self.assertEqual([item["estado"] for item in result["archivos"]], ["leido", "leido", "sin_lectura"])
+        after = self.http.get("/api/projects/PRJ-PROV-001/sheet").raise_for_status().json()["version_id"]
+        self.assertEqual(before, after)
+
+    def test_unreadable_file_is_reported_without_fields(self):
+        result = self.preview(("vacio.pdf", pdf(["Sin campos reconocibles"]))).raise_for_status().json()
+        self.assertEqual(result["campos"], {})
+        self.assertEqual(result["archivos"][0]["estado"], "sin_datos")
+
+    def test_too_many_files_are_rejected(self):
+        self.assertEqual(self.preview(*[(f"f{index}.pdf", b"x") for index in range(13)]).status_code, 422)

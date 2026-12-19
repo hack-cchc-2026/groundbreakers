@@ -76,6 +76,39 @@
 .summary span {gap:6px}
 .summary svg {color:#4664c7}
 .success .primary {width:100%;margin-top:20px}
+.data-fields {display:grid;gap:14px;min-width:0}
+.data-fields label {display:grid;gap:6px;min-width:0}
+.data-field {display:grid;gap:6px;min-width:0}
+.source {display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:480;color:#5a6b8b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source svg {flex:none;color:#6b82c9}
+.source.missing,.source.missing svg {color:#b45b12}
+.reading {display:grid;justify-items:center;text-align:center;gap:6px;padding:28px 12px;border-radius:13px;background:#f5f8ff;color:#394969}
+.reading svg {color:var(--blue);animation:scan 1.4s ease-in-out infinite}
+.reading .review-bar {width:min(260px,80%);margin:10px auto 0}
+.reading .review-bar i {animation-duration:3.2s}
+@keyframes scan {50%{transform:scale(1.12) rotate(-6deg)}}
+.notice {display:flex;gap:8px;align-items:flex-start;margin:0;padding:11px 13px;border-radius:11px;background:#fff6ea;color:#8a4a0e;font-size:.9rem;line-height:1.45}
+.notice svg {flex:none;margin-top:2px}
+.file-report {list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:11px;max-height:132px;overflow:auto}
+.file-report li {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 11px;font-size:.86rem;color:#435471}
+.file-report li+li {border-top:1px solid var(--line)}
+.file-report span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-report small {color:var(--sub);font-size:.78rem;text-align:right;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-report .leido svg {color:#0a8f6b}
+.file-report li:not(.leido) svg {color:#a3adbf}
+.facts {border:1px solid var(--line);border-radius:13px;padding:14px 15px;background:#fbfcff}
+.facts h4 {margin:0 0 10px;font-size:.95rem;letter-spacing:-.01em}
+.facts dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:0}
+.facts dl>div {display:grid;gap:2px;min-width:0;animation:rise .35s ease-out both}
+.facts dl>div:nth-child(n+5) {animation-delay:.08s}
+.facts dl>div:nth-child(n+9) {animation-delay:.16s}
+.facts dt {font-size:.78rem;color:var(--sub)}
+.facts dd {margin:0;font-weight:620;color:#172649;overflow-wrap:anywhere}
+@keyframes rise {from{opacity:0;transform:translateY(5px)}}
+.absent {display:block;margin-top:12px;color:var(--sub);font-size:.8rem;line-height:1.45}
+.more-options {border-top:1px solid var(--line);padding-top:12px}
+.more-options summary {cursor:pointer;font-weight:580;font-size:.92rem;color:var(--blue)}
+.more-options[open] summary {margin-bottom:14px}
 @media(max-width:560px){
  .create-project .modal-body {padding:23px 18px}
  .wizard-steps {gap:6px}
@@ -85,6 +118,7 @@
  .wizard-pair {grid-template-columns:minmax(0,1fr)}
  .guide small {display:block;margin:1px 0 0}
  .guide {gap:8px}
+ .facts dl {grid-template-columns:minmax(0,1fr)}
  .create-project form {margin-top:20px;gap:14px}
  .compare-info {gap:9px;padding:13px}
  .choices {grid-template-columns:1fr;gap:8px}
@@ -94,5 +128,5 @@
  .success h2 {font-size:1.9rem}
 }
 @media(prefers-reduced-motion:reduce){
- .review-bar i,.seal {animation:none}
+ .review-bar i,.seal,.reading svg,.facts dl>div {animation:none}
 }

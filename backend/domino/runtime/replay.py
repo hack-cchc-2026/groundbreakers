@@ -3,7 +3,8 @@
 Con `DEMO_REPLAY=1` (valor por defecto) el agente no llama a ningún proveedor: busca la
 respuesta grabada para la misma conversación. La clave es un hash de la tarea, el modelo, los mensajes y las herramientas; las herramientas son deterministas, así que una corrida
 grabada se reproduce paso a paso. Con `DEMO_REPLAY=0` y `AGENT_RECORD=1` cada respuesta
-real se guarda en `datasets/demo/replay/agent/`.
+real se guarda en `datasets/demo/replay/agent/`; con `AGENT_RECORD=missing` solo se graban las
+conversaciones que no tienen respuesta y las demás se reutilizan.
 """
 
 from hashlib import sha256
@@ -25,7 +26,16 @@ def enabled() -> bool:
 
 
 def recording() -> bool:
-    return not enabled() and os.getenv("AGENT_RECORD", "0") == "1"
+    return not enabled() and os.getenv("AGENT_RECORD", "0") in ("1", "missing")
+
+
+def reusing() -> bool:
+    """`AGENT_RECORD=missing` graba solo lo que falta: si la conversación ya tiene respuesta, la reutiliza.
+
+    Sirve para grabar escenarios que comparten turnos (por ejemplo, una deliberación donde cada turno
+    incluye los anteriores) sin sobrescribir un turno común y romper las cadenas ya grabadas.
+    """
+    return recording() and os.getenv("AGENT_RECORD") == "missing"
 
 
 def directory() -> Path:

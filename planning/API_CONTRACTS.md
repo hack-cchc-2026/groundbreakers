@@ -300,6 +300,9 @@ class MatchOutput(AgentOutput):
 
 El top 3 es una vista. `history_summary` usa todos los comparables elegibles y enlaza los antecedentes. Si faltan comparables, publicar `matches=[]`, `sanitary_records=[]` y `history_summary=null`, con motivo en `summary`. Los costos históricos motivan una revisión de la versión vigente.
 
+La API calcula el ranking sobre la ficha activa o sobre la revisión indicada por `version_id` (`data/match_proyecto.py`). Excluye las otras tipologías y pondera tipología (30%), superficie total (25%), pisos (15%), comuna (15%) y materialidad (15%). Un atributo ausente en cualquiera de las dos fichas no suma ni resta: el puntaje usa los pesos disponibles y `confidence` registra esa cobertura. Quedan fuera los proyectos bajo el umbral de similitud 0,6. Sin modelo de texto, `text_score` es igual al puntaje por atributos.
+
+La evaluación devuelve los tres primeros comparables. La traza `GET /agent-runs/{evaluation_id}-match` guarda en `input` la ficha evaluada (con su `version_id`) y en `output.detail` el resultado de Match: comparables, exclusiones, resumen sanitario y plazos comparables.
 ## 6. Evaluación, alternativas, revisión y eventos
 
 ```python
@@ -394,7 +397,7 @@ Base `http://localhost:8000/api`. OpenAPI en `/docs`. Errores con `{"error": {"c
 | POST | `/projects/{id}/ingest` | — | `202 {version}`; extrae `ProjectSheet` | API-02 |
 | GET | `/projects/{id}/versions` | — | `ProjectVersion[]` | API-02 |
 | GET | `/projects/{id}/versions/{a}/diff/{b}` | — | `ChangeSet` | API-02 |
-| GET | `/projects/{id}/matches` | `k=3` | `MatchResult[]` | API-02 |
+| GET | `/projects/{id}/matches` | `k=3`, `version_id?` | `MatchResult[]` ordenado por similitud de la ficha solicitada. Usa la ficha activa por defecto | API-02 / INT-02 |
 | POST | `/projects/{id}/evaluations` | `{version?}` | `202 {evaluation_id}` | API-03 |
 | GET | `/evaluations/{id}` | — | `Evaluation` | API-03 |
 | GET | `/evaluations/{id}/stream` | header `Last-Event-ID` | SSE (ver §8) | API-03 |
@@ -408,13 +411,30 @@ Base `http://localhost:8000/api`. OpenAPI en `/docs`. Errores con `{"error": {"c
 | GET | `/projects/{id}/documents` | — | `[{id, label, present}]` (por ahora solo `plano_sanitario`) | Prueba en vivo del PDF, p. 11 |
 | PUT | `/projects/{id}/documents/{doc}` | `{present: bool}` | `202 {document_id, present, evaluation_id}`. Reevalúa la última versión; sin plano, la evaluación agrega un hallazgo `missing_info` de `engineering` con `needs[]` y emite `agent_skipped` | Prueba en vivo del PDF, p. 11 |
 | POST | `/projects/{id}/documents/upload` | multipart `file` (XLSX o PDF de hasta 10 MiB), `revision?` (por defecto `rev_A`), `fecha?` (ISO YYYY-MM-DD, por defecto el día UTC), `data_origin?` (por defecto `sintetico`) | `200` con la ficha versionada, faltantes, historial y `fallback`. Si falla la extracción, `fallback: true` y `aviso` explican el uso de la ficha del mock | DATA-06 |
+| POST | `/ingest/preview` | multipart `files` (hasta 12; se leen XLSX y PDF de hasta 10 MiB), `data_origin?` (por defecto `sintetico`) | `200` con `campos` (`{campo: {valor, fuente: {archivo, ubicacion}}}`, solo los que traen valor), `partidas_presupuesto` y `archivos` (`leido`, `sin_lectura` o `sin_datos`). No guarda nada: el asistente de nuevo proyecto muestra la propuesta para validarla | DATA-06 |
 | GET | `/projects/{id}/sheet` | `version_id?` | `200` con la ficha vigente o la revisión indicada, `campos_faltantes[]` e `historial_correcciones[]`. `404` si la revisión indicada no existe | DATA-06 |
 | POST | `/projects/{id}/sheet/corrections` | `{campo, nuevo_valor, responsable, motivo, version_id?}` | `201` con una nueva revisión de la ficha y el historial actualizado. `409` si el `version_id` enviado quedó desactualizado. `422` si el campo o valor es inválido | DATA-06 |
+| POST | `/projects/{id}/deliberations` | `{costo_acopio_uf=0, estrategia=anticipar_acopio, semanas_cierre=[]}` (`null` usa el cierre conocido) | `202 {deliberation_id}`. La mesa de cinco especialistas discute A–D; ver «Deliberación entre agentes» | Deliberación |
+| GET | `/deliberations/{id}` | — | `{status, escenario, result}`. `result` trae `ganadora`, `mas_cercana`, `ranking`, `reformulaciones`, `totalmente_viable`, `aplicar_sin_aprobacion`, `advertencias`, `modificaciones`, `tareas_humanas`, `borradores`, `lecciones_consideradas`, `transcripcion` y `cierre` | Deliberación |
+| GET | `/deliberations/{id}/stream` | header `Last-Event-ID` | SSE: `round_started`, `turn_started`, `turn` (agente, ronda, posturas, mensaje), `closing`, `result` o `error` | Deliberación |
+| POST | `/deliberations/{id}/apply` | `{responsable}` | Aplica juntos los cambios `propuesta` (opción no totalmente viable o con lección) | Deliberación |
+| POST | `/deliberations/{id}/modifications/{n}/apply` | `{responsable}` | Aplica un cambio propuesto | Deliberación |
+| POST | `/deliberations/{id}/modifications/{n}/report` | `{responsable, reporte, revertir=true}` | `201 {modificacion, leccion}`. El agente explica su equivocación (`equivocacion`, `causa`, `leccion`) y revierte juntos los cambios de esa mesa. `409` si el cambio no está aplicado | Mejora continua |
+| GET | `/lessons` | — | Lecciones guardadas en `.groundzero/lecciones.json` (`LESSONS_FILE`), que sobreviven al reinicio | Mejora continua |
+| POST | `/ag-ui/deliberacion` | `RunAgentInput` de AG-UI; `state.escenario` o `forwardedProps.escenario` con los campos del escenario | Stream AG-UI para CopilotKit: `RUN_STARTED`, un `STEP` por ronda, un `TEXT_MESSAGE_*` por intervención con `name` = especialista (y «Orquestador» al cierre), `STATE_SNAPSHOT` con el resultado y `RUN_FINISHED` | CopilotKit |
 | GET | `/projects/{id}/events` | — | `Event[]` (timeline) | API-04 |
 | POST | `/events/external` | `Event` sin id (simulado en la demo) | `202 {evaluation_id?}` | API-04 / EXT-01 |
 | POST | `/monitor/tick` | — | fuerza `periodic_check` | AGT-16 (P1) |
 | POST | `/demo/reset` | — | estado inicial determinista | API-05 |
 | GET | `/evaluations/{id}/report.md` | — | informe Markdown | API-06 (P1) |
+
+### Deliberación entre agentes
+
+Arquitectura, Normativa, Ingeniería, Costos y Plazos revisan A–D con la misma versión (PDF pp. 12–13). Cada postura (`apoya`, `condiciona` u `objeta`) la calcula el código con los agentes de dominio. El modelo redacta cada intervención y el código la rechaza si contradice los hechos. En la segunda ronda, Arquitectura responde a las objeciones de Normativa: reformula A como B y Normativa la verifica. El orquestador aplica la regla del PDF: descarta las opciones con objeciones y elige el mayor margen y, si empatan, el menor plazo.
+
+- **Totalmente viable.** Gana una opción sin objeciones, sin tareas bloqueantes y sin el límite exacto de margen (350 UF). Los agentes corrigen la ficha sin pedir aprobación (`pisos`, `superficie_planta_m2`, `altura_m` y `superficie_total_m2`) usando la misma corrección de la ficha, con responsable «Agente Arquitectura». La versión aprobada pasa a la nueva revisión. Cada cambio guarda `archivo`, `campo`, `valor_anterior`, `valor_nuevo`, `version_id` y `version_anterior_id`.
+- **Requiere a una persona.** Lo que ningún agente puede hacer (planos, CIP, cálculo estructural, cotizaciones o programa) va en `tareas_humanas` con `archivo`, `ubicacion`, `cambio`, `responsable` y `bloqueante`. Sin ganadora, las tareas salen de `mas_cercana` y la bloqueante dice qué falta. Por ejemplo, con 375 UF: «bajar el costo en 25 UF o renegociar el precio».
+- **Mejora continua.** Si una persona reporta un cambio aplicado como error, el agente explica su equivocación y la causa, revierte el grupo y guarda una lección. La próxima mesa recibe la lección y ya no aplica sola ese campo: lo deja `propuesta` con `requiere_confirmacion: true`.
 
 ### Ficha de expediente
 

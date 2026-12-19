@@ -194,6 +194,8 @@ def call(task: Task, config: ModelConfig, messages: list[dict], specs: list[dict
     digest = replay.key(task.name, config.label, messages, specs)
     if replay.enabled():
         return replay.load(task.name, digest), "replay"
+    if replay.reusing() and replay.path_for(task.name, digest).exists():
+        return replay.load(task.name, digest), "replay"
     completion = complete(config, messages, specs)
     if replay.recording():
         replay.save(task.name, digest, completion)

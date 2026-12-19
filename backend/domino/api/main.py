@@ -30,7 +30,7 @@ from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
-from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, sheet_response
+from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, preview_fields, sheet_response
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -277,10 +277,12 @@ def old_projects(project_id: str) -> list[dict]:
 
 
 @api.get("/projects/{project_id}/matches")
-async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3):
+async def matches(project_id: str, k: Annotated[int, Query(ge=0)] = 3, version_id: str | None = None):
+    """Ranking sobre la ficha activa o sobre la revisión indicada por `version_id` (INT-02)."""
     require_project(project_id)
+    version = version_by_id(version_id) if version_id is not None else state.versions[0]
     history = await asyncio.to_thread(old_projects, project_id)
-    return match_proyecto.ejecutar(state.versions[0]["sheet"], history, k=k)["matches"]
+    return match_proyecto.ejecutar(version["sheet"], history, k=k)["matches"]
 
 
 @api.get("/projects/{project_id}/history")
@@ -742,6 +744,44 @@ async def upload_document(
     return {**response, "fallback": False}
 
 
+PREVIEW_MAX_FILES = 12
+
+
+@api.post("/ingest/preview")
+async def preview_ingest(
+    files: Annotated[list[UploadFile], File()],
+    data_origin: Annotated[Literal["sintetico", "simulado", "real", "historico"], Form()] = "sintetico",
+):
+    """Lee los archivos de un proyecto nuevo y propone su ficha base. No guarda nada: la persona valida antes de crear."""
+    if len(files) > PREVIEW_MAX_FILES:
+        raise HTTPException(422, f"Sube hasta {PREVIEW_MAX_FILES} archivos a la vez.")
+    today = datetime.now(timezone.utc).date()
+    empty = {"location": {}, "data_origin": data_origin}
+    fields: dict[str, dict] = {}
+    budget_items, report = 0, []
+    for upload in files:
+        filename = PureWindowsPath(upload.filename or "").name
+        if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
+            report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."})
+            continue
+        content = await upload.read(MAX_UPLOAD_BYTES + 1)
+        if len(content) > MAX_UPLOAD_BYTES:
+            report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "El archivo supera los 10 MiB."})
+            continue
+        try:
+            sheet, _ = await asyncio.to_thread(extract_sheet, content, filename, "rev_A", today, data_origin, empty)
+        except (ValueError, OSError) as error:
+            detail = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
+            report.append({"archivo": filename, "estado": "sin_datos", "detalle": detail})
+            continue
+        found = preview_fields(sheet, filename)
+        for field, item in found.items():
+            fields.setdefault(field, item)  # gana el primer archivo que trae el dato
+        budget_items += len(sheet["budget_items"])
+        report.append({"archivo": filename, "estado": "leido", "campos": len(found), "partidas": len(sheet["budget_items"])})
+    return {"campos": fields, "partidas_presupuesto": budget_items, "archivos": report, "data_origin": data_origin}
+
+
 @api.get("/projects/{project_id}/sheet")
 async def get_sheet(project_id: str, version_id: str | None = None):
     require_project(project_id)
@@ -983,3 +1023,8 @@ async def agent_interpret_notice(payload: TextRequest):
 
 app.include_router(api)
 app.include_router(workspace_router)
+
+# Importado al final: las rutas de la deliberación usan el estado de este módulo.
+from .deliberation import router as deliberation_router  # noqa: E402
+
+app.include_router(deliberation_router)

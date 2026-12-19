@@ -64,7 +64,10 @@ def load_ledger() -> dict:
 def save_ledger(ledger: dict) -> None:
     path = ledger_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Escritura atómica: quien lee el registro nunca ve un archivo a medio escribir.
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(temporary, path)
 
 
 def recent(ledger: dict, now: datetime) -> int:

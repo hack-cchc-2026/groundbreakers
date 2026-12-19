@@ -12,7 +12,10 @@ const tierLabel=a=>a.tier==='complex'?'Tarea compleja':/claude|large/.test(a.mod
 // Pasos reales de una corrida (los emite el bucle del agente): modelo, herramientas y verificación.
 const toolNames={comparar_cifras:'Costos y plazos compara las cifras',evaluar_alternativa:'Normativa, Costos y plazos e Ingeniería evalúan',
   comparar_alternativas:'Se comparan las alternativas',buscar_antecedentes:'Match busca antecedentes',consultar_caso:'Se consulta la ficha del caso',
-  verificar_configuracion:'Ingeniería verifica la configuración',borrador_consulta_proveedor:'Se redacta la consulta al proveedor'}
+  verificar_configuracion:'Ingeniería verifica la configuración',borrador_consulta_proveedor:'Se redacta la consulta al proveedor',
+  consultar_norma_zona:'Normativa consulta la norma de la zona',buscar_ordenanza:'Normativa busca en la ordenanza',
+  analizar_mercado:'Mercado analiza precios, alturas y pendiente del entorno',
+  comparables_entorno:'Mercado revisa los precios del entorno',parametros_demo:'Mercado revisa la UF y los supuestos'}
 export function stepText(step){
   if(step.kind==='model')return 'Consultando a '+(providers[step.provider]||step.provider||'un modelo')+(step.model?' ('+step.model.split(':').pop()+')':'')
   if(step.kind==='tool')return toolNames[step.name]||'Usa la herramienta '+step.name

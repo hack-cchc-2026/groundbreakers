@@ -54,3 +54,6 @@ backend/domino/notify/destinatarios.json
 
 # Base de conocimiento del agente: datos fuera del repo público (se sincronizan aparte)
 datasets/kb_groundbreakers/
+
+# Lecciones de la mejora continua de los agentes (pueden traer texto de la oficina técnica)
+.groundzero/
