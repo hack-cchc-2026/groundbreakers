@@ -72,5 +72,5 @@ function App() {
 }
 
 const isDemo = window.location.pathname.replace(/\/$/, '') === '/demo'
-if (isDemo) document.title = 'Demo Providencia · Dominó'
+if (isDemo) document.title = 'Demo Providencia · GroundZero'
 createRoot(document.querySelector('#root')).render(isDemo ? <Demo /> : <App />)

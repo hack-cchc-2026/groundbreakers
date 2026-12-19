@@ -53,3 +53,12 @@ main.demo {
 .demo-error { margin-bottom: 14px; background: #fff0ee; color: #902824; }
 .demo-closure > .demo-evidence { margin-bottom: 8px; }
 .demo summary { cursor: pointer; width: fit-content; }
+.demo-header-info { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.demo-models { font-size: .88rem; text-align: right; }
+.demo-label { display: block; margin-top: 12px; font-weight: 650; }
+.demo-text { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; border: 1px solid #c9d3ea; border-radius: 8px; font: inherit; resize: vertical; }
+.demo-text:disabled { background: #f4f7ff; }
+.demo-agent { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--blue); border-radius: 8px; background: #f4f7ff; }
+.demo-agent > p { margin: 6px 0 0; }
+.demo-agent ol, .demo-agent ul { margin: 6px 0 0; padding-left: 22px; }
+.demo-agent details { margin-top: 8px; }

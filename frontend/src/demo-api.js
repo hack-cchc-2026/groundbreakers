@@ -16,6 +16,17 @@ export async function request(path, { body, ...options } = {}) {
   return response.json()
 }
 
+// Las tareas complejas del agente corren en segundo plano: se consulta su estado hasta que terminen.
+export async function followJob(id, { timeoutMs = 240000 } = {}) {
+  const started = Date.now()
+  for (;;) {
+    const job = await request(`/agent/jobs/${id}`)
+    if (job.status !== 'running') return job
+    if (Date.now() - started > timeoutMs) throw new Error('El agente sigue trabajando. Reinicia la demo o vuelve a intentarlo.')
+    await new Promise(resolve => setTimeout(resolve, 700))
+  }
+}
+
 const eventTypes = [
   'evaluation_started', 'impact_plan', 'agent_skipped', 'agent_started',
   'agent_finished', 'agent_failed', 'consolidated', 'alternatives_ready',
