@@ -165,3 +165,42 @@ class IngestionTest(TestCase):
             self.assertTrue(self.upload("expediente.xlsx", excel()).raise_for_status().json()["fallback"])
         self.http.post("/api/demo/reset").raise_for_status()
         self.assertEqual(self.http.get(f"{self.project}/sheet", params={"version_id": active["version_id"]}).status_code, 404)
+
+
+class PreviewTest(TestCase):
+    """Proyecto nuevo: la API propone la ficha desde los archivos y no toca la ficha de la demo."""
+
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"DEMO_REPLAY": "1", "INGEST_FALLBACK": "0", "MAIL_AUTO": "0"}))
+        self.http = self.enterContext(TestClient(app))
+        self.http.post("/api/demo/reset").raise_for_status()
+
+    def preview(self, *files):
+        return self.http.post("/api/ingest/preview", files=[("files", item) for item in files])
+
+    def test_fields_come_with_file_and_cell_and_demo_sheet_is_untouched(self):
+        before = self.http.get("/api/projects/PRJ-PROV-001/sheet").raise_for_status().json()["version_id"]
+        result = self.preview(
+            ("ficha.xlsx", excel()),
+            ("eett.pdf", pdf(["estructura: Hormigon armado", "especialidades: arquitectura, calculo"])),
+            ("Modelo.ifc", b"ISO-10303-21;"),
+        ).raise_for_status().json()
+        fields = result["campos"]
+        self.assertEqual(fields["name"], {"valor": "Edificio de ensayo", "fuente": {"archivo": "ficha.xlsx", "ubicacion": "Ficha!A2"}})
+        self.assertEqual(fields["pisos"]["valor"], 6)
+        self.assertEqual(fields["estructura"]["fuente"]["archivo"], "eett.pdf")
+        self.assertEqual(fields["especialidades"]["valor"], ["arquitectura", "calculo"])
+        self.assertNotIn("altura_m", fields)  # celda vacía: no se inventa
+        self.assertNotIn("location.comuna", fields)  # no viene de la ficha de la demo
+        self.assertEqual(result["partidas_presupuesto"], 12)
+        self.assertEqual([item["estado"] for item in result["archivos"]], ["leido", "leido", "sin_lectura"])
+        after = self.http.get("/api/projects/PRJ-PROV-001/sheet").raise_for_status().json()["version_id"]
+        self.assertEqual(before, after)
+
+    def test_unreadable_file_is_reported_without_fields(self):
+        result = self.preview(("vacio.pdf", pdf(["Sin campos reconocibles"]))).raise_for_status().json()
+        self.assertEqual(result["campos"], {})
+        self.assertEqual(result["archivos"][0]["estado"], "sin_datos")
+
+    def test_too_many_files_are_rejected(self):
+        self.assertEqual(self.preview(*[(f"f{index}.pdf", b"x") for index in range(13)]).status_code, 422)

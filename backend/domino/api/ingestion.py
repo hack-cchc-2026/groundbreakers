@@ -216,6 +216,21 @@ def extract_sheet(content: bytes, filename: str, revision: str, document_date: d
         return records_to_sheet(result["registros"], baseline, filename, data_origin)
 
 
+PREVIEW_SKIPPED = ("documentos_presentes",)
+
+
+def preview_fields(sheet: dict, filename: str) -> dict[str, dict]:
+    """Campos que el archivo trae con valor, cada uno con el lugar del documento de donde salió."""
+    found = {}
+    for field in SHEET_FIELDS:
+        value = read_field(sheet, field)
+        source = next((item for item in sheet["field_evidence"].get(field, []) if item.get("source_type") == "document"), None)
+        if field in PREVIEW_SKIPPED or value in (None, []) or not source:
+            continue
+        found[field] = {"valor": value, "fuente": {"archivo": filename, "ubicacion": source["locator"]}}
+    return found
+
+
 def sheet_response(version: dict, history: list[dict], declared_missing: set[str]) -> dict:
     sheet = version["sheet"]
     missing = [

@@ -48,6 +48,11 @@ SUBAGENTS = {
     "verificar_configuracion": ["Normativa"],
     "consultar_caso": ["Expediente"],
     "borrador_consulta_proveedor": ["Proveedores"],
+    "consultar_norma_zona": ["Normativa"],
+    "buscar_ordenanza": ["Normativa"],
+    "analizar_mercado": ["Mercado"],
+    "comparables_entorno": ["Mercado"],
+    "parametros_demo": ["Mercado"],
 }
 # Las tareas de la demo guiada trabajan sobre Providencia.
 PROVIDENCIA_TASKS = {"resumir_evaluacion", "interpretar_solicitud", "interpretar_aviso", "nota_correo",

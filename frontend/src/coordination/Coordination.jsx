@@ -12,7 +12,8 @@ const roles = [
   {name: 'Match', color: '#8eb1ff', description: 'Busca antecedentes comparables para la evaluación.'},
   {name: 'Normativa', color: '#b9a1ff', description: 'Contrasta la propuesta con las reglas aplicables.'},
   {name: 'Ingeniería', color: '#66dcba', description: 'Identifica riesgos técnicos y verificaciones pendientes.'},
-  {name: 'Costos y plazos', color: '#f4c57a', description: 'Evalúa el presupuesto, el margen y el programa de obra.'}
+  {name: 'Costos y plazos', color: '#f4c57a', description: 'Evalúa el presupuesto, el margen y el programa de obra.'},
+  {name: 'Mercado', color: '#ff9db8', description: 'Estima el precio de venta del m² con edificios cercanos y revisa su altura y la pendiente del predio. Sin 3 comparables con precio, no estima el valor de venta.'}
 ]
 const timestamp = at => new Date(at).toLocaleString('es-CL', {dateStyle: 'short', timeStyle: 'short'})
 const references = {case: 'Caso', notice: 'Aviso', review: 'Revisión', diagnosis: 'Revisión base'}

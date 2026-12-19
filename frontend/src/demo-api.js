@@ -75,3 +75,22 @@ export async function followEvaluation(id, onEvent, onConnection) {
   }
   throw new Error('La evaluación sigue en curso. Vuelve a consultar su estado.')
 }
+
+// Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
+// La API no guarda nada: la persona valida los datos antes de crear el proyecto.
+export async function previewFiles(files, { timeoutMs = 30000 } = {}) {
+  const data = new FormData()
+  for (const file of files) data.append('files', file, file.name)
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const response = await fetch(apiBase + '/ingest/preview', { method: 'POST', body: data, signal: controller.signal })
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null)
+      throw new Error(payload?.error?.message || `La API respondió con HTTP ${response.status}.`)
+    }
+    return response.json()
+  } finally {
+    clearTimeout(timer)
+  }
+}
