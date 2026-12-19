@@ -1,0 +1,245 @@
+import React,{useState,useEffect,useRef} from 'react'
+import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus} from 'lucide-react'
+import {templates,stages} from '../projectData'
+import {seedStudy,version,checks,fmt,uf,pct,date,maxCost,evaluate} from './study'
+import {Comparisons,Alternatives,Matches,Documents,Monitoring,StudyReview} from './Views'
+import {MonitorBar,alertRows} from './MonitorPanel'
+import {ProjectReport,CaseReport} from './Reports.jsx'
+import {Numeric} from './Numeric'
+import Model from './Model'
+import Cases from '../Cases'
+import {groupByCase} from '../monitor'
+import {numberOf} from '../caseReview'
+import {designCase,subject} from './provenance'
+import {projectOverview} from './overview'
+import './studio.css'
+import Deliveries from '../deliveries/Deliveries'
+import {stale} from '../deliveries/engine'
+
+const sections=[
+ ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],['docs','Documentos',Files],['versions','Versiones',GitCompareArrows],
+ ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['report','Informe general',ClipboardCheck],['deliveries','Generación de documentos',FileOutput]
+]
+const pages={summary:Overview,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,docs:Documents,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
+export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
+  const [initial]=useState(()=>seedStudy(p))
+  const versions=p.versions||initial
+  const current=versions.at(-1),d=current.data
+  const [page,setPage]=useState(initialPage==='monitor'&&!initialEvent?'cases':initialPage||'summary')
+  const [week,setWeek]=useState(null)
+  const [launch,setLaunch]=useState(initialCase)
+  const [comparison,setComparison]=useState(null)
+  const [caseView,resetCaseView]=useState(0)
+  const [feedback,notify]=useState('')
+  const [selected,select]=useState(initialPage==='monitor'?initialEvent:versions.some(v=>v.id===initialVersion)?initialVersion:null)
+  const top=useRef(null)
+  const result=evaluate(d)
+  const go=(key,id=null)=>{
+    if(key==='monitor'&&id==null)key='cases'
+    if(key==='alternatives'&&page!=='cases')setComparison(null)
+    if(page==='cases'&&key==='cases')resetCaseView(n=>n+1)
+    setLaunch(null)
+    select(id)
+    setPage(key)
+    notify('')
+  }
+  function showCases(options=null){
+    go('cases')
+    setLaunch(options)
+  }
+  function openCase(caseId,option=null){
+    showCases({caseId,option})
+  }
+  function compareCase(id){
+    go('alternatives')
+    setComparison(id)
+  }
+  useEffect(()=>{
+    top.current.closest('dialog').scrollTop=0
+    if(page!=='cases')top.current.querySelector('h2')?.focus({preventScroll:true})
+    top.current.closest('.studio').querySelector('[aria-current=page]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+  },[page,current.id,selected])
+  function commit(patch,source,next='versions',target=null,projectPatch={}){
+    const data={...d,...patch}
+    const v=version(current,data,source)
+    if(!v.changes.length){notify('No hay cambios para guardar.');return}
+    save({...p,...projectPatch,name:data.name,location:data.location,stage:data.stage,versions:[...versions,v]},v)
+    go(next,target)
+    notify('Versión '+v.id+' guardada · '+source)
+  }
+  function decide(action){
+    const updated={...current,actions:[...current.actions,{...action,at:Date.now()}]}
+    save({...p,versions:[...versions.slice(0,-1),updated]})
+    notify('Decisión registrada en la versión '+current.id+'.')
+  }
+  const Page=pages[page]
+  const design=designCase(p,items)
+  const editing=page==='profile'||page==='edit'
+  const context=<div className="overline"><span>Versión {current.id}</span> · Etapa del proyecto · {stages[d.stage]}</div>
+  const scopedCurrent=design?{...current,actions:current.actions.filter(a=>(a.revision??0)===design.history.length)}:current
+  const props={p,d,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,showCases,profile:page==='profile',design}
+  const oldCount=deliveries.filter(a=>stale(a,props)).length
+  const groups=groupByCase(notices,p,items)
+  const loose=groups.get(null)||[]
+  const alertEvents=loose.filter(n=>!n.version)
+  groups.set(null,loose.filter(n=>n.version))
+  const openAlerts=alertEvents.filter(n=>!n.resolvedAt).length
+  const alertCount={open:openAlerts,closed:alertEvents.length-openAlerts}
+  return <div className="studio">
+    <header className="studio-top">
+      <button className="studio-logo" onClick={exit}><img src="/mark.svg" alt=""/>GroundZero</button>
+      <button className="studio-back" onClick={exit}><ChevronLeft size={17}/>Proyectos</button>
+      <span className="crumb">{p.name}</span>
+      {alerts}<span className="initials">LC</span>
+    </header>
+    <div className="studio-layout">
+      <nav aria-label="Secciones del proyecto" className="side">
+        {sections.map(([key,label,Icon],i)=><React.Fragment key={key}>
+          {(i===0||i===4||key==='deliveries')&&<small>{i===0?'Proyecto':i===4?'Evaluación':'Entregables'}</small>}
+          <button aria-current={page===key||(page==='caseReport'||page==='monitor')&&key==='cases'||page==='studyReview'&&key==='alternatives'||editing&&key===(page==='edit'&&design?'cases':'summary')?'page':undefined} onClick={()=>key==='alternatives'?compareCase(comparison):go(key)}>
+            <Icon size={18}/><span>{label}</span>{key==='deliveries'&&oldCount>0&&<b title="Entregas desactualizadas">{oldCount}</b>}{key==='cases'&&<b>{items.filter(c=>!c.closed).length+openAlerts}</b>}
+          </button>
+        </React.Fragment>)}
+        <div className="demo-label"><Radio size={16}/>Simulación local</div>
+      </nav>
+      <main className="studio-main" ref={top}>
+        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
+          designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
+          notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
+          monitorBar={<MonitorBar p={p} d={d} events={notices.filter(n=>!n.version)} shown={alertEvents} monitor={monitor} week={week} setWeek={setWeek}/>}
+          alerts={closed=>alertRows({d,events:alertEvents,closed,week,go})} alertCount={alertCount}/>:<>
+          <div className="studio-title">
+            <div>{context}
+              <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':page==='monitor'?'Alerta de monitoreo':sections.find(s=>s[0]===page)[1]}</h2>
+              {(page==='report'||page==='deliveries')&&<p className="place">{p.name}</p>}
+              {page==='summary'&&<p className="place"><MapPin size={15}/>{p.location}</p>}</div>
+            {page==='deliveries'||page==='docs'?null:page==='report'?<button className="primary" onClick={()=>go('deliveries')}><FileOutput size={17}/>Generar documentos</button>:page==='caseReport'?null:page==='monitor'?<button className="soft" onClick={()=>openNotice(null)}><Bell size={16}/>Notificaciones</button>:!editing&&<div className="tools">
+              {page==='summary'?<>
+                <button className="soft" onClick={()=>go('profile')}><PencilLine size={16}/>Editar proyecto</button>
+                <button className="primary" onClick={()=>showCases({newCase:true})}><Plus size={17}/>Nuevo caso</button>
+              </>:page==='alternatives'&&comparison!=null&&comparison!==design?.id?null:<>
+                <button className="soft" onClick={()=>go('edit')}><PencilLine size={16}/>{design?'Editar ampliación':'Editar evaluación'}</button>
+                <button className="primary" onClick={()=>go('report')}><ClipboardCheck size={17}/>Informe general</button>
+              </>}
+            </div>}
+          </div>
+          {storageError&&<p className="bad" role="alert">El navegador no pudo guardar todos los cambios. Conserva una copia antes de cerrar.</p>}
+          {oldCount>0&&page!=='deliveries'&&<button className="textlink" onClick={()=>go('deliveries')}><FileOutput size={17}/>{oldCount===1?'Una entrega necesita actualizarse':oldCount+' entregas necesitan actualizarse'} <ChevronRight size={15}/></button>}
+          {feedback&&<div className="saved" role="status"><Check size={17}/>{feedback}</div>}
+          <Page key={current.id+'-'+page+(page==='deliveries'?(selected||''):'' )} {...props}/>
+        </>}
+        <footer className="studio-note">Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.</footer>
+      </main>
+    </div>
+  </div>
+}
+function Overview({p,d,items,versions,go,notices,openNotice,openCase,showCases}){
+  const {description,open,closed,unread,latest}=projectOverview(p,items,notices)
+  const cover=templates[p.cover||p.model]
+  const counters=[
+    [FolderOpen,'Casos abiertos',open.length,()=>showCases()],
+    [CircleCheck,'Casos cerrados',closed,()=>showCases({closed:true})],
+    [Bell,'Avisos sin leer',unread,()=>openNotice(null)],
+    [History,'Versiones',versions.length,()=>go('versions')]
+  ]
+  return <>
+    <section className="hero-study panel project-cover">
+      <div className="hero-text">
+        <span className="pill blue">{templates[p.model].type}</span>
+        <h3>Ficha de la obra</h3>
+        <p>{(d.profile??description)||'Agrega una descripción general de la obra en Editar proyecto.'}</p>
+        <button className="textlink" onClick={()=>go('docs')}><Files size={17}/>Ver documentos</button>
+      </div>
+      <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>
+    </section>
+    <div className="metric-strip panel project-counts">
+      {counters.map(([Icon,label,n,click])=><button key={label} onClick={click}>
+        <span><Icon size={16}/>{label}</span><strong>{n}</strong>
+      </button>)}
+    </div>
+    <div className="split project-feed">
+      <section className="panel">
+        <h3><FolderOpen/>Casos abiertos</h3>
+        {open.slice(0,3).map(c=><button className="row" key={c.id} onClick={()=>openCase(c.id)}>
+          <span><small>{numberOf(c.id)} · {c.pending?'En revisión':c.report.topic}</small>{subject(c)}</span>
+          <ChevronRight size={17}/>
+        </button>)}
+        {!open.length&&<p>{closed?'Todos los casos están cerrados.':'Todavía no hay casos en esta obra.'}</p>}
+        <div className="tools"><button className="textlink" onClick={()=>showCases()}>Ver todos los casos</button><button className="textlink" onClick={()=>go('report')}>Informe general</button></div>
+      </section>
+      <section className="panel">
+        <h3><Bell/>Últimos avisos</h3>
+        {latest.map(n=><button className="row" key={n.id} onClick={()=>openNotice(n.id)}>
+          <span><small>{date(n.time)}{!n.read?' · Sin leer':''}</small>{n.title}</span>
+          {!n.read?<i className="new-dot"/>:<ChevronRight size={17}/>}
+        </button>)}
+        {!latest.length&&<p>Aún no hay avisos para esta obra.</p>}
+        <button className="textlink" onClick={()=>openNotice(null)}>Ver todos los avisos</button>
+      </section>
+    </div>
+  </>
+}
+
+function DesignStudy({d,current,result:r,go,compareCase,caseId}){
+  const o=r.focus
+  return <>
+    <section className="hero-study panel">
+      <div className="hero-text">
+        <span className={'pill '+(!r.best?'red':r.pending.length?'amber':'green')}>{current.actions.at(-1)?.type||r.status}</span>
+        <h3>{r.best?'Opción '+o.id+' · '+o.label:'Revisar la propuesta'}</h3>
+        <p>{d.brief}</p><p>{r.reason}</p>
+        <div className="tools">
+          <button className="textlink" onClick={()=>compareCase(caseId)}><Boxes size={17}/>Comparar alternativas</button>
+          <button className="textlink" onClick={()=>go('edit')}><PencilLine size={16}/>Editar ampliación</button>
+        </div>
+      </div>
+      <div className="hero-image"><Model option={o} large/></div>
+    </section>
+    <div className="metric-strip panel">
+      {[[Layers,'Superficie adicional',fmt(o.area)+' m²','Meta de '+fmt(d.goal)+' m²'],[CalendarDays,'Plazo',o.time+' sem.','Máximo '+d.deadline+' sem.'],[Coins,'Costo del cambio',uf(o.cost),'Tope de '+uf(maxCost(d))],[Percent,'Margen sobre venta',pct(o.margin),'Mínimo de '+pct(d.floor)]].map(([Icon,label,n,info],i)=>
+        <div key={label}><span><Icon size={16}/>{label}</span><strong className={(i===0?o.area<d.goal:i===1?o.time>d.deadline:o.room<0)?'bad':''}>{n}</strong><small>{info}</small></div>)}
+    </div>
+    <details className="panel case-checks">
+      <summary>Revisión técnica · {r.pending.length?'Pendientes ('+r.pending.length+')':'Completa'}</summary>
+      {r.required.map(key=><button className="row" key={key} onClick={()=>go('caseReport',caseId)}><span>{checks[key]}</span><span className={'pill '+(d[key]?'green':'amber')}>{d[key]?'Confirmado':'Pendiente'}</span></button>)}
+      <div className="tools">
+        <button className="textlink" onClick={()=>go('caseReport',caseId)}><ClipboardCheck size={16}/>Informe del caso</button>
+        <button className="textlink" onClick={()=>go('monitor','access')}><Radio size={16}/>Revisar logística</button>
+      </div>
+    </details>
+  </>
+}
+function Editor({p,d,commit,go,profile,design,openCase}){
+  const initial=profile?{...d,profile:d.profile??projectOverview(p,[],[]).description}:d
+  const [form,set]=useState(initial)
+  const prop=k=>({value:form[k],required:true,onChange:e=>set({...form,[k]:e.target.value})})
+  const numeric=(name,max,min=1,step=1)=><Numeric {...{name,set,max,min,step,data:form}}/>
+  return <form className="editor" onSubmit={e=>{
+    e.preventDefault()
+    const updated={...form,name:form.name.trim(),location:form.location.trim(),brief:form.brief.trim()}
+    if(profile){
+      if(form.profile.trim()===initial.profile)updated.profile=d.profile
+      else updated.profile=form.profile.trim()
+      commit(updated,'Ficha de la obra','summary')
+    }
+    else commit(updated,design?'Edición del '+numberOf(design.id).toLowerCase():'Edición de la evaluación')
+  }}>
+    {profile?<section className="panel"><h3>Datos de la obra</h3><div className="form-grid">
+      <label>Nombre del proyecto<input {...prop('name')} pattern=".*\S.*" maxLength={55}/></label>
+      <label>Ubicación<input {...prop('location')} pattern=".*\S.*" maxLength={58}/></label>
+      <label>Etapa<select value={form.stage} onChange={e=>set({...form,stage:Number(e.target.value)})}>{stages.map((s,i)=><option key={i} value={i}>{s}</option>)}</select></label>
+      <label className="wide">Descripción de la obra<textarea rows="4" maxLength={500} value={form.profile} onChange={e=>set({...form,profile:e.target.value})}/></label>
+    </div></section>:<>
+    <section className="panel"><h3>{design?numberOf(design.id)+' · '+subject(design):'Evaluación de ejemplo'}</h3><div className="form-grid">
+      <label className="wide">Solicitud del mandante<textarea rows="2" maxLength={400} {...prop('brief')}/></label>
+    </div></section>
+    <section className="panel"><h3>Condiciones de la oferta</h3><div className="form-grid">
+      {numeric('goal')}{numeric('deadline',520)}{numeric('sale')}{numeric('floor',99,0,.01)}
+    </div></section>
+    <section className="panel"><h3>Diseño y costos de referencia</h3><p>Ejercicio de ampliación sobre 4 pisos de 400 m². Cada piso mide 3 m. Los límites son supuestos editables de la demo.</p><div className="form-grid">
+      {numeric('levels',40)}{numeric('plate',50000)}{numeric('maxLevels',50)}{numeric('height',200,1,.1)}{numeric('base')}{numeric('duration',520)}
+    </div></section>
+    </>}
+    <div className="tools"><button type="button" className="soft" onClick={()=>!profile&&design?openCase(design.id):go('summary')}>Cancelar</button><button className="primary" disabled={(!profile&&!form.brief.trim())||JSON.stringify(form)===JSON.stringify(initial)}>Guardar nueva versión</button></div>
+  </form>
+}

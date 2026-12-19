@@ -1,0 +1,12 @@
+GroundZero · Demo de construcción
+
+Abre una terminal en esta carpeta con Node.js 22 instalado y ejecuta
+npm ci
+npm run dev
+
+Entra a la dirección que imprime Vite. Dentro de Providencia abre Generación de documentos. Revisa docs/INTEGRACION.md para conectar el backend.
+En Monitoreo, elige una semana para ver alertas simultáneas o usa Simular eventos.
+Los avisos y casos de ejemplo se guardan en este navegador. El ZIP incluye la interfaz y la versión compilada. Los agentes y fuentes externas son simulados.
+
+Para ejecutar las pruebas usa node --test.
+Para generar una nueva entrega ejecuta npm run build y luego python3 scripts/export-zip.py ../GroundZero-nuevo.zip.
