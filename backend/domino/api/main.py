@@ -1,19 +1,20 @@
 import asyncio
 from dataclasses import dataclass, field
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
 import os
+from pathlib import PureWindowsPath
 from time import monotonic
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, FastAPI, Header, HTTPException, Query
+from fastapi import APIRouter, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, ValidationError, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from ..agent import service as agent
@@ -25,6 +26,7 @@ from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
+from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, sheet_response
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -49,6 +51,11 @@ def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def new_sheet_version_id() -> str:
+    # ProjectVersion exige letras mayúsculas tras rev_. Se conserva la unicidad del UUID.
+    return "rev_" + uuid4().hex.upper().translate(str.maketrans("0123456789", "GHIJKLMNOP"))
+
+
 @dataclass
 class Run:
     result: dict
@@ -65,6 +72,10 @@ class DemoState:
     def reset(self) -> dict:
         self.fixture, self.dataset = load_case()
         self.versions = project_versions(self.fixture)
+        base = self.versions[0]
+        self.sheets: dict[str, tuple[dict, list[dict], set[str]]] = {base["version_id"]: (base, [], set())}
+        self.corrections: list[dict] = []
+        self.upload_signature: tuple | None = None
         self.runs: dict[str, Run] = {}
         self.timeline: list[dict] = []
         self.selected: dict[str, str] = {}
@@ -73,6 +84,16 @@ class DemoState:
         self.withdrawn: set[str] = set()
         self.approved_version_id = self.fixture["approved_version_id"]
         return self.project()
+
+    def activate_sheet(self, sheet: dict, version_id: str, created_at: str, missing: set[str]) -> dict:
+        version = {**self.fixture["project_version"], "sheet": sheet,
+                   "version_id": version_id, "created_at": created_at}
+        self.versions[0] = version
+        self.sheets[version_id] = (version, self.corrections.copy(), missing)
+        return sheet_response(*self.sheets[version_id])
+
+    def current_sheet(self) -> dict:
+        return sheet_response(*self.sheets[self.versions[0]["version_id"]])
 
     def project(self) -> dict:
         base = self.versions[0]
@@ -145,6 +166,8 @@ def version_by_id(identifier: int | str) -> dict:
     for version in state.versions:
         if str(identifier) in (str(version["version"]), version["version_id"]):
             return version
+    if identifier in state.sheets:
+        return state.sheets[identifier][0]
     raise not_found("la versión")
 
 
@@ -330,6 +353,7 @@ def start_evaluation(version: dict, origin: str = "request") -> str:
     previous = next(reversed(state.runs), None)
     run = Run({
         "id": evaluation_id, "project_id": version["project_id"], "version": version["version"],
+        "version_id": version["version_id"],
         "previous_evaluation_id": previous, "status": "evaluando",
         "status_reason": "Evaluación de demo en curso.", "findings": [], "matches": [], "totals": {},
         "contradictions": [], "created_at": now(), "finished_at": None,
@@ -391,7 +415,7 @@ async def stream(evaluation_id: str, last_event_id: Annotated[int, Header(ge=0)]
 
 class Change(BaseModel):
     param: str
-    before: float
+    before: float | None
     after: float
 
 
@@ -456,11 +480,14 @@ async def request_change(project_id: str, request: ChangeRequest):
         )
         detail = f"La demo tiene versiones para: {available}."
         geometry = {item.param: int(item.after) for item in changes}
-        if geometry:
-            check = check_configuration(ConfigurationArgs(
-                pisos=geometry.get("pisos", first["sheet"]["pisos"]),
-                superficie_planta_m2=geometry.get("superficie_planta_m2", first["sheet"]["superficie_planta_m2"]),
-            ))
+        floors = geometry.get("pisos", first["sheet"]["pisos"])
+        area = geometry.get("superficie_planta_m2", first["sheet"]["superficie_planta_m2"])
+        try:
+            configuration = ConfigurationArgs(pisos=floors, superficie_planta_m2=area)
+        except ValidationError:
+            configuration = None
+        if configuration is not None:
+            check = check_configuration(configuration)
             detail += " " + " ".join(check["observaciones"] or ["La configuración pedida requiere cotización."])
         raise HTTPException(422, detail)
     changeset = version_diff(first, proposed)
@@ -576,6 +603,92 @@ async def project_documents(project_id: str):
     require_project(project_id)
     return [{"id": key, "label": label, "present": key not in state.withdrawn}
             for key, label in WITHDRAWABLE_DOCUMENTS.items()]
+
+
+@api.post("/projects/{project_id}/documents/upload")
+async def upload_document(
+    project_id: str,
+    file: Annotated[UploadFile, File()],
+    revision: Annotated[str, Form(pattern=r"^[\w.-]{1,64}$")] = "rev_A",
+    fecha: Annotated[date | None, Form()] = None,
+    data_origin: Annotated[Literal["sintetico", "simulado", "real", "historico"], Form()] = "sintetico",
+):
+    require_project(project_id)
+    session = state.sheets
+    previous = state.versions[0]
+    baseline = state.fixture["project_version"]
+    filename = PureWindowsPath(file.filename or "").name
+    document_date = fecha or datetime.now(timezone.utc).date()
+    try:
+        if os.getenv("INGEST_FALLBACK") == "1":
+            raise ValueError("La demo está configurada para usar la ficha de respaldo.")
+        if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
+            raise ValueError("Sube un archivo XLSX o PDF.")
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(content) > MAX_UPLOAD_BYTES:
+            raise ValueError("El expediente supera los 10 MiB.")
+        signature = (filename, revision, document_date, data_origin, sha256(content).hexdigest())
+        if session is state.sheets and signature == state.upload_signature:
+            return {**state.current_sheet(), "fallback": False}
+        sheet, missing = await asyncio.to_thread(
+            extract_sheet, content, filename, revision, document_date, data_origin, baseline["sheet"],
+        )
+    except (ValueError, OSError) as error:
+        if session is not state.sheets or previous is not state.versions[0]:
+            raise HTTPException(409, "La ficha cambió durante la carga. Vuelve a intentarlo.") from error
+        state.versions[0] = baseline
+        state.upload_signature = None
+        message = str(error) if isinstance(error, ValueError) else "No se pudo procesar el archivo."
+        return {**state.current_sheet(), "fallback": True, "aviso": message}
+
+    if session is not state.sheets:
+        raise HTTPException(409, "La demo se reinició durante la carga.")
+    if signature == state.upload_signature:
+        return {**state.current_sheet(), "fallback": False}
+    if previous is not state.versions[0]:
+        raise HTTPException(409, "La ficha cambió durante la carga. Vuelve a intentarlo.")
+    response = state.activate_sheet(sheet, new_sheet_version_id(), now(), missing)
+    state.upload_signature = signature
+    return {**response, "fallback": False}
+
+
+@api.get("/projects/{project_id}/sheet")
+async def get_sheet(project_id: str, version_id: str | None = None):
+    require_project(project_id)
+    if version_id is None:
+        return state.current_sheet()
+    if version_id not in state.sheets:
+        raise not_found("la versión de la ficha")
+    return sheet_response(*state.sheets[version_id])
+
+
+class SheetCorrection(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
+
+    campo: str = Field(min_length=1, max_length=100)
+    nuevo_valor: StrictStr | StrictInt | StrictFloat | list[StrictStr] | None
+    responsable: str = Field(min_length=1, max_length=100)
+    motivo: str = Field(min_length=1, max_length=1000)
+    version_id: str | None = None
+
+
+@api.post("/projects/{project_id}/sheet/corrections", status_code=201)
+async def correct_project_sheet(project_id: str, request: SheetCorrection):
+    require_project(project_id)
+    version = state.versions[0]
+    if request.version_id not in (None, version["version_id"]):
+        raise HTTPException(409, "La ficha cambió. Lee la versión vigente antes de corregirla.")
+    timestamp, version_id = now(), new_sheet_version_id()
+    try:
+        sheet, entry, field_missing = correct_sheet(
+            version, request.campo, request.nuevo_valor, request.responsable, request.motivo, timestamp, version_id,
+        )
+    except (ValueError, OverflowError) as error:
+        raise HTTPException(422, str(error)) from error
+    missing = state.sheets[version["version_id"]][2].copy()
+    (missing.add if field_missing else missing.discard)(request.campo)
+    state.corrections.append(entry)
+    return state.activate_sheet(sheet, version_id, timestamp, missing)
 
 
 @api.put("/projects/{project_id}/documents/{document_id}", status_code=202)

@@ -34,26 +34,36 @@ def project_versions(fixture: dict) -> list[dict]:
 def regulatory_finding(version: dict, dataset: dict) -> dict:
     rule = dataset["referencia_normativa"]
     sheet = version["sheet"]
-    exceeds = sheet["pisos"] > rule["pisos_max"] or sheet["altura_m"] > rule["altura_max_m"]
+    checks = {"pisos": rule["pisos_max"], "altura_m": rule["altura_max_m"]}
+    missing = [field for field in checks if sheet[field] is None]
+    exceeds = any(sheet[field] is not None and sheet[field] > limit for field, limit in checks.items())
     detail = (
         f"El ejemplo tiene {sheet['pisos']} pisos y {sheet['altura_m']} m. "
         f"La referencia general EA5 indica hasta {rule['pisos_max']} pisos y {rule['altura_max_m']} m. "
         "La zona del predio es un supuesto y falta un CIP real."
     )
+    if missing:
+        detail = (
+            f"Faltan datos del expediente: {', '.join(missing)}. "
+            f"La referencia general EA5 indica hasta {rule['pisos_max']} pisos y {rule['altura_max_m']} m. "
+            "La zona del predio es un supuesto y falta un CIP real."
+        )
     return {
         "id": f"{version['version_id']}-ea5",
         "agent": "regulatory",
         "kind": "compliance",
         "severity": "high" if exceeds else "medium",
-        "title": "Excede la referencia EA5 del ejercicio" if exceeds else "Verificar zona y CIP",
+        "title": ("Excede la referencia EA5 del ejercicio" if exceeds else
+                  "Verificar geometría, zona y CIP" if missing else "Verificar zona y CIP"),
         "detail": detail,
         "target": "location.zona_prc",
         "compliance": "no_verificable",
         "evidence": [
             rule["evidence"],
-            *sheet["field_evidence"]["location.zona_prc"],
-            *sheet["field_evidence"]["altura_m"],
+            *sheet["field_evidence"].get("location.zona_prc", []),
+            *sheet["field_evidence"].get("altura_m", []),
         ],
+        **({"needs": missing} if missing else {}),
         "data_origin": "simulado",
         "confidence": 1.0,
         "requires_human": True,
