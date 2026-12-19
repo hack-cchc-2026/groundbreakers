@@ -1,0 +1,47 @@
+.workspace .create-project:has(.first-step) {width:min(856px,95%)}
+.first-step {display:grid;grid-template-columns:1.12fr 1fr;gap:30px}
+.project-fields,.first-step .wizard-pair {display:grid;grid-template-columns:1fr;gap:15px;align-content:start}
+.project-fields .wizard-select select {font-size:1rem}
+.workspace fieldset.cover-picker {margin:0;min-width:0;border:0;padding:0}
+.workspace .cover-picker legend {display:flex;align-items:center;gap:6px;font-size:.94rem;padding:0;font-weight:610}
+.cover-picker legend svg {color:var(--blue)}
+.cover-scene {border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 45% 36%,#ffffff88,transparent 80%),var(--tint);position:relative;margin:9px 0 12px;height:219px;transition:background .25s}
+.cover-scene:before {content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='34' viewBox='0 0 74 34'%3E%3Cpath d='M0 0L74 34M0 34L74 0' stroke='white' stroke-opacity='.6' fill='none'/%3E%3C/svg%3E");mask-image:linear-gradient(transparent 25%,#000 100%)}
+.cover-scene:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.cover-scene canvas,.cover-scene>img {position:absolute;inset:0;height:100%;width:100%;object-fit:contain;touch-action:pan-y;cursor:grab}
+.cover-scene canvas:active {cursor:grabbing}
+.cover-scene span {position:absolute;bottom:8px;left:9px;pointer-events:none;display:flex;align-items:center;gap:5px;border-radius:20px;font-size:.76rem;font-weight:535;color:#374b71;background:#ffffffdf;padding:5px 9px;z-index:1}
+.cover-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cover-grid button {position:relative;display:grid;justify-items:center;border-radius:11px;background:linear-gradient(#ffffff45,transparent),var(--tint);border:2px solid transparent;color:#243657;padding:1px 0 6px}
+.cover-grid button[aria-pressed=true] {border-color:var(--blue)}
+.cover-grid button:hover {border-color:#8099ff}
+.cover-grid button img {height:60px;width:100%;object-fit:contain;transition:transform .18s}
+.cover-grid button:hover img {transform:scale(1.08)}
+.cover-grid button span {font-size:.835rem;font-weight:590}
+.cover-grid button svg {position:absolute;right:4px;top:4px;color:white;background:var(--blue);stroke-width:3;padding:2px;border-radius:50%}
+.workspace dialog.edit-cover {width:min(490px,94%)}
+.edit-cover .modal-body {padding:26px}
+.edit-cover .modal-body>p {margin:4px 0 19px;color:var(--sub);overflow-wrap:anywhere}
+.edit-cover .primary {margin-top:20px;width:100%}
+.edit-cover .cover-scene {height:clamp(185px,31vh,275px)}
+.project .art:has(.cover-edit) {isolation:auto}
+.cover-edit {position:absolute;bottom:11px;right:12px;z-index:2;height:32px;width:32px;display:grid;place-items:center;border-radius:9px;background:#ffffffe6;color:#455982;box-shadow:0 1px 3px #2237660d}
+.cover-edit:hover {color:var(--blue);background:white}
+.list .cover-edit {right:3px;bottom:3px;width:24px;height:24px;border-radius:7px}
+.list .cover-edit svg {width:15px}
+@media(max-width:740px){
+ .workspace .create-project:has(.first-step) {width:min(535px,94%)}
+ .first-step {grid-template-columns:1fr;gap:17px}
+ .project-fields {grid-row:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .project-fields>label:first-child,.first-step .wizard-pair {grid-column:1/-1}
+ .first-step .wizard-pair {grid-template-columns:1.1fr 1fr;gap:12px}
+ .project-fields label {min-width:0}
+ .cover-scene {height:190px}
+}
+@media(max-width:420px){
+ .project-fields .wizard-select select {font-size:.91rem;padding-left:8px}
+ .edit-cover .modal-body {padding:21px 17px}
+ .cover-grid {gap:7px}
+ .cover-grid button img {height:55px}
+}
+@media(prefers-reduced-motion: reduce){.cover-grid button:hover img {transform:none}}

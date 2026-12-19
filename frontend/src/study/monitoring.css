@@ -1,0 +1,51 @@
+.monitor-panel{display:flex;flex-direction:column;gap:18px;min-width:0;color:#15243b}
+.monitor-panel .panel{margin:0}
+.monitor-panel>.textlink{align-self:flex-start;display:flex;align-items:center;gap:7px}
+.monitor-panel .incident-actions,.incident-filters,.incident-label,.incident-meta,.incident-label>span,.incident-strip>span,.incident-overlap h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.monitor-panel .incident-strip>span{margin-right:auto;font-size:14px;color:#52617a}
+.incident-strip svg,.incident-overlap h2 svg{color:#3557df}
+.incident-strip .primary svg{color:inherit}
+.incident-message{background:#e9efff;border-radius:10px;padding:12px 16px;color:#2946b6;font-size:14px}
+.monitor-panel .incident-overlap,.monitor-panel .incident-picker{padding:20px 22px}
+.monitor-panel .incident-overlap h2,.monitor-panel .incident-picker h2,.monitor-panel .incident-options h2{margin:0 0 14px;font-size:17px}
+.monitor-panel .incident-overlap p,.monitor-panel .incident-picker p{margin:12px 0 0;color:#5a6b83;font-size:13px;line-height:1.5}
+.incident-overlap .incident-actions button,.incident-filters select,.incident-filters>div button{padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;background:white;color:#405370;border:1px solid #d9dfeb}
+.studio .incident-filters select{width:auto;padding:10px 30px 10px 13px;font-size:14px}
+.incident-filters>div{display:flex;flex-wrap:wrap;gap:5px;margin-right:auto}
+.incident-filters>div button{background:transparent;border-color:transparent}
+.incident-overlap .incident-actions button:hover,.incident-filters>div button:hover{background:#e8eeff}
+.monitor-panel button[aria-pressed=true]{background:#e7edff;border-color:#b0c2ff;color:#2144ca}
+.incident-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px}
+.monitor-panel .incident-card{min-width:0;white-space:normal;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:left;padding:21px 22px 16px;background:#fff;border:1px solid #dce2ec;border-radius:16px;box-shadow:0 2px 5px #253e7406;color:inherit;transition:border-color .15s,box-shadow .15s}
+.monitor-panel .incident-card:hover{border-color:#9cb2ff;box-shadow:0 4px 15px #24428e10}
+.monitor-panel button:focus-visible{outline:3px solid #6d91ff;outline-offset:2px}
+.incident-card strong{font-size:18px;line-height:1.3;letter-spacing:-.03em}
+.incident-label{justify-content:space-between}
+.incident-label>span:first-child{font-size:13px;color:#3459d7;font-weight:600;gap:7px}
+.incident-label .pill{font-size:12px;border-radius:7px;padding:5px 9px;background:#fff3de;color:#915200}
+.incident-label .pill.red{background:#ffeded;color:#b93232}
+.incident-label .pill.green{background:#def7ec;color:#08684b}
+.incident-card .incident-impact,.incident-detail .incident-pair p{font-weight:400;line-height:1.55;color:#52627a;font-size:14px;margin:0}
+.incident-meta{font-size:13px;font-weight:500;color:#5c6c82;gap:7px}
+.incident-card .incident-meta{margin-top:auto;border-top:1px solid #eef0f5;padding-top:13px}
+.incident-card .incident-meta svg:last-child{margin-left:auto;color:#4564d5}
+.incident-meta b{color:#3454db;font-size:12px}
+.incident-detail h2{margin:18px 0 10px;font-size:23px;letter-spacing:-.03em}
+.incident-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:22px 0}
+.incident-pair h3{font-size:15px;margin:0 0 7px}
+.incident-source{padding:13px 15px;border-radius:10px;font-size:13px;color:#4f607c;background:#f4f6fb;line-height:1.6;overflow-wrap:anywhere;margin-bottom:20px}
+.incident-picker label,.incident-history button{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #e1e7ef;cursor:pointer;font-size:14px}
+.incident-picker label input{width:18px;height:18px;accent-color:#3659e1}
+.incident-picker .incident-actions{margin-top:18px}
+.incident-history summary{cursor:pointer;font-weight:600;font-size:15px}
+.incident-history button{justify-content:space-between;width:100%;text-align:left;color:#3b4c69}
+@media(max-width:660px){
+  .incident-pair{grid-template-columns:1fr}
+  .monitor-panel .incident-card,.monitor-panel .incident-overlap,.monitor-panel .incident-picker{padding:16px}
+  .incident-strip>span{width:100%}
+  .studio .incident-filters select{width:100%}
+  .incident-filters>div button{padding:8px 6px;font-size:12px}
+  .incident-filters>div{gap:2px}
+  .incident-actions button{white-space:normal}
+}
+

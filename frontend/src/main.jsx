@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Mail, LockKeyhole, Eye, EyeOff } from 'lucide-react'
 import '@fontsource-variable/mona-sans'
 import Scene from './Scene'
 import './styles.css'
+import Projects from './Projects.jsx'
 
 function GoogleMark() {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
@@ -24,7 +25,7 @@ function MicrosoftMark() {
 function Login() {
   const [visible, setVisible] = useState(false)
   return <section className="login" aria-labelledby="title">
-    <div className="fields">
+    <form className="fields" noValidate onSubmit={enterDemo}>
       <h1 id="title">Inicia sesión</h1>
       <p className="lead">Accede a tu espacio de trabajo.</p>
       {/* Boceto local: sin envío, persistencia ni conexión a proveedores. */}
@@ -48,21 +49,40 @@ function Login() {
         <label className="remember"><input type="checkbox" />Recordarme</label>
         <button type="button" className="link">¿Olvidaste tu contraseña?</button>
       </div>
-      <button type="button" className="submit">Iniciar sesión</button>
+      <button type="submit" className="submit">Iniciar sesión</button>
       <div className="divider">o continúa con</div>
       <div className="providers">
-        <button type="button"><GoogleMark/>Google</button>
-        <button type="button"><MicrosoftMark/>Microsoft</button>
+        <button type="button" onClick={enterDemo}><GoogleMark/>Google</button>
+        <button type="button" onClick={enterDemo}><MicrosoftMark/>Microsoft</button>
       </div>
       <p className="account">¿No tienes una cuenta? <button type="button" className="link">Regístrate</button></p>
-    </div>
+    </form>
   </section>
 }
 
+function enterDemo(event) {
+  event.preventDefault()
+  window.location.hash = '/proyectos'
+}
+
 function App() {
-  return <main>
-    <section className="showcase" aria-label="Groundbreakers">
-      <div className="brand"><img src="/mark.svg" alt=""/>Groundbreakers</div>
+  const [route, setRoute] = useState(window.location.hash)
+  useEffect(() => {
+    const navigate = () => {
+      setRoute(window.location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+  const inWorkspace = route.startsWith('#/proyectos')
+  useEffect(() => {
+    document.title = (inWorkspace ? 'Proyectos' : 'Iniciar sesión') + ' · GroundZero'
+  }, [inWorkspace])
+  if (inWorkspace) return <Projects/>
+  return <main className="signin">
+    <section className="showcase" aria-label="GroundZero">
+      <div className="brand"><img src="/mark.svg" alt=""/>GroundZero</div>
       <Scene/>
     </section>
     <Login/>
