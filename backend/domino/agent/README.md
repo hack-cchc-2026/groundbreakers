@@ -154,11 +154,32 @@ de Git, para que la demo funcione sin red. `KB_SOURCE` decide de dónde sale:
 | Normativa | Pisos, altura, constructibilidad, ocupación de suelo y subdivisión de la zona | Además de pisos y altura, informa el terreno mínimo que exige la norma (`verificacion_suelo`). Sin la superficie del predio, queda `NO_VERIFICABLE` |
 | Costos | Margen mínimo (supuesto) y UF del día | El costo máximo permitido se recalcula desde el margen |
 | Mercado | Edificios con precios por unidad | Reemplaza la comuna sintética del mismo nombre |
-| Match, Ingeniería, Plazos | — | Siguen con el caso simulado |
+| Match, Ingeniería, Plazos | — | Trabajan sobre el proyecto subido (ver abajo) |
 
 Lo que ve el modelo no cambia mientras los valores reales coincidan con el caso (hoy coinciden: 5 pisos,
 16 m y 15 %). Los datos nuevos no se le muestran, así que las respuestas grabadas siguen sirviendo.
 Si un valor real cambia, las tareas que lo leen dejan de reproducirse y hay que regrabar.
+
+### Match, Plazos e Ingeniería sobre el proyecto subido
+
+Los tres corren en cada evaluación (`POST /api/projects/{id}/evaluations`, cambios y reevaluaciones)
+con la ficha de la versión evaluada, sin modelo. Son reglas de `data/` y emiten los mismos eventos y
+trazas que un agente con modelo (`agent_started`, `agent_finished` y `/api/agent-runs/{evaluacion}-{agente}`).
+
+| Agente | Lee | Entrega |
+|---|---|---|
+| Match (`data/match_proyecto.py`) | La ficha y los proyectos antiguos | Comparables con puntaje por atributo (tipología, superficie, pisos, comuna y materialidad), cuántos tuvieron ajuste sanitario y sus plazos. **Sin proyectos antiguos no se activa** (`agent_skipped`) |
+| Plazos (`data/agente_plazos.py`) | `plazo_dias` de la ficha, el plazo de cada alternativa y el máximo del mandante | Plazo total por alternativa (holgura, en el límite o excede), aviso si la ficha no trae plazo y comparación con obras antiguas similares (desde 3) |
+| Ingeniería (`data/agente_ingenieria.py`) | Especialidades y documentos del expediente | Estado de cada etapa (arquitectura, estructura, sanitario, eléctrico, EETT, presupuesto) y qué reabre el cambio de diseño. No usa base de datos |
+
+Los proyectos antiguos son las 10 obras sintéticas de la demo más los expedientes subidos con
+`data_origin=historico` (`POST /api/projects/{id}/documents/upload`). Un expediente histórico no
+reemplaza la ficha: se guarda en Neon, en la tabla `proyecto_historico` (que `make kb-load` no toca), y
+se copia en `data/privado/proyectos_historicos.json`. `GET /api/projects/{id}/history` los lista y
+`POST /api/projects/{id}/history/{id}/remove` borra uno.
+
+El resumen de la evaluación recibe estos hallazgos. Si cambian las reglas o los proyectos antiguos,
+cambian sus entradas y hay que grabar de nuevo los resúmenes.
 
 `GET /api/agents/data-sources` muestra qué usa cada agente y de dónde sale. `POST
 /api/agents/data-sources/reload` vuelve a leer la base después de `make kb-load`.

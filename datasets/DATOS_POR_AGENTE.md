@@ -80,6 +80,13 @@ Por comuna, alrededor de un predio de referencia (radio de 600 m):
 | Plano sanitario del edificio de ejemplo | PDF | P0 | Privado: se mantiene sintético |
 | Exigencia de revisión estructural independiente | texto | P1 | Ley 20.703 y OGUC |
 
+## Match, Plazos e Ingeniería: salen del proyecto subido
+
+Estos tres agentes no necesitan base de datos pública: leen el expediente que sube el equipo.
+- **Match** necesita proyectos antiguos. Se suben como expediente con origen `historico` y quedan en Neon. Mientras más campos traigan (tipología, comuna, pisos, superficie total, materialidad, plazo), mejor el puntaje. Sin proyectos antiguos, Match no se activa.
+- **Plazos** necesita el `plazo_dias` en el expediente. Sin él, avisa que falta.
+- **Ingeniería** necesita que el expediente declare `especialidades` y `documentos_presentes` (memoria de cálculo, plano sanitario, plano eléctrico, EETT, presupuesto).
+
 ## Match (historial de obras)
 
 | Dato | Unidad | Prioridad | Dónde buscar |
