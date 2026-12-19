@@ -14,6 +14,8 @@ import ProjectWizard from './ProjectWizard.jsx'
 import {LiveContext,useWorkspace,mergeProjects} from './live/LiveContext.js'
 import {subscribe} from './live/client.js'
 import {AgentActivity} from './live/Activity.jsx'
+import PortfolioAgent from './live/PortfolioAgent.jsx'
+import {portfolioPriorities} from './live/portfolioPriorities.js'
 import {prefersReducedMotion,useInk} from './live/Motion.jsx'
 import './motion.css'
 
@@ -169,7 +171,7 @@ export default function Projects(){
 // Con la API, la cartera, los casos y los avisos vienen del espacio de trabajo del agente.
 function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
   const [live,setLive]=useState(()=>server&&{mode:server.mode,feed:server.feed,activity:server.activity,
-    running:server.running,reading:server.reading,cases:server.cases,online:true})
+    running:server.running,reading:server.reading,cases:server.cases,documents:server.documents||[],online:true})
   const handlers=useRef({})
   const lingering=useRef(new Map())
   handlers.current={
@@ -195,6 +197,7 @@ function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
       // Si el caso ya está en este navegador y seguía en revisión, toma la revisión del agente.
       setRecords(prev=>prev[project]?{...prev,[project]:prev[project].map(c=>c.id===row.id&&c.source==='api'&&c.pending?{...c,...row}:c)}:prev)
     },
+    document:document=>setLive(prev=>({...prev,documents:[document,...prev.documents.filter(item=>item.id!==document.id)]})),
     reset:()=>window.location.reload(),
     offline:()=>setLive(prev=>prev&&{...prev,online:false}),
     online:()=>setLive(prev=>prev&&{...prev,online:true})
@@ -202,7 +205,7 @@ function useLiveWorkspace(server,setProjects,setRecords,monitorRef){
   useEffect(()=>{
     if(!server)return
     setProjects(rows=>mergeProjects(rows,server.projects))
-    return subscribe(handlers)
+    return subscribe(handlers,server.cursor)
   },[server,setProjects])
   return live
 }
@@ -218,6 +221,7 @@ function Portfolio({server}){
   },[projects,setProjects])
   const [list,setList]=useStored('list',false)
   const [starred,setStarred]=useState(false)
+  const [agentOrder,setAgentOrder]=useStored('agent-order',true)
   const [stage,setStage]=useState('')
   const [search,setSearch]=useState('')
   const [modal,setModal]=useState(null)
@@ -229,6 +233,13 @@ function Portfolio({server}){
   useLiveReviews(records,setRecords,!!live)
   const [initialFeed]=useState(()=>live?{checked:Date.now(),items:server.notices}:seedNotices(projects))
   const [feed,setFeed]=useStored('notifications',initialFeed,space)
+  useEffect(()=>{
+    if(!server)return
+    setFeed(prev=>{
+      const ids=new Set(prev.items.map(n=>n.id))
+      return {...prev,items:[...server.notices.filter(n=>!ids.has(n.id)),...prev.items]}
+    })
+  },[server,setFeed])
   const monitor=useMonitor(projects,records,feed,setFeed,live)
   monitorRef.current=monitor
   function updateProject(next,v){
@@ -247,10 +258,12 @@ function Portfolio({server}){
   }
   const casesFor=p=>records[p.id]??(live?live.cases[p.id]||[]:initialCases(p))
   const input=useRef(null)
-  const filtered=matchProjects(projects,search,stage,starred)
+  const matched=matchProjects(projects,search,stage,starred)
+  const priorities=portfolioPriorities(matched,casesFor,feed.items,live)
+  const filtered=agentOrder?priorities.map(row=>row.project):matched
   const active=projects.find(p=>p.id===modal?.project)
   const alerts=<><AgentActivity/><Alerts monitor={monitor} projects={projects} project={active} act={startFromNotice}/></>
-  const working=new Set(live?[...live.running.map(r=>r.project),...live.reading.map(r=>r.project)]:[])
+  const working=new Set(live?[...live.running.filter(r=>!r.done).map(r=>r.project),...live.reading.map(r=>r.project)]:[])
   const origin=useRef(null)
   const from=e=>{origin.current=e?.currentTarget?.closest?.('article')||null}
   useEffect(()=>{if(!active)origin.current=null},[active])
@@ -278,6 +291,9 @@ function Portfolio({server}){
         <h1>{starred?'Favoritos':'Mis proyectos'} <span className="project-total" aria-live="polite"><b key={filtered.length} className="count-pop">{filtered.length}</b></span></h1>
         <button className="primary" onClick={()=>setModal('new')}><Plus size={19}/>Nuevo proyecto</button>
       </div>
+      {!starred&&<PortfolioAgent priorities={priorities} live={live} ordered={agentOrder} setOrdered={setAgentOrder}
+        open={row=>row.reason.noticeId?monitor.open(row.reason.noticeId,row.project.id):
+          setModal({project:row.project.id,page:row.reason.page,caseId:row.reason.caseId})}/>}
       <div className="toolbar">
         <div className="search-field">
           <Search size={19}/><input aria-label="Buscar proyectos" ref={input} value={search}
@@ -320,7 +336,7 @@ function Portfolio({server}){
         saveDelivery={row=>setDeliveries(prev=>({...prev,[active.id]:[row,...(prev[active.id]||[]).filter(d=>d.id!==row.id)]}))}
         alerts={alerts} items={casesFor(active)} notices={inboxFor(feed.items,active.id).notices}
         monitor={monitor} initialEvent={modal.event} initialPage={modal.page} initialVersion={modal.version} openNotice={id=>monitor.open(id,active.id)}
-        initialCase={modal.notice?modal:null} cancelNotice={cancelNotice}
+        initialCase={modal.notice||modal.caseId!=null?modal:null} cancelNotice={cancelNotice}
         saveCases={items=>setRecords(old=>({...old,[active.id]:items}))}/>}
     </Modal>}
     {monitor.screen&&<Modal className="cases" label="notice-title" showClose={false} onClose={monitor.close}>

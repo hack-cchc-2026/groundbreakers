@@ -1,5 +1,5 @@
 import React,{useState,useEffect,useRef} from 'react'
-import {FileOutput,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus,PanelLeftOpen,PanelLeftClose,Upload,TrendingUp,X} from 'lucide-react'
+import {FileOutput,UsersRound,LayoutDashboard,Files,GitCompareArrows,Boxes,ScanSearch,Radio,ClipboardCheck,FolderOpen,ChevronLeft,MapPin,PencilLine,Check,Layers,CalendarDays,Coins,Percent,CircleCheck,History,Bell,ChevronRight,Plus,PanelLeftOpen,PanelLeftClose,Upload,TrendingUp,X} from 'lucide-react'
 import {templates,stages} from '../projectData'
 import {seedStudy,version,checks,fmt,uf,pct,date,maxCost,evaluate} from './study'
 import {Comparisons,Alternatives,Matches,Monitoring,StudyReview} from './Views'
@@ -14,6 +14,7 @@ import {designCase,subject} from './provenance'
 import {projectOverview} from './overview'
 import './studio.css'
 import Deliveries from '../deliveries/Deliveries'
+import Coordination from '../coordination/Coordination.jsx'
 import {stale} from '../deliveries/engine'
 import {useLive} from '../live/LiveContext.js'
 import {DocsTab,DocsDrawer} from './DocsDrawer'
@@ -25,13 +26,14 @@ import './rail.css'
 const REPORT_IN_SUMMARY=true
 // Documentos y Versiones no son secciones: se abren como panel lateral y franja inferior.
 const sections=[
- ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],
- ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['report','Informe general',ClipboardCheck],['deliveries','Generación de documentos',FileOutput]
+ ['summary','Resumen',LayoutDashboard],['cases','Casos',FolderOpen],['coordination','Mesa de agentes',UsersRound],
+ ['alternatives','Alternativas',Boxes],['match','Coincidencias',ScanSearch],['report','Informe general',ClipboardCheck]
 ].filter(([key])=>!(REPORT_IN_SUMMARY&&key==='report'))
-const sectionGroups={summary:'Proyecto',alternatives:'Evaluación',deliveries:'Entregables'}
-const pages={summary:Overview,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
+const sectionGroups={summary:'Proyecto',alternatives:'Evaluación'}
+const pages={summary:Overview,coordination:Coordination,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
 export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
   const live=useLive()
+  const agentMode=!live?'Simulación local':!live.online?'Conexión interrumpida':live.mode==='replay'?'Respuestas grabadas':'Agentes en vivo'
   const [initial]=useState(()=>seedStudy(p))
   const versions=p.versions||initial
   const current=versions.at(-1),d=current.data
@@ -141,16 +143,16 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
             {railOpen?<PanelLeftClose size={19}/>:<PanelLeftOpen size={19}/>}<span className="side-label">{railOpen?'Contraer menú':'Fijar menú abierto'}</span>
           </button>
           {sections.map(([key,label,Icon])=>{
-            const count=key==='deliveries'?oldCount:key==='cases'?items.filter(c=>!c.closed).length+openAlerts:0
+            const count=key==='cases'?items.filter(c=>!c.closed).length+openAlerts:0
             return <React.Fragment key={key}>
               {sectionGroups[key]&&<small><span className="side-label">{sectionGroups[key]}</span></small>}
               <button aria-current={page===key||(page==='caseReport'||page==='monitor')&&key==='cases'||page==='studyReview'&&key==='alternatives'||editing&&key===(page==='edit'&&design?'cases':'summary')?'page':undefined}
                 onClick={()=>key==='alternatives'?(setRailOpen(false),compareCase(comparison)):go(key)} title={label}>
                 <Icon size={19}/><span className="side-label">{label}</span>
-                {count>0&&<><b className="side-dot" aria-hidden="true">{count}</b><b className="side-count" title={key==='deliveries'?'Entregas desactualizadas':undefined}>{count}</b></>}
+                {count>0&&<><b className="side-dot" aria-hidden="true">{count}</b><b className="side-count">{count}</b></>}
               </button>
             </React.Fragment>})}
-          <div className="demo-label" title={live?'Agentes en vivo':'Simulación local'}><Radio size={16}/><span className="side-label">{live?'Agentes en vivo':'Simulación local'}</span></div>
+          <div className="demo-label" title={agentMode}><Radio size={16}/><span className="side-label">{agentMode}</span></div>
         </div>
       </nav>
       <main className="studio-main" ref={top}>
@@ -161,10 +163,10 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
           alerts={closed=>alertRows({d,events:alertEvents,closed,week,go})} alertCount={alertCount}/>:<>
           <div className="studio-title" key={'title-'+page+(selected||'')}>
             <div>{context}
-              <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':page==='monitor'?'Alerta de monitoreo':sections.find(s=>s[0]===page)[1]}</h2>
+              <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':page==='monitor'?'Alerta de monitoreo':page==='deliveries'?'Entrega del expediente':sections.find(s=>s[0]===page)[1]}</h2>
               {(page==='report'||page==='deliveries')&&<p className="place">{p.name}</p>}
               {page==='summary'&&<p className="place"><MapPin size={15}/>{p.location}</p>}</div>
-            {page==='deliveries'?null:page==='report'?<button className="primary" onClick={()=>go('deliveries')}><FileOutput size={17}/>Generar documentos</button>:page==='caseReport'?null:page==='monitor'?<button className="soft" onClick={()=>openNotice(null)}><Bell size={16}/>Notificaciones</button>:!editing&&<div className="tools">
+            {['deliveries','coordination','report','caseReport'].includes(page)?null:page==='monitor'?<button className="soft" onClick={()=>openNotice(null)}><Bell size={16}/>Notificaciones</button>:!editing&&<div className="tools">
               {page==='summary'?<>
                 <button className="soft" onClick={()=>go('profile')}><PencilLine size={16}/>Editar proyecto</button>
                 <button className="primary" onClick={()=>showCases({newCase:true})}><Plus size={17}/>Nuevo caso</button>
@@ -175,15 +177,15 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
             </div>}
           </div>
           {storageError&&<p className="bad" role="alert">El navegador no pudo guardar todos los cambios. Conserva una copia antes de cerrar.</p>}
-          {oldCount>0&&page!=='deliveries'&&<button className="textlink" onClick={()=>go('deliveries')}><FileOutput size={17}/>{oldCount===1?'Una entrega necesita actualizarse':oldCount+' entregas necesitan actualizarse'} <ChevronRight size={15}/></button>}
-          {feedback&&<div className="saved" role="status"><Check size={17}/>{feedback}</div>}
+          {oldCount>0&&page!=='deliveries'&&page!=='coordination'&&<button className="textlink" onClick={()=>go('coordination')}><FileOutput size={17}/>{oldCount===1?'Una entrega necesita actualizarse':oldCount+' entregas necesitan actualizarse'} <ChevronRight size={15}/></button>}
+          {feedback&&!docsOpen&&<div className="saved" role="status"><Check size={17}/>{feedback}</div>}
           <Page key={current.id+'-'+page+(page==='deliveries'?(selected||''):'' )} {...props}/>
         </>}
         <DocsTab count={d.docs.length} open={docsOpen} onOpen={()=>{setVersionsOpen(false);setDocsOpen(true)}}/>
         <DocsDrawer open={docsOpen} onClose={()=>setDocsOpen(false)} feedback={docsOpen?feedback:''} docsProps={{...props,incoming}}/>
         <VersionsStrip versions={versions} current={current} open={versionsOpen} focus={versionFocus||current.id} go={go}
           setOpen={(value,id)=>{if(value){setDocsOpen(false);if(id)setVersionFocus(id)}setVersionsOpen(value)}}/>
-        <footer className="studio-note">{live?'Agentes en vivo · Datos simulados. Las cifras las calculan los agentes de dominio. Requiere revisión profesional.':'Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.'}</footer>
+        <footer className="studio-note">{live?agentMode+' · Datos simulados. Las cifras las calculan los agentes de dominio. Requiere revisión profesional.':'Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.'}</footer>
       </main>
     </div>
     {dragging&&<div className="drop-overlay" aria-hidden="true"><div><Upload size={30}/><strong>Suelta para agregar a Documentos</strong><small>Los archivos quedan listos para guardar en {p.name}.</small></div></div>}
@@ -208,7 +210,7 @@ function Overview(props){
         <p>{(d.profile??description)||'Agrega una descripción general de la obra en Editar proyecto.'}</p>
         {figures.length>0&&<div className="estimate">{figures.map(([label,text])=><p key={label}><strong>{label}.</strong> {text}</p>)}
           <small>{computedBy?'Calculado por el agente de '+computedBy+' con datos simulados.':'Datos simulados de la cartera.'}</small></div>}
-        <button className="textlink" onClick={()=>go('docs')}><Files size={17}/>Ver documentos</button>
+        <button className="textlink" onClick={()=>go('coordination')}><Files size={17}/>Centro documental</button>
       </div>
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>
     </section>
@@ -225,7 +227,7 @@ function Overview(props){
     </section>}
     {REPORT_IN_SUMMARY?<section className="summary-report" id="informe-general" aria-labelledby="summary-report-title">
       <div className="intro-line"><h3 id="summary-report-title" className="summary-report-title"><ClipboardCheck/>Informe general</h3>
-        <button className="soft" onClick={()=>go('deliveries')}><FileOutput size={16}/>Generar documentos</button></div>
+        <button className="soft" onClick={()=>go('coordination')}><Files size={16}/>Centro documental</button></div>
       <ProjectReport {...props}/>
     </section>:<div className="split project-feed">
       <section className="panel">

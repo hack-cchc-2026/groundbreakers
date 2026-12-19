@@ -20,7 +20,8 @@ import time
 
 from ..agent import loop as agent_loop
 from ..agent import service
-from ..agent.tools import AlternativeArgs, NoArgs, evaluate_alternative, project_overview
+from ..agent.tools import (AlternativeArgs, MatchArgs, NoArgs, evaluate_alternative,
+                           find_precedents, project_overview)
 from ..runtime.replay import enabled as replay_enabled
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -147,6 +148,7 @@ class Workspace:
         self.processing: set[str] = set()
         self.notices: list[dict] = []
         self.reviews: dict[str, dict] = {}
+        self.documents: dict[str, dict] = {}
         self.review_cache: dict[str, dict] = {}
         self.events: deque[tuple[int, str, dict]] = deque(maxlen=400)
         self.seq = 0
@@ -181,6 +183,7 @@ class Workspace:
                         for item in self.inbox if item["id"] in self.processing],
             "cases": self.cases,
             "notices": self.notices,
+            "documents": list(reversed(self.documents.values())),
             "cursor": self.seq,
         }
 
@@ -208,6 +211,8 @@ class Workspace:
                 return
             step = {key: event[key] for key in ("kind", "name", "model", "provider", "problems") if key in event}
             step["at"] = stamp()
+            if step["kind"] == "tool":
+                step["subagents"] = SUBAGENTS.get(step.get("name"), [])
             running.setdefault("steps", []).append(step)
             self.publish("activity", {"id": event["id"], "phase": "step", "step": step})
             return
@@ -230,6 +235,30 @@ class Workspace:
             self.activity.appendleft(item)
         self.publish("activity", item)
 
+    def archive(self, project: dict, kind: str, reference: str, title: str, agent: dict, sections: list) -> None:
+        """Registra una salida verificada junto con el caso, la revisión o el aviso que la originó."""
+        if not agent or agent["status"] != "ok":
+            return
+        document_id = f"{project['id']}:{kind}:{reference}"
+        if document_id in self.documents:
+            return
+        document = {"id": document_id, "project": project["id"], "kind": kind, "reference": reference,
+                    "title": title, "at": stamp(), "agent": agent, "data_origin": project["data_origin"],
+                    "sections": [{"label": label, "text": value} for label, value in sections if value]}
+        self.documents[document_id] = document
+        self.publish("document", document)
+
+    def archive_review(self, project: dict, kind: str, reference: str, title: str, text: str, review: dict) -> None:
+        report = review["report"]
+        if not report:
+            return
+        self.archive(project, kind, reference, title, review["agent"], [
+            ("Solicitud", text),
+            ("Hallazgo", report["reason"]),
+            ("Próximos pasos", "\n".join(report["steps"])),
+            *((option["title"], "\n".join([option["detail"], option["draft"]])) for option in review["options"]),
+        ])
+
     # ------------------------------------------------------------------ trabajo del agente
     def ensure_started(self) -> None:
         """Arranca la primera vez que alguien abre la plataforma: revisa los casos y publica los primeros avisos."""
@@ -247,6 +276,9 @@ class Workspace:
         for item in self.inbox:
             if item.get("inicial"):
                 self.release(item)
+        for project in self.projects:
+            if project.get("domain") == "providencia":
+                self.spawn(self.coordinate_providencia(generation, project))
         if feed_seconds() > 0:
             self.feed_task = self.spawn(self.feed(generation))
 
@@ -263,6 +295,58 @@ class Workspace:
                 agent_loop.CONTEXT.set(label)
                 return function(*args)
             return await asyncio.to_thread(call)
+
+    async def coordinate_providencia(self, generation: int, project: dict) -> None:
+        """Cruza el expediente, los comparables y la evaluación técnica del escenario de demo."""
+        task = "coordinar_providencia"
+        run_id = f"{task}-{generation}-{project['id']}"
+        steps = []
+        base = {"id": run_id, "task": task, "tier": "complex",
+                "context": {"project": project["id"], "label": "coordinó el diagnóstico técnico"}}
+        self.record_activity({**base, "phase": "start"})
+        start = time.monotonic()
+        status = "ok"
+
+        async def consult(name, function, args):
+            if generation != self.generation:
+                raise asyncio.CancelledError
+            self.record_activity({**base, "phase": "step", "kind": "tool", "name": name})
+            result = await asyncio.to_thread(function, args)
+            steps.append(name)
+            return result
+
+        try:
+            case = await consult("consultar_caso", project_overview, NoArgs())
+            match = await consult("buscar_antecedentes", find_precedents, MatchArgs())
+            closure = case["cierre_vial_conocido"]
+            alternative = "B"
+            result = await consult("evaluar_alternativa", evaluate_alternative, AlternativeArgs(
+                alternativa_id=alternative, costo_acopio_uf=closure["costos_acopio_uf"][0],
+                semanas_cierre=closure["semanas_cierre"],
+            ))
+            if generation != self.generation:
+                return
+            version = case["linea_base"]["version"]
+            financials = result["costos_y_plazos"]
+            self.archive(project, "diagnosis", version, "Diagnóstico técnico coordinado",
+                         {"status": "ok", "source": "deterministic", "tools": steps}, [
+                ("Expediente", f"{version} · Alternativa {alternative} · Cierre de {closure['tramo']}"),
+                ("Match", f"{match['total_comparables']} antecedentes comparables. "
+                          + ", ".join(row["obra"] for row in match["comparables"] if row["obra"])),
+                ("Normativa", f"{result['normativa']['resumen']} · {case['normativa']['fuente']}"),
+                ("Ingeniería", result["ingenieria"]["resumen"]),
+                ("Costos y plazos", f"{number(financials['costo_total_uf'])} UF · "
+                                    f"{financials['plazo_total_semanas']} semanas · "
+                                    f"{number(financials['margen_venta_pct'], 2)} % de margen"),
+            ])
+        except Exception:
+            status = "fallback"
+            log.exception("Falló el diagnóstico técnico de %s", project["id"])
+        finally:
+            if generation == self.generation:
+                self.record_activity({**base, "phase": "end", "status": status, "source": "deterministic",
+                                      "provider": None, "model": None, "tools": steps,
+                                      "latency_ms": round((time.monotonic() - start) * 1000)})
 
     async def review_text(self, project: dict, text: str, label: str, **refs) -> dict:
         key = sha256(json.dumps([project["id"], text.strip()], ensure_ascii=False).encode()).hexdigest()
@@ -286,6 +370,8 @@ class Workspace:
         row.update(pending=False, report=review["report"], options=review["options"], agent=review["agent"],
                    fallback=review["fallback"], closed=bool(review["report"]) and review["report"]["status"] == "ok")
         self.publish("case", {"project": project_id, "case": row})
+        self.archive_review(project, "case", str(row["id"]), f"Revisión del caso {row['id']:03d}",
+                            row["description"], review)
 
     def start_review(self, project: dict, text: str) -> dict:
         review_id = sha256(f"{project['id']}|{text}|{stamp()}".encode()).hexdigest()[:16]
@@ -303,6 +389,7 @@ class Workspace:
                 return
             record.update(status="fallback" if result["fallback"] else "ok", **result)
             self.publish("review", record)
+            self.archive_review(project, "review", review_id, "Revisión de una solicitud", text, result)
 
         self.ensure_started()
         self.spawn(execute())
@@ -368,6 +455,14 @@ class Workspace:
         }
         self.notices.insert(0, notice)
         self.publish("notice", notice)
+        self.archive(project, "notice", notice["id"], notice["title"], notice["agent"], [
+            ("Fuente", notice["source"]),
+            ("Aviso recibido", notice["raw"]),
+            ("Hallazgo", notice["finding"]),
+            ("Impacto", notice["impact"]),
+            ("Prioridad", notice["priority"]),
+            *((option[0], "\n".join(option[1:])) for option in notice["options"]),
+        ])
 
     async def feed(self, generation: int) -> None:
         while generation == self.generation:

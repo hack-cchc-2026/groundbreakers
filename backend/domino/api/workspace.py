@@ -4,7 +4,7 @@ import asyncio
 import json
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
@@ -37,6 +37,7 @@ async def project_detail(project_id: str):
     workspace.ensure_started()
     project = project_or_404(project_id)
     return {"project": project, "cases": workspace.cases.get(project_id, []),
+            "documents": [item for item in reversed(workspace.documents.values()) if item["project"] == project_id],
             "notices": [item for item in workspace.notices if item["project"] == project_id]}
 
 
@@ -107,16 +108,18 @@ async def review_status(review_id: str):
 
 @router.get("/stream", response_class=StreamingResponse,
             responses={200: {"content": {"text/event-stream": {}}}})
-async def stream(last_event_id: Annotated[int, Header(ge=0)] = 0):
-    """Eventos en vivo: activity, case, review, inbox y notice."""
+async def stream(last_event_id: Annotated[int, Header(ge=0)] = 0, after: Annotated[int, Query(ge=0)] = 0):
+    """Eventos en vivo: activity, case, review, inbox, notice y document."""
     workspace.ensure_started()
     generation = workspace.generation
 
     async def messages():
-        cursor, idle = last_event_id, 0.0
+        cursor, idle = max(last_event_id, after), 0.0
         yield "retry: 3000\n\n"
         while generation == workspace.generation:
             fresh = workspace.since(cursor)
+            if cursor > workspace.seq or (fresh and fresh[0][0] > cursor + 1):
+                break
             for seq, name, data in fresh:
                 cursor = seq
                 yield f"id: {seq}\nevent: {name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"

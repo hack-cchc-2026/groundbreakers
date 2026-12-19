@@ -41,3 +41,16 @@ test('las alertas de casos se arman sin datos de ejemplo', ()=>{
   const events=caseEvents(projects,records)
   assert.ok(events.every(e=>e.project==='p02'))
 })
+
+test('la cartera se reordena con los avisos y deja de priorizarlos al resolverlos', async () => {
+  const {portfolioPriorities} = await import('../src/live/portfolioPriorities.js')
+  const projects = [{id:'a'}, {id:'b'}, {id:'c'}, {id:'d',stage:3}]
+  const cases = project => project.id === 'b' ? [{id:1,report:{status:'blocked',reason:'No hay holgura'}}] : []
+  const warnings = [{id:'c-alert',project:'c',priority:'Alta',title:'Cambió el acceso',read:true},
+    {id:'d-alert',project:'d',priority:'Alta',title:'Alerta de obra terminada'}]
+  const order = items => portfolioPriorities(projects,cases,items,null)
+  assert.deepEqual(order(warnings).map(row=>row.project.id), ['c','b','a','d'])
+  assert.equal(order(warnings)[0].reason.noticeId, 'c-alert')
+  assert.equal(order(warnings)[1].reason.caseId, 1)
+  assert.deepEqual(order([{...warnings[0],resolvedAt:1},warnings[1]]).map(row=>row.project.id), ['b','a','c','d'])
+})

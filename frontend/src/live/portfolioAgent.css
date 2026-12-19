@@ -1,0 +1,17 @@
+.portfolio-agent {margin:24px 0;padding:20px 22px;border:1px solid #dbe5fa;border-radius:17px;background:#f6f8ff;color:#182b4e}
+.portfolio-agent-heading {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.portfolio-agent-mark {display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#e6edff;color:#244cbd}
+.portfolio-agent h2 {margin:0;font-size:1.1rem;letter-spacing:-.025em}
+.portfolio-agent-heading p {display:flex;align-items:center;gap:6px;margin:3px 0 0;color:#4d6184;font-size:.8rem}
+.portfolio-order {margin-left:auto;display:flex;align-items:center;gap:7px;font-size:.85rem;font-weight:620;color:#254791;cursor:pointer}
+.portfolio-order input {accent-color:var(--blue)}
+.portfolio-recommendations h3 {font-size:.86rem;margin:16px 0 9px;color:#405579}
+.portfolio-recommendations ul {margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:9px}
+.portfolio-recommendations button {width:100%;height:100%;display:flex;align-items:flex-start;justify-content:space-between;text-align:left;gap:8px;padding:12px;background:#fff;border:1px solid #e1e8f7;border-radius:10px;color:inherit}
+.portfolio-recommendations button:hover {border-color:#92aaf1;background:#fcfdff}
+.portfolio-recommendations button svg {flex:none;color:#3c61c4}
+.portfolio-recommendations small,.portfolio-recommendations strong {display:block}
+.portfolio-recommendations small {color:#48618b;font-size:.75rem}
+.portfolio-recommendations strong {margin-top:3px;font-size:.86rem}
+.portfolio-reason {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:.78rem;line-height:1.45;color:#4e6385}
+@media(max-width:550px) {.portfolio-agent {padding:16px}.portfolio-order {margin-left:0}}

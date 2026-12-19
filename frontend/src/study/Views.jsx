@@ -191,7 +191,7 @@ export function Documents({d,p,commit,go,incoming}){
       {error&&<p className="bad" role="alert">{error}</p>}
       <div className="tools"><label className="file-add soft">Agregar archivos<input disabled={busy} type="file" multiple onChange={e=>{add(Array.from(e.target.files));e.target.value=''}}/></label>
         <button className="primary" disabled={!dirty||busy} onClick={store}>{busy?'Guardando…':'Guardar archivos'}</button>
-        {!dirty&&<button className="textlink" onClick={()=>go('deliveries')}>Generar documentos</button>}</div>
+        <button className="textlink" onClick={()=>go('coordination')}>Abrir centro documental</button></div>
       {dirty&&<p>Guarda antes de salir para conservar los cambios.</p>}
     </section>
   </>

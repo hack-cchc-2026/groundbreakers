@@ -108,6 +108,21 @@ class WorkspaceTest(unittest.TestCase):
         names = {name for _, name, _ in workspace.since(0)}
         self.assertTrue({"activity", "case", "inbox", "notice"} <= names)
 
+    def test_agent_archives_documents_by_project_and_source(self):
+        self.http.get("/api/workspace")
+        documents = self.wait(lambda: (rows := self.project("p01")["documents"])
+                              and {"case", "notice", "diagnosis"} <= {row["kind"] for row in rows} and rows)
+        diagnosis = next(row for row in documents if row["kind"] == "diagnosis")
+        self.assertEqual(diagnosis["agent"]["source"], "deterministic")
+        self.assertEqual([section["label"] for section in diagnosis["sections"]],
+                         ["Expediente", "Match", "Normativa", "Ingeniería", "Costos y plazos"])
+        self.assertIn("17.800 UF", diagnosis["sections"][-1]["text"])
+        self.assertTrue(all(row["project"] == "p01" for row in documents))
+        persisted = self.http.get("/api/workspace").json()["documents"]
+        self.assertIn(diagnosis, persisted)
+        events = [data for _, name, data in workspace.since(0) if name == "document"]
+        self.assertEqual(sum(data["id"] == diagnosis["id"] for data in events), 1)
+
     def test_running_tasks_report_their_steps(self):
         self.http.get("/api/workspace")
         self.wait(lambda: len(self.http.get("/api/workspace/notices").json()["notices"]) == 3)

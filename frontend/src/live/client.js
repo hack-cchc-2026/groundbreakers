@@ -21,10 +21,10 @@ export const review=(projectId,description)=>call('/reviews',{method:'POST',body
 export const reviewStatus=id=>call('/reviews/'+encodeURIComponent(id))
 export const paste=entry=>call('/inbox',{method:'POST',body:entry})
 
-const names=['activity','case','review','inbox','notice','reset']
+const names=['activity','case','review','inbox','notice','document','reset']
 // Eventos en vivo. EventSource reconecta solo y retoma desde el último id recibido.
-export function subscribe(handlers){
-  const source=new EventSource(base+'/stream')
+export function subscribe(handlers,cursor=0){
+  const source=new EventSource(base+'/stream?after='+cursor)
   for(const name of names)source.addEventListener(name,event=>{
     try{handlers.current[name]?.(JSON.parse(event.data))}catch(error){console.error(error)}
   })
