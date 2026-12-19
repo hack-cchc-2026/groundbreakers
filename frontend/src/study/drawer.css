@@ -28,3 +28,5 @@
 @media(prefers-reduced-motion:reduce){
  .docs-drawer,.docs-drawer.open,.docs-scrim,.docs-scrim.open,.docs-body>section,.docs-body .panel,.studio .docs-tab {transition:none}
 }
+.docs-drawer .docs-close {width:44px;height:44px}
+.docs-drawer .file-add:focus-within {outline:3px solid #3459ba;outline-offset:3px}

@@ -1,8 +1,9 @@
-import React from 'react'
-import {ArrowUpRight, Bot, ListFilter, Radio} from 'lucide-react'
+import React, {useState} from 'react'
+import {ArrowUpRight, Bot, ChevronDown, ListFilter, Radio} from 'lucide-react'
 import './portfolioAgent.css'
 
 export default function PortfolioAgent({priorities, live, ordered, setOrdered, open}) {
+  const [expanded, setExpanded] = useState(false)
   const actionable = priorities.filter(row => row.reason)
   const needsAttention = actionable.some(row => row.rank >= 2)
   const {running = [], reading = []} = live || {}
@@ -23,14 +24,22 @@ export default function PortfolioAgent({priorities, live, ordered, setOrdered, o
       </label>
     </header>
     <div className="portfolio-recommendations">
-      <h3>{needsAttention ? 'Proyectos que requieren atención' : actionable.length ? 'Proyectos en seguimiento' : 'Sin prioridades pendientes'}</h3>
-      {actionable.length > 0 && <ul>
-        {actionable.slice(0, 3).map(row => <li key={row.project.id}>
+      <div className="portfolio-recommendations-title">
+        <h3>{needsAttention ? 'Proyectos que requieren atención' : actionable.length ? 'Proyectos en seguimiento' : 'Sin prioridades pendientes'}</h3>
+        {actionable.length > 3 && <button className="portfolio-more" type="button" aria-expanded={expanded}
+          aria-controls="portfolio-recommendation-list" onClick={() => setExpanded(value => !value)}>
+          {expanded ? 'Mostrar menos' : 'Ver los '+actionable.length+' proyectos'}<ChevronDown size={16}/>
+        </button>}
+      </div>
+      {actionable.length > 0 && <ul id="portfolio-recommendation-list">
+        {actionable.slice(0, expanded ? actionable.length : 3).map(row => <li key={row.project.id}>
           <button type="button" onClick={() => open(row)}>
-            <span><small>{row.project.name}</small><strong>{row.reason.label}</strong>
+            <span className="portfolio-recommendation-copy"><small>{row.project.name}</small>
+              {row.rank >= 4 && <span className="portfolio-priority">{row.rank === 5 ? 'Prioridad alta' : 'Bloqueo'}</span>}
+              <strong>{row.reason.label}</strong>
               {row.reason.detail && <span className="portfolio-reason">{row.reason.detail}</span>}
             </span>
-            <ArrowUpRight size={17}/>
+            <span className="portfolio-recommendation-arrow"><ArrowUpRight size={17}/></span>
           </button>
         </li>)}
       </ul>}

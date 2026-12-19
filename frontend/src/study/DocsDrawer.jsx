@@ -23,13 +23,29 @@ export function DocsDrawer({open,onClose,feedback,docsProps}){
       const timer=setTimeout(()=>heading.current?.focus({preventScroll:true}),40)
       return ()=>clearTimeout(timer)
     }
-    if(panel.current?.contains(document.activeElement))
-      (opener.current?.isConnected?opener.current:document.querySelector('.docs-tab'))?.focus({preventScroll:true})
+    if(opener.current) {
+      const target=opener.current.isConnected?opener.current:panel.current?.closest('.studio')?.querySelector('.docs-tab')
+      target?.focus({preventScroll:true})
+      opener.current=null
+    }
   },[open])
+  function trapFocus(event){
+    if(event.key!=='Tab')return
+    const fields=[...panel.current.querySelectorAll('button:not(:disabled),input:not(:disabled),summary,a[href]')]
+      .filter(field=>field.tabIndex>=0&&field.getClientRects().length)
+    const first=fields[0], last=fields.at(-1), focused=document.activeElement
+    if(event.shiftKey&&(focused===first||focused===heading.current)){
+      event.preventDefault()
+      last?.focus()
+    }else if(!event.shiftKey&&focused===last){
+      event.preventDefault()
+      first?.focus()
+    }
+  }
   const {p,current}=docsProps
   return <>
     <div className={'docs-scrim'+(open?' open':'')} onClick={onClose} aria-hidden="true"/>
-    <aside id="docs-drawer" ref={panel} className={'docs-drawer'+(open?' open':'')} aria-labelledby="docs-title" aria-hidden={!open}>
+    <aside id="docs-drawer" ref={panel} className={'docs-drawer'+(open?' open':'')} role="dialog" aria-modal={open?true:undefined} aria-labelledby="docs-title" inert={!open} onKeyDown={trapFocus}>
       <header>
         <div><small>{p.name} · Versión {current.id}</small><h2 id="docs-title" ref={heading} tabIndex={-1}>Documentos</h2></div>
         <button className="docs-close" onClick={onClose} aria-label="Cerrar documentos"><X size={20}/></button>

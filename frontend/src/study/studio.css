@@ -221,3 +221,10 @@
 .studio .side button svg {flex:none}
 .studio .side button span {line-height:1.35}
 .studio .side {overflow-y:auto}
+
+@media(max-width:540px){
+ .studio .studio-back {white-space:nowrap;flex:none}
+ .studio-top .crumb {flex:1;min-width:0}
+ .studio-top .agent-button {padding:0 9px;min-width:44px}
+ .studio-top .agent-button>span {display:none}
+}

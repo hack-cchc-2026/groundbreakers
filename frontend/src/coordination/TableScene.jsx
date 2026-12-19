@@ -1,13 +1,15 @@
 import React, {useEffect, useRef, useState} from 'react'
+import {ChevronLeft, ChevronRight, RotateCcw} from 'lucide-react'
 import * as THREE from 'three'
 
-export default function TableScene({roles, active, recent}) {
+export default function TableScene({roles, active, recent, selected}) {
   const host = useRef(null)
   const selection = useRef({active: [], recent: []})
+  const [angle, setAngle] = useState(0)
   const [fallback, setFallback] = useState(false)
   useEffect(() => {
-    selection.current = {active: active.split('|').filter(Boolean), recent: recent.split('|').filter(Boolean)}
-  }, [active, recent])
+    selection.current = {active: active.split('|').filter(Boolean), recent: recent.split('|').filter(Boolean), selected, angle}
+  }, [active, recent, selected, angle])
 
   useEffect(() => {
     const container = host.current
@@ -111,10 +113,17 @@ export default function TableScene({roles, active, recent}) {
     let last = -Infinity
     let renderedSelection = null
     let resized = true
+    let rotation = 0
     function draw(now) {
       if (document.hidden || now - last < 1000 / 30) return
       const state = selection.current
-      if (!resized && state === renderedSelection && (!state.active.length || motion.matches)) return
+      const delta = (state.angle ?? 0) - rotation
+      const turning = Math.abs(delta) > .002
+      if (!resized && state === renderedSelection && !turning && (!state.active.length || motion.matches)) return
+      rotation += turning && !motion.matches ? delta * .22 : delta
+      const azimuth = Math.atan2(7, 10) + rotation
+      camera.position.set(Math.hypot(7, 10) * Math.sin(azimuth), 8, Math.hypot(7, 10) * Math.cos(azimuth))
+      camera.lookAt(0, .7, 0)
       last = now
       resized = false
       renderedSelection = state
@@ -122,8 +131,10 @@ export default function TableScene({roles, active, recent}) {
         const working = state.active.includes(name)
         head.rotation.x = working && !motion.matches ? .15 + .13 * Math.sin(now / 215 + i) : .03
         display.material.color.set(working ? color : '#587399')
-        indicator.visible = working || state.recent.includes(name)
-        indicator.material.opacity = working ? 1 : .55
+        const focused = state.selected === name
+        indicator.visible = focused || working || state.recent.includes(name)
+        indicator.material.opacity = focused || working ? 1 : .55
+        indicator.scale.setScalar(focused ? 1.2 : 1)
       })
       renderer.render(scene, camera)
     }
@@ -162,8 +173,16 @@ export default function TableScene({roles, active, recent}) {
     }
   }, [roles])
 
-  return <div className="coordination-scene" ref={host} role="img"
-    aria-label="Mesa tridimensional con cinco subagentes y una maqueta del proyecto">
-    {fallback && <div className="coordination-scene-fallback">Vista 3D no disponible en este dispositivo.</div>}
+  return <div className="coordination-viewport">
+    <div className="coordination-scene" ref={host} role={fallback ? undefined : 'img'}
+      aria-label={fallback ? undefined : 'Mesa tridimensional con cinco subagentes y una maqueta del proyecto'}>
+      {fallback && <div className="coordination-scene-fallback" role="status">Vista 3D no disponible. Puedes explorar la actividad desde la lista de subagentes.</div>}
+    </div>
+    {!fallback && <div className="coordination-camera" role="group" aria-label="Controles de la vista 3D">
+      <button type="button" aria-label="Girar a la izquierda" title="Girar a la izquierda" onClick={() => setAngle(value => value - Math.PI / 4)}><ChevronLeft size={20}/></button>
+      <button type="button" aria-label="Restablecer la vista 3D" title="Restablecer la vista 3D"
+        onClick={() => setAngle(value => Math.round(value / (2 * Math.PI)) * 2 * Math.PI)}><RotateCcw size={17}/></button>
+      <button type="button" aria-label="Girar a la derecha" title="Girar a la derecha" onClick={() => setAngle(value => value + Math.PI / 4)}><ChevronRight size={20}/></button>
+    </div>}
   </div>
 }

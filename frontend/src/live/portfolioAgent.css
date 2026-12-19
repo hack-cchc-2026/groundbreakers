@@ -15,3 +15,21 @@
 .portfolio-recommendations strong {margin-top:3px;font-size:.86rem}
 .portfolio-reason {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:5px;font-size:.78rem;line-height:1.45;color:#4e6385}
 @media(max-width:550px) {.portfolio-agent {padding:16px}.portfolio-order {margin-left:0}}
+
+.portfolio-agent {position:relative;background:linear-gradient(135deg,#eef3ff,#f8faff 62%);box-shadow:0 8px 28px #142d7110}
+.portfolio-agent-mark {background:#254bb8;color:#fff;border:1px solid #3f66cc}
+.portfolio-order {min-height:44px;padding:0 10px;border:1px solid #c4d2f3;background:#fff;border-radius:9px}
+.portfolio-order:focus-within {outline:2px solid #315bcb;outline-offset:2px}
+.portfolio-order input:focus-visible {outline:none}
+.portfolio-recommendations-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-top:10px}
+.portfolio-recommendations-title h3 {margin:7px 0}
+.portfolio-recommendations .portfolio-more {width:auto;height:auto;min-height:40px;align-items:center;padding:0 8px;border-color:transparent;background:transparent;font-size:.8rem;color:#254791;font-weight:680}
+.portfolio-more[aria-expanded=true] svg {transform:rotate(180deg)}
+.portfolio-recommendations ul {grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.portfolio-recommendations li button {padding:13px;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.portfolio-recommendations li button:hover {box-shadow:0 5px 16px #2038761b}
+.portfolio-recommendation-copy {min-width:0;overflow-wrap:anywhere}
+.portfolio-recommendation-arrow {display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#edf2ff;flex:none}
+.portfolio-priority {display:inline-block;background:#fff0e7;color:#8c3917;border-radius:999px;padding:2px 7px;margin:4px 0 1px;font-size:.68rem;font-weight:750}
+@media(max-width:860px) {.portfolio-recommendations ul {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px) {.portfolio-recommendations ul {grid-template-columns:1fr}.portfolio-order {margin-left:0}}
