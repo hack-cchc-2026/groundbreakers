@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { external_closure as demoClosure, external_closure_controls as closureControls } from '../../planning/contracts/mock_data.json'
 import { followEvaluation, followJob, request } from './demo-api'
+import {
+  AgentFindings, DataSourcesPanel, DocumentPanel, Evidence, HistoryPanel, KnowledgePanel, MarketPanel, ReviewPanel,
+  StoragePanel, agentLabel,
+} from './demo-panels'
 import './demo.css'
 
 const number = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2, useGrouping: 'always' })
@@ -16,7 +20,6 @@ const fieldLabel = {
   pisos: 'Pisos', altura_m: 'Altura', superficie_planta_m2: 'Superficie por planta',
   superficie_total_m2: 'Superficie total', 'location.zona_prc': 'Zona del ejercicio',
 }
-const agentLabel = { match: 'Match', regulatory: 'Normativa', cost_schedule: 'Costos y plazos' }
 const providerLabel = { mistral: 'Mistral', openrouter: 'OpenRouter' }
 const sourceLabel = { live: 'en vivo', replay: 'respuesta grabada' }
 const verdictLabel = {
@@ -116,15 +119,6 @@ function AgentClosure({ job }) {
   </div>
 }
 
-function Evidence({ items = [] }) {
-  if (!items.length) return null
-  return <ul className="demo-evidence">{items.map(({ ref, locator, data_origin, date }, index) =>
-    <li key={`${ref}-${locator}-${index}`}>
-      {ref}{locator && ` · ${locator}`}{date && ` · ${date}`}{data_origin && ` · ${data_origin}`}
-    </li>
-  )}</ul>
-}
-
 function ProjectSheet({ version }) {
   const { sheet } = version
   const values = {
@@ -179,12 +173,7 @@ function Evaluation({ run, onResume, busy }) {
         <li key={event.id}>{describeEvent(event)}</li>
       )}</ol>
     </details>}
-    {run.result?.matches.length > 0 && <p>Comparables: {run.result.matches.map(match => match.name).join(' · ')}</p>}
-    {run.result?.findings.map(finding => <article key={finding.id} className="demo-finding">
-      <strong>{finding.title}</strong> <span className="demo-muted">· {finding.data_origin}</span>
-      <p>{finding.detail}</p>
-      <Evidence items={finding.evidence} />
-    </article>)}
+    {run.result && <AgentFindings result={run.result} />}
   </div>
 }
 
@@ -260,6 +249,7 @@ export default function Demo() {
   const [proposalVersion, setProposalVersion] = useState(null)
   const [noticeText, setNoticeText] = useState('')
   const [reading, setReading] = useState(null)
+  const [epoch, setEpoch] = useState(0)
   const generation = useRef(0)
 
   async function load(signal) {
@@ -333,6 +323,7 @@ export default function Demo() {
   async function reset() {
     await request('/demo/reset', { method: 'POST' })
     generation.current += 1
+    setEpoch(value => value + 1)
     setContext(null)
     setRuns({})
     setAlternatives([])
@@ -344,6 +335,17 @@ export default function Demo() {
     setReading(null)
     setRequestText('')
     setNoticeText('')
+    await load()
+  }
+
+  // Una ficha nueva deja obsoletas las evaluaciones mostradas: se limpian para volver a evaluar desde la base.
+  async function newSheet() {
+    generation.current += 1
+    setRuns({})
+    setAlternatives([])
+    setJobs({})
+    setInterpretation(null)
+    setProposalVersion(null)
     await load()
   }
 
@@ -434,6 +436,15 @@ export default function Demo() {
           {!runs.base && <button className="demo-button" type="button" disabled={busy} onClick={() => act(evaluateBase)}>Evaluar ficha base</button>}
           {evaluation('base')}
         </section>
+        <section className="demo-panel" aria-labelledby="demo-file" key={`file-${epoch}`}>
+          <h2 id="demo-file">Expediente del proyecto</h2>
+          <DocumentPanel path={context.path} busy={busy} act={act} onSheet={newSheet} onEvaluation={watch} />
+          {evaluation('document')}
+        </section>
+        <section className="demo-panel" aria-labelledby="demo-history" key={`history-${epoch}`}>
+          <h2 id="demo-history">Proyectos antiguos (Match)</h2>
+          <HistoryPanel path={context.path} busy={busy} act={act} />
+        </section>
         <section className="demo-panel" aria-labelledby="demo-proposal">
           <h2 id="demo-proposal">Solicitud del mandante</h2>
           <p>{base.sheet.pisos} → {target.sheet.pisos} pisos · {fmt(base.sheet.superficie_planta_m2, 'm²')} → {fmt(target.sheet.superficie_planta_m2, 'm²')} de planta · {fmt(base.sheet.altura_m, 'm')} → {fmt(target.sheet.altura_m, 'm')} · {target.version_id} · {target.sheet.data_origin}</p>
@@ -461,8 +472,14 @@ export default function Demo() {
             <p>No hay alternativas disponibles.</p>)}
           <AgentSolution job={jobs.solution} />
           {selected && <p role="status" className="demo-review">
-            Alternativa {selected.id.split('-').at(-1)} · {statusLabel[runs.proposal.result.status]}
+            Alternativa {selected.id.split('-').at(-1)} · {statusLabel[runs.proposal.result.status] || runs.proposal.result.status}
           </p>}
+          {selected && <>
+            <h3>Acopio en vivo</h3>
+            <StoragePanel path={context.path} alternative={selected.id.split('-').at(-1)} />
+            <ReviewPanel key={selected.id} evaluationId={runs.proposal.id} alternativeId={selected.id} busy={busy} act={act}
+              onDone={refreshProject} />
+          </>}
         </section>
         <section className="demo-panel" aria-labelledby="demo-road">
           <h2 id="demo-road">Cierre vial simulado</h2>
@@ -494,6 +511,18 @@ export default function Demo() {
           <AgentClosure job={jobs.closure} />
           {evaluation('closure')}
           <ClosureImpact notice={controlNotice} />
+        </section>
+        <section className="demo-panel" aria-labelledby="demo-market" key={`market-${epoch}`}>
+          <h2 id="demo-market">Mercado del entorno</h2>
+          <MarketPanel busy={busy} act={act} />
+        </section>
+        <section className="demo-panel" aria-labelledby="demo-knowledge" key={`knowledge-${epoch}`}>
+          <h2 id="demo-knowledge">Consulta a la base de conocimiento</h2>
+          <KnowledgePanel busy={busy} act={act} />
+        </section>
+        <section className="demo-panel" aria-labelledby="demo-sources" key={`sources-${epoch}`}>
+          <h2 id="demo-sources">Fuentes de datos de los agentes</h2>
+          <DataSourcesPanel busy={busy} act={act} />
         </section>
       </>}
     </div>

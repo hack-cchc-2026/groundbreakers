@@ -62,3 +62,35 @@ main.demo {
 .demo-agent > p { margin: 6px 0 0; }
 .demo-agent ol, .demo-agent ul { margin: 6px 0 0; padding-left: 22px; }
 .demo-agent details { margin-top: 8px; }
+
+/* Paneles conectados: agentes, expediente, historial, mercado, base de conocimiento y revisión */
+.demo-agents { display: grid; gap: 14px; margin-top: 12px; }
+.demo-agent-group { border: 1px solid #e3e9f6; border-radius: 12px; padding: 12px 14px; }
+.demo-agent-group h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.demo-finding { border-left: 4px solid #c9d3ea; padding-left: 10px; }
+.demo-sev-high, .demo-sev-critical { border-left-color: #d64545; }
+.demo-sev-medium { border-left-color: #e0a030; }
+.demo-sev-low, .demo-sev-info { border-left-color: #6c8ae4; }
+.demo-tag { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: .8rem; font-weight: 650; background: #eef1f7; color: #4e5d78; }
+.demo-tag-real { background: #e3f6ea; color: #1d6b3a; }
+.demo-tag-historico { background: #f1eafc; color: #5b3596; }
+.demo-tag-pendiente_validacion_mentor { background: #fff4dc; color: #8a5a00; }
+.demo-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.demo-form label { display: grid; gap: 4px; font-size: .9rem; color: #4e5d78; }
+.demo-input { border: 1px solid #cfd8ec; border-radius: 8px; padding: 7px 10px; background: #fff; font: inherit; min-width: 7rem; }
+.demo-documents { list-style: none; padding: 0; display: grid; gap: 8px; }
+.demo-documents li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.demo-sources { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.demo-sources > li { border: 1px solid #e3e9f6; border-radius: 10px; padding: 10px 12px; }
+.demo-sources ul { padding-left: 18px; margin: 6px 0 0; }
+.demo-recommendations { list-style: none; padding: 0; display: grid; gap: 8px; }
+.demo-recommendations li { border-left: 4px solid #6c8ae4; background: #f4f7ff; border-radius: 8px; padding: 8px 12px; }
+.demo-rec-alerta { border-left-color: #d64545 !important; background: #fff3f3 !important; }
+.demo-rec-oportunidad, .demo-rec-accion { border-left-color: #2e9a5a !important; background: #eefaf2 !important; }
+.demo-link { color: var(--blue); font-weight: 610; text-decoration: underline; text-underline-offset: 3px; background: none; padding: 0; }
+.demo-link:disabled { opacity: .5; }
+.demo-storage input[type=range] { width: min(480px, 100%); }
+.demo-review-form fieldset { border: 1px solid #e3e9f6; border-radius: 10px; padding: 10px 14px; display: grid; gap: 6px; margin: 14px 0 8px; }
+.demo-review-form legend { font-weight: 700; padding: 0 4px; }
+.demo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.demo-agent-group tbody th { min-width: 12rem; }

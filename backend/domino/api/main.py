@@ -45,7 +45,7 @@ app.add_middleware(
         ).split(",")
         if origin.strip()
     ],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Content-Type", "Last-Event-ID"],
 )
 api = APIRouter(prefix="/api")
