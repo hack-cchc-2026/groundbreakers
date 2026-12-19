@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "dad347a97b09273e4b2dd7286deeadc83485be9d9e8e8343a12602cf269a1535",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"resumen\": \"Se evaluó el cumplimiento normativo y la información técnica del proyecto. El agente match detectó inconsistencias en redes sanitarias, requiriendo revisión de trazado vigente y cota de conexión. El agente regulatory no pudo verificar el cumplimiento por falta de datos reales de zona y CIP del predio.\", \"pendientes\": [\"Solicitar trazado vigente y cota de conexión de redes sanitarias.\", \"Confirmar zona y CIP real del predio para validar normativa aplicable.\"], \"requiere_revision_humana\": true}",
+          "name": "entregar_respuesta"
+        },
+        "id": "7Fs3eCfXA",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "resumir_evaluacion",
+  "tokens_in": 684,
+  "tokens_out": 131
+}

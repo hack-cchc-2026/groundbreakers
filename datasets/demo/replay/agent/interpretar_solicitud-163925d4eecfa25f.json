@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "163925d4eecfa25f1a361a440b5118bad11dc7c65263e6e0d140f6f7a7f622e3",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tipo\": \"ambigua\", \"pregunta\": \"¿Qué acción específica solicita el cliente para modificar el edificio? Por ejemplo: aumentar pisos, reducir superficie, cambiar plazo, etc.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "mQdo55VUr",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "interpretar_solicitud",
+  "tokens_in": 835,
+  "tokens_out": 47
+}

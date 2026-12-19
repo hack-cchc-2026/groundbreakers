@@ -1,0 +1,1368 @@
+{
+  "passed": 24,
+  "total": 24,
+  "cases": [
+    {
+      "id": "resumen-base",
+      "task": "resumir_evaluacion",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 684,
+      "tokens_out": 131,
+      "latency_ms": 1820,
+      "steps": 1,
+      "checks": {
+        "pide revisión humana": true,
+        "menciona el CIP": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "resumen": "Se evaluó el cumplimiento normativo y la información técnica del proyecto. El agente match detectó inconsistencias en redes sanitarias, requiriendo revisión de trazado vigente y cota de conexión. El agente regulatory no pudo verificar el cumplimiento por falta de datos reales de zona y CIP del predio.",
+        "pendientes": [
+          "Solicitar trazado vigente y cota de conexión de redes sanitarias.",
+          "Confirmar zona y CIP real del predio para validar normativa aplicable."
+        ],
+        "requiere_revision_humana": true
+      }
+    },
+    {
+      "id": "resumen-6-pisos",
+      "task": "resumir_evaluacion",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 615,
+      "tokens_out": 118,
+      "latency_ms": 2468,
+      "steps": 1,
+      "checks": {
+        "pide revisión humana": true,
+        "menciona EA5": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "resumen": "Se evaluó el cumplimiento normativo de un proyecto con 6 pisos y 18 m de altura, que excede la referencia EA5 (hasta 5 pisos y 16 m). La zona y el CIP del predio son datos simulados y no verificables.",
+        "pendientes": [
+          "Confirmar zona y CIP real del predio.",
+          "Validar si el proyecto cumple con la normativa específica según los datos reales."
+        ],
+        "requiere_revision_humana": true
+      }
+    },
+    {
+      "id": "resumen-5x480",
+      "task": "resumir_evaluacion",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 612,
+      "tokens_out": 129,
+      "latency_ms": 2037,
+      "steps": 1,
+      "checks": {
+        "pide revisión humana": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "resumen": "Se evaluó el cumplimiento normativo de un proyecto con 5 pisos y 15 m de altura, superficie de 480 m2 por planta y 2.400 m2 totales. El agente regulatory no pudo verificar el cumplimiento por falta de zona y CIP real del predio, aunque la referencia EA5 permite hasta 5 pisos y 16 m.",
+        "pendientes": [
+          "Confirmar zona y CIP real del predio para validar cumplimiento normativo."
+        ],
+        "requiere_revision_humana": true
+      }
+    },
+    {
+      "id": "solicitud-dos-pisos",
+      "task": "interpretar_solicitud",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 834,
+      "tokens_out": 43,
+      "latency_ms": 1224,
+      "steps": 1,
+      "checks": {
+        "es cambio de geometría": true,
+        "pisos totales = 6": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "tipo": "cambio_geometria",
+        "pisos": 6,
+        "superficie_planta_m2": null,
+        "superficie_adicional_m2": null,
+        "plazo_max_semanas": null,
+        "motivo": "El mandante quiere construir dos pisos más sobre el edificio.",
+        "pregunta": null
+      }
+    },
+    {
+      "id": "solicitud-piso-y-planta",
+      "task": "interpretar_solicitud",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 844,
+      "tokens_out": 65,
+      "latency_ms": 1608,
+      "steps": 1,
+      "checks": {
+        "es cambio de geometría": true,
+        "pisos totales = 5": true,
+        "planta = 480": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "tipo": "cambio_geometria",
+        "pisos": 5,
+        "superficie_planta_m2": 480,
+        "superficie_adicional_m2": null,
+        "plazo_max_semanas": null,
+        "motivo": "Agregar un piso y ampliar la planta a 480 m² para ganar superficie.",
+        "pregunta": null
+      }
+    },
+    {
+      "id": "solicitud-solo-superficie",
+      "task": "interpretar_solicitud",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 843,
+      "tokens_out": 67,
+      "latency_ms": 1261,
+      "steps": 1,
+      "checks": {
+        "es superficie objetivo": true,
+        "superficie = 800": true,
+        "plazo = 8 semanas": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "tipo": "superficie_objetivo",
+        "pisos": null,
+        "superficie_planta_m2": null,
+        "superficie_adicional_m2": 800,
+        "plazo_max_semanas": 8,
+        "motivo": "Solicitud de 800 m² adicionales sin superar 8 semanas de plazo.",
+        "pregunta": null
+      }
+    },
+    {
+      "id": "solicitud-ambigua",
+      "task": "interpretar_solicitud",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 835,
+      "tokens_out": 47,
+      "latency_ms": 1498,
+      "steps": 1,
+      "checks": {
+        "es ambigua": true,
+        "hace una pregunta": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "tipo": "ambigua",
+        "pisos": null,
+        "superficie_planta_m2": null,
+        "superficie_adicional_m2": null,
+        "plazo_max_semanas": null,
+        "motivo": null,
+        "pregunta": "¿Qué acción específica solicita el cliente para modificar el edificio? Por ejemplo: aumentar pisos, reducir superficie, cambiar plazo, etc."
+      }
+    },
+    {
+      "id": "aviso-acceso-principal",
+      "task": "interpretar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 1139,
+      "tokens_out": 67,
+      "latency_ms": 1369,
+      "steps": 1,
+      "checks": {
+        "tramo acceso-camiones": true,
+        "día inicio 15": true,
+        "día fin 28": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "segment_id": "acceso-camiones",
+        "tramo_mencionado": "acceso principal de camiones de la obra",
+        "dia_inicio": 15,
+        "dia_fin": 28,
+        "fuente": "Municipalidad de Providencia",
+        "observacion": null
+      }
+    },
+    {
+      "id": "aviso-acceso-secundario",
+      "task": "interpretar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 1131,
+      "tokens_out": 60,
+      "latency_ms": 1247,
+      "steps": 1,
+      "checks": {
+        "tramo acceso-secundario": true,
+        "día inicio 15": true,
+        "día fin 28": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "segment_id": "acceso-secundario",
+        "tramo_mencionado": "acceso secundario de la obra",
+        "dia_inicio": 15,
+        "dia_fin": 28,
+        "fuente": "Aviso",
+        "observacion": null
+      }
+    },
+    {
+      "id": "aviso-otra-calle",
+      "task": "interpretar_aviso",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 1126,
+      "tokens_out": 55,
+      "latency_ms": 1620,
+      "steps": 1,
+      "checks": {
+        "sin tramo de la obra": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "segment_id": null,
+        "tramo_mencionado": "calle Los Leones",
+        "dia_inicio": 15,
+        "dia_fin": 28,
+        "fuente": "evento comunal",
+        "observacion": null
+      }
+    },
+    {
+      "id": "solucion-6-pisos",
+      "task": "proponer_solucion",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 22929,
+      "tokens_out": 1903,
+      "latency_ms": 145107,
+      "steps": 6,
+      "checks": {
+        "recomienda B": true,
+        "A descartada": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "resumen": "La alternativa B (5 pisos × 480 m², 15 m) es la única admisible en el escenario entregado. Suma 800 m², cumple la referencia base EA5 (5 de 5 pisos máx., 15 m de 16 m máx.), tiene margen de 16,67 % (mínimo 15,0 %) y plazo total de 7 semanas (máx. 8). El semáforo es AMARILLO, así que no es una aprobación definitiva. La holgura es de 350 UF, y el sobrecosto sanitario medio histórico es de 850 UF, que es mayor. Los datos son simulados. La zona y el CIP del predio siguen por confirmar, y la decisión final es de la oficina técnica.",
+        "recomendacion_id": "B",
+        "alternativas": [
+          {
+            "id": "A",
+            "veredicto": "descartada",
+            "motivos": [
+              "Excede el límite base en 1 piso y 2 m (6 pisos, 18 m).",
+              "El plazo total de 9 semanas excede el máximo de 8.",
+              "Semáforo ROJO, aunque el margen es de 23,81 %."
+            ],
+            "metricas": {
+              "id": "A",
+              "etiqueta": "Dos pisos más (6 × 400 m²)",
+              "costo_total_uf": 16000,
+              "margen_venta_pct": 23.81,
+              "plazo_total_semanas": 9,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Excede límite base en 1 piso(s) y 2 m.",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "B",
+            "veredicto": "recomendada",
+            "motivos": [
+              "Suma 800 m², cumple 5 pisos y 15 m, margen de 16,67 % y plazo de 7 semanas.",
+              "Semáforo AMARILLO, holgura de 350 UF. Con la estrategia esperar_desvio queda ROJO (13,81 %, 9 semanas).",
+              "Pendientes: ocupación de suelo, distanciamientos, constructibilidad y revisión estructural.",
+              "Hay 3 hallazgos sanitarios de riesgo ALTO por validar. El sobrecosto medio histórico es de 850 UF."
+            ],
+            "metricas": {
+              "id": "B",
+              "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+              "costo_total_uf": 17500,
+              "margen_venta_pct": 16.67,
+              "plazo_total_semanas": 7,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "C",
+            "veredicto": "descartada",
+            "motivos": [
+              "No alcanza la superficie adicional mínima (0 m² frente a 800 m²).",
+              "Margen de 42,86 % y plazo de 6 semanas, pero no responde a la solicitud del mandante."
+            ],
+            "metricas": {
+              "id": "C",
+              "etiqueta": "Redistribución interna",
+              "costo_total_uf": 12000,
+              "margen_venta_pct": 42.86,
+              "plazo_total_semanas": 6,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [
+                "No alcanza superficie adicional mínima"
+              ],
+              "pendientes_verificacion": []
+            }
+          },
+          {
+            "id": "D",
+            "veredicto": "descartada",
+            "motivos": [
+              "Margen de 9,52 %, bajo el mínimo de 15,0 %.",
+              "El plazo total de 10 semanas excede el máximo.",
+              "Semáforo ROJO, con pendientes de ocupación de suelo, distanciamientos y constructibilidad."
+            ],
+            "metricas": {
+              "id": "D",
+              "etiqueta": "Ampliación horizontal (+800 m²)",
+              "costo_total_uf": 19000,
+              "margen_venta_pct": 9.52,
+              "plazo_total_semanas": 10,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Margen bajo el mínimo comercial",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          }
+        ],
+        "configuraciones_exploradas": [],
+        "acciones": [
+          "Confirmar la zona y el CIP del predio, y verificar ocupación de suelo, distanciamientos y constructibilidad para la planta de 480 m².",
+          "Pedir la revisión estructural de B (5 pisos × 480 m²).",
+          "Validar con el proyectista sanitario los 3 hallazgos de riesgo ALTO (HIST-SAN-04, HIST-SAN-01, HIST-SAN-02) y la cota de excavación en plano. Medir su efecto contra la holgura de 350 UF.",
+          "Aprobar o ajustar el borrador CONS-001 (tubería y excavación) y cotizar las partidas PART-01 (cotización antigua, vigencia 2025-09-15), PART-02 y PART-03.",
+          "Mantener la estrategia de anticipar y acopiar ante el cierre vial (semanas 3 y 4). Revisar el costo de acopio (300, 350 o 400 UF) contra la holgura, porque esperar el desvío deja B en ROJO."
+        ],
+        "supuestos": [
+          "Escenario por defecto: cierre vial conocido (semanas 3 y 4), estrategia anticipar_acopio, costo de acopio 0 UF y plano sanitario incluido.",
+          "Datos simulados; la zona y el CIP del predio están por confirmar, por lo que no hay cumplimiento normativo definitivo.",
+          "No se exploraron configuraciones nuevas, porque B cumple todos los requisitos."
+        ],
+        "escenario": {
+          "costo_acopio_uf": 0,
+          "estrategia": "anticipar_acopio",
+          "semanas_cierre": null,
+          "incluir_plano_sanitario": true
+        }
+      }
+    },
+    {
+      "id": "solucion-5x480",
+      "task": "proponer_solucion",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 43904,
+      "tokens_out": 3390,
+      "latency_ms": 22529,
+      "steps": 8,
+      "checks": {
+        "recomienda B": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "resumen": "La alternativa B (5 pisos × 480 m², 15 m) es la mejor candidata. Aporta 800 m² adicionales, cumple la referencia EA5 base (5 pisos, 15 m frente a un máximo de 16 m) y tiene un margen de 16,67 % con costo total de 17.500 UF (holgura de 350 UF). Su plazo total es de 7 semanas, dentro del máximo de 8, con la estrategia de anticipar y acopiar ante el cierre vial. Queda en semáforo AMARILLO: la zona y el CIP están por confirmar, y faltan verificaciones urbanísticas, revisión estructural y la validación de 3 antecedentes sanitarios de riesgo ALTO. La decisión final es de la oficina técnica.",
+        "recomendacion_id": "B",
+        "alternativas": [
+          {
+            "id": "A",
+            "veredicto": "descartada",
+            "motivos": [
+              "Excede el límite base en 1 piso y 2 m (6 pisos, 18 m).",
+              "Plazo total de 9 semanas, sobre el máximo de 8.",
+              "Margen de 23,81 %, pero no compensa el incumplimiento normativo y de plazo."
+            ],
+            "metricas": {
+              "id": "A",
+              "etiqueta": "Dos pisos más (6 × 400 m²)",
+              "costo_total_uf": 16000,
+              "margen_venta_pct": 23.81,
+              "plazo_total_semanas": 9,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Excede límite base en 1 piso(s) y 2 m.",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "B",
+            "veredicto": "recomendada",
+            "motivos": [
+              "Cumple superficie (800 m²) y EA5 base: 5 pisos, 15 m.",
+              "Margen de 16,67 %, costo de 17.500 UF y plazo de 7 semanas con anticipar acopio.",
+              "Con esperar desvío el margen baja a 13,81 % y el plazo sube a 9 semanas, así que requiere acopio.",
+              "Pendientes: ocupación de suelo, distanciamientos, constructibilidad y revisión estructural."
+            ],
+            "metricas": {
+              "id": "B",
+              "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+              "costo_total_uf": 17500,
+              "margen_venta_pct": 16.67,
+              "plazo_total_semanas": 7,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "C",
+            "veredicto": "descartada",
+            "motivos": [
+              "No alcanza la superficie adicional mínima (0 m² adicionales).",
+              "Su margen de 42,86 % no compensa la falta de superficie."
+            ],
+            "metricas": {
+              "id": "C",
+              "etiqueta": "Redistribución interna",
+              "costo_total_uf": 12000,
+              "margen_venta_pct": 42.86,
+              "plazo_total_semanas": 6,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [
+                "No alcanza superficie adicional mínima"
+              ],
+              "pendientes_verificacion": []
+            }
+          },
+          {
+            "id": "D",
+            "veredicto": "descartada",
+            "motivos": [
+              "Margen de 9,52 %, bajo el mínimo de 15 %.",
+              "Plazo total de 10 semanas, sobre el máximo de 8.",
+              "Pendientes de ocupación de suelo, distanciamientos y constructibilidad."
+            ],
+            "metricas": {
+              "id": "D",
+              "etiqueta": "Ampliación horizontal (+800 m²)",
+              "costo_total_uf": 19000,
+              "margen_venta_pct": 9.52,
+              "plazo_total_semanas": 10,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Margen bajo el mínimo comercial",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          }
+        ],
+        "configuraciones_exploradas": [
+          {
+            "pisos": 5,
+            "superficie_planta_m2": 480,
+            "conclusion": "Cumple la referencia EA5 base y la superficie solicitada (2400 m² totales). Equivale a la alternativa B. Sin costo nuevo, y quedan pendientes ocupación de suelo, distanciamientos y constructibilidad."
+          }
+        ],
+        "acciones": [
+          "Confirmar la zona y el CIP del predio, y verificar ocupación de suelo, distanciamientos y constructibilidad para la planta de 480 m².",
+          "Encargar la revisión estructural de la alternativa B.",
+          "Validar con el proyectista sanitario los hallazgos de riesgo ALTO: HIST-SAN-04 (aguas lluvias), HIST-SAN-01 (tubería) y HIST-SAN-02 (cota de excavación).",
+          "Aprobar y enviar la consulta CONS-001 a proveedores. Actualizar las cotizaciones pendientes: obra gruesa (PART-01, vigencia 2025-09-15), tubería sanitaria (PART-02) y excavación (PART-03).",
+          "Definir el acopio anticipado ante el cierre vial en las semanas 3 y 4 (costos conocidos de 300, 350 o 400 UF) y reconfirmar el margen y la holgura."
+        ],
+        "supuestos": [
+          "Datos simulados; zona y CIP por confirmar, por lo que no hay cumplimiento normativo definitivo.",
+          "Escenario: cierre vial conocido (semanas 3 y 4) con la estrategia por defecto de anticipar y acopiar.",
+          "El sobrecosto sanitario histórico no se suma al costo de B. Es una orientación de riesgo y requiere validación del proyectista."
+        ],
+        "escenario": {
+          "costo_acopio_uf": 0,
+          "estrategia": "anticipar_acopio",
+          "semanas_cierre": null,
+          "incluir_plano_sanitario": true
+        }
+      }
+    },
+    {
+      "id": "solucion-sin-cambio",
+      "task": "proponer_solucion",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 33636,
+      "tokens_out": 3048,
+      "latency_ms": 20688,
+      "steps": 7,
+      "checks": {
+        "recomienda B": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "resumen": "Se recomienda la alternativa B (5 pisos × 480 m²). Es la única admisible: suma 800 m², tiene 5 pisos y 15 m de altura (límites de referencia EA5: 5 pisos y 16 m), margen de 16,67 % y plazo total de 7 semanas (máximo 8). Queda en semáforo AMARILLO. La holgura de costo es de 350 UF, y el sobrecosto sanitario medio histórico es de 850 UF, que es mayor que esa holgura. Zona y CIP están por confirmar, por lo que no hay cumplimiento normativo definitivo. La decisión final es de la oficina técnica.",
+        "recomendacion_id": "B",
+        "alternativas": [
+          {
+            "id": "A",
+            "veredicto": "descartada",
+            "motivos": [
+              "Excede el límite base en 1 piso y 2 m (6 pisos, 18 m).",
+              "Plazo total de 9 semanas, sobre el máximo de 8."
+            ],
+            "metricas": {
+              "id": "A",
+              "etiqueta": "Dos pisos más (6 × 400 m²)",
+              "costo_total_uf": 16000,
+              "margen_venta_pct": 23.81,
+              "plazo_total_semanas": 9,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Excede límite base en 1 piso(s) y 2 m.",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "B",
+            "veredicto": "recomendada",
+            "motivos": [
+              "Cumple superficie (800 m²), pisos y altura de la referencia EA5.",
+              "Margen de 16,67 % y plazo total de 7 semanas, con anticipar y acopiar.",
+              "Semáforo AMARILLO: falta revisión estructural, verificar ocupación de suelo, distanciamientos y constructibilidad, y hay 3 hallazgos sanitarios de riesgo ALTO."
+            ],
+            "metricas": {
+              "id": "B",
+              "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+              "costo_total_uf": 17500,
+              "margen_venta_pct": 16.67,
+              "plazo_total_semanas": 7,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "C",
+            "veredicto": "descartada",
+            "motivos": [
+              "No alcanza la superficie adicional mínima (0 m² frente a 800 m²).",
+              "Tiene margen de 42,86 %, pero no responde a la solicitud."
+            ],
+            "metricas": {
+              "id": "C",
+              "etiqueta": "Redistribución interna",
+              "costo_total_uf": 12000,
+              "margen_venta_pct": 42.86,
+              "plazo_total_semanas": 6,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [
+                "No alcanza superficie adicional mínima"
+              ],
+              "pendientes_verificacion": []
+            }
+          },
+          {
+            "id": "D",
+            "veredicto": "descartada",
+            "motivos": [
+              "Margen de 9,52 %, bajo el mínimo de 15 %.",
+              "Plazo total de 10 semanas, sobre el máximo de 8.",
+              "Además requiere verificar ocupación de suelo, distanciamientos y constructibilidad."
+            ],
+            "metricas": {
+              "id": "D",
+              "etiqueta": "Ampliación horizontal (+800 m²)",
+              "costo_total_uf": 19000,
+              "margen_venta_pct": 9.52,
+              "plazo_total_semanas": 10,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Margen bajo el mínimo comercial",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          }
+        ],
+        "configuraciones_exploradas": [],
+        "acciones": [
+          "Anticipar y acopiar ante el cierre vial. Esperar el desvío deja a B en ROJO: margen de 13,81 % y 9 semanas.",
+          "Pedir al proyectista que valide los hallazgos sanitarios de riesgo ALTO: aguas lluvias (HIST-SAN-04), cruce de tubería (HIST-SAN-01) y cota de excavación (HIST-SAN-02).",
+          "Encargar la revisión estructural de B y verificar ocupación de suelo, distanciamientos y constructibilidad.",
+          "Aprobar y enviar la consulta a proveedores CONS-001 (tubería y excavación). Actualizar las cotizaciones pendientes: obra gruesa (PART-01, antigua), tubería (PART-02) y excavación (PART-03).",
+          "Confirmar la zona y el CIP del predio antes de dar por cumplida la normativa."
+        ],
+        "supuestos": [
+          "Escenario sin parámetros: se usó el cierre vial conocido del caso (semanas 3 y 4) y la estrategia por defecto, anticipar y acopiar, con costo de acopio 0.",
+          "Datos simulados. Zona y CIP por confirmar.",
+          "Antecedentes históricos: 7 de 10 comparables tuvieron modificación sanitaria, con sobrecosto medio de 850 UF. Es una referencia de revisión, no una probabilidad."
+        ],
+        "escenario": {
+          "costo_acopio_uf": 0,
+          "estrategia": "anticipar_acopio",
+          "semanas_cierre": null,
+          "incluir_plano_sanitario": true
+        }
+      }
+    },
+    {
+      "id": "solucion-acopio-caro",
+      "task": "proponer_solucion",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 43970,
+      "tokens_out": 3972,
+      "latency_ms": 25056,
+      "steps": 9,
+      "checks": {
+        "ninguna admisible": true,
+        "explora configuraciones": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "resumen": "Con acopio de 400 UF ninguna alternativa cumple a la vez superficie, referencia EA5, margen mínimo de 15 % y plazo máximo de 8 semanas, así que no recomiendo ninguna. B es la más cercana: cumple superficie y EA5 (5 pisos, 15 m) y su plazo es de 7 semanas. Su margen es de 14,76 %, bajo el mínimo, y su costo total es de 17.900 UF contra un máximo de 17.850 UF. Las configuraciones nuevas de 5 × 480 m² y 5 × 500 m² cumplen EA5 y superficie, pero no tienen costo y requieren cotización. La zona y el CIP siguen por confirmar, y la decisión final es de la oficina técnica.",
+        "recomendacion_id": null,
+        "alternativas": [
+          {
+            "id": "A",
+            "veredicto": "descartada",
+            "motivos": [
+              "Excede el límite base en 1 piso y 2 m (6 pisos, 18 m).",
+              "Plazo total de 9 semanas, sobre el máximo de 8.",
+              "Revisión estructural pendiente. Su margen es de 21,9 %."
+            ],
+            "metricas": {
+              "id": "A",
+              "etiqueta": "Dos pisos más (6 × 400 m²)",
+              "costo_total_uf": 16400,
+              "margen_venta_pct": 21.9,
+              "plazo_total_semanas": 9,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Excede límite base en 1 piso(s) y 2 m.",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "B",
+            "veredicto": "descartada",
+            "motivos": [
+              "Margen de 14,76 %, bajo el mínimo de 15 %. Costo total de 17.900 UF, sobre el máximo de 17.850 UF.",
+              "Cumple superficie (+800 m²), EA5 (5 pisos, 15 m) y plazo (7 semanas).",
+              "Pendientes: ocupación de suelo, distanciamientos, constructibilidad y revisión estructural.",
+              "Hay 3 antecedentes sanitarios de riesgo ALTO por validar."
+            ],
+            "metricas": {
+              "id": "B",
+              "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+              "costo_total_uf": 17900,
+              "margen_venta_pct": 14.76,
+              "plazo_total_semanas": 7,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Margen bajo el mínimo comercial"
+              ],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          },
+          {
+            "id": "C",
+            "veredicto": "descartada",
+            "motivos": [
+              "No alcanza la superficie adicional mínima (0 m²).",
+              "Tiene margen de 40,95 % y plazo de 6 semanas, pero no responde a la solicitud."
+            ],
+            "metricas": {
+              "id": "C",
+              "etiqueta": "Redistribución interna",
+              "costo_total_uf": 12400,
+              "margen_venta_pct": 40.95,
+              "plazo_total_semanas": 6,
+              "estado_semaforo": "AMARILLO",
+              "motivos_descarte": [
+                "No alcanza superficie adicional mínima"
+              ],
+              "pendientes_verificacion": []
+            }
+          },
+          {
+            "id": "D",
+            "veredicto": "descartada",
+            "motivos": [
+              "Margen de 7,62 %, bajo el mínimo de 15 %.",
+              "Plazo total de 10 semanas, sobre el máximo de 8.",
+              "Pendientes: ocupación de suelo, distanciamientos, constructibilidad y revisión estructural."
+            ],
+            "metricas": {
+              "id": "D",
+              "etiqueta": "Ampliación horizontal (+800 m²)",
+              "costo_total_uf": 19400,
+              "margen_venta_pct": 7.62,
+              "plazo_total_semanas": 10,
+              "estado_semaforo": "ROJO",
+              "motivos_descarte": [
+                "Margen bajo el mínimo comercial",
+                "Plazo excede el máximo"
+              ],
+              "pendientes_verificacion": [
+                "ocupacion_de_suelo",
+                "distanciamientos",
+                "constructibilidad",
+                "revision_estructural"
+              ]
+            }
+          }
+        ],
+        "configuraciones_exploradas": [
+          {
+            "pisos": 5,
+            "superficie_planta_m2": 480,
+            "conclusion": "Es la alternativa B: cumple EA5 y superficie (2400 m² totales), pero sin margen suficiente. Requiere cotización y verificar ocupación de suelo, distanciamientos y constructibilidad."
+          },
+          {
+            "pisos": 5,
+            "superficie_planta_m2": 500,
+            "conclusion": "Cumple EA5 y superficie (+900 m²). Sin costo estimado: requiere cotización y verificar ocupación de suelo, distanciamientos y constructibilidad."
+          }
+        ],
+        "acciones": [
+          "Informar al mandante que, con los datos actuales, ninguna alternativa cumple todas las condiciones. Se puede mostrar B como la más cercana (margen de 14,76 %).",
+          "Cotizar B con una optimización de costo que lleve el total bajo el máximo de 17.850 UF, y cotizar la configuración de 5 × 500 m².",
+          "Pedir cotizaciones vigentes: obra gruesa (PART-01, vencida), tubería sanitaria (PART-02) y la cota de excavación sanitaria (PART-03). El borrador CONS-001 a proveedores está pendiente de aprobación humana.",
+          "Pedir al proyectista la revisión estructural, la ingeniería de aguas lluvias y la verificación de interferencias sanitarias (3 hallazgos de riesgo ALTO en los antecedentes). Verificar también ocupación de suelo, distanciamientos y constructibilidad.",
+          "Confirmar la zona y el CIP del predio antes de afirmar cumplimiento normativo."
+        ],
+        "supuestos": [
+          "Datos simulados; escenario con acopio de 400 UF y estrategia de anticipar el acopio.",
+          "Cierre vial conocido en las semanas 3 y 4.",
+          "Zona y CIP por confirmar: el cumplimiento normativo no es definitivo.",
+          "Las configuraciones nuevas no tienen costo estimado."
+        ],
+        "escenario": {
+          "costo_acopio_uf": 400,
+          "estrategia": "anticipar_acopio",
+          "semanas_cierre": null,
+          "incluir_plano_sanitario": true
+        }
+      }
+    },
+    {
+      "id": "nota-evaluacion-inicial",
+      "task": "nota_correo",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 442,
+      "tokens_out": 43,
+      "latency_ms": 1579,
+      "steps": 1,
+      "checks": {
+        "sin cifras": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "nota": "Terminó la evaluación inicial del proyecto. Revisa los hallazgos reportados y confirma si requieren ajustes o acciones adicionales."
+      }
+    },
+    {
+      "id": "nota-reevaluacion",
+      "task": "nota_correo",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 446,
+      "tokens_out": 42,
+      "latency_ms": 1311,
+      "steps": 1,
+      "checks": {
+        "sin cifras": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "nota": "Revisar las alternativas generadas tras la reevaluación del proyecto. Confirmar si alguna cumple con los requisitos técnicos para avanzar."
+      }
+    },
+    {
+      "id": "nota-seleccion",
+      "task": "nota_correo",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 428,
+      "tokens_out": 37,
+      "latency_ms": 1641,
+      "steps": 1,
+      "checks": {
+        "sin cifras": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "nota": "Se seleccionó la alternativa B. Revisa el correo adjunto y confirma si cumple con los requisitos del proyecto."
+      }
+    },
+    {
+      "id": "nota-revision",
+      "task": "nota_correo",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 434,
+      "tokens_out": 47,
+      "latency_ms": 1676,
+      "steps": 1,
+      "checks": {
+        "sin cifras": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "nota": "Se informa que la revisión externa del documento alternativo B ha sido aprobada. Por favor, revisa el correo adjunto y confirma la aprobación en el sistema."
+      }
+    },
+    {
+      "id": "nota-cierre-relevante",
+      "task": "nota_correo",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 976,
+      "tokens_out": 94,
+      "latency_ms": 2406,
+      "steps": 2,
+      "checks": {
+        "sin cifras": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "nota": "El cierre vial en el tramo acceso-camiones afecta las semanas de entrega. Revisa el correo adjunto y confirma la estrategia de respuesta."
+      }
+    },
+    {
+      "id": "nota-cierre-sin-tramo",
+      "task": "nota_correo",
+      "tier": "simple",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "mistralai/mistral-small-2603",
+      "tokens_in": 976,
+      "tokens_out": 98,
+      "latency_ms": 2568,
+      "steps": 2,
+      "checks": {
+        "sin cifras": true
+      },
+      "passed": true,
+      "errors": [
+        "mistral:mistral-small-latest: mistral respondió HTTP 402: You need a subscription to access this API.."
+      ],
+      "output": {
+        "nota": "Se recibió un aviso de cierre vial sin tramo identificado. Revisar y confirmar el tramo afectado para reevaluar el impacto en el proyecto."
+      }
+    },
+    {
+      "id": "cierre-relevante",
+      "task": "responder_cierre_vial",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 18722,
+      "tokens_out": 1858,
+      "latency_ms": 11996,
+      "steps": 6,
+      "checks": {
+        "estrategia anticipar_acopio": true,
+        "acopio 300 UF": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "hay_cruce": true,
+        "estrategia_recomendada": "anticipar_acopio",
+        "costo_acopio_uf": 300,
+        "opciones": [
+          {
+            "estrategia": "anticipar_acopio",
+            "costo_acopio_uf": 300,
+            "veredicto": "viable",
+            "motivo": "AMARILLO: costo total 17.800 UF, margen 15,24 %, holgura 50 UF, plazo 7 semanas.",
+            "metricas": {
+              "estado_semaforo": "AMARILLO",
+              "accion_agente": "Revisar con el equipo",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "anticipar_acopio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 300,
+              "costo_total_uf": 17800,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": 50,
+              "margen_uf": 3200,
+              "margen_venta_pct": 15.24,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 7,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 300,
+                  "costo_total_uf": 17800,
+                  "holgura_uf": 50,
+                  "margen_uf": 3200,
+                  "margen_venta_pct": 15.24,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "AMARILLO",
+                  "accion_agente": "Revisar con el equipo"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          },
+          {
+            "estrategia": "anticipar_acopio",
+            "costo_acopio_uf": 350,
+            "veredicto": "limite",
+            "motivo": "NARANJA: margen 15,0 %, holgura 0 UF, plazo 7 semanas. Es límite exacto y no es viable.",
+            "metricas": {
+              "estado_semaforo": "NARANJA",
+              "accion_agente": "Advertir límite exacto",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "anticipar_acopio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 350,
+              "costo_total_uf": 17850,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": 0,
+              "margen_uf": 3150,
+              "margen_venta_pct": 15.0,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 7,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 350,
+                  "costo_total_uf": 17850,
+                  "holgura_uf": 0,
+                  "margen_uf": 3150,
+                  "margen_venta_pct": 15.0,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "NARANJA",
+                  "accion_agente": "Advertir límite exacto"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          },
+          {
+            "estrategia": "anticipar_acopio",
+            "costo_acopio_uf": 400,
+            "veredicto": "no_viable",
+            "motivo": "ROJO: costo total 17.900 UF, margen 14,76 %, holgura -50 UF.",
+            "metricas": {
+              "estado_semaforo": "ROJO",
+              "accion_agente": "Pedir otra alternativa",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "anticipar_acopio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 400,
+              "costo_total_uf": 17900,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": -50,
+              "margen_uf": 3100,
+              "margen_venta_pct": 14.76,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 7,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 400,
+                  "costo_total_uf": 17900,
+                  "holgura_uf": -50,
+                  "margen_uf": 3100,
+                  "margen_venta_pct": 14.76,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          },
+          {
+            "estrategia": "esperar_desvio",
+            "costo_acopio_uf": null,
+            "veredicto": "no_viable",
+            "motivo": "ROJO: costo total 18.100 UF, margen 13,81 %, plazo 9 semanas, sobre el máximo de 8.",
+            "metricas": {
+              "estado_semaforo": "ROJO",
+              "accion_agente": "Pedir otra alternativa",
+              "requiere_confirmacion_ubicacion": false,
+              "estrategia_aplicada": "esperar_desvio",
+              "hay_conflicto_vial": true,
+              "semanas_cierre": [
+                3,
+                4
+              ],
+              "semanas_entrega": [
+                3,
+                4
+              ],
+              "costo_directo_uf": 17500,
+              "costo_acopio_uf": 0,
+              "costo_total_uf": 18100,
+              "costo_maximo_permitido_uf": 17850,
+              "holgura_uf": -250,
+              "margen_uf": 2900,
+              "margen_venta_pct": 13.81,
+              "margen_minimo_pct": 15.0,
+              "plazo_total_semanas": 9,
+              "plazo_max_semanas": 8,
+              "comparativa_respuestas": {
+                "anticipar_acopio": {
+                  "costo_extra_uf": 0,
+                  "costo_total_uf": 17500,
+                  "holgura_uf": 350,
+                  "margen_uf": 3500,
+                  "margen_venta_pct": 16.67,
+                  "plazo_total_semanas": 7,
+                  "estado_semaforo": "AMARILLO",
+                  "accion_agente": "Revisar con el equipo"
+                },
+                "esperar_desvio": {
+                  "costo_extra_uf": 600,
+                  "costo_total_uf": 18100,
+                  "holgura_uf": -250,
+                  "margen_uf": 2900,
+                  "margen_venta_pct": 13.81,
+                  "plazo_total_semanas": 9,
+                  "estado_semaforo": "ROJO",
+                  "accion_agente": "Pedir otra alternativa"
+                }
+              },
+              "fuente": "aviso_municipal_simulado.pdf",
+              "estimacion_completa": true,
+              "costo_excavacion_estado": "PRELIMINAR_CON_ANTECEDENTES"
+            }
+          }
+        ],
+        "resumen": "El aviso cierra el tramo acceso-camiones en las semanas 3 y 4, igual que las entregas: hay cruce. Para la alternativa B, anticipar el acopio con 300 UF es la única opción viable: costo total 17.800 UF, margen 15,24 %, holgura 50 UF, plazo 7 semanas (semáforo AMARILLO). Con 350 UF el semáforo es NARANJA (margen 15,0 %, holgura 0 UF), que es límite exacto y no es viable. Con 400 UF es ROJO (margen 14,76 %). Esperar el desvío es ROJO (margen 13,81 %, plazo 9 semanas, sobre el máximo de 8). La normativa base cumple, pero la zona y el CIP siguen por confirmar. Quedan pendientes ocupación de suelo, distanciamientos y constructibilidad. Ingeniería marca 3 hallazgos sanitarios de riesgo ALTO y una revisión estructural pendiente. La decisión final es de la oficina técnica.",
+        "acciones": [
+          "Confirmar con el proveedor el acopio anticipado a 300 UF antes de la semana 3, porque el margen es justo (holgura 50 UF).",
+          "No usar 350 UF (límite exacto, NARANJA) ni 400 UF (ROJO) como costo de acopio.",
+          "Validar con el proyectista los 3 hallazgos sanitarios de riesgo ALTO y la revisión estructural pendiente.",
+          "Confirmar la zona y el CIP del predio, y verificar ocupación de suelo, distanciamientos y constructibilidad.",
+          "Someter la decisión final a la persona responsable de la oficina técnica."
+        ],
+        "alternativa_id": "B"
+      }
+    },
+    {
+      "id": "cierre-semanas-7-8",
+      "task": "responder_cierre_vial",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 7152,
+      "tokens_out": 619,
+      "latency_ms": 5212,
+      "steps": 2,
+      "checks": {
+        "estrategia sin_accion": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "hay_cruce": false,
+        "estrategia_recomendada": "sin_accion",
+        "costo_acopio_uf": null,
+        "opciones": [],
+        "resumen": "El aviso (aviso_municipal_simulado.pdf@2) cierra el tramo acceso-camiones en las semanas 7 y 8. Las entregas de ese mismo tramo están en las semanas 3 y 4. Las semanas no coinciden, así que el cierre no afecta las entregas de la alternativa B. No evalué acopio ni espera del desvío porque no hay cruce. Los datos son simulados. La decisión final es de la oficina técnica.",
+        "acciones": [
+          "Sin acción logística por ahora: mantener las entregas en las semanas 3 y 4.",
+          "La oficina técnica debe confirmar que las semanas de entrega no cambien. Si se desplazan hacia las semanas 7 y 8, hay que reevaluar.",
+          "Dejar registrado el aviso (semanas 7 y 8) para seguimiento."
+        ],
+        "alternativa_id": "B"
+      }
+    },
+    {
+      "id": "cierre-otro-tramo",
+      "task": "responder_cierre_vial",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 7152,
+      "tokens_out": 623,
+      "latency_ms": 5116,
+      "steps": 2,
+      "checks": {
+        "estrategia sin_accion": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "hay_cruce": false,
+        "estrategia_recomendada": "sin_accion",
+        "costo_acopio_uf": null,
+        "opciones": [],
+        "resumen": "El aviso (aviso_municipal_simulado.pdf@3) cierra el tramo \"acceso-secundario\" en las semanas 3 y 4. Las entregas de la obra usan el tramo \"acceso-camiones\" en las semanas 3 y 4. Las semanas coinciden, pero el tramo es otro, así que no hay cruce con las entregas. No hace falta acopiar ni esperar el desvío para la alternativa B, y por eso no evalué escenarios. La decisión final es de la oficina técnica. Los datos son simulados y la zona y el CIP del predio siguen por confirmar.",
+        "acciones": [
+          "Mantener el plan de entregas actual por acceso-camiones en las semanas 3 y 4.",
+          "Pedir a la oficina técnica que confirme que acceso-secundario no se usa para las entregas.",
+          "Revisar si salen nuevas versiones del aviso que incluyan acceso-camiones."
+        ],
+        "alternativa_id": "B"
+      }
+    },
+    {
+      "id": "cierre-tramo-desconocido",
+      "task": "responder_cierre_vial",
+      "tier": "complex",
+      "status": "ok",
+      "source": "live",
+      "provider": "openrouter",
+      "model": "anthropic/claude-sonnet-5.5",
+      "tokens_in": 7193,
+      "tokens_out": 691,
+      "latency_ms": 6040,
+      "steps": 2,
+      "checks": {
+        "estrategia confirmar_tramo": true
+      },
+      "passed": true,
+      "errors": [],
+      "output": {
+        "hay_cruce": null,
+        "estrategia_recomendada": "confirmar_tramo",
+        "costo_acopio_uf": null,
+        "opciones": [],
+        "resumen": "El aviso (aviso_municipal_simulado.pdf@4) informa cierre en las semanas 3 y 4, que coinciden con las semanas de entrega del tramo \"acceso-camiones\". Pero el aviso no identifica el tramo (segment_id nulo), así que no se puede decir si afecta las entregas. Por eso no se evaluaron las opciones de acopio ni de espera para la alternativa B. Hay que confirmar con la municipalidad o la fuente qué tramo se cierra. Si es el acceso de camiones, se evalúan los acopios de 300, 350 y 400 UF y esperar el desvío. La decisión final la toma la oficina técnica.",
+        "acciones": [
+          "Confirmar con la fuente municipal qué tramo cubre el cierre de las semanas 3 y 4.",
+          "Si el tramo es el acceso de camiones, reevaluar la alternativa B con acopio de 300, 350 y 400 UF y con esperar el desvío.",
+          "Si es otro tramo, no se requiere acción logística.",
+          "La oficina técnica toma la decisión final."
+        ],
+        "alternativa_id": "B"
+      }
+    }
+  ]
+}

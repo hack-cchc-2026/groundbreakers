@@ -1,5 +1,6 @@
 import asyncio
 from dataclasses import dataclass, field
+import logging
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -15,8 +16,16 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from ..llm import ProviderError, explain, replay_enabled
+from ..agent import service as agent
+from ..agent.loop import Run as AgentRun
+from ..agent.tasks import TASKS as AGENT_TASKS
+from ..agent.tools import ScenarioArgs, check_configuration, compare_alternatives, ConfigurationArgs
+from ..notify import agent as mail_agent
+from ..runtime.replay import enabled as replay_enabled
+from ..runtime.router import describe as describe_models
 from .demo import DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding
+
+log = logging.getLogger("groundzero.api")
 
 app = FastAPI(title="Dominó · API de demo", version="0.1.0")
 app.add_middleware(
@@ -58,6 +67,7 @@ class DemoState:
         self.timeline: list[dict] = []
         self.selected: dict[str, str] = {}
         self.reviews: list[dict] = []
+        self.jobs: dict[str, dict] = {}
         self.approved_version_id = self.fixture["approved_version_id"]
         return self.project()
 
@@ -76,6 +86,47 @@ class DemoState:
 state = DemoState()
 state.reset()
 TASKS: set[asyncio.Task] = set()
+
+
+def background(coroutine) -> asyncio.Task:
+    task = asyncio.get_running_loop().create_task(coroutine)
+    TASKS.add(task)
+    task.add_done_callback(TASKS.discard)
+    return task
+
+
+def notify(event_id: str, kind: str, payload: dict, relevant: bool | None = None) -> None:
+    """Despacho automático de correos (MAIL_AUTO=1). Nunca bloquea ni rompe la API."""
+    if not mail_agent.enabled():
+        return
+
+    async def send():
+        try:
+            await asyncio.to_thread(mail_agent.dispatch, event_id, kind, payload, relevant)
+        except Exception:  # el correo es secundario: se registra y la demo sigue
+            log.exception("Falló el despacho automático del evento %s", event_id)
+
+    background(send())
+
+
+def start_job(task_name: str, work, *args) -> str:
+    """Ejecuta una tarea compleja del agente en segundo plano y deja su resultado consultable."""
+    job_id = str(uuid4())
+    job = {"id": job_id, "task": task_name, "tier": AGENT_TASKS[task_name].tier, "status": "running",
+           "output": None, "trace": None, "created_at": now(), "finished_at": None}
+    state.jobs[job_id] = job
+
+    async def execute():
+        try:
+            result: AgentRun = await asyncio.to_thread(work, *args)
+            job.update(status=result.status, output=result.output, trace=result.trace())
+        except Exception as error:  # una falla del agente no debe tumbar la demo
+            log.exception("Falló la tarea %s", task_name)
+            job.update(status="error", trace={"errors": [str(error)]})
+        job["finished_at"] = now()
+
+    background(execute())
+    return job_id
 
 
 def not_found(item: str) -> HTTPException:
@@ -121,6 +172,16 @@ async def invalid_request(request, error):
 @api.get("/health")
 async def health():
     return {"status": "ok", "db": "demo_en_memoria", "llm_mode": "replay" if replay_enabled() else "live", "version": app.version}
+
+
+@api.get("/agent/status")
+async def agent_status():
+    return {
+        "llm_mode": "replay" if replay_enabled() else "live",
+        "models": describe_models(),
+        "tasks": [{"name": task.name, "tier": task.tier, "description": task.description} for task in AGENT_TASKS.values()],
+        "mail_auto": mail_agent.enabled(),
+    }
 
 
 @api.post("/demo/reset")
@@ -187,15 +248,13 @@ class EvaluationRequest(BaseModel):
     version: int = Field(default=1, ge=1)
 
 
-async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dict) -> None:
+async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dict, origin: str) -> None:
     evaluation = run.result
     evaluation_id = evaluation["id"]
     baseline = version["version"] == fixture["project_version"]["version"]
+    mode = "initial" if baseline else "reevaluation"
     replay = replay_enabled()
-    run.emit("evaluation_started", {
-        "evaluation_id": evaluation_id, "version": version["version"],
-        "mode": "initial" if baseline else "reevaluation",
-    })
+    run.emit("evaluation_started", {"evaluation_id": evaluation_id, "version": version["version"], "mode": mode})
     if "impact_plan" in evaluation:
         run.emit("impact_plan", evaluation["impact_plan"])
     if baseline:
@@ -220,19 +279,22 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
     start = monotonic()
     finding = regulatory_finding(version, dataset)
     evaluation["findings"].append(finding)
-    explanation = {"summary": finding["detail"]}
-    if not replay:
-        try:
-            explanation = await asyncio.to_thread(explain, [finding])
-        except ProviderError as error:
-            trace["error"] = str(error)
-            run.emit("error", {"code": "llm_unavailable", "message": str(error), "agent": "regulatory"})
-    for key in ("model", "tokens_in", "tokens_out"):
-        trace[key] = explanation.get(key)
+    status, status_reason = agent.consolidate(evaluation["findings"], dataset)
+    summary = await asyncio.to_thread(agent.summarize_evaluation, version, evaluation["findings"], status_reason)
+    if summary.status == "fallback" and not replay:
+        trace["error"] = " ".join(summary.errors) or "El agente no entregó un resumen válido."
+        run.emit("error", {"code": "llm_unavailable", "message": trace["error"], "agent": "regulatory"})
     trace.update(
         status="partial" if trace["error"] else "ok",
+        model=summary.model, provider=summary.provider, source=summary.source,
+        tokens_in=summary.tokens_in or None, tokens_out=summary.tokens_out or None,
         latency_ms=round((monotonic() - start) * 1000),
-        output={"agent": "regulatory", "agent_run_id": run_id, "findings": [finding], **explanation},
+        output={
+            "agent": "regulatory", "agent_run_id": run_id, "findings": [finding],
+            "summary": summary.output["resumen"], "pending": summary.output["pendientes"],
+            "requires_human": summary.output["requiere_revision_humana"],
+        },
+        agent=summary.trace(),
     )
     trace["output"]["status"] = trace["status"]
     run.emit("agent_finished", {
@@ -240,18 +302,21 @@ async def finish_evaluation(run: Run, version: dict, fixture: dict, dataset: dic
         "findings_count": 1, "latency_ms": trace["latency_ms"],
     })
 
-    evaluation.update(
-        status="info_insuficiente",
-        status_reason="La zona y el CIP del predio quedan pendientes de confirmación.",
-        finished_at=now(),
-    )
+    evaluation.update(status=status, status_reason=status_reason, summary=trace["output"]["summary"])
+    if not baseline:
+        plan = evaluation.get("impact_plan")
+        request = agent.solution_request(fixture["case_inputs"]["constraints"], plan["changeset"]["changes"] if plan else None)
+        evaluation["agent_jobs"] = {"solution": start_job("proponer_solucion", agent.propose_solution, request)}
+    evaluation["finished_at"] = now()
     run.emit("consolidated", {key: evaluation[key] for key in ("status", "status_reason", "totals")})
-    if version["version"] == fixture["revisions"][1]["version"]:
+    if not baseline:
         run.emit("alternatives_ready", {"count": len(fixture["case_inputs"]["alternatives"])})
     run.emit("evaluation_finished", {"evaluation_id": evaluation_id, "status": evaluation["status"]})
+    notify(f"{evaluation_id}:finished", "evaluation_finished",
+           {"mode": mode, "origin": origin, "status": status, "version": version["version"]})
 
 
-def start_evaluation(version: dict) -> str:
+def start_evaluation(version: dict, origin: str = "request") -> str:
     evaluation_id = str(uuid4())
     previous = next(reversed(state.runs), None)
     run = Run({
@@ -261,9 +326,7 @@ def start_evaluation(version: dict) -> str:
         "contradictions": [], "created_at": now(), "finished_at": None,
     })
     state.runs[evaluation_id] = run
-    task = asyncio.create_task(finish_evaluation(run, version, state.fixture, state.dataset))
-    TASKS.add(task)
-    task.add_done_callback(TASKS.discard)
+    background(finish_evaluation(run, version, state.fixture, state.dataset, origin))
     return evaluation_id
 
 
@@ -324,29 +387,87 @@ class Change(BaseModel):
 
 
 class ChangeRequest(BaseModel):
-    changes: list[Change]
+    changes: list[Change] = Field(default_factory=list)
     reason: str | None = None
+    text: str | None = Field(default=None, max_length=1000, description="Solicitud en lenguaje natural; el agente la interpreta.")
+
+    @model_validator(mode="after")
+    def needs_content(self):
+        if not self.changes and not (self.text and self.text.strip()):
+            raise ValueError("Indica los cambios o describe la solicitud en texto.")
+        return self
+
+
+WATCHED = {
+    "regulatory": ("pisos", "altura_m"),
+}
+
+
+def changes_from_intent(intent: dict, base: dict) -> list[Change]:
+    changes = []
+    for param in ("pisos", "superficie_planta_m2"):
+        if intent.get(param) is not None and intent[param] != base[param]:
+            changes.append(Change(param=param, before=base[param], after=intent[param]))
+    return changes
+
+
+def version_for(changes: list[Change]) -> dict | None:
+    """La versión de la demo cuyos cambios respecto de la base son los pedidos."""
+    base = state.versions[0]["sheet"]
+    requested = {item.param: item for item in changes}
+    if any(item.before != base.get(item.param) for item in changes):
+        return None
+    for version in state.versions[1:]:
+        sheet = version["sheet"]
+        if all(sheet.get(param) == item.after for param, item in requested.items()) and all(
+            sheet[param] == base[param] for param in ("pisos", "superficie_planta_m2") if param not in requested
+        ):
+            return version
+    return None
 
 
 @api.post("/projects/{project_id}/change-requests", status_code=202)
 async def request_change(project_id: str, request: ChangeRequest):
     require_project(project_id)
-    first, proposed, *_ = state.versions
-    first_floors = first["sheet"]["pisos"]
-    proposed_floors = proposed["sheet"]["pisos"]
-    if request.changes != [Change(param="pisos", before=first_floors, after=proposed_floors)]:
-        raise HTTPException(422, "La demo admite la solicitud de pasar de 4 a 6 pisos.")
+    first = state.versions[0]
+    changes, interpretation = request.changes, None
+    if not changes:
+        reading = await asyncio.to_thread(agent.interpret_change, request.text, first["sheet"])
+        interpretation = {**reading.output, "agent": reading.trace()}
+        if reading.output["tipo"] != "cambio_geometria":
+            raise HTTPException(422, reading.output.get("pregunta") or (
+                "La solicitud no fija pisos ni planta. Usa /api/agent/solutions para buscar la mejor alternativa."
+            ))
+        changes = changes_from_intent(reading.output, first["sheet"])
+    proposed = version_for(changes)
+    if proposed is None:
+        available = "; ".join(
+            f"{item['sheet']['pisos']} pisos con {item['sheet']['superficie_planta_m2']} m² de planta"
+            for item in state.versions[1:]
+        )
+        detail = f"La demo tiene versiones para: {available}."
+        geometry = {item.param: int(item.after) for item in changes}
+        if geometry:
+            check = check_configuration(ConfigurationArgs(
+                pisos=geometry.get("pisos", first["sheet"]["pisos"]),
+                superficie_planta_m2=geometry.get("superficie_planta_m2", first["sheet"]["superficie_planta_m2"]),
+            ))
+            detail += " " + " ".join(check["observaciones"] or ["La configuración pedida requiere cotización."])
+        raise HTTPException(422, detail)
     changeset = version_diff(first, proposed)
-    changeset["reason"] = request.reason
+    changeset["reason"] = request.reason or (interpretation or {}).get("motivo")
     affected = [
         {"node": change["param"], "before": change["before"], "after": change["after"],
-         "path": ["pisos", change["param"]]}
-        for change in changeset["changes"] if change["param"] != "pisos"
+         "path": [next(iter(requested.param for requested in changes)), change["param"]]}
+        for change in changeset["changes"] if change["param"] not in {item.param for item in changes}
     ]
+    changed = {item["param"] for item in changeset["changes"]}
     impact_plan = {
         "changeset": changeset, "affected": affected,
         "activations": [
-            {"agent": "regulatory", "reason": "Cambio de pisos y altura.", "watched": ["pisos", "altura_m"]},
+            {"agent": name, "reason": "Cambio de " + " y ".join(sorted(changed & set(fields))) + ".",
+             "watched": list(fields)}
+            for name, fields in WATCHED.items() if changed & set(fields)
         ],
         "skipped": [
             {"agent": "match", "reason": "Match precargado solo para la ficha base.", "watched": []},
@@ -355,14 +476,16 @@ async def request_change(project_id: str, request: ChangeRequest):
     evaluation_id = start_evaluation(proposed)
     state.runs[evaluation_id].result["impact_plan"] = impact_plan
     append_event(project_id, "change_requested", "usuario", {"evaluation_id": evaluation_id, **changeset})
-    return {"version": proposed["version"], "evaluation_id": evaluation_id, "impact_plan": impact_plan}
+    response = {"version": proposed["version"], "evaluation_id": evaluation_id, "impact_plan": impact_plan}
+    if interpretation:
+        response["interpretation"] = interpretation
+    return response
 
 
 @api.get("/evaluations/{evaluation_id}/alternatives")
 async def evaluation_alternatives(evaluation_id: str):
     result = run_by_id(evaluation_id).result
-    proposal = state.versions[1]
-    if not result["finished_at"] or result["version"] != proposal["version"]:
+    if not result["finished_at"] or result["version"] == state.versions[0]["version"]:
         return []
     choices = alternatives(state.fixture, evaluation_id)
     for choice in choices:
@@ -449,6 +572,7 @@ def append_event(project_id: str, event_type: str, source: str, payload: dict, *
         "created_at": timestamp, "handled_at": timestamp,
     }
     state.timeline.append(event)
+    notify(event["id"], event_type, payload, relevant)
     return event
 
 
@@ -457,21 +581,88 @@ async def external_event(request: ClosureEvent):
     require_project(request.project_id)
     closure = request.payload.model_dump()
     impact = closure_impact(state.fixture, closure)
-    evaluation_id = None
+    evaluation_id = job_id = None
     if impact["relevant"]:
-        evaluation_id = start_evaluation(state.versions[2])
+        evaluation_id = start_evaluation(state.versions[2], origin="closure")
+    if impact["relevant"] is not False:
+        job_id = start_job("responder_cierre_vial", agent.respond_to_closure, current_alternative(), closure,
+                           state.fixture["case_inputs"]["logistics"])
     event = append_event(
         request.project_id, request.type, request.source,
-        {**closure, "impact": impact, "evaluation_id": evaluation_id},
+        {**closure, "impact": impact, "evaluation_id": evaluation_id, "agent_job_id": job_id},
         relevant=impact["relevant"], reason=impact["reason"],
     )
-    return {"evaluation_id": evaluation_id, "event": event}
+    return {"evaluation_id": evaluation_id, "event": event, "agent_job_id": job_id}
+
+
+def current_alternative() -> str:
+    """La alternativa seleccionada más reciente o, si no hay, la que recomiendan los agentes de dominio."""
+    for alternative_id in reversed(list(state.selected.values())):
+        return alternative_id.rsplit("-", 1)[1]
+    return compare_alternatives(ScenarioArgs(semanas_cierre=[]))["recomendacion_id"] or "B"
 
 
 @api.get("/projects/{project_id}/events")
 async def timeline(project_id: str):
     require_project(project_id)
     return state.timeline
+
+
+class SolutionRequest(BaseModel):
+    request: str | None = Field(default=None, max_length=1500, description="Solicitud del mandante; por defecto la del caso.")
+    scenario: ScenarioArgs = Field(default_factory=ScenarioArgs)
+
+
+@api.post("/agent/solutions", status_code=202)
+async def agent_solution(payload: SolutionRequest):
+    text = payload.request or agent.solution_request(state.fixture["case_inputs"]["constraints"])
+    return {"job_id": start_job("proponer_solucion", agent.propose_solution, text,
+                                payload.scenario.model_dump(exclude_defaults=True))}
+
+
+class ClosureQuery(BaseModel):
+    closure: Closure
+    alternative: Literal["A", "B", "C", "D"] | None = None
+
+
+@api.post("/agent/closure-response", status_code=202)
+async def agent_closure(payload: ClosureQuery):
+    return {"job_id": start_job("responder_cierre_vial", agent.respond_to_closure,
+                                payload.alternative or current_alternative(), payload.closure.model_dump(),
+                                state.fixture["case_inputs"]["logistics"])}
+
+
+@api.get("/agent/jobs/{job_id}")
+async def agent_job(job_id: str):
+    if job_id not in state.jobs:
+        raise not_found("la tarea del agente")
+    return state.jobs[job_id]
+
+
+class TextRequest(BaseModel):
+    text: str = Field(min_length=3, max_length=2000)
+
+
+@api.post("/agent/interpret-change")
+async def agent_interpret_change(payload: TextRequest):
+    reading = await asyncio.to_thread(agent.interpret_change, payload.text, state.versions[0]["sheet"])
+    changes = changes_from_intent(reading.output, state.versions[0]["sheet"])
+    version = version_for(changes) if changes else None
+    return {**reading.output, "changes": [item.model_dump() for item in changes],
+            "version": version["version"] if version else None, "agent": reading.trace()}
+
+
+@api.post("/agent/interpret-notice")
+async def agent_interpret_notice(payload: TextRequest):
+    logistics = state.fixture["case_inputs"]["logistics"]
+    reading = await asyncio.to_thread(agent.interpret_notice, payload.text, logistics)
+    output = reading.output
+    closure = None
+    if output.get("dia_inicio") and output.get("dia_fin"):
+        closure = {"segment_id": output["segment_id"], "start_day": output["dia_inicio"], "end_day": output["dia_fin"],
+                   "evidence": {"source_type": "external", "ref": output.get("fuente") or "aviso_en_texto",
+                                "locator": output.get("tramo_mencionado"), "data_origin": "simulado"}}
+    return {**output, "closure": closure, "agent": reading.trace()}
 
 
 app.include_router(api)

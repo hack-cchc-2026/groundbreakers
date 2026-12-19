@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "3efe33e38d9a12fba9d161f4dcb4b59525c78d0cbe372d97d5ee214891dff763",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tipo\": \"superficie_objetivo\", \"superficie_adicional_m2\": 800, \"plazo_max_semanas\": 8, \"motivo\": \"Solicitud de 800 m² adicionales sin superar 8 semanas de plazo.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "o5zYaneNn",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "interpretar_solicitud",
+  "tokens_in": 843,
+  "tokens_out": 67
+}

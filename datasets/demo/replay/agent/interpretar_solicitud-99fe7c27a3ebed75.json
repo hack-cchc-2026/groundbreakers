@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "99fe7c27a3ebed752ac24be2113f9434a602c062fec2f4e0610058789016ae9a",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tipo\": \"cambio_geometria\", \"pisos\": 6, \"motivo\": \"El mandante quiere construir dos pisos más sobre el edificio.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "oMQfrzQan",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "interpretar_solicitud",
+  "tokens_in": 834,
+  "tokens_out": 43
+}

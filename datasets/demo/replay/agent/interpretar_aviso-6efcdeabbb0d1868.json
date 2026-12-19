@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "6efcdeabbb0d1868a6d8e98a53c51e9a540ec721d498a0ccc42c6fb66aee6ef2",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"segment_id\": \"acceso-camiones\", \"tramo_mencionado\": \"acceso principal de camiones de la obra\", \"dia_inicio\": 15, \"dia_fin\": 28, \"fuente\": \"Municipalidad de Providencia\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "79xDeMbcO",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "interpretar_aviso",
+  "tokens_in": 1139,
+  "tokens_out": 67
+}

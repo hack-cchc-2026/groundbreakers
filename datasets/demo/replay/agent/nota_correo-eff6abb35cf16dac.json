@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "eff6abb35cf16dacdbe5d982c5b0b5f51eccbaf5372bd3802a427f94984f33a0",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"El cierre vial en el tramo acceso-camiones afecta las semanas de entrega. Revisa el correo adjunto y confirma la estrategia de respuesta antes del día 28.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "7kXWrvQtz",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistralai/mistral-small-2603",
+  "provider": "openrouter",
+  "task": "nota_correo",
+  "tokens_in": 446,
+  "tokens_out": 50
+}
