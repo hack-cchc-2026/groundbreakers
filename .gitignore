@@ -24,6 +24,10 @@ dist/
 playwright-report/
 test-results/
 
+# Correos locales: bandeja de prueba y lista real de trabajadores
+.outbox/
+backend/domino/notify/destinatarios.json
+
 # Temporales locales
 .DS_Store
 *.log
