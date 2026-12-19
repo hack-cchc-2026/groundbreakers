@@ -24,6 +24,7 @@ from ..notify import agent as mail_agent
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding
+from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
 
@@ -662,3 +663,4 @@ async def agent_interpret_notice(payload: TextRequest):
 
 
 app.include_router(api)
+app.include_router(workspace_router)

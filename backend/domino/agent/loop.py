@@ -5,10 +5,13 @@ siguiente. Con `DEMO_REPLAY=1` se reproducen respuestas grabadas; si falta algun
 entrega el resultado determinista de la tarea y la traza lo marca como respaldo.
 """
 
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 import json
+import logging
 import time
 from typing import Callable
+from uuid import uuid4
 
 from ..runtime import replay
 from ..runtime.providers import Completion, ModelConfig, ProviderError, complete, text_of
@@ -18,6 +21,20 @@ from .tools import TOOLS, dumps
 
 Caller = Callable[[ModelConfig, list[dict], list[dict]], Completion]
 MAX_REPAIRS = 2
+
+# Quién mira al agente trabajar (la plataforma en vivo). Cada observador recibe el inicio y el
+# fin de cada corrida; CONTEXT dice para qué obra o caso corre (se copia a los hilos de trabajo).
+OBSERVERS: list[Callable[[dict], None]] = []
+CONTEXT: ContextVar[dict] = ContextVar("agent_context", default={})
+log = logging.getLogger("groundzero.agent")
+
+
+def announce(event: dict) -> None:
+    for observer in list(OBSERVERS):
+        try:
+            observer(event)
+        except Exception:  # mirar no debe romper al agente
+            log.exception("Falló un observador del agente")
 
 
 class AgentFailure(Exception):
@@ -52,6 +69,15 @@ class Run:
 
 def run(task_name: str, inputs: dict, *, caller: Caller | None = None) -> Run:
     task = TASKS[task_name]
+    run_id, context = str(uuid4()), dict(CONTEXT.get())
+    announce({"phase": "start", "id": run_id, "task": task.name, "tier": task.tier, "context": context})
+    result = execute(task, inputs, caller)
+    announce({"phase": "end", "id": run_id, "context": context, **result.trace(),
+              "tools": [step["name"] for step in result.steps if step["type"] == "tool"]})
+    return result
+
+
+def execute(task: Task, inputs: dict, caller: Caller | None) -> Run:
     errors: list[str] = []
     started = time.monotonic()
     for config in models_for(task):
