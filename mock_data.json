@@ -1,0 +1,197 @@
+{
+  "project_id": "PRJ-PROV-001",
+  "nombre": "Ampliación Edificio Residencial Providencia",
+  "ubicacion": {
+    "comuna": "Providencia",
+    "zona_prc": "EA5",
+    "norma_referencia": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "limite_base": {
+      "pisos_max": 5,
+      "altura_max_m": 16
+    }
+  },
+  "parametros_comerciales": {
+    "precio_venta_fijo_uf": 21000,
+    "margen_minimo_pct": 15.0,
+    "costo_maximo_permitido_uf": 17850,
+    "costo_base_alternativa_sin_acopio_uf": 17500,
+    "holgura_actual_uf": 50
+  },
+  "alternativas_ampliacion": [
+    {
+      "id": "A",
+      "etiqueta": "Dos pisos más (6 × 400 m²)",
+      "pisos": 6,
+      "altura_m": 18,
+      "superficie_adicional_m2": 800,
+      "costo_directo_uf": 16000,
+      "plazo_semanas": 8,
+      "estado": "DESCARTADA",
+      "motivo": "Excede la altura máxima base (18 m vs 16 m y 6 vs 5 pisos)."
+    },
+    {
+      "id": "B",
+      "etiqueta": "Piso y planta ampliada (5 × 480 m²)",
+      "pisos": 5,
+      "altura_m": 15,
+      "superficie_adicional_m2": 800,
+      "costo_directo_uf": 17500,
+      "plazo_semanas": 6,
+      "estado": "EN_EVALUACION",
+      "motivo": "Cumple altura y superficie; deja 350 UF de holgura antes de acopio."
+    },
+    {
+      "id": "C",
+      "etiqueta": "Redistribución interna",
+      "pisos": 4,
+      "altura_m": 12,
+      "superficie_adicional_m2": 0,
+      "costo_directo_uf": 12000,
+      "plazo_semanas": 5,
+      "estado": "DESCARTADA",
+      "motivo": "Falta superficie: no suma los +800 m² solicitados."
+    },
+    {
+      "id": "D",
+      "etiqueta": "Ampliación horizontal (+800 m²)",
+      "pisos": 4,
+      "altura_m": 12,
+      "superficie_adicional_m2": 800,
+      "costo_directo_uf": 19000,
+      "plazo_semanas": 9,
+      "estado": "DESCARTADA",
+      "motivo": "Excede el plazo y el costo máximo permitido (17.850 UF)."
+    }
+  ],
+  "agente_match_antecedentes_sanitarios": [
+    {
+      "id": "HIST-SAN-01",
+      "obra": "Edificio Los Leones 2024",
+      "similitud": 0.91,
+      "incluido": true,
+      "hallazgo": "Cruce de tubería sanitaria con nuevo tabique desplazado 40 cm.",
+      "riesgo": "ALTO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D14",
+      "fecha": "2024-06-12"
+    },
+    {
+      "id": "HIST-SAN-02",
+      "obra": "Condominio Bilbao 2023",
+      "similitud": 0.88,
+      "incluido": true,
+      "hallazgo": "Cota de excavación sanitaria omitida en plano de licitación.",
+      "riesgo": "ALTO",
+      "fuente": "rdi_historicos.pdf",
+      "pagina": 4,
+      "fecha": "2023-11-03"
+    },
+    {
+      "id": "HIST-SAN-03",
+      "obra": "Torre Lyon 2024",
+      "similitud": 0.85,
+      "incluido": true,
+      "hallazgo": "Diámetro de matriz existente insuficiente para carga adicional de pisos.",
+      "riesgo": "MEDIO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D22",
+      "fecha": "2024-08-19"
+    },
+    {
+      "id": "HIST-SAN-04",
+      "obra": "Edificio Pocuro 2025",
+      "similitud": 0.84,
+      "incluido": true,
+      "hallazgo": "Falta ingeniería de detalle de conexión de aguas lluvias.",
+      "riesgo": "ALTO",
+      "fuente": "observaciones_dom.pdf",
+      "pagina": 7,
+      "fecha": "2025-02-10"
+    },
+    {
+      "id": "HIST-SAN-05",
+      "obra": "Residencial Holanda 2023",
+      "similitud": 0.82,
+      "incluido": true,
+      "hallazgo": "Cámara de inspección bajo acceso vehicular sin refuerzo estructural.",
+      "riesgo": "MEDIO",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D31",
+      "fecha": "2023-09-28"
+    },
+    {
+      "id": "HIST-SAN-06",
+      "obra": "Edificio Manuel Montt 2024",
+      "similitud": 0.79,
+      "incluido": true,
+      "hallazgo": "Reubicación de shaft sanitario no reflejada en presupuesto base.",
+      "riesgo": "MEDIO",
+      "fuente": "ordenes_cambio.xlsx",
+      "celda": "OC!B9",
+      "fecha": "2024-04-15"
+    },
+    {
+      "id": "HIST-SAN-07",
+      "obra": "Proyecto Tobalaba 2025",
+      "similitud": 0.76,
+      "incluido": true,
+      "hallazgo": "Diferencia de pendientes en colector entre especialidad sanitaria y arquitectura.",
+      "riesgo": "BAJO",
+      "fuente": "rdi_historicos.pdf",
+      "pagina": 11,
+      "fecha": "2025-05-22"
+    },
+    {
+      "id": "HIST-EXC-01",
+      "obra": "Galpón Industrial Quilicura 2024",
+      "similitud": 0.21,
+      "incluido": false,
+      "motivo_exclusion": "Distinta tipología (industrial vs residencial), distinta comuna y sin excavación sanitaria comparable.",
+      "fuente": "historial_obras.xlsx",
+      "celda": "Hoja2!D45",
+      "fecha": "2024-10-02"
+    }
+  ],
+  "externalidad_cierre_vial": {
+    "evento_id": "EXT-VIAL-01",
+    "tipo": "Cierre vial programado",
+    "tramo_afectado": "Acceso principal obra (Providencia)",
+    "semanas_cierre": [3, 4],
+    "semanas_entrega": [3, 4],
+    "hay_conflicto_fechas": true,
+    "fuente": "aviso_municipal_simulado.pdf",
+    "fecha_deteccion": "2026-12-19",
+    "escenarios_acopio": [
+      {
+        "costo_acopio_uf": 300,
+        "costo_total_cambio_uf": 17800,
+        "margen_venta_pct": 15.24,
+        "accion_agente": "Revisar con el equipo",
+        "estado_semaforo": "AMARILLO"
+      },
+      {
+        "costo_acopio_uf": 350,
+        "costo_total_cambio_uf": 17850,
+        "margen_venta_pct": 15.0,
+        "accion_agente": "Advertir límite exacto",
+        "estado_semaforo": "NARANJA"
+      },
+      {
+        "costo_acopio_uf": 400,
+        "costo_total_cambio_uf": 17900,
+        "margen_venta_pct": 14.76,
+        "accion_agente": "Pedir otra alternativa",
+        "estado_semaforo": "ROJO"
+      }
+    ]
+  },
+  "borradores_consulta_proveedores": [
+    {
+      "id": "CONS-001",
+      "destinatario": "Proveedor Sanitario / Adquisiciones",
+      "asunto": "Solicitud de cotización vigente - Tubería y excavación",
+      "cuerpo": "Se solicita cotizar 120 m de tubería en Providencia para entrega en semana 2, considerando acopio anticipado por cierre vial en acceso principal.",
+      "estado": "PENDIENTE_APROBACION_HUMANA"
+    }
+  ]
+}
