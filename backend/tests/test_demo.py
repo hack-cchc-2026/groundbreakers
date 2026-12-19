@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from domino.api.demo import load_case  # noqa: E402
 from domino.api.main import app  # noqa: E402
-from domino.llm import PROVIDERS  # noqa: E402
+from domino.runtime.providers import ENDPOINTS  # noqa: E402
 
 
 class DemoTest(TestCase):
@@ -117,29 +117,38 @@ class DemoTest(TestCase):
         self.assertEqual({key: rule[key] for key in ("pisos_max", "altura_max_m")}, self.fixture["case_inputs"]["zone"])
 
     def test_provider_wiring_and_failure_without_a_network_call(self):
-        for provider, (endpoint, model) in PROVIDERS.items():
-            with self.subTest(provider=provider), patch.dict(os.environ, {
-                "DEMO_REPLAY": "0", "LLM_PROVIDER": provider,
-                f"{provider.upper()}_API_KEY": "token-de-prueba",
-                f"{provider.upper()}_MODEL": model,
-            }):
-                response = {
-                    "model": model, "choices": [{"message": {"content": "Resumen de prueba."}}],
-                    "usage": {"prompt_tokens": 12, "completion_tokens": 4},
-                }
-                with patch("domino.llm.urlopen", return_value=BytesIO(json.dumps(response).encode())) as send:
-                    evaluation_id, _ = self.evaluate(f"{self.project}/evaluations", {"version": 1})
-                    request = send.call_args.args[0]
-                    self.assertEqual(request.full_url, endpoint)
-                    self.assertEqual(request.get_header("Authorization"), "Bearer token-de-prueba")
-                    self.assertEqual(json.loads(request.data)["model"], model)
-                    trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").json()
-                    self.assertEqual(trace["output"]["summary"], "Resumen de prueba.")
-                    self.assertEqual(trace["tokens_out"], 4)
+        """El resumen es una tarea simple: va a Mistral, con herramientas y respuesta estructurada."""
+        answer = {"resumen": "Resumen de prueba con el CIP pendiente.", "pendientes": ["CIP del predio"],
+                  "requiere_revision_humana": True}
+        response = {
+            "model": "mistral-small-latest",
+            "choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": "", "tool_calls": [
+                {"id": "call1", "type": "function",
+                 "function": {"name": "entregar_respuesta", "arguments": json.dumps(answer, ensure_ascii=False)}},
+            ]}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 4},
+        }
+        keys = {"DEMO_REPLAY": "0", "MISTRAL_API_KEY": "token-de-prueba", "OPENROUTER_API_KEY": "token-de-prueba"}
+        with patch.dict(os.environ, keys), patch("domino.runtime.providers.urlopen",
+                                                 side_effect=lambda *a, **k: BytesIO(json.dumps(response).encode())) as send:
+            evaluation_id, _ = self.evaluate(f"{self.project}/evaluations", {"version": 1})
+            request = send.call_args_list[0].args[0]
+            body = json.loads(request.data)
+            self.assertEqual(request.full_url, ENDPOINTS["mistral"])
+            self.assertEqual(request.get_header("Authorization"), "Bearer token-de-prueba")
+            self.assertEqual(body["model"], "mistral-small-latest")
+            self.assertEqual(body["tool_choice"], "any")
+            self.assertEqual(body["tools"][-1]["function"]["name"], "entregar_respuesta")
+            trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").json()
+            self.assertEqual(trace["output"]["summary"], answer["resumen"])
+            self.assertEqual(trace["tokens_out"], 4)
+            self.assertEqual(trace["provider"], "mistral")
 
-                with patch("domino.llm.urlopen", side_effect=HTTPError(endpoint, 429, "", {}, None)):
-                    evaluation_id, events = self.evaluate(f"{self.project}/evaluations", {"version": 1})
-                    self.assertIn("llm_unavailable", events)
-                    trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").json()
-                    self.assertEqual(trace["status"], "partial")
-                    self.assertIn("CIP", trace["output"]["summary"])
+        with patch.dict(os.environ, keys), patch("domino.runtime.providers.backoff", return_value=0), \
+                patch("domino.runtime.providers.urlopen", side_effect=HTTPError(ENDPOINTS["mistral"], 429, "", {}, None)):
+            evaluation_id, events = self.evaluate(f"{self.project}/evaluations", {"version": 1})
+            self.assertIn("llm_unavailable", events)
+            trace = self.http.get(f"/api/agent-runs/{evaluation_id}-regulatory").json()
+            self.assertEqual(trace["status"], "partial")
+            self.assertIn("CIP", trace["output"]["summary"])
+            self.assertNotIn("token-de-prueba", json.dumps(trace))

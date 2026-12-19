@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "5ebb00227e22ad94c16f5b10ed72458aadee686599e6af1c6bbc11109077ce3c",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{}",
+          "name": "consultar_caso"
+        },
+        "id": "toolu_01SYn5jPGqDVhvoU9HzftF5R",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "anthropic/claude-sonnet-5.5",
+  "provider": "openrouter",
+  "task": "responder_cierre_vial",
+  "tokens_in": 3037,
+  "tokens_out": 29
+}

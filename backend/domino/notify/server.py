@@ -25,15 +25,14 @@ repository .env (never committed):
                           which only delivers to the Resend account owner)
 """
 
-import os
-from pathlib import Path
 from typing import Annotated, Any
 
 from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from .mailer import ROOT, MailError, build_message, deliver, env, load_workers, resolve
+from ..runtime.env import load_dotenv
+from .mailer import MailError, build_message, deliver, env, load_workers, resolve
 from .summary import load_snapshot, render
 
 Recipients = Annotated[list[str], Field(
@@ -53,15 +52,6 @@ mcp = MCPServer(
     ),
 )
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
-
-
-def load_dotenv(path: Path = ROOT / ".env") -> None:
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        key, sep, value = line.strip().partition("=")
-        if sep and key and not key.startswith("#"):
-            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
 def compose(selectors: list[str], note: str | None) -> tuple[list, dict]:

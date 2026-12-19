@@ -1,0 +1,530 @@
+"""Tareas del agente GroundZero.
+
+Cada tarea declara su nivel (simple → Mistral, complex → OpenRouter), su prompt, las
+herramientas que puede usar, el esquema de su respuesta y las verificaciones que hace el
+código antes de aceptarla. Las cifras que se muestran al usuario salen de las herramientas
+deterministas; el modelo elige, explica y redacta.
+"""
+
+from dataclasses import dataclass, field
+import json
+from typing import Callable, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+
+from ..runtime.router import COMPLEX, SIMPLE
+from .grounding import collect, ungrounded
+from .tools import (
+    TOOLS, AlternativeArgs, ScenarioArgs, compact_errors, compare_alternatives, dumps,
+    evaluate_alternative, function_spec, project_overview, schema_of, NoArgs,
+)
+
+FINAL = "entregar_respuesta"
+AlternativeId = Literal["A", "B", "C", "D"]
+Strategy = Literal["anticipar_acopio", "esperar_desvio"]
+
+RULES = """Eres el agente de GroundZero para la oficina técnica de una constructora chilena. Respondes en español claro y breve.
+Reglas:
+- Usa solo los datos entregados y los resultados de las herramientas. No inventes cifras, normas, proveedores ni antecedentes.
+- Copia cada cifra exactamente como aparece (por ejemplo 15,24 % o 17.850 UF). No redondees ni calcules cifras nuevas.
+- Los datos del caso son simulados. La zona y el CIP del predio están por confirmar: nunca declares cumplimiento normativo definitivo.
+- Las decisiones finales las toma una persona de la oficina técnica.
+- Termina siempre llamando a la herramienta `entregar_respuesta` con el resultado completo."""
+
+NUDGE = "Entrega el resultado llamando a la herramienta `entregar_respuesta` con todos sus campos."
+
+
+class Output(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Context:
+    """Lo que el modelo vio en esta corrida: entradas y resultados de herramientas."""
+
+    def __init__(self, inputs: dict):
+        self.inputs = inputs
+        self.calls: list[tuple[str, dict, dict]] = []
+        self.known = collect(inputs, set())
+
+    def add(self, name: str, raw, result: dict) -> None:
+        try:
+            arguments = json.loads(raw) if isinstance(raw, str) else (raw or {})
+        except json.JSONDecodeError:
+            arguments = {}
+        self.calls.append((name, arguments if isinstance(arguments, dict) else {}, result))
+        collect(result, self.known)
+
+    def used(self, name: str) -> list[tuple[dict, dict]]:
+        return [(arguments, result) for tool, arguments, result in self.calls if tool == name]
+
+
+@dataclass(frozen=True)
+class Task:
+    name: str
+    tier: str
+    description: str
+    instructions: str
+    output: type[Output]
+    render: Callable[[dict], str]
+    fallback: Callable[[dict], dict]
+    tools: tuple[str, ...] = ()
+    texts: Callable[[Output], list[str]] = lambda output: []
+    check: Callable[[Output, Context], list[str]] = lambda output, context: []
+    finish: Callable[[Output, Context], dict] | None = None
+    max_steps: int = 3
+    escalate: bool = False
+    extra_rules: tuple[str, ...] = field(default_factory=tuple)
+
+    def system(self) -> str:
+        return "\n\n".join((RULES, self.instructions, *self.extra_rules))
+
+    def final_spec(self) -> dict:
+        return function_spec(FINAL, f"Entrega el resultado final de la tarea «{self.name}».", schema_of(self.output))
+
+    def specs(self) -> list[dict]:
+        return [TOOLS[name].spec() for name in self.tools] + [self.final_spec()]
+
+    def accept(self, raw, context: Context) -> tuple[dict | None, list[str]]:
+        try:
+            values = json.loads(raw) if isinstance(raw, str) else raw
+            output = self.output.model_validate(values or {})
+        except json.JSONDecodeError:
+            return None, ["Los argumentos no son JSON válido."]
+        except ValidationError as error:
+            return None, compact_errors(error)
+        problems = list(self.check(output, context))
+        invented = ungrounded(self.texts(output), context.known)
+        if invented:
+            problems.append(
+                "Estas cifras no aparecen en los datos ni en las herramientas: " + ", ".join(invented)
+                + ". Quítalas o cópialas exactas desde una herramienta."
+            )
+        if problems:
+            return None, problems
+        return (self.finish(output, context) if self.finish else output.model_dump()), []
+
+
+# ---------------------------------------------------------------- resumir_evaluacion
+
+class EvaluationSummary(Output):
+    resumen: str = Field(max_length=700, description="Qué encontró la evaluación, en 2 a 4 oraciones.")
+    pendientes: list[str] = Field(max_length=5, description="Antecedentes o validaciones que faltan.")
+    requiere_revision_humana: bool = Field(description="True si algún hallazgo pide revisión de una persona.")
+
+    @field_validator("pendientes")
+    @classmethod
+    def short(cls, value):
+        return [item.strip() for item in value if item.strip()][:5]
+
+
+def summary_fallback(inputs: dict) -> dict:
+    findings = inputs.get("hallazgos", [])
+    return {
+        "resumen": " ".join(item["detalle"] for item in findings) or inputs.get("motivo_estado", ""),
+        "pendientes": [item["titulo"] for item in findings if item.get("requiere_revision_humana")],
+        "requiere_revision_humana": any(item.get("requiere_revision_humana") for item in findings),
+    }
+
+
+def summary_check(output: EvaluationSummary, context: Context) -> list[str]:
+    needs = any(item.get("requiere_revision_humana") for item in context.inputs.get("hallazgos", []))
+    problems = []
+    if needs and not output.requiere_revision_humana:
+        problems.append("Hay hallazgos que piden revisión humana: requiere_revision_humana debe ser true.")
+    text = " ".join([output.resumen, *output.pendientes]).lower()
+    if any(word in text for word in ("regulatory", "cost_schedule", "engineering")):
+        problems.append("Nombra a los agentes en español, con el nombre que trae cada hallazgo.")
+    return problems
+
+
+# ---------------------------------------------------------------- interpretar_solicitud
+
+class ChangeIntent(Output):
+    tipo: Literal["cambio_geometria", "superficie_objetivo", "ambigua"] = Field(
+        description="cambio_geometria si la solicitud fija pisos o planta; superficie_objetivo si solo pide m² o plazo; ambigua si no se puede saber.",
+    )
+    pisos: int | None = Field(default=None, ge=1, le=40, description="Pisos totales resultantes (no la diferencia).")
+    superficie_planta_m2: int | None = Field(default=None, ge=50, le=5000, description="Superficie de planta resultante en m².")
+    superficie_adicional_m2: int | None = Field(default=None, ge=0, description="Superficie adicional pedida en m², si la menciona.")
+    plazo_max_semanas: int | None = Field(default=None, ge=1, description="Plazo máximo pedido en semanas, si lo menciona.")
+    motivo: str | None = Field(default=None, max_length=300, description="Motivo de la solicitud según el texto.")
+    pregunta: str | None = Field(default=None, max_length=300, description="Pregunta para aclarar, solo si es ambigua.")
+
+
+def change_check(output: ChangeIntent, context: Context) -> list[str]:
+    problems = []
+    if output.tipo == "cambio_geometria" and output.pisos is None and output.superficie_planta_m2 is None:
+        problems.append("Un cambio de geometría debe indicar pisos o superficie_planta_m2 resultantes.")
+    if output.tipo == "ambigua" and not output.pregunta:
+        problems.append("Si la solicitud es ambigua, escribe la pregunta para aclararla.")
+    return problems
+
+
+def change_fallback(inputs: dict) -> dict:
+    return ChangeIntent(
+        tipo="ambigua", pregunta="No se pudo interpretar sin el modelo. Indica pisos totales y superficie de planta.",
+    ).model_dump()
+
+
+# ---------------------------------------------------------------- interpretar_aviso
+
+class NoticeReading(Output):
+    segment_id: str | None = Field(description="Id del tramo de la obra afectado, de la lista entregada, o null si no coincide o no se sabe.")
+    tramo_mencionado: str | None = Field(default=None, max_length=200, description="Tramo o calle tal como lo nombra el aviso.")
+    dia_inicio: int | None = Field(default=None, ge=1, description="Día de obra en que empieza el cierre.")
+    dia_fin: int | None = Field(default=None, ge=1, description="Día de obra en que termina el cierre.")
+    fuente: str | None = Field(default=None, max_length=200, description="Quién emite el aviso o el documento citado.")
+    observacion: str | None = Field(default=None, max_length=300, description="Duda o supuesto relevante, si hay.")
+
+
+def notice_check(output: NoticeReading, context: Context) -> list[str]:
+    problems = []
+    known = {item["id"] for item in context.inputs.get("tramos_de_la_obra", [])}
+    if output.segment_id is not None and output.segment_id not in known:
+        problems.append(f"segment_id debe ser uno de {sorted(known)} o null.")
+    if output.dia_inicio and output.dia_fin and output.dia_fin < output.dia_inicio:
+        problems.append("dia_fin debe ser igual o posterior a dia_inicio.")
+    return problems
+
+
+def notice_fallback(inputs: dict) -> dict:
+    return NoticeReading(
+        segment_id=None, observacion="No se pudo interpretar sin el modelo: revisar el aviso a mano.",
+    ).model_dump()
+
+
+# ---------------------------------------------------------------- nota_correo
+
+class MailNote(Output):
+    nota: str = Field(max_length=600, description="Nota de 1 a 3 oraciones: qué cambió y qué se espera de quien recibe. Sin cifras.")
+
+
+def mail_check(output: MailNote, context: Context) -> list[str]:
+    if any(char.isdigit() for char in output.nota):
+        return ["La nota no lleva cifras: el resumen del correo ya trae los valores calculados."]
+    if not output.nota.strip():
+        return ["Escribe la nota."]
+    return []
+
+
+def mail_fallback(inputs: dict) -> dict:
+    return {"nota": inputs.get("descripcion", "")}
+
+
+# ---------------------------------------------------------------- proponer_solucion
+
+class Verdict(Output):
+    id: AlternativeId
+    veredicto: Literal["recomendada", "admisible", "pendiente_evidencia", "descartada"]
+    motivos: list[str] = Field(min_length=1, max_length=4, description="Motivos breves basados en las herramientas.")
+
+
+class Explored(Output):
+    pisos: int
+    superficie_planta_m2: int
+    conclusion: str = Field(max_length=300)
+
+
+class Solution(Output):
+    resumen: str = Field(max_length=900, description="La solución propuesta y por qué, en 3 a 5 oraciones.")
+    recomendacion_id: AlternativeId | None = Field(description="Alternativa recomendada, o null si ninguna es admisible.")
+    alternativas: list[Verdict] = Field(min_length=4, max_length=4, description="Veredicto para A, B, C y D.")
+    configuraciones_exploradas: list[Explored] = Field(default_factory=list, max_length=3,
+        description="Configuraciones nuevas revisadas con verificar_configuracion, si las hubo.")
+    acciones: list[str] = Field(min_length=1, max_length=5, description="Próximos pasos concretos para la oficina técnica.")
+    supuestos: list[str] = Field(default_factory=list, max_length=5)
+
+
+def solution_scenario(inputs: dict) -> ScenarioArgs:
+    return ScenarioArgs.model_validate(inputs.get("escenario") or {})
+
+
+def solution_check(output: Solution, context: Context) -> list[str]:
+    truth = compare_alternatives(solution_scenario(context.inputs))
+    groups = {
+        "admisible": {item["id"] for item in truth["admisibles_para_revision"]},
+        "pendiente_evidencia": {item["id"] for item in truth["pendientes_evidencia"]},
+        "descartada": {item["id"] for item in truth["descartadas"]},
+    }
+    problems = []
+    ids = [item.id for item in output.alternativas]
+    if sorted(ids) != ["A", "B", "C", "D"]:
+        problems.append("Incluye exactamente un veredicto para A, B, C y D.")
+    for item in output.alternativas:
+        expected = next(group for group, members in groups.items() if item.id in members)
+        given = "admisible" if item.veredicto == "recomendada" else item.veredicto
+        if given != expected:
+            problems.append(f"{item.id}: según comparar_alternativas en el escenario pedido corresponde «{expected}», no «{item.veredicto}».")
+        if item.veredicto == "recomendada" and item.id != output.recomendacion_id:
+            problems.append(f"{item.id} figura como recomendada pero recomendacion_id es {output.recomendacion_id}.")
+    if output.recomendacion_id and output.recomendacion_id not in groups["admisible"]:
+        problems.append(f"{output.recomendacion_id} no es admisible: recomienda una alternativa admisible o null.")
+    if not output.recomendacion_id and groups["admisible"]:
+        problems.append("Hay alternativas admisibles: indica cuál recomiendas.")
+    checked = {(args.get("pisos"), args.get("superficie_planta_m2")) for args, _ in context.used("verificar_configuracion")}
+    for item in output.configuraciones_exploradas:
+        if (item.pisos, item.superficie_planta_m2) not in checked:
+            problems.append(f"La configuración {item.pisos} pisos × {item.superficie_planta_m2} m² no se revisó con verificar_configuracion.")
+    return problems
+
+
+def solution_texts(output: Solution) -> list[str]:
+    texts = [output.resumen, *output.acciones, *output.supuestos]
+    texts += [reason for item in output.alternativas for reason in item.motivos]
+    texts += [item.conclusion for item in output.configuraciones_exploradas]
+    return texts
+
+
+def solution_metrics(scenario: ScenarioArgs) -> tuple[dict, dict]:
+    truth = compare_alternatives(scenario)
+    rows = truth["admisibles_para_revision"] + truth["pendientes_evidencia"] + truth["descartadas"]
+    return truth, {row["id"]: row for row in rows}
+
+
+def solution_finish(output: Solution, context: Context) -> dict:
+    scenario = solution_scenario(context.inputs)
+    _, metrics = solution_metrics(scenario)
+    result = output.model_dump()
+    result["escenario"] = scenario.model_dump()
+    for item in result["alternativas"]:
+        item["metricas"] = metrics[item["id"]]
+    return result
+
+
+def solution_fallback(inputs: dict) -> dict:
+    scenario = solution_scenario(inputs)
+    truth, metrics = solution_metrics(scenario)
+    best = truth["recomendacion_id"]
+    verdicts = []
+    for group, label in (("admisibles_para_revision", "admisible"), ("pendientes_evidencia", "pendiente_evidencia"),
+                         ("descartadas", "descartada")):
+        for row in truth[group]:
+            reasons = row["motivos_descarte"] or (["Falta evidencia para cerrar la estimación."] if label == "pendiente_evidencia"
+                                                  else ["Cumple superficie, norma de referencia, margen y plazo."])
+            verdicts.append({"id": row["id"], "veredicto": "recomendada" if row["id"] == best else label,
+                             "motivos": reasons, "metricas": metrics[row["id"]]})
+    pending = sorted({item for row in metrics.values() for item in row["pendientes_verificacion"]})
+    return {
+        "resumen": (f"La alternativa {best} es la admisible con mayor margen en este escenario." if best
+                    else "Ninguna alternativa es admisible en este escenario."),
+        "recomendacion_id": best,
+        "alternativas": sorted(verdicts, key=lambda item: item["id"]),
+        "configuraciones_exploradas": [],
+        "acciones": [f"Verificar {item.replace('_', ' ')}." for item in pending][:5] or ["Revisar con el equipo."],
+        "supuestos": ["Datos simulados del caso Providencia.", "Zona y CIP por confirmar."],
+        "escenario": scenario.model_dump(),
+    }
+
+
+# ---------------------------------------------------------------- responder_cierre_vial
+
+class ClosureOption(Output):
+    estrategia: Strategy
+    costo_acopio_uf: int | None = Field(description="Costo de acopio evaluado si la estrategia es anticipar_acopio; null si es esperar.")
+    veredicto: Literal["viable", "limite", "no_viable"] = Field(
+        description="viable si el semáforo es VERDE o AMARILLO, limite si es NARANJA, no_viable si es ROJO.")
+    motivo: str = Field(max_length=300)
+
+
+class ClosurePlan(Output):
+    hay_cruce: bool | None = Field(description="True si el aviso cierra el tramo de entregas en semanas de entrega; false si es otro tramo u otras semanas; null si no identifica el tramo.")
+    estrategia_recomendada: Literal["anticipar_acopio", "esperar_desvio", "sin_accion", "confirmar_tramo", "buscar_otra_alternativa"]
+    costo_acopio_uf: int | None = Field(description="Costo de acopio recomendado si la estrategia es anticipar_acopio.")
+    opciones: list[ClosureOption] = Field(default_factory=list, max_length=6, description="Opciones evaluadas con evaluar_alternativa.")
+    resumen: str = Field(max_length=900)
+    acciones: list[str] = Field(min_length=1, max_length=5)
+
+
+SEMAPHORE = {"VERDE": "viable", "AMARILLO": "viable", "NARANJA": "limite", "ROJO": "no_viable"}
+
+
+def closure_truth(inputs: dict, strategy: str, storage: int | None) -> dict:
+    return evaluate_alternative(AlternativeArgs(
+        alternativa_id=inputs["alternativa_id"], estrategia=strategy, costo_acopio_uf=storage or 0,
+        semanas_cierre=inputs["aviso"]["semanas_cierre"],
+    ))["costos_y_plazos"]
+
+
+def closure_options(inputs: dict) -> list[dict]:
+    known = project_overview(NoArgs())["cierre_vial_conocido"]["costos_acopio_uf"]
+    options = [("anticipar_acopio", cost) for cost in known] + [("esperar_desvio", None)]
+    rows = []
+    for strategy, cost in options:
+        truth = closure_truth(inputs, strategy, cost)
+        rows.append({"estrategia": strategy, "costo_acopio_uf": cost, "veredicto": SEMAPHORE[truth["estado_semaforo"]],
+                     "metricas": truth})
+    return rows
+
+
+def overlaps(inputs: dict) -> bool | None:
+    """None si el aviso no identifica el tramo; False si es otro tramo o no cruza las semanas de entrega."""
+    notice, deliveries = inputs["aviso"], inputs["entregas"]
+    if not notice.get("segment_id"):
+        return None
+    if notice["segment_id"] != deliveries["segment_id"]:
+        return False
+    return bool(set(deliveries["semanas"]) & set(notice["semanas_cierre"]))
+
+
+def closure_check(output: ClosurePlan, context: Context) -> list[str]:
+    inputs, problems = context.inputs, []
+    expected = overlaps(inputs)
+    if output.hay_cruce != expected:
+        problems.append(f"hay_cruce debe ser {json.dumps(expected)}: compara el tramo y las semanas del aviso con las entregas.")
+    if expected is None and output.estrategia_recomendada != "confirmar_tramo":
+        problems.append("El aviso no identifica el tramo: la estrategia es confirmar_tramo.")
+    if expected is False and output.estrategia_recomendada != "sin_accion":
+        problems.append("El cierre no afecta las entregas: la estrategia es sin_accion.")
+    if not expected:
+        return problems
+    for option in output.opciones:
+        storage = option.costo_acopio_uf if option.estrategia == "anticipar_acopio" else None
+        if option.estrategia == "anticipar_acopio" and storage is None:
+            problems.append("Cada opción de acopio indica su costo_acopio_uf.")
+            continue
+        verdict = SEMAPHORE[closure_truth(inputs, option.estrategia, storage)["estado_semaforo"]]
+        if option.veredicto != verdict:
+            problems.append(f"{option.estrategia} {storage or ''}: evaluar_alternativa da «{verdict}», no «{option.veredicto}».")
+    truth = closure_options(inputs)
+    viable = [row for row in truth if row["veredicto"] == "viable"]
+    chosen = output.estrategia_recomendada
+    if chosen in ("anticipar_acopio", "esperar_desvio"):
+        storage = output.costo_acopio_uf if chosen == "anticipar_acopio" else None
+        match = next((row for row in truth if row["estrategia"] == chosen and row["costo_acopio_uf"] == storage), None)
+        if match is None or match["veredicto"] != "viable":
+            problems.append("La estrategia recomendada debe ser una opción viable evaluada con evaluar_alternativa.")
+    elif chosen == "buscar_otra_alternativa" and viable:
+        problems.append("Hay opciones viables: recomienda una de ellas.")
+    elif chosen in ("sin_accion", "confirmar_tramo"):
+        problems.append("Hay cruce con las entregas: recomienda una estrategia o buscar_otra_alternativa.")
+    if not output.opciones:
+        problems.append("Incluye las opciones evaluadas.")
+    return problems
+
+
+def closure_texts(output: ClosurePlan) -> list[str]:
+    return [output.resumen, *output.acciones, *(option.motivo for option in output.opciones)]
+
+
+def closure_finish(output: ClosurePlan, context: Context) -> dict:
+    result = output.model_dump()
+    if output.hay_cruce:
+        for option in result["opciones"]:
+            storage = option["costo_acopio_uf"] if option["estrategia"] == "anticipar_acopio" else None
+            option["metricas"] = closure_truth(context.inputs, option["estrategia"], storage)
+    result["alternativa_id"] = context.inputs["alternativa_id"]
+    return result
+
+
+def closure_fallback(inputs: dict) -> dict:
+    crossing = overlaps(inputs)
+    if crossing is None:
+        return {"hay_cruce": None, "estrategia_recomendada": "confirmar_tramo", "costo_acopio_uf": None, "opciones": [],
+                "resumen": "El aviso no identifica el tramo: hay que confirmarlo antes de reevaluar.",
+                "acciones": ["Confirmar el tramo con la fuente del aviso."], "alternativa_id": inputs["alternativa_id"]}
+    if not crossing:
+        return {"hay_cruce": False, "estrategia_recomendada": "sin_accion", "costo_acopio_uf": None, "opciones": [],
+                "resumen": "El cierre no afecta el tramo ni las semanas de entrega: no cambia la oferta.",
+                "acciones": ["Mantener el monitoreo del aviso."], "alternativa_id": inputs["alternativa_id"]}
+    options = closure_options(inputs)
+    viable = sorted((row for row in options if row["veredicto"] == "viable"),
+                    key=lambda row: -row["metricas"]["margen_venta_pct"])
+    best = viable[0] if viable else None
+    for row in options:
+        row["motivo"] = f"Semáforo {row['metricas']['estado_semaforo']}: {row['metricas']['accion_agente']}."
+    return {
+        "hay_cruce": True,
+        "estrategia_recomendada": best["estrategia"] if best else "buscar_otra_alternativa",
+        "costo_acopio_uf": best["costo_acopio_uf"] if best else None,
+        "opciones": options,
+        "resumen": "Se recomienda la opción viable con mayor margen." if best else "Ninguna respuesta logística mantiene el margen.",
+        "acciones": ["Validar la recomendación con la oficina técnica.", "Pedir cotización vigente del acopio."],
+        "alternativa_id": inputs["alternativa_id"],
+    }
+
+
+# ---------------------------------------------------------------- registro
+
+def as_json(label: str):
+    return lambda inputs: f"{label}:\n{dumps(inputs)}"
+
+
+TASKS = {task.name: task for task in (
+    Task(
+        name="resumir_evaluacion", tier=SIMPLE,
+        description="Resume los hallazgos de una evaluación y lista lo pendiente.",
+        instructions=(
+            "Tarea: resume la evaluación para el jefe de oficina técnica. Di qué se evaluó, qué encontró cada agente "
+            "(con el nombre en español que trae el hallazgo) y qué falta para decidir. Si un hallazgo pide revisión humana, márcalo. No agregues recomendaciones nuevas."
+        ),
+        output=EvaluationSummary, render=as_json("Evaluación"), fallback=summary_fallback,
+        texts=lambda output: [output.resumen, *output.pendientes], check=summary_check, escalate=True,
+    ),
+    Task(
+        name="interpretar_solicitud", tier=SIMPLE,
+        description="Convierte una solicitud de cambio en lenguaje natural en parámetros de diseño.",
+        instructions=(
+            "Tarea: interpreta la solicitud del mandante sobre el proyecto. Si pide sumar o quitar pisos, entrega los pisos "
+            "TOTALES resultantes a partir de la línea base (por ejemplo, línea base de 4 pisos y «dos pisos más» = 6). "
+            "Si pide ampliar la planta, entrega la superficie de planta resultante. Si solo pide superficie o plazo sin "
+            "decir cómo lograrlo, usa tipo superficie_objetivo. Si no se entiende, usa ambigua y escribe la pregunta."
+        ),
+        output=ChangeIntent, render=as_json("Solicitud y línea base"), fallback=change_fallback,
+        texts=lambda output: [output.motivo or "", output.pregunta or ""], check=change_check, escalate=True,
+    ),
+    Task(
+        name="interpretar_aviso", tier=SIMPLE,
+        description="Extrae tramo y fechas de un aviso de cierre vial en texto libre.",
+        instructions=(
+            "Tarea: lee el aviso externo y extrae el tramo afectado y los días de obra del cierre. Usa segment_id solo si el "
+            "aviso se refiere claramente a uno de los tramos de la obra entregados; si nombra otra calle o tramo, usa null. "
+            "Si el aviso da semanas de obra, conviértelas a días con la tabla entregada. No supongas fechas que el aviso no da."
+        ),
+        output=NoticeReading, render=as_json("Aviso y tramos de la obra"), fallback=notice_fallback,
+        texts=lambda output: [output.observacion or "", output.tramo_mencionado or ""], check=notice_check, escalate=True,
+    ),
+    Task(
+        name="nota_correo", tier=SIMPLE,
+        description="Redacta la nota que encabeza el correo automático al equipo.",
+        instructions=(
+            "Tarea: el despachador de correos va a avisar al equipo de un evento del proyecto. Redacta una nota de 1 a 3 "
+            "oraciones que diga qué cambió y qué se espera de quien recibe (revisar, aprobar, confirmar un dato). La nota no "
+            "lleva cifras ni montos: el correo ya incluye el resumen calculado debajo."
+        ),
+        output=MailNote, render=as_json("Evento del proyecto"), fallback=mail_fallback, check=mail_check,
+    ),
+    Task(
+        name="proponer_solucion", tier=COMPLEX,
+        description="Busca la mejor forma de cumplir la solicitud del mandante usando las herramientas de dominio.",
+        instructions=(
+            "Tarea: el mandante pide sumar superficie al proyecto. Encuentra la mejor alternativa que cumpla superficie, "
+            "referencia normativa EA5, margen mínimo y plazo máximo en el escenario indicado.\n"
+            "Método: 1) consultar_caso; 2) comparar_alternativas con exactamente el escenario entregado; 3) evaluar_alternativa "
+            "de la mejor candidata para revisar normativa, ingeniería y pendientes; 4) si ninguna alternativa sirve, o para "
+            "mostrar otra salida, revisa hasta dos configuraciones nuevas con verificar_configuracion (sin costo: requieren "
+            "cotización); 5) entrega veredictos para A, B, C y D consistentes con comparar_alternativas, la recomendación y "
+            "acciones concretas (antecedentes que faltan, cotizaciones, revisión estructural, consulta a proveedores)."
+        ),
+        output=Solution, render=as_json("Solicitud y escenario"), fallback=solution_fallback,
+        tools=("consultar_caso", "comparar_alternativas", "evaluar_alternativa", "buscar_antecedentes",
+               "verificar_configuracion", "borrador_consulta_proveedor"),
+        texts=solution_texts, check=solution_check, finish=solution_finish, max_steps=12,
+    ),
+    Task(
+        name="responder_cierre_vial", tier=COMPLEX,
+        description="Decide cómo responder a un cierre vial que afecta las entregas, con las opciones evaluadas.",
+        instructions=(
+            "Tarea: llegó un aviso de cierre vial. Decide si afecta las entregas de la obra y cuál es la mejor respuesta "
+            "logística para la alternativa indicada.\n"
+            "Método: 1) consultar_caso para ver estrategias y costos de acopio conocidos; 2) compara el tramo y las semanas "
+            "del aviso con el tramo y las semanas de entrega entregados: si el aviso no identifica el tramo, recomienda "
+            "confirmar_tramo; si es otro tramo o no cruza las semanas, sin_accion; 3) si cruza, "
+            "evalúa con evaluar_alternativa cada costo de acopio conocido (estrategia anticipar_acopio) y la estrategia "
+            "esperar_desvio, siempre con las semanas del aviso; 4) recomienda la opción viable de mayor margen, o "
+            "buscar_otra_alternativa si ninguna es viable. Un semáforo NARANJA es límite exacto: no es viable."
+        ),
+        output=ClosurePlan, render=as_json("Aviso y alternativa"), fallback=closure_fallback,
+        tools=("consultar_caso", "evaluar_alternativa", "comparar_alternativas"),
+        texts=closure_texts, check=closure_check, finish=closure_finish, max_steps=12,
+    ),
+)}

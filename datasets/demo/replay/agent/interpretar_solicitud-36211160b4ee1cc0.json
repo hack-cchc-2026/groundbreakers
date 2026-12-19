@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "36211160b4ee1cc077863af7cdb97b4037568ed7000b3ba9c192750de4e11f2d",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tipo\": \"cambio_geometria\", \"pisos\": 5, \"superficie_planta_m2\": 480, \"motivo\": \"Agregar un piso y ampliar la planta a 480 m² para ganar superficie.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "GdZIk2qsY",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "interpretar_solicitud",
+  "tokens_in": 844,
+  "tokens_out": 65
+}

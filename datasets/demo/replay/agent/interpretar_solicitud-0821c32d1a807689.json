@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "0821c32d1a80768911a2c78668e723e4bdb09104f6e2e21ba3c19ceac8548d60",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"tipo\": \"ambigua\", \"pregunta\": \"¿Qué acción específica solicita el cliente para modificar el edificio? Por ejemplo: aumentar pisos, reducir superficie, ampliar planta, cambiar plazo, u otro detalle.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "QqO9nIM7Y",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "interpretar_solicitud",
+  "tokens_in": 835,
+  "tokens_out": 53
+}

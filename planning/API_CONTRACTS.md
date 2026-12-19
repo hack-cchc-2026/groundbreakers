@@ -15,6 +15,31 @@ Cerrar CORE-03 cuando los tres devs validen el fixture, el caso sin comparables 
 
 Convenciones: ids `str` (UUID o slug legible en la demo), fechas ISO 8601 UTC, montos en **UF**, superficies en **m²**, plazos en **días corridos**. Todo lo que el usuario ve como cifra lleva `data_origin`.
 
+## Superficie HTTP disponible
+
+La API actual vive bajo `/api` y usa el fixture compartido. Expone proyectos y versiones, evaluaciones y SSE, comparables, cambios, alternativas, revisión humana y eventos externos. `GET /api/health` informa el modo de ejecución. `POST /api/demo/reset` restaura el fixture. La carga web de documentos y el adaptador para los registros de `data/ingesta.py` quedan pendientes. Para ver rutas y payloads actuales, abre `/docs` en la instancia local o consulta [`main.py`](../backend/domino/api/main.py).
+
+### Rutas y campos del agente
+
+Todos los campos son opcionales y nuevos; las rutas anteriores mantienen su forma.
+
+| Ruta | Qué hace | Respuesta |
+|---|---|---|
+| `GET /api/agent/status` | Modo (`replay` o `live`), modelos por nivel con sus respaldos, tareas, estado de `MAIL_AUTO` y textos de ejemplo grabados (`examples.solicitud`, `examples.aviso`) | Sin claves |
+| `POST /api/agent/interpret-change` `{text}` | Mistral lee una solicitud en texto | `tipo`, `pisos`, `superficie_planta_m2`, `motivo`, `pregunta`, `changes`, `version` y `agent` |
+| `POST /api/agent/interpret-notice` `{text}` | Mistral lee un aviso de cierre en texto | `segment_id`, `dia_inicio`, `dia_fin`, `fuente`, `observacion`, `closure` (listo para `/api/events/external` o `null`) y `agent` |
+| `POST /api/agent/solutions` `{request?, scenario?}` | Inicia la propuesta de solución (OpenRouter) | `202` con `job_id` |
+| `POST /api/agent/closure-response` `{closure, alternative?}` | Inicia la respuesta a un cierre vial (OpenRouter) | `202` con `job_id` |
+| `GET /api/agent/jobs/{id}` | Estado de una tarea en segundo plano | `status` (`running`, `ok`, `fallback`, `error`), `output` y `trace` |
+
+Campos nuevos en rutas existentes:
+
+- `POST /api/projects/{id}/change-requests` acepta `text` en lugar de `changes`. La respuesta trae `interpretation`. Si la lectura es ambigua o no hay una versión de la demo con esos cambios, responde `422` con la pregunta o las versiones disponibles.
+- `GET /api/evaluations/{id}` trae `summary` (resumen del agente), `summary_agent` (traza) y, en las reevaluaciones, `agent_jobs.solution` con el id de la propuesta.
+- `POST /api/events/external` devuelve `agent_job_id` cuando el aviso es relevante o no identifica el tramo, y el evento lo guarda en su `payload`.
+
+La traza `agent` de cada respuesta lleva `task`, `tier`, `status` (`ok` o `fallback`), `source` (`live`, `replay` o `deterministic`), `provider`, `model`, `tokens_in`, `tokens_out`, `latency_ms`, `steps` y `errors`. `fallback` significa que ningún proveedor entregó una respuesta válida y el resultado sale de un cálculo sin modelo.
+
 ## 1. Tipos base
 
 ```python

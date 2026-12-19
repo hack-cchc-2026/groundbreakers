@@ -1,6 +1,6 @@
 # planning/ — Centro de operaciones del equipo GroundZero
 
-Planificación, arquitectura y centro de operaciones para la hackathon CChC (Track 1). Permite que Lucho, Camilo y Vicho programen en paralelo mientras Javi valida el problema y arma el pitch. El producto ya avanza en `backend/` y `frontend/`: la API de la demo de Providencia, la interfaz y el MCP de correo (D-015).
+Planificación, arquitectura y centro de operaciones para la hackathon CChC (Track 1). Permite que Lucho, Camilo y Vicho programen en paralelo mientras Javi valida el problema y arma el pitch. El recorrido web de Providencia ya funciona con la API de demo. `data/` reúne la ingesta y los agentes de dominio como módulos locales, y el agente de `backend/domino/agent` los usa como herramientas con Mistral y OpenRouter. Consulta el [README del producto](../README.md) para levantar la demo y [Organización](../ORGANIZACION.md#estado-del-producto-en-main) para ver las integraciones pendientes.
 
 Toda la carpeta está versionada: centro de operaciones, `tasks.json`, `data/`, `scripts/`, `tests/` y `contracts/`. Los documentos marcados como generados se regeneran con `npm run build`.
 

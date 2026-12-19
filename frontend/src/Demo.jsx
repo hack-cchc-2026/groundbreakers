@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { external_closure as demoClosure, external_closure_controls as closureControls } from '../../planning/contracts/mock_data.json'
-import { followEvaluation, request } from './demo-api'
+import { followEvaluation, followJob, request } from './demo-api'
 import './demo.css'
 
 const number = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2, useGrouping: 'always' })
@@ -17,6 +17,104 @@ const fieldLabel = {
   superficie_total_m2: 'Superficie total', 'location.zona_prc': 'Zona del ejercicio',
 }
 const agentLabel = { match: 'Match', regulatory: 'Normativa', cost_schedule: 'Costos y plazos' }
+const providerLabel = { mistral: 'Mistral', openrouter: 'OpenRouter' }
+const sourceLabel = { live: 'en vivo', replay: 'respuesta grabada' }
+const verdictLabel = {
+  recomendada: 'Recomendada', admisible: 'Admisible', pendiente_evidencia: 'Falta evidencia', descartada: 'Descartada',
+}
+const strategyLabel = {
+  anticipar_acopio: 'Anticipar acopio', esperar_desvio: 'Esperar desvío', sin_accion: 'Sin acción',
+  confirmar_tramo: 'Confirmar tramo', buscar_otra_alternativa: 'Buscar otra alternativa',
+}
+const closureVerdict = { viable: 'Viable', limite: 'Al límite', no_viable: 'No viable' }
+
+function AgentOrigin({ trace }) {
+  if (!trace) return null
+  if (trace.status !== 'ok') {
+    return <p className="demo-muted">Calculado sin modelo: ningún proveedor entregó una respuesta válida.</p>
+  }
+  return <p className="demo-muted">
+    Agente · {providerLabel[trace.provider] || trace.provider} · {trace.model} · {sourceLabel[trace.source] || trace.source}
+  </p>
+}
+
+function AgentModels({ status }) {
+  if (!status) return null
+  const pick = tier => status.models[tier]?.find(item => status.llm_mode === 'replay' || item.configured)
+  const label = item => item ? `${providerLabel[item.provider] || item.provider} · ${item.model}` : 'sin proveedor configurado'
+  return <span className="demo-muted demo-models">
+    Tareas simples: {label(pick('simple'))} — Tareas complejas: {label(pick('complex'))}
+  </span>
+}
+
+function describeIntent(intent) {
+  const parts = []
+  if (intent.pisos != null) parts.push(`${intent.pisos} pisos en total`)
+  if (intent.superficie_planta_m2 != null) parts.push(`planta de ${fmt(intent.superficie_planta_m2, 'm²')}`)
+  if (intent.motivo) parts.push(`Motivo: ${intent.motivo}`)
+  return parts.join(' · ') || 'Sin cambios de geometría.'
+}
+
+function describeReading(reading) {
+  const segment = reading.segment_id ?? 'tramo no identificado'
+  const named = reading.tramo_mencionado ? ` (${reading.tramo_mencionado})` : ''
+  const days = reading.dia_inicio && reading.dia_fin ? `días ${reading.dia_inicio}–${reading.dia_fin}` : 'días sin fijar'
+  return `${segment}${named} · ${days} · ${reading.fuente ?? 'sin fuente'}`
+}
+
+function AgentSolution({ job }) {
+  if (!job) return null
+  if (job.status === 'running') {
+    return <p role="status" className="demo-agent">El agente compara las alternativas con las herramientas de normativa, costos y plazos…</p>
+  }
+  if (job.status === 'error' || !job.output) return <p className="demo-error">{job.error || 'El agente no entregó una propuesta.'}</p>
+  const { output, trace } = job
+  return <div className="demo-agent">
+    <strong>Propuesta del agente · {output.recomendacion_id ? `recomienda ${output.recomendacion_id}` : 'ninguna alternativa es admisible'}</strong>
+    <p>{output.resumen}</p>
+    <details>
+      <summary>Motivos por alternativa</summary>
+      <ul>{output.alternativas.map(item =>
+        <li key={item.id}><strong>{item.id} · {verdictLabel[item.veredicto] || item.veredicto}.</strong> {item.motivos.join(' ')}</li>
+      )}</ul>
+    </details>
+    {output.configuraciones_exploradas?.length > 0 && <details>
+      <summary>Configuraciones revisadas</summary>
+      <ul>{output.configuraciones_exploradas.map(item =>
+        <li key={`${item.pisos}-${item.superficie_planta_m2}`}>{item.pisos} pisos × {fmt(item.superficie_planta_m2, 'm²')} · {item.conclusion}</li>
+      )}</ul>
+    </details>}
+    <p>Próximos pasos</p>
+    <ol>{output.acciones.map(action => <li key={action}>{action}</li>)}</ol>
+    {output.supuestos?.length > 0 && <details>
+      <summary>Supuestos</summary>
+      <ul>{output.supuestos.map(item => <li key={item}>{item}</li>)}</ul>
+    </details>}
+    <AgentOrigin trace={trace} />
+  </div>
+}
+
+function AgentClosure({ job }) {
+  if (!job) return null
+  if (job.status === 'running') {
+    return <p role="status" className="demo-agent">El agente evalúa esperar el desvío o anticipar el acopio…</p>
+  }
+  if (job.status === 'error' || !job.output) return <p className="demo-error">{job.error || 'El agente no entregó una respuesta.'}</p>
+  const { output, trace } = job
+  const storage = output.costo_acopio_uf != null ? ` por ${fmt(output.costo_acopio_uf, 'UF')}` : ''
+  return <div className="demo-agent">
+    <strong>Respuesta del agente · {strategyLabel[output.estrategia_recomendada] || output.estrategia_recomendada}{storage}</strong>
+    <p>{output.resumen}</p>
+    {output.opciones.length > 0 && <ul>{output.opciones.map(option =>
+      <li key={`${option.estrategia}-${option.costo_acopio_uf}`}>
+        <strong>{strategyLabel[option.estrategia] || option.estrategia}{option.costo_acopio_uf != null && ` ${fmt(option.costo_acopio_uf, 'UF')}`} · {closureVerdict[option.veredicto] || option.veredicto}.</strong> {option.motivo}
+      </li>
+    )}</ul>}
+    <p>Próximos pasos</p>
+    <ol>{output.acciones.map(action => <li key={action}>{action}</li>)}</ol>
+    <AgentOrigin trace={trace} />
+  </div>
+}
 
 function Evidence({ items = [] }) {
   if (!items.length) return null
@@ -69,6 +167,11 @@ function Evaluation({ run, onResume, busy }) {
   if (!run) return null
   return <div className="demo-evaluation">
     <p role="status">{run.result ? statusLabel[run.result.status] || run.result.status : run.connection}</p>
+    {run.result?.summary && <div className="demo-agent">
+      <strong>Resumen del agente</strong>
+      <p>{run.result.summary}</p>
+      <AgentOrigin trace={run.result.summary_agent} />
+    </div>}
     {run.error && <button type="button" className="demo-button secondary" disabled={busy} onClick={onResume}>Volver a consultar evaluación</button>}
     {run.events.length > 0 && <details open>
       <summary>Progreso de la evaluación</summary>
@@ -85,14 +188,14 @@ function Evaluation({ run, onResume, busy }) {
   </div>
 }
 
-function OfferTable({ alternatives, onSelect, busy }) {
+function OfferTable({ alternatives, onSelect, busy, verdicts, analyzing }) {
   return <div className="demo-scroll">
     <table>
       <caption>Alternativas · costo y plazo incrementales</caption>
       <thead><tr>
         <th scope="col">Alternativa</th><th scope="col">Superficie adicional</th>
         <th scope="col">Costo</th><th scope="col">Plazo</th><th scope="col">Margen</th>
-        <th scope="col">Estado</th><th scope="col">Acción</th>
+        <th scope="col">Estado</th><th scope="col">Agente</th><th scope="col">Acción</th>
       </tr></thead>
       <tbody>{alternatives.map(choice => {
         const offer = choice.offer_metrics
@@ -106,6 +209,7 @@ function OfferTable({ alternatives, onSelect, busy }) {
           <td>{fmt(offer.area_extra_m2, 'm²')}</td><td>{fmt(offer.costo_extra_uf, 'UF')}</td>
           <td>{fmt(offer.plazo_extra_dias, 'días')}</td><td>{percent.format(offer.margen_ratio)}</td>
           <td>{choice.selected ? statusLabel.pendiente_validacion : statusLabel[offer.status]}<div className="demo-muted">{offer.data_origin}</div></td>
+          <td>{verdicts?.[letter] ? verdictLabel[verdicts[letter]] || verdicts[letter] : analyzing ? 'Analizando…' : '—'}</td>
           <td>{!choice.selected && offer.status !== 'incumple' &&
             <button type="button" className="demo-button" disabled={busy} onClick={() => onSelect(choice.id)}>Elegir {letter}</button>}
           </td>
@@ -150,15 +254,26 @@ export default function Demo() {
   const [alternatives, setAlternatives] = useState([])
   const [notice, setNotice] = useState(null)
   const [controlNotice, setControlNotice] = useState(null)
+  const [jobs, setJobs] = useState({})
+  const [requestText, setRequestText] = useState('')
+  const [interpretation, setInterpretation] = useState(null)
+  const [proposalVersion, setProposalVersion] = useState(null)
+  const [noticeText, setNoticeText] = useState('')
+  const [reading, setReading] = useState(null)
+  const generation = useRef(0)
 
   async function load(signal) {
-    const [health, projects] = await Promise.all([request('/health', { signal }), request('/projects', { signal })])
+    const [health, projects, status] = await Promise.all([
+      request('/health', { signal }), request('/projects', { signal }), request('/agent/status', { signal }),
+    ])
     const project = projects.find(item => item.id === 'PRJ-PROV-001')
     if (!project) throw new Error('La API no tiene cargado el caso de Providencia.')
     const path = `/projects/${project.id}`
     const versions = await request(path + '/versions', { signal })
     if (!versions[0] || !versions[1]) throw new Error('Faltan la ficha base o la solicitud del mandante.')
-    setContext({ project, path, versions, health })
+    setContext({ project, path, versions, health, status })
+    setRequestText(previous => previous || status.examples?.solicitud || '')
+    setNoticeText(previous => previous || status.examples?.aviso || '')
   }
 
   useEffect(() => {
@@ -175,7 +290,7 @@ export default function Demo() {
     try {
       await action()
     } catch (error) {
-      setError(error.message === 'Failed to fetch' ? 'No se pudo conectar con la API de Dominó.' : error.message)
+      setError(error.message === 'Failed to fetch' ? 'No se pudo conectar con la API de GroundZero.' : error.message)
     } finally {
       setBusy(false)
     }
@@ -183,6 +298,17 @@ export default function Demo() {
 
   function patchRun(key, update) {
     setRuns(previous => ({ ...previous, [key]: { ...previous[key], ...update(previous[key]) } }))
+  }
+
+  // Sigue una tarea compleja del agente sin bloquear la interfaz. Un reinicio descarta las respuestas viejas.
+  function track(key, id) {
+    if (!id) return
+    const current = generation.current
+    const keep = job => { if (generation.current === current) setJobs(previous => ({ ...previous, [key]: job })) }
+    keep({ id, status: 'running' })
+    followJob(id).then(keep, error => keep({
+      id, status: 'error', error: error.message === 'Failed to fetch' ? 'Se perdió la conexión con la API.' : error.message,
+    }))
   }
 
   async function watch(key, id) {
@@ -193,7 +319,10 @@ export default function Demo() {
       const result = await followEvaluation(id, event => patchRun(key, run => ({
         events: run.events.some(item => item.id === event.id) ? run.events : [...run.events, event],
       })), connection => patchRun(key, () => ({ connection })))
-      if (key === 'proposal') setAlternatives(await request(`/evaluations/${id}/alternatives`))
+      if (key === 'proposal') {
+        setAlternatives(await request(`/evaluations/${id}/alternatives`))
+        track('solution', result.agent_jobs?.solution)
+      }
       patchRun(key, () => ({ result }))
     } catch (error) {
       patchRun(key, () => ({ error: true, connection: 'Se interrumpió la lectura de la evaluación.' }))
@@ -203,11 +332,18 @@ export default function Demo() {
 
   async function reset() {
     await request('/demo/reset', { method: 'POST' })
+    generation.current += 1
     setContext(null)
     setRuns({})
     setAlternatives([])
     setNotice(null)
     setControlNotice(null)
+    setJobs({})
+    setInterpretation(null)
+    setProposalVersion(null)
+    setReading(null)
+    setRequestText('')
+    setNoticeText('')
     await load()
   }
 
@@ -217,11 +353,23 @@ export default function Demo() {
   }
 
   async function requestChange() {
-    const { evaluation_id: id } = await request(context.path + '/change-requests', { body: {
+    const { evaluation_id: id, version } = await request(context.path + '/change-requests', { body: {
       changes: [{ param: 'pisos', before: base.sheet.pisos, after: proposal.sheet.pisos }],
       reason: 'Solicitud del mandante',
     } })
+    setProposalVersion(version)
     await watch('proposal', id)
+  }
+
+  async function requestByText() {
+    const reply = await request(context.path + '/change-requests', { body: { text: requestText.trim() } })
+    setInterpretation(reply.interpretation ?? null)
+    setProposalVersion(reply.version)
+    await watch('proposal', reply.evaluation_id)
+  }
+
+  async function readNotice() {
+    setReading(await request('/agent/interpret-notice', { body: { text: noticeText.trim() } }))
   }
 
   async function select(id) {
@@ -237,24 +385,33 @@ export default function Demo() {
   }
 
   async function sendClosure(payload, control = false) {
-    const { evaluation_id: id, event } = await request('/events/external', { body: {
+    const { evaluation_id: id, event, agent_job_id: jobId } = await request('/events/external', { body: {
       project_id: context.project.id, type: 'external_event', source: 'simulado', payload,
     } })
     if (control) setControlNotice(event)
-    else setNotice(event)
+    else {
+      setNotice(event)
+      track('closure', jobId)
+    }
     if (id) await watch('closure', id)
     await refreshProject()
   }
 
   const [base, proposal] = context?.versions || []
+  const target = context?.versions.find(item => item.version === proposalVersion) ?? proposal
+  const verdicts = Object.fromEntries((jobs.solution?.output?.alternativas || []).map(item => [item.id, item.veredicto]))
+  const replayMode = context?.status.llm_mode === 'replay'
   const selected = alternatives.find(choice => choice.selected)
   const selectedB = selected?.id.endsWith('-B')
   const evaluation = key => <Evaluation run={runs[key]} busy={busy} onResume={() => act(() => watch(key, runs[key].id))} />
 
   return <main className="demo">
     <header className="demo-header">
-      <a className="demo-brand" href="/"><img src="/mark.svg" alt="" />Dominó · Groundbreakers</a>
-      {context && <span className="demo-badge">{context.health.llm_mode === 'replay' ? 'Modo replay' : 'Modo en línea'}</span>}
+      <a className="demo-brand" href="/"><img src="/mark.svg" alt="" />GroundZero · Groundbreakers</a>
+      {context && <div className="demo-header-info">
+        <AgentModels status={context.status} />
+        <span className="demo-badge">{context.health.llm_mode === 'replay' ? 'Modo replay' : 'Modo en línea'}</span>
+      </div>}
     </header>
     <div className="demo-content">
       <div className="demo-title">
@@ -279,12 +436,30 @@ export default function Demo() {
         </section>
         <section className="demo-panel" aria-labelledby="demo-proposal">
           <h2 id="demo-proposal">Solicitud del mandante</h2>
-          <p>{base.sheet.pisos} → {proposal.sheet.pisos} pisos · {fmt(base.sheet.altura_m, 'm')} → {fmt(proposal.sheet.altura_m, 'm')} · {proposal.version_id} · {proposal.sheet.data_origin}</p>
-          {!runs.proposal && <button className="demo-button" type="button" disabled={busy || !runs.base?.result} onClick={() => act(requestChange)}>Evaluar aumento de pisos</button>}
+          <p>{base.sheet.pisos} → {target.sheet.pisos} pisos · {fmt(base.sheet.superficie_planta_m2, 'm²')} → {fmt(target.sheet.superficie_planta_m2, 'm²')} de planta · {fmt(base.sheet.altura_m, 'm')} → {fmt(target.sheet.altura_m, 'm')} · {target.version_id} · {target.sheet.data_origin}</p>
+          {!runs.proposal && <>
+            <label className="demo-label" htmlFor="demo-request">Solicitud en texto</label>
+            <textarea id="demo-request" className="demo-text" rows={2} maxLength={1000} value={requestText}
+              disabled={busy} onChange={event => setRequestText(event.target.value)} />
+            {replayMode && <p className="demo-muted">En modo replay solo el texto de ejemplo tiene respuesta grabada del modelo.</p>}
+            <div className="demo-actions">
+              <button className="demo-button" type="button" disabled={busy || !runs.base?.result || !requestText.trim()}
+                onClick={() => act(requestByText)}>Interpretar y evaluar</button>
+              <button className="demo-button secondary" type="button" disabled={busy || !runs.base?.result}
+                onClick={() => act(requestChange)}>Evaluar sin agente ({base.sheet.pisos} → {proposal.sheet.pisos} pisos)</button>
+            </div>
+          </>}
+          {interpretation && <div className="demo-agent">
+            <strong>Lectura de la solicitud</strong>
+            <p>{describeIntent(interpretation)}</p>
+            <AgentOrigin trace={interpretation.agent} />
+          </div>}
           {evaluation('proposal')}
           {runs.proposal?.result && (alternatives.length ?
-            <OfferTable alternatives={alternatives} busy={busy} onSelect={id => act(() => select(id))} /> :
+            <OfferTable alternatives={alternatives} busy={busy} onSelect={id => act(() => select(id))}
+              verdicts={verdicts} analyzing={jobs.solution?.status === 'running'} /> :
             <p>No hay alternativas disponibles.</p>)}
+          <AgentSolution job={jobs.solution} />
           {selected && <p role="status" className="demo-review">
             Alternativa {selected.id.split('-').at(-1)} · {statusLabel[runs.proposal.result.status]}
           </p>}
@@ -292,14 +467,31 @@ export default function Demo() {
         <section className="demo-panel" aria-labelledby="demo-road">
           <h2 id="demo-road">Cierre vial simulado</h2>
           {!selectedB && <p className="demo-muted">Elige la alternativa B para evaluar el efecto del aviso sobre su margen.</p>}
+          {!notice && <>
+            <label className="demo-label" htmlFor="demo-notice">Aviso en texto</label>
+            <textarea id="demo-notice" className="demo-text" rows={2} maxLength={2000} value={noticeText}
+              disabled={busy} onChange={event => { setNoticeText(event.target.value); setReading(null) }} />
+          </>}
           <div className="demo-actions">
-            <button className="demo-button" type="button" disabled={busy || !selectedB || !!notice}
-              onClick={() => act(() => sendClosure(demoClosure))}>Simular cierre vial</button>
+            {!notice && <button className="demo-button" type="button" disabled={busy || !selectedB || !noticeText.trim()}
+              onClick={() => act(readNotice)}>Leer aviso con el agente</button>}
+            {!notice && reading?.closure && <button className="demo-button" type="button" disabled={busy || !selectedB}
+              onClick={() => act(() => sendClosure(reading.closure))}>Evaluar aviso leído</button>}
+            <button className="demo-button secondary" type="button" disabled={busy || !selectedB || !!notice}
+              onClick={() => act(() => sendClosure(demoClosure))}>Usar aviso del contrato</button>
             {notice && <button className="demo-button secondary" type="button" disabled={busy || !!controlNotice}
               onClick={() => act(() => sendClosure(closureControls[0], true))}>Probar aviso sin cruce</button>}
           </div>
+          {reading && <div className="demo-agent">
+            <strong>Lectura del aviso</strong>
+            <p>{describeReading(reading)}</p>
+            {!reading.closure && <p>El agente no fijó los días del cierre. Corrige el texto o usa el aviso del contrato.</p>}
+            {reading.observacion && <p className="demo-muted">{reading.observacion}</p>}
+            <AgentOrigin trace={reading.agent} />
+          </div>}
           <ClosureImpact notice={notice} baselineMargin={selected?.offer_metrics.margen_ratio}
             minimumMargin={runs.proposal?.result?.impact_plan?.changeset.offer_constraints.margen_min_ratio} />
+          <AgentClosure job={jobs.closure} />
           {evaluation('closure')}
           <ClosureImpact notice={controlNotice} />
         </section>

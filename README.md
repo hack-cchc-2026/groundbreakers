@@ -1,128 +1,63 @@
 # GroundZero · Groundbreakers
 
-GroundZero ayuda a una oficina técnica a decidir qué alternativa ofrecer cuando cambia el diseño, falta un antecedente o un imprevisto afecta el margen. La propuesta del equipo Groundbreakers corresponde al Track 01 de Hack CChC 2026 (18 al 20 de diciembre de 2026).
+GroundZero ayuda a la oficina técnica de una constructora a comparar alternativas cuando cambia un diseño o un imprevisto afecta el plazo, el costo o el margen. El equipo Groundbreakers desarrolla el prototipo para el Track 01 de Hack CChC 2026.
 
-El repositorio incluye el centro de operaciones, la planificación, el contrato compartido y una API local con [interfaz para ensayar el caso de Providencia](frontend/README.md#demo-de-providencia).
+## Correr la demo de Providencia
 
-## API de la demo
+Usa Python 3.11 o superior y Node.js 22.12 o superior. Desde la raíz del repositorio, inicia la API:
 
-Desde la raíz del repositorio, con Python 3.11 o superior:
-
-```bash
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r backend/requirements.txt
-make api
+DEMO_REPLAY=1 make api
 ```
 
-La API escucha en `http://127.0.0.1:8000`. Las rutas están en `/docs` y el estado de la API en `/api/health`. `make seed` carga el estado inicial en un servidor en ejecución. El estado de la demo vive en memoria y se pierde al reiniciar el proceso.
+En otra terminal, inicia la interfaz:
 
-1. Consultar `/api/projects` y las versiones de `PRJ-PROV-001`. Los datos de referencia y escenarios están en [providencia.json](datasets/demo/providencia.json) y [mock_data.json](planning/contracts/mock_data.json).
-2. Solicitar una evaluación en `POST /api/projects/PRJ-PROV-001/evaluations`. Con el ID devuelto, abrir `/api/evaluations/{id}/stream` para recibir eventos SSE, o consultar `/api/evaluations/{id}`. Tras un corte, reanudar con `Last-Event-ID`.
-3. Enviar `{"changes":[{"param":"pisos","before":4,"after":6}]}` a `POST /api/projects/PRJ-PROV-001/change-requests`. Consultar las alternativas A–D con el ID de la reevaluación. Elegir B deja pendiente la revisión humana.
-4. Enviar un aviso a `POST /api/events/external` con `project_id: PRJ-PROV-001`, `type: external_event`, `source: simulado` y uno de los avisos del mock en `payload`. El resultado contiene la relevancia del tramo y las fechas. Para el cierre relevante, incluye el impacto de espera y acopio.
-
-El Reporte Comunal 2026 y la Ordenanza Local refundida aportan el contexto real. El emplazamiento aproximado, el proyecto, los comparables, los montos y los cortes viales son ejemplos inventados. La zona asignada al caso se usa como supuesto hasta contar con un CIP. [Reporte Comunal de la BCN](https://www.bcn.cl/siit/reportescomunales/reporpdf.html?anno=2026&idcom=13123) · [Plan Regulador Comunal de Providencia](https://providencia.cl/provi/municipalidad/servicios/plan-regulador-comunal/plan-regulador-comunal-providencia)
-
-### Mistral y OpenRouter
-
-La API funciona sin claves en el modo de demo local. Para generar explicaciones con un proveedor, copia `.env.example` a `.env`, fija `DEMO_REPLAY=0`, elige `LLM_PROVIDER=mistral` u `LLM_PROVIDER=openrouter` y completa la clave que corresponde. Carga las variables antes de iniciar el servidor:
-
-```bash
-set -a
-source .env
-set +a
-make api
+```sh
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1 --strictPort
 ```
 
-Cada selección envía el resumen de hallazgos al proveedor indicado. Las reglas, cifras y estados salen de los datos y del código local. Si el proveedor falla, el flujo sigue con la explicación determinista y la traza indica la incidencia. [Mistral AI](https://docs.mistral.ai/inference/quickstarts/send-your-first-request) · [OpenRouter](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion)
+Abre [la demo local](http://127.0.0.1:5173/demo) y pulsa **Reiniciar demo**. Evalúa la ficha base. Escribe la solicitud del mandante (viene precargada) y pulsa **Interpretar y evaluar**: el agente la lee como 6 pisos, resume la reevaluación y propone una alternativa con sus motivos. Compara A–D y elige B. La alternativa queda pendiente de revisión y la versión aprobada sigue en `rev_A`. En **Cierre vial simulado**, el agente lee el aviso municipal escrito y lo convierte en tramo y días. El cierre muestra el margen para 300, 350 y 400 UF de acopio — **15,24 %, 15,00 % y 14,76 %** — y el agente recomienda anticipar el acopio por 300 UF. **Probar aviso sin cruce** comprueba el control. El caso usa datos sintéticos y la zona EA5 es un supuesto pendiente de confirmar con el CIP.
 
-Para probar el flujo HTTP, el stream y ambos proveedores con respuestas simuladas:
+La API escucha en [127.0.0.1:8000](http://127.0.0.1:8000/api/health), con OpenAPI en [`/docs`](http://127.0.0.1:8000/docs). `make seed` restaura el fixture en el servidor. El estado de la API demo vive en memoria. [Configuración de la interfaz](frontend/README.md).
 
-```bash
+Con `DEMO_REPLAY=1` las respuestas del agente salen de las grabaciones de `datasets/demo/replay/agent/`, sin red ni claves. Cada respuesta indica en pantalla el proveedor, el modelo y si es grabada o en vivo. Un texto distinto del de ejemplo no tiene grabación; en ese caso la API usa un cálculo sin modelo y la pantalla lo indica.
+
+## Qué hay en el repositorio
+
+| Ruta | Contenido |
+|---|---|
+| [`frontend/`](frontend/README.md) | Pantalla de acceso visual y demo. Consume ficha, progreso SSE, alternativas y cierre desde la API. |
+| [`backend/domino/api/`](backend/domino/api/main.py) | API de Providencia con fixture, evaluaciones, eventos, revisión humana y rutas del agente. |
+| [`backend/domino/agent/`](backend/domino/agent/README.md) | Agente con herramientas: tareas simples con Mistral y complejas con OpenRouter, verificación de cada respuesta y batería de 25 casos. |
+| [`data/`](data/) | Ingesta local trazable, Match, agentes de dominio, SQLite y respaldo grabado. El agente usa sus cálculos como herramientas. La ingesta todavía no está conectada a la API. |
+| [`datasets/demo/`](datasets/demo/) y [`planning/contracts/`](planning/contracts/) | Caso, esquema y fixture de la API. `mock_data.json` en la raíz alimenta los módulos de `data/`. |
+| [`backend/domino/notify/`](backend/domino/notify/AGENTE_CORREO.md) | Servidor MCP de resumen y correo con lista cerrada de destinatarios, y despachador automático por evento (`MAIL_AUTO=1`, apagado por defecto). |
+| [`planning/`](planning/README.md) y [`contexto/`](contexto/README.md) | Centro de operaciones, plan, contratos y referencias del caso. |
+
+Lee [Organización e ideas para la app](ORGANIZACION.md), [Arquitectura](planning/ARCHITECTURE.md), [Contratos](planning/API_CONTRACTS.md) y [Guion de demo](planning/DEMO_SCRIPT.md) para retomar el trabajo. El centro de operaciones se sirve con `cd planning && npm run serve` y abre en [localhost:8765](http://localhost:8765). Para compartir cambios del centro, exporta `tasks.json` y regenera los documentos desde `planning/`.
+
+## Proveedores y correo
+
+`DEMO_REPLAY=1` ejecuta el caso sin claves. Para usar los modelos en vivo, copia `.env.example` a `.env`, completa `MISTRAL_API_KEY` y `OPENROUTER_API_KEY` y fija `DEMO_REPLAY=0`. `make api` lee `.env` sin mostrar las claves, y lo que pases en la línea de comandos gana sobre el archivo. Las tareas simples (resumen, lectura de solicitudes y avisos, nota de correo) van a Mistral y las complejas (propuesta de solución y respuesta al cierre) a OpenRouter. Si un proveedor falla, la tarea pasa al otro; si fallan ambos, la API conserva los cálculos locales y la traza lo indica. `make agent-status` muestra qué modelo atiende cada tarea. Detalles en el [README del agente](backend/domino/agent/README.md).
+
+El correo admite bandeja local, Gmail SMTP, API de Gmail y Resend. Para ensayar, inicia el servidor con `MAIL_TRANSPORT=outbox make mail-mcp` una vez instalados los requisitos y preparada la lista local de destinatarios. [Configuración y estado del correo](backend/domino/notify/AGENTE_CORREO.md).
+
+## Protección y verificaciones
+
+El repositorio de GitHub es público. Guarda credenciales en `.env` con permisos `0600` y conserva solo valores inocuos en `.env.example`. Los expedientes privados pueden quedar en `data/privado/` y los insumos privados de investigación en `contexto/privado/`. Git ignora esas rutas, la lista real de destinatarios, la bandeja local y los archivos SQLite de trabajo. La API y la pantalla de acceso son para ensayos locales con datos sintéticos.
+
+Desde la raíz, en el entorno virtual:
+
+```sh
 python -m pip install -r backend/requirements-test.txt
-make e2e
+DEMO_REPLAY=1 make e2e
+make agent-eval
+python data/test_modulos.py
 ```
 
-La demo usa expedientes y comparables precargados. Las pruebas verifican la API y las respuestas de proveedores simuladas. La carga de archivos, la ingesta real y el recorrido en la máquina del pitch dependen de la integración con el resto del equipo.
-
-## Capa de datos y agentes de dominio
-
-`data/` reúne el Match de proyectos históricos, los agentes Normativo, de Costos y Plazos y de Ingeniería, la ingesta con trazabilidad y el versionado en SQLite. Trabaja sobre `mock_data.json` de la raíz, que es el caso de Providencia con sus antecedentes históricos; el contrato compartido sigue en `planning/contracts/mock_data.json`.
-
-| Módulo | Qué hace |
-|---|---|
-| `data/agente_match.py` | Busca comparables, excluye casos y resume el historial de modificaciones |
-| `data/agentes_dominio.py` | Evalúa normativa, costos y plazos e ingeniería, y compara alternativas |
-| `data/ingesta.py` | Lee CSV (y XLSX o PDF si están `openpyxl` o `pypdf`), marca faltantes y registra correcciones |
-| `data/almacen.py` | Guarda versiones e índice de documentos en SQLite (`data/groundbreakers.db`, fuera de Git) |
-| `data/generar_respaldo.py` | Regenera `data/respuestas_grabadas.json` para la demo sin conexión |
-
-Desde la raíz del repositorio:
-
-```bash
-python3 data/test_modulos.py
-python3 data/generar_respaldo.py
-```
-
-## Correo del proyecto
-
-`backend/domino/notify` envía por Gmail un resumen general del proyecto a los trabajadores registrados: estado, versión aprobada, versiones, alternativas A–D, cierre vial y últimos eventos. Funciona como servidor MCP (`groundzero-correo`). Según D-015, las entregas automáticas las decide el agente Mistral; en la demo solo se envían al equipo. Diseño y tareas pendientes: [AGENTE_CORREO.md](backend/domino/notify/AGENTE_CORREO.md).
-
-```bash
-python -m pip install -r backend/requirements-mcp.txt
-cp backend/domino/notify/destinatarios.example.json backend/domino/notify/destinatarios.json
-make mail-mcp
-```
-
-- `destinatarios.json` define ids, nombres, correos y grupos. Las herramientas solo aceptan esos ids o grupos, nunca direcciones escritas a mano. El archivo no se sube a Git.
-- `send_project_email` muestra la vista previa y solo envía con `confirm=true`. Cada trabajador recibe su propio correo. Los envíos quedan registrados en `.outbox/envios.jsonl`.
-- Variables en `.env`:
-  - `MAIL_TRANSPORT=smtp` envía desde `GMAIL_SENDER`, con la contraseña de aplicación de esa cuenta en `GMAIL_APP_PASSWORD`.
-  - Sin `MAIL_TRANSPORT`, los correos quedan como archivos `.eml` en `.outbox/` y no sale nada.
-  - `MAIL_API_URL=http://127.0.0.1:8000` toma el estado en vivo de la API.
-  - El resto de las opciones está documentado en `backend/domino/notify/server.py`.
-- Para usarlo desde Claude Code: `claude mcp add groundzero-correo -e PYTHONPATH=$PWD/backend -- $PWD/.venv/bin/python -m domino.notify.server`.
-
-## Arranque
-
-1. Abrir [el centro de operaciones](planning/ops-center/index.html) en un navegador moderno. Funciona con los datos incluidos en el repositorio.
-2. Leer [la organización del proyecto](ORGANIZACION.md) y elegir una tarea de la [lista única del equipo](planning/TASKS.md#tareas-por-integrante).
-3. Para trabajar en agentes, API o interfaz, usar el mismo [esquema JSON](planning/contracts/schema_demo.json) y [mock compartido](planning/contracts/mock_data.json).
-
-Para servir el centro localmente desde la raíz del repositorio:
-
-```bash
-cd planning
-npm run serve
-```
-
-Abrir `http://localhost:8765`. El servidor usa Python 3. Todo `planning/` está versionado: centro de operaciones, `tasks.json`, `data/`, scripts y pruebas. Para regenerar y comprobar la planificación, usar Node.js 20 o superior desde `planning/`.
-
-```bash
-npm run build
-npm run check
-npm test
-```
-
-El centro guarda los cambios en el navegador. Para compartirlos, exportar `tasks.json`, incorporarlo a la rama de trabajo y regenerar los archivos.
-
-## Documentos
-
-| Documento | Qué contiene |
-|---|---|
-| [Ficha de postulación](FICHA_POSTULACION.md) | Problema, solución y avance listos para pegar en el formulario |
-| [Organización](ORGANIZACION.md) | Equipo, responsabilidades, alcance P0, hitos e integración |
-| [AGENTS.md](AGENTS.md) | Instrucciones para asistentes de código |
-| [Tareas del equipo](planning/TASKS.md) | Las 87 tareas agrupadas por responsable |
-| [Planificación](planning/README.md) | Centro de operaciones, fuentes de verdad y trabajo con Git |
-| [Arquitectura](planning/ARCHITECTURE.md) | Componentes, datos, estados e integración |
-| [Contratos](planning/API_CONTRACTS.md) | Interfaces compartidas, evidencia y responsables |
-| [Guion de la demo](planning/DEMO_SCRIPT.md) | Caso Providencia EA5, 90 segundos, pruebas y respaldo |
-| [Correo automatizado](backend/domino/notify/AGENTE_CORREO.md) | MCP de correo, entregas a cargo del agente Mistral y reglas de envío |
-| [División de tareas](planning/DIVISION_DE_TAREAS.md) | Qué hace cada integrante (Lucho lleva el frontend) |
-| [Contexto original](contexto/README.md) | PDF completo, diagramas, brief, resumen de la mentoría y JSON de referencia |
-
-## Caso de prueba
-
-En una simulación de Providencia EA5, el mandante pide sumar 800 m². El equipo compara cuatro alternativas y reevalúa la oferta cuando un cierre vial afecta las entregas. La demo usa una venta incremental de 21.000 UF y prueba los tres escenarios de acopio frente a un margen mínimo del 15%. La última versión aprobada se conserva mientras la oficina técnica revisa la nueva propuesta.
+Ejecuta también `npm run build` en `frontend/`. Desde `planning/`, usa `npm run build` para regenerar y `npm run check` y `npm test` para comprobar las fuentes y sus salidas.

@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "c82df4b67a82a6caafc5390388e1c6bddabd69da775a2087628077d9a122a926",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"nota\": \"Terminó la reevaluación del proyecto con una solicitud de cambio. Revisa las alternativas adjuntas y confirma cuál se ajusta al alcance actual.\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "XpIj2nqAt",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "nota_correo",
+  "tokens_in": 446,
+  "tokens_out": 49
+}

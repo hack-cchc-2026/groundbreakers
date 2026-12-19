@@ -1,0 +1,24 @@
+{
+  "finish_reason": "tool_calls",
+  "key": "e328d8f60efa95db2d896f43fb6844424f3a5dcc907fc57ab47f300facac279f",
+  "message": {
+    "content": "",
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "function": {
+          "arguments": "{\"segment_id\": null, \"tramo_mencionado\": \"Los Leones\", \"dia_inicio\": 15, \"dia_fin\": 28, \"fuente\": \"evento comunal\"}",
+          "name": "entregar_respuesta"
+        },
+        "id": "Dv2OJAhGf",
+        "index": 0,
+        "type": "function"
+      }
+    ]
+  },
+  "model": "mistral-small-latest",
+  "provider": "mistral",
+  "task": "interpretar_aviso",
+  "tokens_in": 1126,
+  "tokens_out": 53
+}

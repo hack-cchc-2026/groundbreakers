@@ -2,6 +2,15 @@
 
 Contratos exactos en `API_CONTRACTS.md`; tablas en `DATA_MODEL.md`; decisiones en `DECISIONS.md`. El centro de operaciones (vista *Arquitectura*) muestra el mismo diagrama, con dueños y avance por componente.
 
+## Implementación disponible
+
+- La interfaz de Providencia lee versiones desde la API, sigue evaluaciones por SSE y recupera el resultado por HTTP. La API opera sobre fixtures en memoria y calcula alternativas e impacto vial de forma determinista.
+- El agente (`backend/domino/agent`) resume evaluaciones, interpreta solicitudes y avisos escritos, propone la alternativa y responde a un cierre vial. Las tareas simples van a Mistral y las complejas a OpenRouter, cada una con respaldo. El modelo pide herramientas que llaman a los agentes de dominio de `data/`; el código valida la respuesta, la contrasta con las herramientas y rechaza cifras que no salgan de ellas. Las tareas complejas corren en segundo plano y se consultan en `/api/agent/jobs/{id}`. Ver el [README del agente](../backend/domino/agent/README.md).
+- La capa `data/` procesa archivos y conserva registros trazables, versiones y comparables en flujos locales. El agente usa sus cálculos; la ingesta todavía no está conectada a la API, que no expone un endpoint de carga de expedientes.
+- El servidor MCP de correo arma el resumen desde la API o el caso local. La herramienta de envío requiere confirmación. El despachador automático de D-015 está implementado y apagado por defecto (`MAIL_AUTO=0`).
+
+El diseño de las secciones siguientes describe la arquitectura objetivo y sus integraciones previstas.
+
 ## 1. Principios
 
 1. **Código para lo calculable, LLM para lo lingüístico.** Propagación de cambios, costos, plazos, reglas normativas y estado del proyecto son deterministas. El LLM extrae la ficha desde documentos, detecta inconsistencias en texto, explica hallazgos y propone alternativas dentro de operadores válidos (D-003).
@@ -277,8 +286,8 @@ Puntaje final = 0,7 × atributos + 0,3 × texto (pesos configurables y visibles)
 
 - `MISTRAL_API_KEY` y `OPENROUTER_API_KEY` solo en el entorno del backend. El archivo `.env` está ignorado y `.env.example` contiene las claves vacías. Usar `DEMO_REPLAY=1` para el ensayo local.
 - Nunca commitear `.env`, credenciales ni datos reales de constructoras. Los datos de la demo son sintéticos.
-- CORS restringido a `http://localhost:5173` en desarrollo.
-- Uploads: solo PDF/XLSX/CSV/JSON, máximo 20 MB, nombre saneado, guardado por hash.
+- La API escucha en loopback y permite los orígenes locales de la interfaz en el puerto 5173. `DOMINO_WEB_ORIGINS` permite ajustar esos orígenes.
+- Para la futura carga web se propone validar tipo, tamaño y nombre, y guardar por hash. La ingesta local ya admite CSV y, con sus dependencias, XLSX y PDF.
 - Los documentos de usuario se tratan como datos en los prompts (delimitados), nunca como instrucciones.
 - Sin autenticación de usuarios en la demo (un solo usuario local); en producción, SSO por cliente y datos aislados por empresa.
 
@@ -362,11 +371,15 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 
 | Variable | Uso | Ejemplo |
 |---|---|---|
-| `LLM_PROVIDER` | Selección del proveedor | `openrouter` o `mistral` |
-| `MISTRAL_API_KEY` | Clave de Mistral AI | *(vacío)* |
-| `OPENROUTER_API_KEY` | Clave de OpenRouter | *(vacío)* |
-| `MISTRAL_MODEL` | Modelo cuando se usa Mistral AI directo | `mistral-small-latest` |
-| `OPENROUTER_MODEL` | Modelo cuando se usa OpenRouter | `mistralai/mistral-small-3.2-24b-instruct` |
+| `MISTRAL_API_KEY` | Clave de Mistral AI (tareas simples y respaldo de las complejas) | *(vacío)* |
+| `OPENROUTER_API_KEY` | Clave de OpenRouter (tareas complejas y respaldo de las simples) | *(vacío)* |
+| `MISTRAL_MODEL` | Modelo de las tareas simples | `mistral-small-latest` |
+| `MISTRAL_COMPLEX_MODEL` | Respaldo de las tareas complejas | `mistral-large-latest` |
+| `OPENROUTER_MODEL` | Modelo de las tareas complejas | `anthropic/claude-sonnet-5.5` |
+| `OPENROUTER_FALLBACKS` | Modelos alternativos que prueba OpenRouter | `openai/gpt-6.2-sol,google/gemini-4-neon` |
+| `OPENROUTER_SIMPLE_MODEL` | Respaldo de las tareas simples | `mistralai/mistral-small-2603` |
+| `AGENT_RECORD` | 1 = graba las respuestas en vivo para el modo replay | `0` |
+| `MAIL_AUTO` | 1 = activa los correos automáticos por evento | `0` |
 | `DATABASE_URL` | Postgres o SQLite | `postgresql+psycopg://domino:domino@localhost:5432/domino` |
 | `DEMO_REPLAY` | 1 = ejecución de demo local; 0 = proveedor en vivo | `1` |
 | `INGEST_FALLBACK` | 1 = usar ficha de referencia | `0` |

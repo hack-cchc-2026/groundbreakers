@@ -1,10 +1,10 @@
-# Entregas automáticas por correo · agente Mistral
+# Correo de GroundZero · MCP y automatización
 
-**Estado:** decisión tomada, integración pendiente · **Fecha:** 19-12-2026
+**Estado:** integrado y apagado por defecto (`MAIL_AUTO=0`) · **Fecha:** 19-12-2026
 
 ## Decisión
 
-Las entregas por correo del proyecto las maneja el **agente Orquestador con modelo Mistral**. Usa el proveedor que fija `LLM_PROVIDER`: Mistral directo u OpenRouter. El objetivo es automatizar las entregas: nadie envía a mano. El agente decide cuándo hay algo que informar, redacta una nota breve y dispara el envío con las herramientas de `domino.notify`.
+Las entregas por correo se automatizan: nadie envía a mano. Un **despachador del backend** (`agent.py`) decide con una tabla fija qué eventos se notifican, y el **agente con Mistral** redacta la nota breve que encabeza cada correo. Es la tarea simple `nota_correo` del [agente](../agent/README.md): va primero a Mistral directo y, si no responde, a un modelo Mistral por OpenRouter. Las cifras, estados y destinatarios no pasan por el modelo.
 
 **En la demo, los destinatarios son solo el equipo:** el grupo `equipo` de `destinatarios.json`, con Vicho y Lucho. No se envía a trabajadores reales. Los datos del caso Providencia son simulados y el correo lo indica siempre.
 
@@ -14,24 +14,27 @@ Las entregas por correo del proyecto las maneja el **agente Orquestador con mode
 |---|---|
 | Servidor MCP `groundzero-correo` (`server.py`): `list_recipients`, `project_summary`, `preview_project_email`, `send_project_email` | Hecho |
 | Resumen del proyecto (`summary.py`): estado, versión aprobada, versiones, alternativas A–D, cierre vial y últimos eventos, leídos desde la API de la demo | Hecho |
-| Envío por Gmail SMTP desde la cuenta emisora del proyecto (`GMAIL_SENDER` y `GMAIL_APP_PASSWORD` en `.env`) | Hecho |
+| Transportes disponibles en `mailer.py` | Bandeja local (`outbox`), Gmail SMTP, API de Gmail y Resend |
 | Lista cerrada de destinatarios, confirmación de envío y registro en `.outbox/envios.jsonl` | Hecho |
-| Envío de prueba manual al grupo `equipo` (19-12-2026) | Aceptado por Gmail |
-| **Agente Mistral que decide y dispara las entregas** | **Pendiente** |
+| Despachador automático (`agent.py`) con nota redactada por Mistral, enganchado al cierre de cada evaluación y a `append_event` | Hecho, se activa con `MAIL_AUTO=1` |
+| Registro de los envíos automáticos como evento en la línea de tiempo del proyecto | Pendiente |
 
-## Cómo lo maneja el agente
+El servidor MCP se puede ensayar con `MAIL_TRANSPORT=outbox make mail-mcp` después de instalar `backend/requirements-mcp.txt` y copiar `destinatarios.example.json` a `destinatarios.json`. La herramienta permite seleccionar ids o grupos. Para el ensayo, usa `equipo` y conserva la lista real fuera de Git. El MCP muestra la vista previa y requiere confirmación de la persona para enviar.
 
-1. La API de la demo registra un evento o termina una evaluación.
-2. Un **despachador del backend** revisa si el evento está en la tabla de disparadores. El despachador es código, no el modelo. Si el evento corresponde, llama al agente Mistral con el evento, el resumen del proyecto y la herramienta `send_project_email`.
-3. Mistral responde por *function calling*. Decide si enviar y escribe la `note`, que explica qué cambió y qué se espera de quien recibe.
-4. El despachador valida la llamada. En la demo fuerza `recipients=["equipo"]` y ejecuta el envío con las mismas funciones que usa el servidor MCP: `resolve`, `render` y `deliver`.
-5. El envío queda registrado en `.outbox/envios.jsonl`. Queda pendiente registrarlo también como evento en la línea de tiempo del proyecto.
+## Flujo automático
+
+1. La API de la demo registra un evento o termina una evaluación y llama a `notify()`, que corre en segundo plano y nunca bloquea ni rompe la API.
+2. El despachador (`dispatch()`) revisa la tabla de disparadores. Es código, no el modelo. Si el evento no está en la tabla, no hace nada.
+3. Antes de llamar al modelo, reserva el id del evento en `.outbox/despachos.json`. Un evento repetido no genera otro correo, y si ya hubo 10 envíos automáticos en la última hora, el evento queda registrado sin enviar.
+4. Mistral redacta la nota por *function calling* con la herramienta `entregar_respuesta`. La nota se valida: de 1 a 3 oraciones y sin cifras.
+5. El despachador arma el correo con las mismas funciones del servidor MCP (`compose`, `render` y `deliver`) y lo envía solo al grupo `MAIL_AUTO_GROUP` (por defecto `equipo`). El resultado queda en `.outbox/despachos.json` y cada envío en `.outbox/envios.jsonl`.
 
 ### Disparadores de la demo
 
 | Evento de la API | ¿Entrega? | Contenido de la nota |
 |---|---|---|
 | Fin de la evaluación inicial (`evaluation_finished`) | Sí | Resultado y hallazgos que requieren revisión |
+| Fin de la evaluación que abre un aviso vial | No | El aviso ya se notificó |
 | `change_requested` (+2 pisos) | No | Se informa al terminar la reevaluación, para no duplicar |
 | Fin de la reevaluación | Sí | Alternativas A–D y cuál queda pendiente de revisión |
 | `external_event` con `action: alternative_selected` | Sí | La alternativa pasó a revisión humana |
@@ -42,34 +45,29 @@ Las entregas por correo del proyecto las maneja el **agente Orquestador con mode
 
 ## Reglas
 
-- **El modelo no escribe cifras.** Solo elige si se envía y redacta la nota. Estado, versiones, costos, plazos y márgenes los arma `summary.py` desde la API.
-- **Destinatarios cerrados.** Solo se aceptan ids o grupos de `destinatarios.json`, nunca direcciones escritas a mano. En la demo, el despachador acepta únicamente `equipo` aunque el modelo pida otro grupo.
-- **`confirm=true` lo pone el despachador, no el modelo.** Solo lo hace cuando el evento está en la tabla y el destino es `equipo`.
-- **Una entrega por evento**, usando el id del evento como clave, para que los reintentos no dupliquen correos. Propuesta: tope de 10 correos por hora.
-- **Si el modelo falla, la demo no se bloquea.** Si Mistral no responde o `DEMO_REPLAY=1`, el correo sale con la nota grabada o sin nota, y el fallo queda registrado.
+- **El modelo no escribe cifras ni decide el envío.** Solo redacta la nota, y una nota con dígitos se rechaza y se pide de nuevo. Estado, versiones, costos, plazos y márgenes los arma `summary.py` desde la API.
+- **Destinatarios cerrados.** Solo se aceptan ids o grupos de `destinatarios.json`, nunca direcciones escritas a mano. El despachador envía únicamente al grupo de `MAIL_AUTO_GROUP`.
+- **Una entrega por evento**, con el id del evento como clave, y un tope de 10 correos automáticos por hora.
+- **Si el modelo falla, la demo no se bloquea.** Con `DEMO_REPLAY=1` la nota sale de las respuestas grabadas. Si no hay grabación o ningún proveedor responde, el correo lleva la descripción fija del disparador y la traza lo indica.
 - **Ensayos sin correos reales:** `MAIL_TRANSPORT=outbox` escribe archivos `.eml` locales.
 - **La nota tiene como máximo 2000 caracteres**, sin claves ni datos personales que no estén en el resumen.
 - **Fuera de la demo:** grupos por rol (`obra`, `oficina`), y aprobación humana antes de activar cada tipo de entrega. Es una propuesta y no está implementada.
 
-## Implementación propuesta
+## Implementación
 
-- **Function calling** en la API de chat, el mismo camino de `domino/llm.py`, que sirve tanto para Mistral como para OpenRouter. `send_project_email` se declara como herramienta con el mismo esquema del servidor MCP. Hay que verificar que el modelo configurado en `MISTRAL_MODEL` u `OPENROUTER_MODEL` acepte herramientas.
-- Mistral también permite registrar conectores MCP remotos, accesibles por URL. El servidor actual funciona por stdio local, por eso en la demo se usa function calling.
-- **Archivos previstos:**
-  - `backend/domino/notify/agent.py`: el despachador y la llamada al modelo.
-  - Un gancho en `append_event` y al cierre de la evaluación, en `backend/domino/api/main.py`.
-  - Pruebas con un proveedor simulado.
-- **Variables nuevas propuestas:**
-  - `MAIL_AUTO=1` activa las entregas automáticas. Por defecto quedan apagadas.
-  - `MAIL_AUTO_GROUP=equipo` es el grupo permitido en la demo.
+- `backend/domino/notify/agent.py`: tabla de disparadores (`trigger()`), registro por evento y tope por hora (`dispatch()`).
+- `backend/domino/agent/`: la tarea `nota_correo` y el cliente común de Mistral y OpenRouter en `backend/domino/runtime/providers.py`. Ambos proveedores usan *function calling* con el formato de chat completions.
+- `backend/domino/api/main.py`: `notify()` se llama al cerrar cada evaluación y en `append_event`.
+- `backend/tests/test_agent.py`: un correo por evento, sin duplicados, con transporte `outbox` y proveedor simulado.
+- El despacho importa el servidor MCP, así que requiere `backend/requirements-mcp.txt` instalado.
 
 ## Criterios de aceptación
 
-- Recorrido completo de la demo con `DEMO_REPLAY=1` y `MAIL_TRANSPORT=outbox`. Se genera un correo por disparador: evaluación inicial, reevaluación, selección de B, aviso relevante y revisión aprobada.
-- El control negativo (semanas 7–8 o un tramo distinto) no genera correo.
-- Ningún correo sale a destinatarios fuera de `equipo`.
-- Repetir el mismo evento no duplica el correo.
-- Si falla el proveedor LLM, el correo sale sin nota y el fallo queda registrado.
+- [x] Repetir el mismo evento no duplica el correo (prueba automática).
+- [x] Ningún correo sale fuera del grupo configurado (prueba automática).
+- [x] Las notas de los seis disparadores pasan la batería del agente sin cifras (`make agent-eval`).
+- [ ] Recorrido completo de la demo con `DEMO_REPLAY=1`, `MAIL_AUTO=1` y `MAIL_TRANSPORT=outbox`: un correo por disparador y ninguno para el control negativo.
+- [ ] Envío real por Gmail al grupo `equipo` con `MAIL_AUTO=1`. Requiere el visto bueno del equipo, porque manda correos de verdad.
 
 ## Configuración (`.env`, no versionado)
 
@@ -78,6 +76,10 @@ MAIL_TRANSPORT=smtp
 GMAIL_SENDER=<cuenta emisora del proyecto>
 GMAIL_APP_PASSWORD=<contraseña de aplicación>
 MAIL_API_URL=http://127.0.0.1:8000
-LLM_PROVIDER=mistral            # u openrouter
-MISTRAL_API_KEY=                # u OPENROUTER_API_KEY
+MAIL_AUTO=0                     # 1 activa las entregas automáticas
+MAIL_AUTO_GROUP=equipo
+MISTRAL_API_KEY=                # tareas simples, entre ellas la nota del correo
+OPENROUTER_API_KEY=             # respaldo si Mistral no responde
 ```
+
+Los modelos de cada tarea y sus respaldos están en el [README del agente](../agent/README.md).
