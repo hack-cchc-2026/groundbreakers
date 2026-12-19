@@ -5,6 +5,7 @@ import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, Shiel
   DraftingCompass, FileSpreadsheet, CalendarDays, Layers, ClipboardList, LockKeyhole, FolderSync} from 'lucide-react'
 import {stages, templates} from './projectData.js'
 import Meeting from './Meeting'
+import GoogleDrivePicker from './drive/GoogleDrivePicker'
 import './wizard.css'
 
 const guide = [
@@ -19,16 +20,16 @@ const pastExamples = ['Planos finales.pdf','Plazos y costos reales.xlsx']
 const count = n=>n===1?'1 archivo':n+' archivos'
 const reference = ()=>({id:crypto.randomUUID(),name:'',files:[]})
 
-function FilePicker({files,update,label,sample=examples}){
+function FilePicker({files,update,label,sample=examples,onDriveBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
-  function add(selected){
+  function add(selected,source){
     const all=[...files]
     let repeated=false
     for(const f of selected){
       const key=[f.name,f.size,f.lastModified].join('/')
       if(all.some(item=>item.name===f.name)){repeated=true;continue}
-      all.push({key,name:f.name,file:f instanceof File?f:null})
+      all.push({key,name:f.name,file:f instanceof File?f:null,source})
     }
     warn(repeated)
     update(all)
@@ -43,10 +44,11 @@ function FilePicker({files,update,label,sample=examples}){
       <span>Arrastra archivos o <b>selecciónalos aquí</b></span>
       <small>PDF, DWG, IFC, RVT, Excel, MPP, ZIP y otros</small>
     </label>
+    {onDriveBusy&&<GoogleDrivePicker onBusy={onDriveBusy} onImport={items=>add(items,'drive')}/>}
     {duplicates&&<small role="alert">Se omitieron los nombres repetidos. Asigna un nombre distinto a cada revisión.</small>}
     {files.length>0 && <div className="chosen" aria-label={label}>
       {files.map(f=><div key={f.key}>
-        <FileText size={16}/><span title={f.name}>{f.name}</span>
+        <FileText size={16}/><span title={f.name}>{f.name}{f.source==='drive'&&' · Google Drive'}</span>
         <button type="button" aria-label={'Quitar '+f.name} onClick={()=>update(files.filter(item=>item!==f))}><X size={16}/></button>
       </div>)}
     </div>}
@@ -82,6 +84,7 @@ export default function ProjectWizard({create,close}){
   const [request,setRequest]=useState('')
   const [cover,setCover]=useState(null)
   const [files,setFiles]=useState([])
+  const [driveBusy,setDriveBusy]=useState(false)
   const [previous,setPrevious]=useState([])
   const [compare,setCompare]=useState(false)
   const heading=useRef(null)
@@ -121,7 +124,7 @@ export default function ProjectWizard({create,close}){
     <small>Resultado de demostración. No acredita una revisión técnica.</small>
     <button className="primary" onClick={close}>Ver mis proyectos</button>
   </div>
-  const disabled=step===1?!files.length:step===2&&compare&&historic.length!==previous.length
+  const disabled=step===1?(!files.length||driveBusy):step===2&&compare&&historic.length!==previous.length
   return <>
     <h2 id="modal-title" tabIndex={-1} ref={heading}>Nuevo proyecto</h2>
     {error&&step===1&&<p role="alert">{error}</p>}
@@ -150,7 +153,7 @@ export default function ProjectWizard({create,close}){
           <p className="wizard-copy">Adjunta los antecedentes disponibles para esta etapa.</p></div>
         <div className="guide">{guide.map(([Icon,title,desc])=><div key={title}>
           <Icon size={18}/><div><b>{title}</b><small>{desc}</small></div></div>)}</div>
-        <FilePicker files={files} update={setFiles} label="Archivos del proyecto actual"/>
+        <FilePicker files={files} update={setFiles} label="Archivos del proyecto actual" onDriveBusy={setDriveBusy}/>
       </>}
       {step===2&&<>
         <div><h3>¿Quieres subir proyectos anteriores?</h3>
@@ -175,7 +178,7 @@ export default function ProjectWizard({create,close}){
       </>}
       {step>0&&<small className="privacy"><LockKeyhole size={14}/>{step===1?(remote?'Se subirán los originales al servicio configurado.':'Los originales se conservan en este navegador para preparar entregas. Usa archivos de prueba.'):'De las obras anteriores solo se guardan los nombres de los archivos.'}</small>}
       <footer>
-        {step>0&&<button type="button" className="back" onClick={()=>go(step-1)}>Atrás</button>}
+        {step>0&&<button type="button" className="back" disabled={driveBusy} onClick={()=>go(step-1)}>Atrás</button>}
         <button type="submit" className="primary" disabled={disabled}>{step===2?<><ShieldCheck size={18}/>Validar proyecto</>:'Continuar'}</button>
       </footer>
     </form>
