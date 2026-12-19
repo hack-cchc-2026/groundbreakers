@@ -1,0 +1,77 @@
+# Organización del proyecto
+
+GroundZero es la propuesta de Groundbreakers para el Track 01 de Hack CChC 2026. El usuario principal es la oficina técnica de una constructora durante el estudio de propuestas. La decisión que debe poder tomar es qué cambio de diseño ofrecer, con qué respaldo técnico y bajo qué condiciones de costo y plazo.
+
+## Equipo y entregas
+
+| Persona | Responsabilidad | Primera entrega | Carga P0 |
+|---|---|---|---|
+| Lucho | Contratos, orquestador, runtime, trazas, grafo de impacto, Arquitectura, alternativas y monitor | Acuerdo de interfaces en CORE-01 y modelos compartidos en CORE-03 | 22 h |
+| Camilo | Base de datos, versiones, ingesta, Match, Normativa, Ingeniería, Costos y Plazos, replay | Estructura inicial en CORE-02 y comprobación de ficha y Match en CORE-03 | 22 h |
+| Vicho | API, eventos SSE, frontend, comparativa, trazabilidad, slider de acopio e integración E2E | Interfaz base en FE-01 y tipos y mocks en CORE-04 | 23 h |
+| Javi | Expediente y referencia normativa, entrevistas, evidencia, competencia, piloto y pitch | RES-04, RES-03 y RES-01; dossier demo en torno a H5 y regla de zona en H6 | 21,25 h |
+
+La [lista única de tareas por integrante](planning/TASKS.md#tareas-por-integrante) reúne dependencias, entregables, estimaciones y criterios de aceptación.
+
+## Acuerdo de integración en M0
+
+Camilo define cómo ingesta y Match producen `ProjectVersion` y `MatchOutput`. Lucho consume esas interfaces en `AgentInput`, distribuye el contexto y entrega evaluaciones y alternativas. Vicho usa los mismos datos para la API y las vistas, primero con el mock y después con el flujo integrado. Javi comprueba el objetivo de superficie, las unidades, las fuentes y los supuestos del escenario.
+
+1. En CORE-01, abrir juntos [schema_demo.json](planning/contracts/schema_demo.json), [mock_data.json](planning/contracts/mock_data.json) y [API_CONTRACTS.md](planning/API_CONTRACTS.md). Acordar campos, versiones y representación de evidencia y faltantes.
+2. En CORE-03, validar el fixture normal, el caso sin comparables y el rechazo de una ficha de otra versión. Aprobar el contrato entre los tres desarrolladores.
+3. En CORE-04, derivar tipos y mocks para Vicho. Los cambios del intercambio empiezan en el contrato y el mock compartidos y se revisan con sus consumidores.
+
+## Alcance P0
+
+1. Abrir PDF y Excel de la demo, conservar sus versiones y crear una ficha con referencias por campo.
+2. Ejecutar Match explicable sobre antecedentes sintéticos y entregar los hallazgos a los agentes que revisan la misma versión.
+3. Evaluar el cambio del mandante y comparar cuatro alternativas usando el grafo de impacto, el programa y las restricciones de la oferta.
+4. Inyectar un aviso vial simulado. Reevaluar si coincide el tramo y se superponen las fechas. Hacer visible el efecto del acopio en el margen y conservar la última versión aprobada.
+5. Completar la revisión humana, probar el flujo con y sin conexión y preparar el recorrido de 90 segundos.
+
+P1 es trabajo opcional según la holgura real previa al cierre de funcionalidades. Los conectores de obras reales y mapas están en P2. El [guion de la demo](planning/DEMO_SCRIPT.md) ordena los recortes y documenta las contingencias.
+
+### Caso de prueba
+
+| Revisión | Configuración | Resultado esperado |
+|---|---|---|
+| `rev_A` | 4 pisos × 400 m², 12 m | Versión base aprobada del caso sintético |
+| `rev_B` | 6 pisos × 400 m², 18 m | Propuesta de +800 m² que excede los límites base del supuesto EA5 |
+| `rev_C` | 5 pisos × 480 m², 15 m | Alternativa B, +800 m², 17.500 UF y 42 días; queda en revisión |
+
+En el cierre vial simulado, la alternativa de acopiar por 300 UF deja 50 UF de holgura. A 350 UF queda justo en el 15% de margen y a 400 UF cae al 14,76%. El ejercicio incluye un cierre sin cruce, evidencia sanitaria histórica y un borrador de consulta a proveedores sujeto a aprobación. La zona del predio es un supuesto de la simulación. La aplicación a un predio real requiere comprobar plano, normativa y CIP.
+
+## Hitos
+
+Horas relativas al comienzo de la hackathon. El equipo dispone de 28 h planificadas de trabajo por persona. El [roadmap](planning/ROADMAP.md) recalcula los tiempos a partir de `tasks.json`.
+
+| Hito | Fin P0 | Qué debe verse |
+|---|---:|---|
+| M0 · Contratos | H3 | Acuerdo registrado, fixture validado y tipos de interfaz |
+| M1 · Interfaz integrada | H10,25 | Web, API y orquestador conectado con stubs, progreso y consolidado |
+| M2 · Primera evaluación | H20,25 | Ingesta, Match y hallazgos con sus fuentes |
+| M3 · Cambio y alternativas | H22,25 | A–D comparadas y B pendiente de revisión |
+| M4 · Cierre de funcionalidades | H24,25 | Cierre relevante, control negativo y frontera de margen probados con red y replay |
+| M5 · Ensayo | H25,75 | Dos corridas en la máquina de presentación y video de respaldo |
+| M6 · Entrega | H27,25 | Pitch ensayado, deck, video y entrega coordinada |
+
+La cadena crítica pasa por CORE-03/04, API y frontend de Vicho, integraciones INT-03/04/05, ensayo técnico y pitch. Javi protege los desbloqueos de Camilo con el expediente y la normativa antes de H6. El equipo revisa bloqueos y tiempos cada cuatro horas, según el [roadmap](planning/ROADMAP.md).
+
+## Archivos y módulos
+
+| Ruta | Función |
+|---|---|
+| `contexto/` | Fuentes originales y JSON de referencia |
+| `planning/tasks.json` | Backlog, hitos, integrantes y estimaciones |
+| `planning/data/` | Fuentes del centro de operaciones y documentos generados |
+| `planning/contracts/` | Esquema y mock compartidos del caso de prueba |
+| `planning/ops-center/` | Centro de operaciones estático |
+| `planning/scripts/`, `planning/tests/` | Generación y pruebas del plan |
+| `backend/`, `web/`, `datasets/`, `infra/` | Módulos previstos para el producto, detallados en [Arquitectura](planning/ARCHITECTURE.md) |
+| `research/`, `pitch/` | Entregables previstos de validación, mercado, presentación y contingencia |
+
+## Trabajo compartido
+
+Partir del id de tarea. Actualizar las fuentes del plan, regenerar y revisar las pruebas cuando corresponda. Los cambios del centro guardados en el navegador se comparten exportando `tasks.json`. Las integraciones INT-01 a INT-05 reúnen a los responsables de las capas involucradas. El criterio de cierre es el de [DEFINITION_OF_DONE.md](planning/DEFINITION_OF_DONE.md).
+
+Para incorporar esta base al repositorio del equipo, copiar el contenido de `primer-push/` a la raíz del clon existente y revisar las diferencias antes del commit. Incluir `.gitignore` y mantener el historial y la rama del repositorio existente.
