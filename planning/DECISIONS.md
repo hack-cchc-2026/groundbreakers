@@ -10,7 +10,7 @@ Formato ADR liviano. Estados: propuesta → aceptada / reemplazada / descartada.
 | D-002 | El proyecto se representa como ficha paramétrica + documentos | Lucho | propuesta | 2026-12-18 |
 | D-003 | Cálculos deterministas, LLM para extraer, explicar y sintetizar | Lucho | propuesta | 2026-12-18 |
 | D-004 | Orquestador propio con asyncio en lugar de framework multiagente | Lucho | propuesta | 2026-12-18 |
-| D-005 | LLM: Claude API con structured outputs y modelo configurable por agente | Lucho | propuesta | 2026-12-18 |
+| D-005 | LLM: Mistral AI directo y modelos Mistral por OpenRouter | Lucho | propuesta | 2026-12-18 |
 | D-006 | PostgreSQL + pgvector + full-text como única persistencia | Camilo | propuesta | 2026-12-18 |
 | D-007 | La evaluación temporal es una capacidad, no un agente | Camilo | propuesta | 2026-12-18 |
 | D-008 | Frontend React + Vite, backend FastAPI, progreso por SSE | Vicho | propuesta | 2026-12-18 |
@@ -57,14 +57,14 @@ Formato ADR liviano. Estados: propuesta → aceptada / reemplazada / descartada.
 - **Justificación:** Menos curva de aprendizaje y control total del replay y del SSE; migrable a LangGraph después.
 - **Consecuencias:** Si Lucho ya domina LangGraph puede usarlo respetando los mismos contratos.
 
-## D-005 — LLM: Claude API con structured outputs y modelo configurable por agente
+## D-005 — LLM: Mistral AI directo y modelos Mistral por OpenRouter
 
 - **Estado:** propuesta · **Responsable:** Lucho · **Fecha:** 2026-12-18
 - **Contexto:** Se necesita extracción estructurada confiable en español y razonamiento sobre documentos largos.
-- **Decisión:** SDK oficial anthropic en Python, client.messages.parse con modelos Pydantic, modelo por defecto claude-opus-5-5 configurable por agente en .env, caché de replay para la demo.
+- **Decisión:** Usar Chat Completions con Mistral AI o OpenRouter. Elegir proveedor y modelo mediante variables del backend, y ejecutar la demo local con DEMO_REPLAY=1.
 - **Alternativas:** OpenAI API; Gemini (free tier; usa los datos para mejorar productos); Ollama local
-- **Justificación:** Structured outputs nativos y calidad; el replay elimina el riesgo de red en el pitch.
-- **Consecuencias:** Requiere crédito de API (no hay plan gratuito). Cambiar de modelo por agente es una decisión del equipo.
+- **Justificación:** La interfaz común permite ensayar con un proveedor y cambiarlo por configuración. La demo local conserva la explicación determinista.
+- **Consecuencias:** Las llamadas en vivo requieren la clave del proveedor elegido. El adaptador de la demo genera explicaciones; la integración de salidas estructuradas y modelos por agente queda en AGT-01.
 
 ## D-006 — PostgreSQL + pgvector + full-text como única persistencia
 

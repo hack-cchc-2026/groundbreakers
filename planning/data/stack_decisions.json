@@ -16,10 +16,10 @@
     },
     {
       "category": "llm",
-      "pick": "Claude API (SDK anthropic, modelo por defecto claude-opus-5-5, configurable por agente)",
+      "pick": "Mistral AI directo u OpenRouter",
       "backup": "Caché de replay offline (AGT-02)",
       "priority": "P0",
-      "why": "Structured outputs nativos con messages.parse + Pydantic, buen español y contexto largo para EETT. No tiene plan gratuito: el equipo debe cargar crédito o usar los créditos disponibles; el costo de la demo es de tokens, sin infraestructura. Cambiar a un modelo más barato por agente es una decisión del equipo (una variable de entorno)."
+      "why": "Chat Completions con proveedor y modelo configurables. Validar las salidas estructuradas de los agentes con Pydantic cuando se integre AGT-01."
     },
     {
       "category": "structured",
@@ -154,7 +154,7 @@
       "name": "Optimizado para velocidad",
       "summary": "Servicios gestionados para no tocar infraestructura.",
       "items": [
-        "Claude API",
+        "Mistral AI / OpenRouter",
         "Supabase o Neon (Postgres + pgvector gestionado)",
         "FastAPI",
         "React + Vite + shadcn/ui + React Flow",
@@ -203,7 +203,7 @@
       "name": "Híbrido equilibrado (recomendado)",
       "summary": "LLM de calidad vía API; todo lo demás open source y local.",
       "items": [
-        "Claude API + caché de replay",
+        "Mistral AI / OpenRouter + caché de replay",
         "Orquestador propio (asyncio + Pydantic)",
         "PostgreSQL + pgvector + full-text en Docker",
         "NetworkX para el DDG",

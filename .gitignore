@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+!.env.*.example
+*.env.local
+.mistral/
+.openrouter/
 .aws/
 
 # Configuración local de asistentes

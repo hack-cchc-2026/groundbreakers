@@ -179,7 +179,7 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Hito:** M0 · Contratos congelados
 - **Prioridad:** P0 · **Estimación:** 0,25 h · **Estado:** Backlog · **Plan:** H2,25–H2,5
 - **Depende de:** CORE-02 · **Desbloquea:** —
-- **Descripción:** Credenciales solo en el entorno local (ant auth login o ANTHROPIC_API_KEY en .env no versionado). .env en .gitignore, variables documentadas en .env.example, logs sin claves ni documentos completos.
+- **Descripción:** Credenciales solo en el entorno local (MISTRAL_API_KEY u OPENROUTER_API_KEY en .env no versionado). .env en .gitignore, variables documentadas en .env.example, logs sin claves ni documentos completos.
 - **Objetivo:** Cero secretos en el repo y demo sin sustos.
 - **Entradas:** ARCHITECTURE.md › Seguridad y secretos
 - **Entregable:** .env.example completo y regla en README.
@@ -197,13 +197,13 @@ Atrasar cualquiera de estas tareas atrasa el pitch. Revisar en cada stand-up.
 - **Hito:** M1 · Esqueleto E2E con stubs
 - **Prioridad:** P0 · **Estimación:** 2 h · **Estado:** Backlog · **Plan:** H2,5–H4,5
 - **Depende de:** CORE-03 · **Desbloquea:** AGT-02, AGT-03, AGT-06, DATA-06, MATCH-02
-- **Descripción:** Cliente único sobre el SDK oficial anthropic: call_structured(agent, system, payload, schema) usando client.messages.parse con modelos Pydantic; modelo configurable por agente vía env (por defecto claude-opus-5-5); timeouts; reintentos del SDK; registro de tokens y latencia; manejo de stop_reason (refusal, max_tokens).
+- **Descripción:** Ampliar el adaptador de Mistral AI y OpenRouter con call_structured(agent, system, payload, schema), validación Pydantic y modelo configurable por agente. Registrar latencia, tokens y respuestas incompletas. Acotar los reintentos y los tiempos de espera.
 - **Objetivo:** Que todos los agentes llamen al LLM igual, con salida validada y trazable.
 - **Entradas:** Contratos v1; TECH_STACK.md › LLM
 - **Entregable:** backend/domino/runtime/llm.py + tests.
 - **Criterios de aceptación:**
   - [ ] Test con schema simple devuelve objeto Pydantic válido
-  - [ ] Errores tipados del SDK manejados y trazados
+  - [ ] Errores del proveedor manejados y trazados
   - [ ] Modelo por agente configurable en .env
 - **Riesgos:** Latencia alta en la demo: replay (AGT-02) y esfuerzo bajo para agentes simples
 - **Archivos/módulos:** `backend/domino/runtime/llm.py`, `backend/domino/runtime/config.py`

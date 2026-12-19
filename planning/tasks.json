@@ -333,7 +333,7 @@
       ],
       "milestone": "M0",
       "status": "backlog",
-      "description": "Credenciales solo en el entorno local (ant auth login o ANTHROPIC_API_KEY en .env no versionado). .env en .gitignore, variables documentadas en .env.example, logs sin claves ni documentos completos.",
+      "description": "Credenciales solo en el entorno local (MISTRAL_API_KEY u OPENROUTER_API_KEY en .env no versionado). .env en .gitignore, variables documentadas en .env.example, logs sin claves ni documentos completos.",
       "objective": "Cero secretos en el repo y demo sin sustos.",
       "inputs": [
         "ARCHITECTURE.md › Seguridad y secretos"
@@ -367,7 +367,7 @@
       ],
       "milestone": "M1",
       "status": "backlog",
-      "description": "Cliente único sobre el SDK oficial anthropic: call_structured(agent, system, payload, schema) usando client.messages.parse con modelos Pydantic; modelo configurable por agente vía env (por defecto claude-opus-5-5); timeouts; reintentos del SDK; registro de tokens y latencia; manejo de stop_reason (refusal, max_tokens).",
+      "description": "Ampliar el adaptador de Mistral AI y OpenRouter con call_structured(agent, system, payload, schema), validación Pydantic y modelo configurable por agente. Registrar latencia, tokens y respuestas incompletas. Acotar los reintentos y los tiempos de espera.",
       "objective": "Que todos los agentes llamen al LLM igual, con salida validada y trazable.",
       "inputs": [
         "Contratos v1",
@@ -376,7 +376,7 @@
       "deliverable": "backend/domino/runtime/llm.py + tests.",
       "acceptance": [
         "Test con schema simple devuelve objeto Pydantic válido",
-        "Errores tipados del SDK manejados y trazados",
+        "Errores del proveedor manejados y trazados",
         "Modelo por agente configurable en .env"
       ],
       "risks": [

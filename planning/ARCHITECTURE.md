@@ -269,7 +269,7 @@ Puntaje final = 0,7 × atributos + 0,3 × texto (pesos configurables y visibles)
 
 ## 14. Seguridad básica y secretos
 
-- `ANTHROPIC_API_KEY` y demás secretos solo en `.env` (en `.gitignore`); `.env.example` sin valores. En desarrollo local, alternativa sin clave: `ant auth login`.
+- `MISTRAL_API_KEY` y `OPENROUTER_API_KEY` solo en el entorno del backend. El archivo `.env` está ignorado y `.env.example` contiene las claves vacías. Usar `DEMO_REPLAY=1` para el ensayo local.
 - Nunca commitear `.env`, credenciales ni datos reales de constructoras. Los datos de la demo son sintéticos.
 - CORS restringido a `http://localhost:5173` en desarrollo.
 - Uploads: solo PDF/XLSX/CSV/JSON, máximo 20 MB, nombre saneado, guardado por hash.
@@ -353,14 +353,16 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 
 | Variable | Uso | Ejemplo |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Clave de Claude API (o `ant auth login` en local) | *(vacío)* |
-| `DOMINO_MODEL_DEFAULT` | Modelo por defecto | `claude-opus-5-5` |
-| `DOMINO_MODEL_<AGENTE>` | Modelo por agente (decisión del equipo) | `claude-opus-5-5` |
+| `LLM_PROVIDER` | Selección del proveedor | `openrouter` o `mistral` |
+| `MISTRAL_API_KEY` | Clave de Mistral AI | *(vacío)* |
+| `OPENROUTER_API_KEY` | Clave de OpenRouter | *(vacío)* |
+| `MISTRAL_MODEL` | Modelo cuando se usa Mistral AI directo | `mistral-small-latest` |
+| `OPENROUTER_MODEL` | Modelo cuando se usa OpenRouter | `mistralai/mistral-small-3.2-24b-instruct` |
 | `DATABASE_URL` | Postgres o SQLite | `postgresql+psycopg://domino:domino@localhost:5432/domino` |
-| `DEMO_REPLAY` | 1 = reproducir respuestas grabadas; `record` = grabar | `0` |
+| `DEMO_REPLAY` | 1 = ejecución de demo local; 0 = proveedor en vivo | `1` |
 | `INGEST_FALLBACK` | 1 = usar ficha de referencia | `0` |
 | `EMBEDDINGS` | `off` / `bge-m3` | `off` |
-| `CORS_ORIGINS` | Orígenes permitidos | `http://localhost:5173` |
+| `DOMINO_WEB_ORIGINS` | Orígenes permitidos | `http://localhost:5173` |
 | `LOG_LEVEL` | Nivel de log | `INFO` |
 
 ## 18. Componentes (generado desde `data/architecture.json`)
@@ -374,18 +376,18 @@ Simplificación de la estructura orientativa del brief: un solo paquete Python (
 | Proyectos históricos | Fuentes | — | JSON/Excel | ProjectSheet |  → Fichas + partidas + lecciones |
 | Fuentes públicas | Fuentes | Javi | Descarga/consulta manual, API si existe | RegulatoryRule, Event |  → Reglas con cita, Obras cercanas |
 | Oficina técnica | Fuentes | — | Navegador | ChangeSet, HumanReview | Informe y alternativas → Cambios, Validación humana |
-| Ingesta y extracción | Ingesta y conocimiento | Camilo | pdfplumber o Docling, pandas, Claude structured outputs | ProjectSheet, Document | Documentos → ProjectSheet, Chunks, Document versionado |
+| Ingesta y extracción | Ingesta y conocimiento | Camilo | pdfplumber o Docling, pandas, salidas estructuradas del LLM | ProjectSheet, Document | Documentos → ProjectSheet, Chunks, Document versionado |
 | Base de conocimiento | Ingesta y conocimiento | Camilo | PostgreSQL 16 + pgvector, SQLAlchemy/SQLModel, Alembic | DATA_MODEL.md | Fichas, Chunks, Reglas, Resultados → Consultas estructuradas, texto y vectores |
 | Externalidades | Ingesta y conocimiento | Camilo | Integraciones simples o datos simulados etiquetados | Event | Fuentes públicas → external_event |
-| Agente Match | Inteligencia | Camilo | SQL + Python + Claude para explicación | AgentInput → MatchOutput | ProjectSheet, Históricos → MatchResult[] + evidencia, Resumen y exclusiones, Hallazgos |
+| Agente Match | Inteligencia | Camilo | SQL + Python + LLM para explicación | AgentInput → MatchOutput | ProjectSheet, Históricos → MatchResult[] + evidencia, Resumen y exclusiones, Hallazgos |
 | Motor de impacto (DDG) | Inteligencia | Lucho | NetworkX, YAML, código determinista | ImpactPlan | ChangeSet, ProjectSheet → ImpactPlan con cadena causal |
-| Agente Orquestador | Inteligencia | Lucho | asyncio, Pydantic, Claude para resumen | Evaluation | Versión, Matches, ImpactPlan → Evaluation |
-| Runtime LLM y trazas | Inteligencia | Lucho | SDK anthropic (Python), Pydantic | AgentRunTrace | Prompts + schema → Objetos validados, AgentRun, Eventos |
-| Arquitectura | Agentes especializados | Lucho | Python + Claude | AgentOutput | AgentInput → findings[] |
-| Técnico e Ingeniería | Agentes especializados | Camilo | Reglas + Claude | AgentOutput | AgentInput, Chunks → findings[] |
-| Costos y Plazos | Agentes especializados | Camilo | Python determinista + Claude para explicación | AgentOutput | AgentInput, Matches → findings[] con impacto UF y días |
-| Normativo | Agentes especializados | Camilo | Reglas deterministas + Claude para explicación | AgentOutput | AgentInput, Reglas → findings[] con regulatory_rule_id |
-| Alternativas | Decisión | Lucho | Python + Claude | Alternative | Conflictos, DDG → Alternative[] |
+| Agente Orquestador | Inteligencia | Lucho | asyncio, Pydantic, LLM para resumen | Evaluation | Versión, Matches, ImpactPlan → Evaluation |
+| Runtime LLM y trazas | Inteligencia | Lucho | Mistral AI / OpenRouter, Python, Pydantic | AgentRunTrace | Prompts + schema → Objetos validados, AgentRun, Eventos |
+| Arquitectura | Agentes especializados | Lucho | Python + LLM | AgentOutput | AgentInput → findings[] |
+| Técnico e Ingeniería | Agentes especializados | Camilo | Reglas + LLM | AgentOutput | AgentInput, Chunks → findings[] |
+| Costos y Plazos | Agentes especializados | Camilo | Python determinista + LLM para explicación | AgentOutput | AgentInput, Matches → findings[] con impacto UF y días |
+| Normativo | Agentes especializados | Camilo | Reglas deterministas + LLM para explicación | AgentOutput | AgentInput, Reglas → findings[] con regulatory_rule_id |
+| Alternativas | Decisión | Lucho | Python + LLM | Alternative | Conflictos, DDG → Alternative[] |
 | Monitoreo continuo | Decisión | Lucho | asyncio + tabla events (+ APScheduler P1) | Event | Eventos → Nueva evaluación o 'ignorado' con motivo |
 | Validación humana | Decisión | Vicho | API + UI | HumanReview | Alternativa seleccionada → HumanReview |
 | API + SSE | Experiencia | Vicho | FastAPI, Uvicorn | API_CONTRACTS.md | HTTP → JSON, text/event-stream |

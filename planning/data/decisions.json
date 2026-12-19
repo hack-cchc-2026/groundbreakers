@@ -63,19 +63,19 @@
     },
     {
       "id": "D-005",
-      "title": "LLM: Claude API con structured outputs y modelo configurable por agente",
+      "title": "LLM: Mistral AI directo y modelos Mistral por OpenRouter",
       "status": "propuesta",
       "owner": "lucho",
       "date": "2026-12-18",
       "context": "Se necesita extracción estructurada confiable en español y razonamiento sobre documentos largos.",
-      "decision": "SDK oficial anthropic en Python, client.messages.parse con modelos Pydantic, modelo por defecto claude-opus-5-5 configurable por agente en .env, caché de replay para la demo.",
+      "decision": "Usar Chat Completions con Mistral AI o OpenRouter. Elegir proveedor y modelo mediante variables del backend, y ejecutar la demo local con DEMO_REPLAY=1.",
       "alternatives": [
         "OpenAI API",
         "Gemini (free tier; usa los datos para mejorar productos)",
         "Ollama local"
       ],
-      "justification": "Structured outputs nativos y calidad; el replay elimina el riesgo de red en el pitch.",
-      "consequences": "Requiere crédito de API (no hay plan gratuito). Cambiar de modelo por agente es una decisión del equipo."
+      "justification": "La interfaz común permite ensayar con un proveedor y cambiarlo por configuración. La demo local conserva la explicación determinista.",
+      "consequences": "Las llamadas en vivo requieren la clave del proveedor elegido. El adaptador de la demo genera explicaciones; la integración de salidas estructuradas y modelos por agente queda en AGT-01."
     },
     {
       "id": "D-006",

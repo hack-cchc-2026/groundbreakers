@@ -29,11 +29,9 @@ Tipos: **Open source** (licencia OSI, sin plan pago necesario) · **Open core** 
 
 ## Notas sobre el LLM
 
-- SDK oficial `anthropic` (Python), `client.messages.parse()` con modelos Pydantic para salidas estructuradas.
-- Modelo por defecto `claude-opus-5-5` (USD 4 / 20 por millón de tokens de entrada/salida), configurable por agente con `DOMINO_MODEL_<AGENTE>`. Opciones más económicas: `claude-sonnet-5-5` (USD 2 / 10) y `claude-haiku-5-5` (USD 0,10 / 0,50). Elegir modelo por agente es una decisión del equipo según calidad medida en los fixtures.
-- En Opus 5.5 el razonamiento no se puede desactivar; el control es `output_config.effort` (por defecto `medium`). No forzar `tool_choice`: usar salidas estructuradas.
-- No hay plan gratuito: se necesita crédito en la consola de Claude. Autenticación local: `ant auth login` (o `ANTHROPIC_API_KEY` en `.env`).
-- Registrar tokens por `AgentRun` y desarrollar la UI con replay para controlar el gasto.
+- El adaptador de demo usa Chat Completions. `LLM_PROVIDER` elige Mistral AI directo u OpenRouter. El modelo y la clave del proveedor se configuran con `MISTRAL_*` u `OPENROUTER_*`.
+- El modo local se activa con `DEMO_REPLAY=1`. La API registra modelo, latencia y tokens cuando el proveedor informa su uso.
+- AGT-01 integra la validación de salidas estructuradas y la configuración por agente.
 
 ## Hallazgos de la investigación que cambian decisiones
 
@@ -56,7 +54,7 @@ Tipos: **Open source** (licencia OSI, sin plan pago necesario) · **Open core** 
 | Categoría | Elección | Respaldo | Prioridad | Por qué |
 |---|---|---|---|---|
 | Frameworks multiagente y orquestación | Orquestador propio (asyncio + Pydantic) | LangGraph | P0 | El flujo es un DAG pequeño y conocido (Match → hasta 4 agentes → consolidación). ~300 líneas propias dan control total de la activación selectiva, la trazabilidad y el replay; LangGraph queda como plan B si el equipo ya lo domina. |
-| Proveedores y runtimes de LLM | Claude API (SDK anthropic, modelo por defecto claude-opus-5-5, configurable por agente) | Caché de replay offline (AGT-02) | P0 | Structured outputs nativos con messages.parse + Pydantic, buen español y contexto largo para EETT. No tiene plan gratuito: el equipo debe cargar crédito o usar los créditos disponibles; el costo de la demo es de tokens, sin infraestructura. Cambiar a un modelo más barato por agente es una decisión del equipo (una variable de entorno). |
+| Proveedores y runtimes de LLM | Mistral AI directo u OpenRouter | Caché de replay offline (AGT-02) | P0 | Chat Completions con proveedor y modelo configurables. Validar las salidas estructuradas de los agentes con Pydantic cuando se integre AGT-01. |
 | Salidas estructuradas y validación | Pydantic v2 + structured outputs nativos | Instructor | P0 | Los mismos modelos Pydantic definen el contrato, validan la salida del LLM y generan los tipos TypeScript. |
 | Parsing de PDF y documentos | pdfplumber | Docling | P0 | MIT, liviano y suficiente para PDFs nacidos digitales (EETT de la demo). Docling (MIT) si hay layouts complejos. Se descarta PyMuPDF por AGPL-3.0. |
 | OCR | Fuera de P0 | Tesseract | P3 | Los documentos de la demo son digitales. OCR solo si un entrevistado aporta un escaneado real. |

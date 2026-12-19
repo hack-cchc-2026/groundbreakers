@@ -112,7 +112,7 @@ Datos: históricos, proyecto actual, CIP y obra cercana son **sintéticos y etiq
 
 - Hackathon de fin de semana; **no hay horario oficial cargado**: todo se planifica en horas relativas (H0…) y la capacidad se configura en el centro de operaciones. Supuesto: ~28 h de trabajo por persona en ~38 h de reloj (demo el domingo, según la mentoría).
 - 3 desarrolladores (Lucho, Camilo, Vicho) y 1 perfil de negocio (Javi), que trabaja en paralelo desde H0.
-- Claude API requiere crédito (no hay plan gratuito). Costo variable = tokens; caché de replay para desarrollo de UI y para la demo.
+- El modo en vivo usa Mistral AI u OpenRouter con su propia clave. El modo local sirve para desarrollar la interfaz y ensayar la demo.
 - Sin despliegues externos: la demo corre local (Docker Compose) con laptop de respaldo.
 - No se inventan normativa, licencias, APIs ni cifras: lo no verificado se marca.
 - El sistema no reemplaza la aprobación de arquitectos, ingenieros ni de la DOM.

@@ -88,7 +88,7 @@
         "Chunks",
         "Document versionado"
       ],
-      "tech": "pdfplumber o Docling, pandas, Claude structured outputs",
+      "tech": "pdfplumber o Docling, pandas, salidas estructuradas del LLM",
       "contract": "ProjectSheet, Document"
     },
     {
@@ -146,7 +146,7 @@
         "Resumen y exclusiones",
         "Hallazgos"
       ],
-      "tech": "SQL + Python + Claude para explicación",
+      "tech": "SQL + Python + LLM para explicación",
       "contract": "AgentInput → MatchOutput"
     },
     {
@@ -183,7 +183,7 @@
       "outputs": [
         "Evaluation"
       ],
-      "tech": "asyncio, Pydantic, Claude para resumen",
+      "tech": "asyncio, Pydantic, LLM para resumen",
       "contract": "Evaluation"
     },
     {
@@ -202,7 +202,7 @@
         "AgentRun",
         "Eventos"
       ],
-      "tech": "SDK anthropic (Python), Pydantic",
+      "tech": "Mistral AI / OpenRouter, Python, Pydantic",
       "contract": "AgentRunTrace"
     },
     {
@@ -219,7 +219,7 @@
       "outputs": [
         "findings[]"
       ],
-      "tech": "Python + Claude",
+      "tech": "Python + LLM",
       "contract": "AgentOutput"
     },
     {
@@ -237,7 +237,7 @@
       "outputs": [
         "findings[]"
       ],
-      "tech": "Reglas + Claude",
+      "tech": "Reglas + LLM",
       "contract": "AgentOutput"
     },
     {
@@ -255,7 +255,7 @@
       "outputs": [
         "findings[] con impacto UF y días"
       ],
-      "tech": "Python determinista + Claude para explicación",
+      "tech": "Python determinista + LLM para explicación",
       "contract": "AgentOutput"
     },
     {
@@ -273,7 +273,7 @@
       "outputs": [
         "findings[] con regulatory_rule_id"
       ],
-      "tech": "Reglas deterministas + Claude para explicación",
+      "tech": "Reglas deterministas + LLM para explicación",
       "contract": "AgentOutput"
     },
     {
@@ -291,7 +291,7 @@
       "outputs": [
         "Alternative[]"
       ],
-      "tech": "Python + Claude",
+      "tech": "Python + LLM",
       "contract": "Alternative"
     },
     {

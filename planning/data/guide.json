@@ -32,7 +32,7 @@
     },
     {
       "q": "¿Qué herramientas utilizaremos?",
-      "a": "Python 3.12 + FastAPI + Pydantic v2, orquestador propio con asyncio, Claude API con structured outputs y caché de replay, PostgreSQL + pgvector + full-text en Docker, NetworkX para el grafo de dependencias, React + Vite + shadcn/ui + React Flow en el frontend.",
+      "a": "Python 3.12 + FastAPI + Pydantic v2, orquestador propio con asyncio, Mistral AI u OpenRouter y modo local de demo, PostgreSQL + pgvector + full-text en Docker, NetworkX para el grafo de dependencias, React + Vite + shadcn/ui + React Flow en el frontend.",
       "link": "#stack",
       "label": "Stack"
     },

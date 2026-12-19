@@ -2,7 +2,49 @@
 
 Dominó ayuda a una oficina técnica a decidir qué alternativa ofrecer cuando cambia el diseño, falta un antecedente o un imprevisto afecta el margen. La propuesta de Groundbreakers corresponde al Track 01 de Hack CChC 2026.
 
-La base del repositorio incluye el centro de operaciones, la planificación, el contrato de datos de la demo y los materiales de referencia. La implementación del producto arranca en CORE-02 y el contrato se acuerda en CORE-01/03.
+El repositorio incluye el centro de operaciones, la planificación, el contrato compartido y una API local para ensayar el caso de Providencia.
+
+## API de la demo
+
+Desde la raíz del repositorio, con Python 3.11 o superior:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+make api
+```
+
+La API escucha en `http://127.0.0.1:8000`. Las rutas están en `/docs` y el estado de la API en `/api/health`. `make seed` carga el estado inicial en un servidor en ejecución. El estado de la demo vive en memoria y se pierde al reiniciar el proceso.
+
+1. Consultar `/api/projects` y las versiones de `PRJ-PROV-001`. Los datos de referencia y escenarios están en [providencia.json](datasets/demo/providencia.json) y [mock_data.json](planning/contracts/mock_data.json).
+2. Solicitar una evaluación en `POST /api/projects/PRJ-PROV-001/evaluations`. Con el ID devuelto, abrir `/api/evaluations/{id}/stream` para recibir eventos SSE, o consultar `/api/evaluations/{id}`. Tras un corte, reanudar con `Last-Event-ID`.
+3. Enviar `{"changes":[{"param":"pisos","before":4,"after":6}]}` a `POST /api/projects/PRJ-PROV-001/change-requests`. Consultar las alternativas A–D con el ID de la reevaluación. Elegir B deja pendiente la revisión humana.
+4. Enviar un aviso a `POST /api/events/external` con `project_id: PRJ-PROV-001`, `type: external_event`, `source: simulado` y uno de los avisos del mock en `payload`. El resultado contiene la relevancia del tramo y las fechas. Para el cierre relevante, incluye el impacto de espera y acopio.
+
+El Reporte Comunal 2026 y la Ordenanza Local refundida aportan el contexto real. El emplazamiento aproximado, el proyecto, los comparables, los montos y los cortes viales son ejemplos inventados. La zona asignada al caso se usa como supuesto hasta contar con un CIP. [Reporte Comunal de la BCN](https://www.bcn.cl/siit/reportescomunales/reporpdf.html?anno=2026&idcom=13123) · [Plan Regulador Comunal de Providencia](https://providencia.cl/provi/municipalidad/servicios/plan-regulador-comunal/plan-regulador-comunal-providencia)
+
+### Mistral y OpenRouter
+
+La API funciona sin claves en el modo de demo local. Para generar explicaciones con un proveedor, copia `.env.example` a `.env`, fija `DEMO_REPLAY=0`, elige `LLM_PROVIDER=mistral` u `LLM_PROVIDER=openrouter` y completa la clave que corresponde. Carga las variables antes de iniciar el servidor:
+
+```bash
+set -a
+source .env
+set +a
+make api
+```
+
+Cada selección envía el resumen de hallazgos al proveedor indicado. Las reglas, cifras y estados salen de los datos y del código local. Si el proveedor falla, el flujo sigue con la explicación determinista y la traza indica la incidencia. [Mistral AI](https://docs.mistral.ai/inference/quickstarts/send-your-first-request) · [OpenRouter](https://openrouter.ai/docs/api/api-reference/chat/create-a-chat-completion)
+
+Para probar el flujo HTTP, el stream y ambos proveedores con respuestas simuladas:
+
+```bash
+python -m pip install -r backend/requirements-test.txt
+make e2e
+```
+
+La demo usa expedientes y comparables precargados. Las pruebas verifican la API y las respuestas de proveedores simuladas. La carga de archivos, la ingesta real y el recorrido en la máquina del pitch dependen de la integración con el resto del equipo.
 
 ## Arranque
 
