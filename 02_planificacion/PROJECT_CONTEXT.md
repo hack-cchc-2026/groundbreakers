@@ -12,7 +12,7 @@ No es un chatbot, un lector de PDF ni una plataforma documental: es **inteligenc
 
 ## Prototipo disponible
 
-La [demo local](../README.md#recorrido-de-la-demo-guiada) recorre la ficha, la evaluación, la comparación A–D, la selección pendiente y el impacto vial en el margen. Un agente con Mistral y OpenRouter lee solicitudes y avisos escritos, propone la alternativa y responde al cierre vial usando los agentes de dominio de `03_backend/data/` como herramientas. La conexión de la ingesta con la API forma parte del siguiente tramo de validación. El alcance de producto se describe en [Organización](ORGANIZACION.md).
+La [demo local](../DOCUMENTACION_TECNICA.md#recorrido-de-la-demo-guiada) recorre la ficha, la evaluación, la comparación A–D, la selección pendiente y el impacto vial en el margen. Un agente con Mistral y OpenRouter lee solicitudes y avisos escritos, propone la alternativa y responde al cierre vial usando los agentes de dominio de `03_backend/data/` como herramientas. La conexión de la ingesta con la API forma parte del siguiente tramo de validación. El alcance de producto se describe en [Organización](ORGANIZACION.md).
 
 ## Problema
 
