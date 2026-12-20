@@ -359,7 +359,7 @@ function Portfolio({server}){
     setProjects(prev=>[p,...prev])
     tab('all');window.scrollTo(0,0)
   }
-  return <LiveContext.Provider value={live}><DriveSync projects={projects} save={updateProject}><div className="workspace">
+  return <LiveContext.Provider value={live}><DriveSync projects={projects} save={updateProject} notify={n=>setFeed(prev=>prev.items.some(x=>x.id===n.id)?prev:{...prev,items:[n,...prev.items]})}><div className="workspace">
     <Header view={view} tab={tab} alerts={modal?null:alerts}/>
     {view==='sources'?<Sources/>:<main className="catalog">
       <div className="heading">
@@ -418,7 +418,7 @@ function Portfolio({server}){
     </Modal>}
     {monitor.screen&&<Modal className="cases" label="notice-title" showClose={false} onClose={monitor.close}>
       {close=><Notices monitor={monitor} projects={projects} records={records} act={startFromNotice} close={close}
-        openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':'monitor',launch:crypto.randomUUID()})}}/>}
+        openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':event.expediente?'summary':'monitor',launch:crypto.randomUUID()})}}/>}
     </Modal>}
   </div></DriveSync></LiveContext.Provider>
 }

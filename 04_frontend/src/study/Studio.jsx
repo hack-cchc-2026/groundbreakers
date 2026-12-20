@@ -10,6 +10,8 @@ import Model from './Model'
 import Cases from '../Cases'
 import {groupByCase} from '../monitor'
 import {numberOf} from '../caseReview'
+import {useDriveDocs} from '../drive/DriveSync'
+import {DrivePanel} from '../drive/DriveDocuments.jsx'
 import {designCase,subject} from './provenance'
 import {projectOverview} from './overview'
 import './studio.css'
@@ -129,8 +131,9 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const oldCount=deliveries.filter(a=>stale(a,props)).length
   const groups=groupByCase(notices,p,items)
   const loose=groups.get(null)||[]
-  const alertEvents=loose.filter(n=>!n.version)
-  groups.set(null,loose.filter(n=>n.version))
+  // Los avisos del expediente (Google Drive, casos) no son alertas de monitoreo.
+  const alertEvents=loose.filter(n=>!n.version&&!n.expediente)
+  groups.set(null,loose.filter(n=>n.version||n.expediente))
   const openAlerts=alertEvents.filter(n=>!n.resolvedAt).length
   const alertCount={open:openAlerts,closed:alertEvents.length-openAlerts}
   return <div className="studio" {...drop}>
@@ -163,7 +166,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
         {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} openControl={()=>{go('summary');setJump({id:'compliance-title',at:Date.now()})}} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
           designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
           notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
-          monitorBar={<MonitorBar p={p} events={notices.filter(n=>!n.version)} monitor={monitor}/>}
+          monitorBar={<MonitorBar p={p} events={notices.filter(n=>!n.version&&!n.expediente)} monitor={monitor}/>}
           alerts={closed=>alertRows({d,events:alertEvents,closed,go})} alertCount={alertCount}/>:<>
           <div className="studio-title" key={'title-'+page+(selected||'')}>
             <div>{context}
@@ -197,6 +200,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
 }
 function Overview(props){
   const {p,d,items,versions,go,notices,openNotice,openCase,showCases,design,commit,saveProject}=props
+  const drive=useDriveDocs()
   const {description,open,closed,unread,latest,figures,computedBy}=projectOverview(p,items,notices)
   const margins=design?versions.map(v=>evaluate(v.data).focus.margin):[]
   const cover=templates[p.cover||p.model]
@@ -224,7 +228,8 @@ function Overview(props){
       </div>
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>
     </section>
-    <Compliance p={p} commit={commit} saveProject={saveProject} items={items} openCase={openCase}/>
+    <DrivePanel project={p} docs={drive}/>
+    <Compliance p={p} commit={commit} saveProject={saveProject} items={items} openCase={openCase} drive={drive}/>
     <div className="metric-strip panel project-counts">
       {counters.map(([Icon,label,n,click])=><button key={label} onClick={click}>
         <span><Icon size={16}/>{label}</span><strong><CountUp value={n}/></strong>

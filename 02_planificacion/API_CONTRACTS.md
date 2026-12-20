@@ -60,6 +60,33 @@ Al confirmar una carga, el cliente envía `project_id`, `project`, `files` y `ma
 
 `POST /api/expediente/aplicar` recibe `file` y una `sugerencia` aprobada. Si la huella del archivo ya no coincide, responde 409. Si corresponde, edita el PDF sobre el original, comprueba el valor y la revisión nuevos y devuelve la revisión corregida. El navegador conserva la versión anterior en `fileVersions` y vuelve a evaluar el expediente.
 
+Cuando el original viene de Google Drive (`projectFiles[].driveId`), la aprobación también actualiza el archivo en Drive. Esto lo hace [`writeBack.js`](../04_frontend/src/drive/writeBack.js) desde el navegador, con el token OAuth `drive.file`, que vive solo en la memoria de la pestaña. Los pasos son:
+
+1. `files.get` comprueba que el `sha256Checksum` coincida con la huella evaluada. Si no coincide, responde con un conflicto y no escribe nada.
+2. `revisions.update` con `keepForever` fija la revisión vigente como respaldo.
+3. `files.update` con `uploadType=media` sube la corrección. El archivo conserva su fileId, carpeta y enlace.
+4. Se verifican el mismo `id`, los mismos `parents`, el `headRevisionId` nuevo y la huella del contenido subido.
+
+Si la verificación falla después de escribir, se vuelve a subir el original y se avisa al usuario. Cada aprobación, y cada error, queda en `expediente.registro` con esta información:
+
+- quién aprobó, según la cuenta de Google que hizo la escritura;
+- la fecha y el archivo;
+- las revisiones del documento y de Drive;
+- los valores antes y después;
+- el enlace.
+
+Las revisiones que escribe el agente quedan en `driveWrites`. El monitoreo de Drive las reconoce y no las vuelve a leer ni a evaluar.
+
+#### Monitoreo de documentos de Google Drive
+
+[`googleSync.js`](../04_frontend/src/drive/googleSync.js) y [`DriveDocuments.jsx`](../04_frontend/src/drive/DriveDocuments.jsx) mantienen al día, desde el navegador, los documentos vinculados a Drive. No requieren cambios en la API: cuando cambia un contenido, llaman a `POST /api/expediente/evaluar` una sola vez por lote, con los documentos vigentes y la evaluación anterior. Datos que guardan:
+
+- `projectFiles[].drive`: `{fileId, name, mimeType, parents, folderId, folderName, headRevisionId, version, modifiedTime, size, md5, driveSha256, sha256, webViewLink, syncedAt, deletedAt?, previousFileId?}`. `driveId` se mantiene por compatibilidad.
+- `googleDrive.folders[]`: `{folderId, name, subfolders, linkedAt}`. Si un proyecto no tiene este registro, las carpetas se deducen de `projectFiles[].drive.folderId`.
+- `expediente.actual.copiaLocal`: la evaluación usó copias guardadas porque Drive no respondió.
+
+Las notificaciones de Drive llevan `expediente: true` y no cuentan como alertas de monitoreo. El Excel del presupuesto (`driveBudget`) conserva su propia sincronización.
+
 #### Casos generados por el control
 
 [`expedienteCases.js`](../04_frontend/src/expedienteCases.js) convierte cada hallazgo de la evaluación en un caso del mismo apartado Casos, con `source: 'expediente'` y los datos del hallazgo en `auto`: agente, tipo, prioridad, documento, revisión, ubicación, valor encontrado, valor permitido, fuente, recomendaciones, versión, fecha de detección y `eventos` (historial). La conciliación vive en `Projects.jsx` y corre una vez por evaluación (`expediente.actual.at`, recordado en `expediente-sync`), sea al crear el proyecto, al reemplazar documentos, al sincronizar Drive o al reevaluar. También concilia los proyectos evaluados antes.

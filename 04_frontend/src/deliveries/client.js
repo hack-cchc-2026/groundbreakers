@@ -1,5 +1,6 @@
 import {compose,source,approve,issues} from './engine.js'
 import {template} from './catalog.js'
+import {sha256} from '../expediente.js'
 
 // Only the local adapter is selected unless a backend URL is explicitly configured.
 const base=import.meta.env?.VITE_ENTREGAS_API?.replace(/\/$/,'')
@@ -60,7 +61,11 @@ export async function getFile(project,ref){
 export async function originals(project,entries){
   return Promise.all(entries.filter(entry=>entry.file).map(async entry=>{
     const original=await putFile(project,entry.file)
-    if(entry.source==='drive' && entry.file.driveId) original.driveId=entry.file.driveId
+    if(entry.source==='drive' && entry.file.driveId){
+      original.driveId=entry.file.driveId
+      // Vínculo con Drive (fileId, revisión, carpeta, huellas): lo usa el monitoreo de documentos.
+      if(entry.file.drive)original.drive={...entry.file.drive,sha256:await sha256(entry.file),syncedAt:Date.now()}
+    }
     return entry.source ? {...original,source:entry.source} : original
   }))
 }

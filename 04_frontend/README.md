@@ -59,6 +59,36 @@ El portafolio consulta las revisiones cada 5 segundos con la sesión de Google a
 
 Se usa `/api/ingest/preview` para leer el total en UF de un XLSX o XLSM de hasta 10 MiB. Se leen los valores guardados del libro sin ejecutar macros. Los cambios se guardan en el portafolio de este navegador. El resto de los campos y la aprobación humana se conservan en sus respectivas versiones. Si el total sigue igual, se actualiza el respaldo sin repetir la evaluación. Si falla la lectura se conserva la última versión válida. **Desvincular** detiene la consulta y permite editar el costo manualmente.
 
+### Monitoreo de los documentos del expediente
+
+Los archivos importados desde Drive quedan vinculados. Esto incluye los PDF y los archivos de una carpeta elegida, con sus subcarpetas. Cada uno guarda en `projectFiles[].drive` estos datos: `fileId`, `headRevisionId`, `version`, `modifiedTime`, nombre, carpeta de origen, tipo MIME, SHA-256 y fecha de sincronización. El panel **Google Drive** está en el Resumen y en Documentos. Con **Vincular carpeta o documentos** se asocian archivos a un proyecto existente sin crearlo de nuevo. Si el contenido es idéntico, solo se vincula y no se vuelve a evaluar.
+
+Mientras la app está abierta y hay sesión de Google, GroundZero hace una consulta a la Changes API cada 5 segundos para toda la cartera. El intervalo se cambia con `VITE_GOOGLE_DRIVE_POLL_SECONDS`, con un mínimo de 3. Además, cada minuto revisa completas las carpetas vinculadas. Solo pide metadatos:
+
+- **Sin descarga:** si la revisión cambió pero Drive informa la misma huella SHA-256, no descarga nada ni corre agentes.
+- **Contenido nuevo:** descarga solo ese archivo, conserva la versión anterior y actualiza la ficha. Todos los cambios del lote se evalúan una sola vez y se registra una versión del proyecto. Luego se actualizan los casos y las notificaciones.
+- **Eliminado:** se conserva la última copia y no se cierra ningún caso.
+- **Eliminado y vuelto a subir:** si se sube con el mismo nombre en la misma carpeta, aunque tenga otro `fileId`, se reconoce como su reemplazo.
+- **Volver a evaluar:** consulta Drive primero. Si no hay sesión, evalúa la copia guardada y avisa que el resultado no está actualizado.
+- **Permiso `drive.file`:** Drive solo muestra los archivos que la persona eligió en el selector. Si una carpeta elegida no deja ver su contenido, el panel lo avisa y basta con elegir los archivos directamente.
+
+Al aprobar una corrección de un documento vinculado, el archivo se actualiza en Drive con el mismo `fileId`. El proceso es el siguiente:
+
+1. Comprueba que nadie lo modificó desde la evaluación.
+2. Respalda la revisión anterior.
+3. Sube la corrección y la verifica.
+
+El monitoreo reconoce esa revisión propia y no vuelve a evaluarla. Nada se escribe en Drive sin esa aprobación.
+
+Para probar sin cuenta de Google existe un **Google Drive simulado**. Solo funciona en desarrollo, y las pruebas que lo usan son simuladas.
+
+```sh
+node scripts/google-drive-simulado.mjs /ruta/a/una/carpeta 8791
+VITE_GOOGLE_DRIVE_SIMULADO=http://127.0.0.1:8791 npx vite
+```
+
+En el simulado, `cat nuevo > original` crea una revisión nueva del mismo archivo. Borrar el archivo y volver a crearlo equivale a subir otro archivo con el mismo nombre.
+
 ## Importar desde OneDrive
 
 OneDrive aparece en los mismos puntos de carga que Google Drive. El selector abre **Mis archivos** de la cuenta Microsoft, permite navegar por carpetas y seleccionar varios originales. El guardado conserva la etiqueta **OneDrive**.

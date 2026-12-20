@@ -1,4 +1,5 @@
 import {driveMetadata, downloadDriveFile} from './download.js'
+import {ownRevision} from './writeBack.js'
 import {version} from '../study/study.js'
 import {summary} from '../projectSummary.js'
 
@@ -6,8 +7,15 @@ export const DRIVE_POLL_SECONDS = 5
 
 // El permiso vive exclusivamente en memoria de esta pestaña.
 let accessToken
-export function rememberToken(token) { accessToken = token }
+const listeners = new Set()
+export function rememberToken(token) {
+  const changed = Boolean(token) !== Boolean(accessToken)
+  accessToken = token
+  if (changed) for (const listener of listeners) listener()
+}
+export function onTokenChange(listener) { listeners.add(listener); return () => listeners.delete(listener) }
 export function connected() { return Boolean(accessToken) }
+export function currentToken() { return accessToken }
 
 export async function readBudget(project, ref, signal, preview, store) {
   const token = accessToken
@@ -17,6 +25,9 @@ export async function readBudget(project, ref, signal, preview, store) {
   try {
     const meta = await driveMetadata(id, token, signal)
     if (previous?.file === ref.id && previous.revision === meta.headRevisionId) return null
+    // Una revisión que escribió el propio agente ya está reflejada: se registra sin volver a leerla ni reevaluar.
+    if (ownRevision(project, id, meta.headRevisionId))
+      return previous?.file === ref.id ? {...project, driveBudget:{...previous, revision:meta.headRevisionId, version:meta.version, modified:meta.modifiedTime, at:Date.now()}} : null
     const file = await downloadDriveFile({id, name:ref.name}, token, signal)
     const check = await driveMetadata(id, token, signal)
     if (check.headRevisionId !== meta.headRevisionId) throw new Error('El Excel cambió durante la lectura. Se volverá a intentar.')
@@ -45,7 +56,7 @@ export async function readBudget(project, ref, signal, preview, store) {
     const revision = {...v, driveBudget:link, presupuesto:campos.presupuesto_total_uf}
     return {...updated, versions:[...project.versions,revision]}
   } catch (error) {
-    if (error.expired && accessToken === token) accessToken = undefined
+    if (error.expired && accessToken === token) rememberToken(undefined)
     throw error
   }
 }

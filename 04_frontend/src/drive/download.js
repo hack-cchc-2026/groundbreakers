@@ -1,15 +1,14 @@
+import {apiUrl} from './googleApi.js'
+
 export function isExcelFile(name) {
   return /\.(xlsx|xlsm)$/i.test(name)
 }
 
 async function requestFile(selection, token, signal, fields) {
   if (selection.mimeType?.startsWith('application/vnd.google-apps.')) {
-    throw new Error('Descarga una copia desde Drive en PDF o XLSX para adjuntarla.')
+    throw new Error('Drive guarda este archivo en un formato de Google. Descarga una copia en PDF o XLSX para adjuntarla.')
   }
-  const url = new URL('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(selection.id))
-  url.searchParams.set('supportsAllDrives', 'true')
-  if (fields) url.searchParams.set('fields', fields)
-  else url.searchParams.set('alt', 'media')
+  const url = apiUrl('/drive/v3/files/' + encodeURIComponent(selection.id), fields ? {fields} : {alt: 'media'})
   const response = await fetch(url, {
     headers: {Authorization: 'Bearer ' + token},
     signal, cache: 'no-store',

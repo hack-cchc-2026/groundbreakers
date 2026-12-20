@@ -4,18 +4,28 @@ import {reevaluate} from '../expediente.js'
 import {putFile,getFile} from '../deliveries/client.js'
 import {date, uf} from '../study/study.js'
 import GoogleDrivePicker from './GoogleDrivePicker'
+import {useDriveDocuments} from './DriveDocuments.jsx'
+import {isExcelFile} from './download.js'
 import {connected, DRIVE_POLL_SECONDS, pollBudgets, readBudget, rememberToken} from './sync.js'
 
 const Sync = createContext(null)
 const previewBudget = files => previewFiles(files, {contexto:'sincronizacion'})
 
-export function DriveSync({projects, save, children}) {
+export function DriveSync({projects, save, notify, children}) {
   const latest = useRef()
   const pending = useRef(new Map()).current
   const blocked = useRef(new Set()).current
   const paused = id => [...blocked].some(key=>key.id===id)
   const [states,setStates] = useState({})
   useLayoutEffect(()=>{ latest.current = {projects, save} })
+  // Una sola cola para el presupuesto y los documentos: nunca dos sincronizaciones a la vez sobre una obra.
+  const queue = useRef(Promise.resolve())
+  const serial = useCallback(task => {
+    const run = queue.current.then(task, task)
+    queue.current = run.catch(()=>{})
+    return run
+  },[])
+  const docs = useDriveDocuments({latest, paused, notify, serial})
 
   async function check(project, fileId = project.driveBudget?.file) {
     const id = project.id
@@ -29,7 +39,8 @@ export function DriveSync({projects, save, children}) {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(60000)])
       let next = await readBudget(project, ref, signal, previewBudget, putFile)
       // Una revisión nueva del Excel vuelve a evaluar el expediente; si falla, se guarda igual la sincronización.
-      if (next) next = await reevaluate(next, {getFile, evaluate:evaluateDossier}).catch(()=>next)
+      // Solo un original nuevo dispara la reevaluación; una revisión escrita por el agente no vuelve a evaluarse.
+      if (next && next.projectFiles !== project.projectFiles) next = await reevaluate(next, {getFile, evaluate:evaluateDossier}).catch(()=>next)
       signal.throwIfAborted()
       if (paused(id) || !latest.current.projects.includes(project)) {
         status({error:'La obra cambió durante la lectura. Vuelve a sincronizar.'})
@@ -45,7 +56,7 @@ export function DriveSync({projects, save, children}) {
   }
   useEffect(()=>{
     const stop = pollBudgets(()=>{
-      if (connected()) for (const p of latest.current.projects) if (p.driveBudget) check(p)
+      if (connected()) for (const p of latest.current.projects) if (p.driveBudget) serial(()=>check(latest.current.projects.find(x=>x.id===p.id) || p))
     })
     return ()=>{
       stop()
@@ -57,8 +68,10 @@ export function DriveSync({projects, save, children}) {
     save({...project, driveBudget:null})
     setStates(old=>({...old,[project.id]:null}))
   }
-  return <Sync.Provider value={{states,check,unlink,blocked}}>{children}</Sync.Provider>
+  return <Sync.Provider value={{states,check,unlink,blocked,docs}}>{children}</Sync.Provider>
 }
+
+export function useDriveDocs() { return useContext(Sync)?.docs }
 
 // No remontar el editor ni el expediente mientras hay cambios sin guardar.
 export function usePauseDrive(id, pause) {
@@ -75,7 +88,7 @@ export function BudgetSync({project, disabled}) {
   const {states, check, unlink} = useContext(Sync)
   const [connecting,setConnecting] = useState(false)
   const onBusy = useCallback(value=>setConnecting(value),[])
-  const files = project.projectFiles?.filter(f=>f.driveId) || []
+  const files = project.projectFiles?.filter(f=>f.driveId && isExcelFile(f.name)) || []
   if (!files.length) return null
   const link = project.driveBudget
   const state = states[project.id] || {}

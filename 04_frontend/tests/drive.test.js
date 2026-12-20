@@ -146,3 +146,14 @@ test('pausa el acceso cuando vence el permiso y exige reconexión', async t=>{
   await assert.rejects(read(),/Reconecta/)
   assert.equal(fetch.mock.callCount(),1)
 })
+
+test('una revisión escrita por el propio agente no se vuelve a leer ni crea una versión', async t=>{
+  const {read,project,meta,preview,store}=setup(t)
+  const linked={...project, driveBudget:{file:'local', revision:'Z', version:'21'}, driveWrites:[{driveId:'remoto', revision:meta.headRevisionId, at:1}]}
+  const next=await read(linked)
+  assert.equal(preview.mock.callCount(),0)
+  assert.equal(store.mock.callCount(),0)
+  assert.equal(next.versions,linked.versions)
+  assert.equal(next.projectFiles,linked.projectFiles)
+  assert.equal(next.driveBudget.revision,'A')
+})

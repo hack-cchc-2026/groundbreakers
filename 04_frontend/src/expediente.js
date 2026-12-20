@@ -33,11 +33,14 @@ export async function classify(files,saved,{hashOf,known={}}){
 }
 
 // Sustituye las referencias reemplazadas y conserva las anteriores en el historial de versiones.
+// Con replacesId (sincronización con Drive), reemplaza esa referencia aunque el archivo haya cambiado de nombre.
 export function replaceFiles(project,uploaded,reason,at=Date.now()){
+  const ids=new Set(uploaded.map(f=>f.replacesId).filter(Boolean))
   const names=new Set(uploaded.map(f=>f.name))
-  const previous=(project.projectFiles||[]).filter(f=>names.has(f.name))
+  const replaced=f=>ids.has(f.id)||names.has(f.name)
+  const previous=(project.projectFiles||[]).filter(replaced)
   return {
-    projectFiles:[...(project.projectFiles||[]).filter(f=>!names.has(f.name)),...uploaded],
+    projectFiles:[...(project.projectFiles||[]).filter(f=>!replaced(f)),...uploaded.map(({replacesId,...f})=>f)],
     fileVersions:[...(project.fileVersions||[]),...previous.map(f=>({...f,replacedAt:at,reason}))]
   }
 }
