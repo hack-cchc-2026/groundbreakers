@@ -4,7 +4,6 @@ import {applySuggestion,evaluateDossier} from '../demo-api.js'
 import {getFile,originals} from '../deliveries/client'
 import {reevaluate,replaceFiles,fingerprint,tone,readable} from '../expediente.js'
 import {caseFor,controlKey,suggestionKey} from '../expedienteCases.js'
-import {isLinked} from '../drive/oneDriveSync.js'
 import {numberOf} from '../caseReview.js'
 import {date} from './study'
 import './compliance.css'
@@ -21,7 +20,7 @@ function CaseLink({items,id,open}){
   return <button className="soft case-link" onClick={()=>open(item.id)}><FolderOpen size={15}/>Ver caso · {numberOf(item.id)}{item.closed?' · Cerrado':''}</button>
 }
 
-export default function Compliance({p,commit,saveProject,items,openCase,oneDrive}){
+export default function Compliance({p,commit,saveProject,items,openCase}){
   const [busy,setBusy]=useState('')
   const [error,fail]=useState('')
   const e=p.expediente?.actual
@@ -35,15 +34,7 @@ export default function Compliance({p,commit,saveProject,items,openCase,oneDrive
     finally{setBusy('')}
   }
   const evaluate=()=>run('evaluar',async()=>{
-    // Con documentos vinculados a OneDrive, primero se consultan sus versiones remotas.
-    let stale=null
-    if(oneDrive&&isLinked(p)){
-      const remote=await oneDrive.syncNow(p)
-      if(remote.changed)return  // la sincronización ya evaluó el expediente con las versiones nuevas
-      if(!remote.ok)stale={motivo:remote.error||'No se pudo consultar OneDrive.',at:Date.now()}
-    }
-    let next=await reevaluate(p,deps)
-    next={...next,expediente:{...next.expediente,actual:{...next.expediente.actual,copiaLocal:stale}}}
+    const next=await reevaluate(p,deps)
     const print=fingerprint(next.expediente.actual)
     // Sin documentos nuevos no hay versión nueva del estudio: solo se actualiza la evaluación.
     if(JSON.stringify(print)===JSON.stringify(p.versions?.at(-1)?.data?.fingerprint))saveProject(next)
@@ -54,10 +45,7 @@ export default function Compliance({p,commit,saveProject,items,openCase,oneDrive
     if(!ref)throw new Error('Falta el original de '+s.documento+'. Vuelve a adjuntarlo en Documentos.')
     const blob=await getFile(p.id,ref)
     const corrected=await applySuggestion(new File([blob],ref.name,{type:blob.type}),s)
-    let [stored]=await originals(p.id,[{name:ref.name,file:corrected,source:ref.source}])
-    // OneDrive es de solo lectura: la corrección queda en GroundZero y el vínculo sigue apuntando al original remoto.
-    // Si alguien sube otra versión a OneDrive, su huella distinta la trae como revisión nueva.
-    if(ref.oneDrive)stored={...stored,oneDrive:{...ref.oneDrive,correccionLocal:{at:Date.now(),revision:s.revision_propuesta}}}
+    const [stored]=await originals(p.id,[{name:ref.name,file:corrected,source:ref.source}])
     const swap=replaceFiles(p,[stored],'Sugerencia aprobada · '+(s.codigo||s.documento)+' '+(s.revision_propuesta||''))
     const decision={estado:'aprobada',at:Date.now(),revision:s.revision_propuesta,origen:s.origen?.codigo}
     let next={...p,...swap,expediente:{...p.expediente,decisiones:{...decisions,[s.id]:decision}}}
@@ -86,7 +74,6 @@ export default function Compliance({p,commit,saveProject,items,openCase,oneDrive
         <small>Madurez {e.madurez.porcentaje} %</small><i style={{'--value':e.madurez.porcentaje+'%'}}/></div>
     </div>
     <small className="compliance-note">{e.aviso} Evaluado el {date(e.at)}.</small>
-    {e.copiaLocal&&<p className="bad" role="alert">Resultado con una copia anterior: {e.copiaLocal.motivo} Los documentos de OneDrive pueden tener versiones más nuevas; este resultado no está actualizado.</p>}
     {error&&<p className="bad" role="alert">{error}</p>}
 
     <h4><Scale size={16}/>Normativa{n.comuna?' · '+n.comuna+' · zona '+n.zona:''}</h4>
@@ -115,7 +102,6 @@ export default function Compliance({p,commit,saveProject,items,openCase,oneDrive
             <td>{c.valor_actual}</td><td><strong>{c.valor_propuesto}</strong></td><td>{c.motivo}</td></tr>)}</tbody>
         </table></div>}
         {s.sin_rector?.map((c,i)=><p key={i} className="fix">{c.nombre}: {c.valor_actual} en {c.ubicacion}. {c.motivo}</p>)}
-        {p.projectFiles?.find(f=>f.name===s.documento)?.oneDrive&&<small className="compliance-note">El original está en OneDrive. La corrección se guarda en GroundZero y OneDrive no se modifica, porque el acceso es de solo lectura. Sube la revisión corregida a OneDrive para compartirla con el equipo.</small>}
         <div className="tools">
           {decision?.estado==='rechazada'&&<span className="pill amber">Rechazada · la discrepancia sigue abierta</span>}
           {s.aplicable&&<button className="primary" disabled={!!busy} onClick={()=>approve(s)}><Check size={16}/>{busy===s.id?'Aplicando…':'Aprobar y corregir '+(s.codigo||s.documento)}</button>}

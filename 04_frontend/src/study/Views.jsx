@@ -13,8 +13,7 @@ import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
 import {createFileAudit,reviewProject,evaluateDossier} from '../demo-api.js'
 import {classify,reevaluate,replaceFiles,fingerprint,sha256} from '../expediente.js'
 import {AuditLinks} from '../AuditCase.jsx'
-import {BudgetSync,usePauseDrive,useOneDrive} from '../drive/DriveSync'
-import {OneDrivePanel} from '../drive/OneDriveSync.jsx'
+import {BudgetSync,usePauseDrive} from '../drive/DriveSync'
 
 function show(d,k){
   if(k==='profile')return d.profile||'Descripción inicial'
@@ -195,7 +194,6 @@ export function Matches({p,d,go}){
 
 export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
   const [docs,set]=useState(d.docs)
-  const oneDrive=useOneDrive()
   const [pending,queue]=useState([])
   const [busy,working]=useState(false)
   const [cloudBusy,setCloudBusy]=useState('')
@@ -272,7 +270,6 @@ export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
         <button className="soft" disabled={dirty||busy} onClick={()=>commit({plan:!d.plan,engineering:false},d.plan?'Retiro de plano sanitario':'Plano sanitario recibido','docs')}>{d.plan?'Retirar plano':'Simular recepción'}</button></div>
     </section>}
     <BudgetSync project={p} disabled={Boolean(editing||dirty||busy||cloudBusy)}/>
-    <OneDrivePanel project={p} oneDrive={oneDrive} disabled={Boolean(editing||dirty||busy||cloudBusy)}/>
     <section className="panel"><h3><Upload/>Archivos de la obra</h3>
       <p>{remote?'Al guardar se subirán los originales al servicio configurado.':'Los originales quedan en este navegador. Usa archivos de prueba.'} Cada cambio genera una versión. Un archivo con el mismo nombre y otro contenido se guarda como revisión nueva y conserva la anterior.</p>
       {docs.map((name,i)=>{

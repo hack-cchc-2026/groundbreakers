@@ -5,20 +5,17 @@ import {putFile,getFile} from '../deliveries/client.js'
 import {date, uf} from '../study/study.js'
 import GoogleDrivePicker from './GoogleDrivePicker'
 import {connected, DRIVE_POLL_SECONDS, pollBudgets, readBudget, rememberToken} from './sync.js'
-import {useOneDriveMonitor} from './OneDriveSync.jsx'
 
 const Sync = createContext(null)
 const previewBudget = files => previewFiles(files, {contexto:'sincronizacion'})
 
-export function DriveSync({projects, save, notify, children}) {
+export function DriveSync({projects, save, children}) {
   const latest = useRef()
   const pending = useRef(new Map()).current
   const blocked = useRef(new Set()).current
   const paused = id => [...blocked].some(key=>key.id===id)
   const [states,setStates] = useState({})
   useLayoutEffect(()=>{ latest.current = {projects, save} })
-  // OneDrive: documentos y carpetas vinculados se monitorean con Microsoft Graph y reevalúan el expediente.
-  const oneDrive = useOneDriveMonitor({latest, paused, notify})
 
   async function check(project, fileId = project.driveBudget?.file) {
     const id = project.id
@@ -60,10 +57,8 @@ export function DriveSync({projects, save, notify, children}) {
     save({...project, driveBudget:null})
     setStates(old=>({...old,[project.id]:null}))
   }
-  return <Sync.Provider value={{states,check,unlink,blocked,oneDrive}}>{children}</Sync.Provider>
+  return <Sync.Provider value={{states,check,unlink,blocked}}>{children}</Sync.Provider>
 }
-
-export const useOneDrive = () => useContext(Sync)?.oneDrive || null
 
 // No remontar el editor ni el expediente mientras hay cambios sin guardar.
 export function usePauseDrive(id, pause) {

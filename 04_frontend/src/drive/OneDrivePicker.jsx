@@ -1,10 +1,30 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react'
-import {downloadOneDriveFile, listOneDriveFiles, linkFor, simulated} from './oneDriveGraph'
-import {configured, connect, prepareAuth} from './oneDriveAuth'
+import {downloadOneDriveFile, listOneDriveFiles} from './oneDriveGraph'
 import './onedrive.css'
 
-// mode="files" importa archivos; mode="folder" vincula la carpeta abierta (con sus subcarpetas) al proyecto.
-export default function OneDrivePicker({onImport, onFolder, onBusy, disabled, mode = 'files', label}) {
+const clientId = import.meta.env.VITE_ONEDRIVE_CLIENT_ID
+let authReady
+
+function prepareAuth() {
+  authReady ??= import('@azure/msal-browser').then(async ({PublicClientApplication}) => {
+    const app = new PublicClientApplication({
+      auth: {
+        clientId,
+        authority: 'https://login.microsoftonline.com/common',
+        redirectUri: new URL(import.meta.env.BASE_URL + 'onedrive-redirect.html', window.location.origin).href,
+      },
+      cache: {cacheLocation: 'memoryStorage'},
+    })
+    await app.initialize()
+    return app
+  }).catch(error => {
+    authReady = undefined
+    throw error
+  })
+  return authReady
+}
+
+export default function OneDrivePicker({onImport, onBusy, disabled}) {
   const dialog = useRef(null)
   const session = useRef(null)
   const latestImport = useRef(onImport)
@@ -19,8 +39,7 @@ export default function OneDrivePicker({onImport, onFolder, onBusy, disabled, mo
   useLayoutEffect(() => { latestImport.current = onImport }, [onImport])
 
   useEffect(() => {
-    if (!configured) return
-    if (simulated) { setApp({simulated: true}); return }
+    if (!clientId) return
     let active = true
     prepareAuth().then(ready => {
       if (active) setApp(ready)
@@ -70,9 +89,9 @@ export default function OneDrivePicker({onImport, onFolder, onBusy, disabled, mo
     onBusy(true)
     setStatus('Conectando con OneDrive…')
     try {
-      const token = await connect()
+      const response = await app.acquireTokenPopup({scopes: ['Files.Read'], prompt: 'select_account'})
       if (session.current !== active) return
-      active.token = token
+      active.token = response.accessToken
       setFolders([])
       setPage({items: [], next: null})
       setSelected(new Map())
@@ -104,23 +123,16 @@ export default function OneDrivePicker({onImport, onFolder, onBusy, disabled, mo
     finish(failures)
   }
 
-  function linkFolder() {
-    const folder = folders.at(-1)
-    if (!folder) return
-    onFolder?.(linkFor(folder, {folderId: folder.id, kind: 'folder'}))
-    finish()
-  }
-
-  if (!configured) return null
+  if (!clientId) return null
   return <div>
     <button type="button" className="soft" disabled={disabled || Boolean(status) || (!app && !errors.length)} onClick={open}>
-      {label || (mode === 'folder' ? 'Vincular carpeta' : 'Importar desde OneDrive')}
+      Importar desde OneDrive
     </button>
     {status && !dialog.current?.open && <p role="status">{status}</p>}
     {errors.length > 0 && <ul role="alert">{errors.map((error, i) => <li key={i}>{error}</li>)}</ul>}
     <dialog className="onedrive-picker" aria-label="Seleccionar archivos de OneDrive" ref={dialog}
       onCancel={event => {event.preventDefault(); event.stopPropagation(); finish()}}>
-      <h3>{mode === 'folder' ? 'Carpeta del proyecto en OneDrive' : 'Archivos de OneDrive'}</h3>
+      <h3>Archivos de OneDrive</h3>
       <p>{['Mis archivos', ...folders.map(folder => folder.name)].join(' / ')}</p>
       {folders.length > 0 && <button type="button" className="soft" disabled={Boolean(status)}
         onClick={() => browse(session.current, folders.slice(0, -1), null)}>Subir un nivel</button>}
@@ -128,7 +140,6 @@ export default function OneDrivePicker({onImport, onFolder, onBusy, disabled, mo
         {page.items.map(item => <li key={item.id}>
           {item.folder ? <button type="button" className="textlink" disabled={Boolean(status)}
             onClick={() => browse(session.current, [...folders, item], null)}>{item.name} /</button> :
-            mode === 'folder' ? <span className="onedrive-file">{item.name}</span> :
             <label><input type="checkbox" disabled={Boolean(status)} checked={selected.has(item.id)} onChange={event => {
               const updated = new Map(selected)
               if (event.target.checked) updated.set(item.id, item)
@@ -144,11 +155,9 @@ export default function OneDrivePicker({onImport, onFolder, onBusy, disabled, mo
       {folderError && <p role="alert">{folderError}</p>}
       <div className="onedrive-actions">
         <button type="button" className="soft" onClick={() => finish()}>Cancelar</button>
-        {mode === 'folder' ? <button type="button" className="primary" disabled={!folders.length || Boolean(status)} onClick={linkFolder}>
-          {folders.length ? 'Vincular «' + folders.at(-1).name + '» y sus subcarpetas' : 'Abre la carpeta del proyecto'}
-        </button> : <button type="button" className="primary" disabled={!selected.size || Boolean(status)} onClick={download}>
+        <button type="button" className="primary" disabled={!selected.size || Boolean(status)} onClick={download}>
           Importar {selected.size || ''} {selected.size === 1 ? 'archivo' : 'archivos'}
-        </button>}
+        </button>
       </div>
     </dialog>
   </div>
