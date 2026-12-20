@@ -4,6 +4,9 @@ import {applySuggestion,evaluateDossier} from '../demo-api.js'
 import {getFile,originals} from '../deliveries/client'
 import {reevaluate,replaceFiles,fingerprint,tone,readable} from '../expediente.js'
 import {date} from './study'
+import {writeBack,approvalRecord} from '../drive/writeBack.js'
+import {connected,currentToken} from '../drive/sync.js'
+import GoogleDrivePicker,{configured as driveConfigured} from '../drive/GoogleDrivePicker'
 import './compliance.css'
 
 const where=f=>[f.archivo,f.revision,f.ubicacion].filter(Boolean).join(' · ')
@@ -31,18 +34,38 @@ export default function Compliance({p,commit,saveProject}){
     if(JSON.stringify(print)===JSON.stringify(p.versions?.at(-1)?.data?.fingerprint))saveProject(next)
     else commit({fingerprint:print},'Evaluación del expediente','summary',null,{expediente:next.expediente})
   })
+  const fromDrive=s=>Boolean(p.projectFiles?.find(f=>f.name===s.documento)?.driveId)
+  // Aprobación humana explícita: genera la revisión corregida y, si el original vive en Drive, lo actualiza ahí.
   const approve=s=>run(s.id,async()=>{
     const ref=p.projectFiles.find(f=>f.name===s.documento)
     if(!ref)throw new Error('Falta el original de '+s.documento+'. Vuelve a adjuntarlo en Documentos.')
     const blob=await getFile(p.id,ref)
-    const corrected=await applySuggestion(new File([blob],ref.name,{type:blob.type}),s)
+    const original=new File([blob],ref.name,{type:blob.type||'application/pdf'})
+    const corrected=await applySuggestion(original,s)
+    const at=Date.now()
+    let drive=null
+    if(ref.driveId){
+      const token=currentToken()
+      if(!token)throw new Error('Reconecta Google Drive para actualizar el original. No se modificó ningún archivo.')
+      try{drive=await writeBack({driveId:ref.driveId,original,corrected,expectedSha:s.sha256,token})}
+      catch(err){
+        const message=err.message+(err.written?(err.restored?' Se restituyó el contenido original en Drive.':' No se pudo restituir el original en Drive: revisa su historial de versiones.'):'')
+        const record=approvalRecord(s,{at,approver:{nombre:'Usuario de la sesión'},drive:{fileId:ref.driveId},error:message})
+        saveProject({...p,expediente:{...p.expediente,registro:[...(p.expediente?.registro||[]),record]}})
+        throw new Error(message)
+      }
+    }
     const [stored]=await originals(p.id,[{name:ref.name,file:corrected,source:ref.source}])
-    const swap=replaceFiles(p,[stored],'Sugerencia aprobada · '+(s.codigo||s.documento)+' '+(s.revision_propuesta||''))
-    const decision={estado:'aprobada',at:Date.now(),revision:s.revision_propuesta,origen:s.origen?.codigo}
-    let next={...p,...swap,expediente:{...p.expediente,decisiones:{...decisions,[s.id]:decision}}}
+    const kept=ref.driveId?{...stored,driveId:ref.driveId,driveRevision:drive.revision}:stored
+    const swap=replaceFiles(p,[kept],'Sugerencia aprobada · '+(s.codigo||s.documento)+' '+(s.revision_propuesta||''))
+    const approver=drive?.user?{nombre:drive.user.displayName,cuenta:drive.user.emailAddress}:{nombre:'Usuario de la sesión'}
+    const record=approvalRecord(s,{at,approver,drive})
+    const decision={estado:'aprobada',at,revision:s.revision_propuesta,origen:s.origen?.codigo,registro:record.id}
+    let next={...p,...swap,driveWrites:drive?[...(p.driveWrites||[]),{driveId:ref.driveId,revision:drive.revision,at}]:p.driveWrites,
+      expediente:{...p.expediente,decisiones:{...decisions,[s.id]:decision},registro:[...(p.expediente?.registro||[]),record]}}
     next=await reevaluate(next,deps)
-    commit({fingerprint:fingerprint(next.expediente.actual)},'Corrección aprobada · '+(s.codigo||s.documento),'summary',null,
-      {projectFiles:next.projectFiles,fileVersions:next.fileVersions,expediente:next.expediente})
+    commit({fingerprint:fingerprint(next.expediente.actual)},'Corrección aprobada · '+(s.codigo||s.documento)+(drive?' · Google Drive':''),'summary',null,
+      {projectFiles:next.projectFiles,fileVersions:next.fileVersions,driveWrites:next.driveWrites,expediente:next.expediente})
   })
   const reject=s=>saveProject({...p,expediente:{...p.expediente,decisiones:{...decisions,[s.id]:{estado:'rechazada',at:Date.now()}}}})
   if(!e)return <section className="panel compliance">
@@ -94,10 +117,21 @@ export default function Compliance({p,commit,saveProject}){
         {s.sin_rector?.map((c,i)=><p key={i} className="fix">{c.nombre}: {c.valor_actual} en {c.ubicacion}. {c.motivo}</p>)}
         <div className="tools">
           {decision?.estado==='rechazada'&&<span className="pill amber">Rechazada · la discrepancia sigue abierta</span>}
-          {s.aplicable&&<button className="primary" disabled={!!busy} onClick={()=>approve(s)}><Check size={16}/>{busy===s.id?'Aplicando…':'Aprobar y corregir '+(s.codigo||s.documento)}</button>}
+          {s.aplicable&&fromDrive(s)&&!connected()?<GoogleDrivePicker disabled={!!busy} onBusy={()=>{}} onReconnect={()=>fail('')}/>
+            :s.aplicable&&<button className="primary" disabled={!!busy} onClick={()=>approve(s)}><Check size={16}/>{busy===s.id?'Aplicando…':fromDrive(s)?'Aprobar y actualizar en Drive':'Aprobar y corregir '+(s.codigo||s.documento)}</button>}
           {decision?.estado!=='rechazada'&&<button className="soft" disabled={!!busy} onClick={()=>reject(s)}><X size={16}/>Rechazar</button>}
         </div>
+        {s.aplicable&&fromDrive(s)&&<small className="compliance-note">{connected()?'Se actualizará el mismo archivo de Drive (mismo enlace y carpeta). La revisión anterior queda respaldada en su historial.':driveConfigured?'El original está en Google Drive. Reconecta tu cuenta para aprobar la corrección.':'El original está en Google Drive, pero este entorno no tiene configurada la conexión (VITE_GOOGLE_DRIVE_*). No se modificará ningún archivo.'}</small>}
       </article>})}
+
+    {(p.expediente?.registro||[]).length>0&&<details className="compliance-changes">
+      <summary>Registro de correcciones · {p.expediente.registro.length}</summary>
+      <ul className="agent-runs">{[...p.expediente.registro].reverse().map(r=><li key={r.id} className={r.estado==='aplicado'?'ran':''}>
+        <b>{date(r.at)} · {r.codigo||r.archivo} {r.revision.antes||''}{r.revision.despues?' → '+r.revision.despues:''}</b> · {r.estado==='aplicado'?'Aprobada por '+r.aprobadoPor.nombre+(r.aprobadoPor.cuenta?' ('+r.aprobadoPor.cuenta+')':''):'Error: '+r.error}
+        {' · '}{r.cambios.filter(c=>!['revision','referencia'].includes(c.campo)).map(c=>c.nombre.toLowerCase()+' '+c.antes+' → '+c.despues).join(', ')}
+        {r.drive&&r.estado==='aplicado'&&<> · Drive rev. {r.drive.revision} (respaldo {r.drive.respaldo}){r.drive.enlace&&<> · <a href={r.drive.enlace} target="_blank" rel="noreferrer">Abrir en Drive</a></>}</>}
+      </li>)}</ul>
+    </details>}
 
     {(changed.length>0||e.agentes)&&<details className="compliance-changes">
       <summary>{e.cambios?.primera?'Primera evaluación':'Cambios desde la evaluación anterior'} · {e.agentes.filter(a=>a.ejecutado).length} de {e.agentes.length} agentes ejecutados</summary>

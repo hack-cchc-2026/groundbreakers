@@ -60,6 +60,23 @@ Al confirmar una carga, el cliente envía `project_id`, `project`, `files` y `ma
 
 `POST /api/expediente/aplicar` recibe `file` y una `sugerencia` aprobada. Si la huella del archivo ya no coincide, responde 409. Si corresponde, edita el PDF sobre el original, comprueba el valor y la revisión nuevos y devuelve la revisión corregida. El navegador conserva la versión anterior en `fileVersions` y vuelve a evaluar el expediente.
 
+Cuando el original viene de Google Drive (`projectFiles[].driveId`), la aprobación también actualiza el archivo en Drive. Esto lo hace [`writeBack.js`](../04_frontend/src/drive/writeBack.js) desde el navegador, con el token OAuth `drive.file`, que vive solo en la memoria de la pestaña. Los pasos son:
+
+1. `files.get` comprueba que el `sha256Checksum` coincida con la huella evaluada. Si no coincide, responde con un conflicto y no escribe nada.
+2. `revisions.update` con `keepForever` fija la revisión vigente como respaldo.
+3. `files.update` con `uploadType=media` sube la corrección. El archivo conserva su fileId, carpeta y enlace.
+4. Se verifican el mismo `id`, los mismos `parents`, el `headRevisionId` nuevo y la huella del contenido subido.
+
+Si la verificación falla después de escribir, se vuelve a subir el original y se avisa al usuario. Cada aprobación, y cada error, queda en `expediente.registro` con esta información:
+
+- quién aprobó, según la cuenta de Google que hizo la escritura;
+- la fecha y el archivo;
+- las revisiones del documento y de Drive;
+- los valores antes y después;
+- el enlace.
+
+Las revisiones que escribe el agente quedan en `driveWrites`. El monitoreo de Drive las reconoce y no las vuelve a leer ni a evaluar.
+
 ### Espacio de trabajo vivo (`/api/workspace`)
 
 La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`05_datos/demo/workspace.json`](../05_datos/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../03_backend/domino/api/workspace.py) y [`domino/workspace`](../03_backend/domino/workspace/__init__.py).

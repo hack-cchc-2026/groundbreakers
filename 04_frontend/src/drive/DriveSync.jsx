@@ -4,6 +4,7 @@ import {reevaluate} from '../expediente.js'
 import {putFile,getFile} from '../deliveries/client.js'
 import {date, uf} from '../study/study.js'
 import GoogleDrivePicker from './GoogleDrivePicker'
+import {isExcelFile} from './download.js'
 import {connected, DRIVE_POLL_SECONDS, pollBudgets, readBudget, rememberToken} from './sync.js'
 
 const Sync = createContext(null)
@@ -29,7 +30,8 @@ export function DriveSync({projects, save, children}) {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(60000)])
       let next = await readBudget(project, ref, signal, previewBudget, putFile)
       // Una revisión nueva del Excel vuelve a evaluar el expediente; si falla, se guarda igual la sincronización.
-      if (next) next = await reevaluate(next, {getFile, evaluate:evaluateDossier}).catch(()=>next)
+      // Solo un original nuevo dispara la reevaluación; una revisión escrita por el agente no vuelve a evaluarse.
+      if (next && next.projectFiles !== project.projectFiles) next = await reevaluate(next, {getFile, evaluate:evaluateDossier}).catch(()=>next)
       signal.throwIfAborted()
       if (paused(id) || !latest.current.projects.includes(project)) {
         status({error:'La obra cambió durante la lectura. Vuelve a sincronizar.'})
@@ -75,7 +77,7 @@ export function BudgetSync({project, disabled}) {
   const {states, check, unlink} = useContext(Sync)
   const [connecting,setConnecting] = useState(false)
   const onBusy = useCallback(value=>setConnecting(value),[])
-  const files = project.projectFiles?.filter(f=>f.driveId) || []
+  const files = project.projectFiles?.filter(f=>f.driveId && isExcelFile(f.name)) || []
   if (!files.length) return null
   const link = project.driveBudget
   const state = states[project.id] || {}

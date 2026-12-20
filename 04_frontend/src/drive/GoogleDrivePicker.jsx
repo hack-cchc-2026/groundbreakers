@@ -6,7 +6,7 @@ import './googleDrive.css'
 const clientId = import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID
 const apiKey = import.meta.env.VITE_GOOGLE_DRIVE_API_KEY
 const projectNumber = import.meta.env.VITE_GOOGLE_DRIVE_PROJECT_NUMBER
-const configured = Boolean(clientId && apiKey && projectNumber)
+export const configured = Boolean(clientId && apiKey && projectNumber)
 const scope = 'https://www.googleapis.com/auth/drive.file'
 let libraries
 
@@ -121,7 +121,8 @@ export default function GoogleDrivePicker({onImport, onBusy, disabled, onReconne
           const file = await downloadDriveFile({
             id: item[Document.ID], name, mimeType: item[Document.MIME_TYPE],
           }, token, session.controller.signal)
-          if (isExcelFile(name)) file.driveId = item[Document.ID]
+          // Todo archivo de Drive conserva su fileId: lo usan la sincronización y la actualización aprobada.
+          file.driveId = item[Document.ID]
           imported.push(file)
         } catch (error) {
           if (!active()) return
@@ -130,7 +131,7 @@ export default function GoogleDrivePicker({onImport, onBusy, disabled, onReconne
       }
       if (!active()) return
       if (imported.length) {
-        if (imported.some(file=>file.driveId)) rememberToken(token)
+        rememberToken(token)
         latestImport.current(imported)
       }
       finish(failures)

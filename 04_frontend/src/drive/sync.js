@@ -1,4 +1,5 @@
 import {driveMetadata, downloadDriveFile} from './download.js'
+import {ownRevision} from './writeBack.js'
 import {version} from '../study/study.js'
 import {summary} from '../projectSummary.js'
 
@@ -8,6 +9,7 @@ export const DRIVE_POLL_SECONDS = 5
 let accessToken
 export function rememberToken(token) { accessToken = token }
 export function connected() { return Boolean(accessToken) }
+export function currentToken() { return accessToken }
 
 export async function readBudget(project, ref, signal, preview, store) {
   const token = accessToken
@@ -17,6 +19,9 @@ export async function readBudget(project, ref, signal, preview, store) {
   try {
     const meta = await driveMetadata(id, token, signal)
     if (previous?.file === ref.id && previous.revision === meta.headRevisionId) return null
+    // Una revisión que escribió el propio agente ya está reflejada: se registra sin volver a leerla ni reevaluar.
+    if (ownRevision(project, id, meta.headRevisionId))
+      return previous?.file === ref.id ? {...project, driveBudget:{...previous, revision:meta.headRevisionId, version:meta.version, modified:meta.modifiedTime, at:Date.now()}} : null
     const file = await downloadDriveFile({id, name:ref.name}, token, signal)
     const check = await driveMetadata(id, token, signal)
     if (check.headRevisionId !== meta.headRevisionId) throw new Error('El Excel cambió durante la lectura. Se volverá a intentar.')
