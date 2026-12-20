@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {downloadDriveFile, isExcelFile} from './download'
 import {rememberToken} from './sync.js'
+import './googleDrive.css'
 
 const clientId = import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID
 const apiKey = import.meta.env.VITE_GOOGLE_DRIVE_API_KEY
@@ -184,8 +185,9 @@ export default function GoogleDrivePicker({onImport, onBusy, disabled, onReconne
   }
 
   if (!configured) return null
-  return <div>
-    <button type="button" className="soft" disabled={disabled || Boolean(status) || (!ready && !errors.length)} onClick={open}>
+  return <div className="google-drive-picker">
+    <button type="button" className="soft google-drive-button" disabled={disabled || Boolean(status) || (!ready && !errors.length)} onClick={open}>
+      <img src="/google-drive.png" alt="" width="20" height="20" />
       {onReconnect ? 'Reconectar Google Drive' : 'Importar desde Google Drive'}
     </button>
     {status && <p role="status">{status}</p>}

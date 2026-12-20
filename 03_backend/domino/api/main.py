@@ -34,6 +34,9 @@ from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, proje
 from .file_feedback import diagnose, files_mail
 from .ingestion import INGEST_EXTENSIONS, MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
+from .audits import router as audits_router
+from ..notify.audit_report import pdf_report
+from ..agent.project_review import ProjectReview, initial_review
 
 log = logging.getLogger("groundzero.api")
 
@@ -48,9 +51,14 @@ app.add_middleware(
         if origin.strip()
     ],
     allow_methods=["GET", "POST", "PUT"],
-    allow_headers=["Content-Type", "Last-Event-ID"],
+    allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
 )
 api = APIRouter(prefix="/api")
+
+
+@api.post("/agent/project-review")
+async def project_review(project: ProjectReview):
+    return initial_review(project)
 
 
 def now() -> str:
@@ -141,12 +149,12 @@ def notify(event_id: str, kind: str, payload: dict, relevant: bool | None = None
     background(send())
 
 
-async def send_feedback(key: str, kind: str, subject: str, body: str) -> dict:
+async def send_feedback(key: str, kind: str, subject: str, body: str, attachment=None) -> dict:
     """Correo de feedback (MAIL_FEEDBACK=1) en segundo plano: la respuesta de la API no espera al envío."""
     if not mail_feedback.enabled():
         return {"estado": "desactivado"}
     if mail_feedback.synchronous():
-        record = await asyncio.to_thread(mail_feedback.send, key, kind, subject, body)
+        record = await asyncio.to_thread(mail_feedback.send, key, kind, subject, body, attachment)
         if record.get("sent"):
             return {"estado": "enviado", "grupo": mail_feedback.group()}
         log.warning("No salió el correo de feedback %s: %s", key, record.get("error"))
@@ -154,7 +162,7 @@ async def send_feedback(key: str, kind: str, subject: str, body: str) -> dict:
 
     async def send():
         try:
-            record = await asyncio.to_thread(mail_feedback.send, key, kind, subject, body)
+            record = await asyncio.to_thread(mail_feedback.send, key, kind, subject, body, attachment)
             if record.get("error"):
                 log.warning("No salió el correo de feedback %s: %s", key, record["error"])
         except Exception:  # el correo es secundario: se registra y la API sigue
@@ -172,8 +180,12 @@ async def mail_files(context: str, project: str | None, report: list[dict], fiel
         return {"estado": "desactivado"}
     key = sha256(json.dumps([context, project, sorted(digests), [r["archivo"] for r in report], sorted(others)],
                             ensure_ascii=False).encode()).hexdigest()[:32]
-    subject, body = files_mail(project, context, report, fields, budget_items, list(others))
-    return await send_feedback("feedback:archivos:" + key, "feedback_archivos", subject, body)
+    subject, detail = files_mail(project, context, report, fields, budget_items, list(others))
+    count = len(report) + len(others)
+    warnings = sum(1 for entry in report if entry.get("problemas") or entry["estado"] != "leido") + len(others)
+    summary = f"Revisamos {count} archivos. {warnings} requieren revisión. Consulta el PDF adjunto."
+    attachment = pdf_report("Revisión del expediente", summary, [("Detalle por archivo", detail.splitlines(), None)])
+    return await send_feedback("feedback:archivos:" + key, "feedback_archivos", subject, summary, attachment)
 
 
 def checked(problems: list[dict], sheet: dict, filename: str) -> list[dict]:
@@ -903,6 +915,7 @@ async def preview_ingest(
     proyecto: Annotated[str | None, Form(max_length=120)] = None,
     contexto: Annotated[Literal["creacion", "expediente", "sincronizacion"], Form()] = "creacion",
     otros: Annotated[list[FileName], Form(max_length=50)] = [],
+    enviar_feedback: Annotated[bool, Form()] = True,
 ):
     """Lectura sin persistencia, también para el historial privado del asistente.
 
@@ -911,7 +924,7 @@ async def preview_ingest(
     """
     result = await read_dossier(files, data_origin)
     digests = result.pop("_digests")
-    if data_origin != "historico" and contexto != "sincronizacion":
+    if data_origin != "historico" and contexto != "sincronizacion" and enviar_feedback:
         result["correo"] = await mail_files(contexto, proyecto, result["archivos"], result["campos"],
                                       result["partidas_presupuesto"], digests, otros)
     if comparar_con and result.get("historico"):
@@ -965,7 +978,9 @@ async def case_feedback(body: CaseFeedback):
     """Correo de feedback cuando termina la revisión de un caso (MAIL_FEEDBACK=1). Uno por caso y evaluación."""
     subject, text = mail_feedback.case_mail(body.model_dump())
     key = sha256(f"{body.proyecto_id}|{body.caso}|{body.inicio}".encode()).hexdigest()[:32]
-    return await send_feedback("feedback:caso:" + key, "feedback_caso", subject, text)
+    summary = f"El caso {body.caso} de {body.proyecto} quedó como: {mail_feedback.OUTCOMES[body.estado]}. Consulta el informe adjunto."
+    attachment = pdf_report(f"Caso {body.caso} — {body.proyecto}", summary, [("Resultado de la revisión", text.splitlines(), None)])
+    return await send_feedback("feedback:caso:" + key, "feedback_caso", subject, summary, attachment)
 
 
 async def read_dossier(files, data_origin, revision="rev_A", fecha=None):
@@ -1292,6 +1307,7 @@ async def agent_interpret_notice(payload: TextRequest):
 
 app.include_router(api)
 app.include_router(workspace_router)
+app.include_router(audits_router)
 
 # Importado al final: las rutas de la deliberación usan el estado de este módulo.
 from .deliberation import router as deliberation_router  # noqa: E402

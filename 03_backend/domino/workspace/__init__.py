@@ -10,7 +10,7 @@ La interfaz lo sigue por SSE en `/api/workspace/stream`.
 
 import asyncio
 from collections import deque
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from hashlib import sha256
 import json
 import logging
@@ -21,7 +21,9 @@ import time
 from ..agent import loop as agent_loop
 from ..agent import service
 from ..agent.tools import (AlternativeArgs, MatchArgs, NoArgs, evaluate_alternative,
-                           find_precedents, project_overview)
+                           find_precedents, project_overview, real_data)
+from ..kb.queries import comparables
+from data.datos_reales import parametro, regla_base
 from ..runtime.replay import enabled as replay_enabled
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -79,9 +81,40 @@ def number(value: float, decimals: int = 0) -> str:
     return text.replace(",", "§").replace(".", ",").replace("§", ".")
 
 
-def domain_figures(project: dict) -> dict:
+def providencia_references(case: dict, photo: dict) -> list[dict]:
+    """Antecedentes públicos para el escenario sintético, usando la misma foto que el agente."""
+    place = case["proyecto"]
+    commune, zone = place["comuna"], place["zona"]
+    references = []
+    rule = regla_base(photo, commune, zone)
+    if rule and rule["origen_dato"] == "real":
+        url, page = rule["url_fuente"], rule["pagina_pdf"]
+        height = rule["altura_max_base_m"]
+        limit = f"{rule['pisos_max_base']} pisos y {number(height)} m como máximos de referencia. " if height is not None else ""
+        references.append({
+            "label": f"Plan Regulador Comunal · {zone}",
+            "text": (f"{limit}{rule['cita_exacta']}. La zona del predio y su superficie "
+                     "quedan pendientes de confirmar con el Certificado de Informaciones Previas (CIP) y el expediente."),
+            "url": f"{url}#page={page}" if url and page else url,
+        })
+    surroundings = photo.get("comunas", {}).get(commune, {})
+    point = surroundings.get("punto_referencia") or {}
+    buildings = [item for item in surroundings.get("edificios", []) if item["origen_dato"] == "real"]
+    if buildings and point.get("origen_dato") == "real":
+        sample = comparables(buildings, 600)
+        location = point["descripcion"].partition(" (")[0].rstrip(".")
+        references.append({
+            "label": "Mercado · entorno del cruce de referencia",
+            "text": (f"{location}. La muestra en un radio de {sample['radio_m']} m incluye "
+                     f"{sample['total_edificios']} edificios. Hay "
+                     f"{sample['residenciales_en_venta_con_precio']} residenciales en venta con suficientes "
+                     "precios publicados por unidad para la comparación de Mercado."),
+        })
+    return references
+
+
+def domain_figures(case: dict) -> dict:
     """Costo y plazo de Providencia calculados por los agentes de dominio, no escritos a mano."""
-    case = project_overview(NoArgs())
     closure = case["cierre_vial_conocido"]
     storage = closure["costos_acopio_uf"][0]
     result = evaluate_alternative(AlternativeArgs(
@@ -138,7 +171,8 @@ class Workspace:
         data = json.loads(DATASET.read_text(encoding="utf-8"))
         self.generation += 1
         self.meta = {"data_origin": data["origen_datos"], "note": data["nota"]}
-        self.projects = [self.project_view(item) for item in data["proyectos"]]
+        photo = real_data() or {}
+        self.projects = [self.project_view(item, photo) for item in data["proyectos"]]
         self.by_id = {item["id"]: item for item in self.projects}
         self.case_texts = data["casos"]
         self.cases: dict[str, list[dict]] = {}
@@ -164,15 +198,25 @@ class Workspace:
         self.next_release_at: float | None = None
         return self.snapshot()
 
-    def project_view(self, item: dict) -> dict:
+    def project_view(self, item: dict, photo: dict) -> dict:
         view = {
             "id": item["id"], "name": item["nombre"], "location": item["ubicacion"], "model": item["maqueta"],
             "stage": item["etapa"], "agent": item["agente"], "favorite": item.get("favorito", False),
             "overview": item["resumen"], "next": item["siguiente"], "cost": item.get("costo", ""),
             "timing": item.get("plazo", ""), "source": "api", "data_origin": "simulado",
         }
+        references = list(item.get("referencias", []))
         if item.get("dominio") == "providencia":
-            view.update(domain_figures(item), domain="providencia")
+            case = project_overview(NoArgs())
+            view.update(domain_figures(case), domain="providencia")
+            references.extend(providencia_references(case, photo))
+        uf = parametro(photo, "uf_fecha_demo")
+        if uf and uf["origen_dato"] == "real" and uf["valor"] is not None and uf["fecha_referencia"]:
+            reference_date = date.fromisoformat(uf["fecha_referencia"]).strftime("%d/%m/%Y")
+            references.append({"label": "Unidad de Fomento · SII", "url": uf.get("url_fuente"),
+                               "text": f"{number(uf['valor'], 2)} CLP por UF al {reference_date}."})
+        if references:
+            view["references"] = references
         return view
 
     def snapshot(self) -> dict:

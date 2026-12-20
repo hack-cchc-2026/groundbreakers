@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {groupByCase,inboxFor,markRead,entriesFor,originFor,scan,seedNotices,solutions,relatedCase,interval} from '../src/monitor.js'
+import {groupByCase,inboxFor,markRead,entriesFor,originFor,scan,seedNotices,solutions,relatedCase,interval,removeUnrelatedExampleNotices} from '../src/monitor.js'
 import {examples} from '../src/projectData.js'
 import {analyze,initialCases} from '../src/caseReview.js'
 
@@ -26,10 +26,15 @@ test('Las revisiones agotan los ejemplos sin duplicar avisos ni incluir obras fi
 test('El aviso de una nueva obra abre su propio caso aunque coincidan los números',()=>{
   const project={id:'obra',name:'Edificio Alameda',stage:0}
   const projects=[project,...examples]
-  const event=scan(seedNotices(projects),projects,{}).items[0]
+  assert.ok(!entriesFor(projects,{}).some(n=>n.project===project.id))
+  const description='No se puede liberar el colado. Se requieren 12 días y hay 9 días disponibles.'
+  const record={id:1,description,started:9000,report:analyze(description)}
+  const event=scan(seedNotices(projects),projects,{obra:[record]}).items.find(n=>n.project===project.id)
   assert.equal(event.project,project.id)
   const linked={id:1,noticeId:event.id,closed:true}
   assert.equal(relatedCase(event,project,{p01:[{id:1}],obra:[linked]}),linked)
+  const old={id:'obra-dispatch',project:'obra',key:'dispatch'}
+  assert.deepEqual(removeUnrelatedExampleNotices({items:[old,event]}).items,[event])
 })
 
 test('Detecta una sola vez un caso local abierto con restricciones',()=>{

@@ -68,8 +68,8 @@ const initial={
   p05:['equipment','permit']
 }
 export function samplesFor(p,optional=false){
-  if(p.stage===3)return []
-  const base=initial[p.id]||['weather','change']
+  const base=initial[p.id]
+  if(p.stage===3||!base)return []
   return scenarios.filter(s=>base.includes(s.key)!==optional).map(s=>({...s,project:p.id,id:p.id+'-'+s.key}))
 }
 
@@ -90,15 +90,10 @@ export function incidentInfo(n,d){
 export function weekLabel(weeks){
   return weeks.length===0?'Sin fecha':weeks.length===1?'Semana '+weeks[0]:'Semanas '+weeks[0]+'–'+weeks.at(-1)
 }
-export function filterIncidents(events,view,category='',week=null){
+export function filterIncidents(events,view,category=''){
   return events.filter(n=>(view==='all'||(view==='resolved'?!!n.resolvedAt:!n.resolvedAt))&&
-    (!category||n.category===category)&&(!week||n.weeks.includes(week)))
+    (!category||n.category===category))
     .sort((a,b)=>Number(!!a.resolvedAt)-Number(!!b.resolvedAt)||Number(b.priority==='Alta')-Number(a.priority==='Alta')||b.time-a.time)
-}
-export function busiestWeeks(events){
-  const counts=new Map()
-  for(const n of events)if(!n.resolvedAt)for(const w of n.weeks)counts.set(w,1+(counts.get(w)||0))
-  return [...counts].filter(([,count])=>count>1).sort(([a],[b])=>a-b)
 }
 export function toggleIncident(items,project,id,now=Date.now()){
   return items.map(n=>n.project===project&&n.id===id?{...n,read:true,resolvedAt:n.resolvedAt?null:now}:n)

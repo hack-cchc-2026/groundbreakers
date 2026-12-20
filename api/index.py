@@ -1,6 +1,6 @@
 """Función de Vercel: lectura de archivos y correos de feedback de GroundZero.
 
-Expone solo `POST /api/ingest/preview` y `POST /api/notify/caso`, que no guardan estado. El resto de la
+Expone la lectura de expedientes, la revisión inicial y el feedback de casos, que no guardan estado. El resto de la
 API (agentes, workspace, evaluaciones) mantiene estado en memoria y sigue corriendo en local.
 El correo sale dentro de la petición (MAIL_FEEDBACK_SYNC=1) porque la función se congela al responder.
 Variables en Vercel: ver 03_backend/domino/notify/AGENTE_CORREO.md, sección «En Vercel».
@@ -24,10 +24,13 @@ for key, value in {
 from fastapi import FastAPI  # noqa: E402
 
 from domino.api import main  # noqa: E402
+from domino.api.audits import router as audits_router  # noqa: E402
 
-# Una app aparte con las dos rutas: así ninguna otra ruta de la API queda pública en Vercel.
+# Una app aparte para las operaciones que no guardan estado de la demo.
 app = FastAPI(title="GroundZero · archivos y feedback", openapi_url=None, docs_url=None, redoc_url=None)
 app.post("/api/ingest/preview")(main.preview_ingest)
+app.post("/api/agent/project-review")(main.project_review)
 app.post("/api/notify/caso", status_code=202)(main.case_feedback)
+app.include_router(audits_router)
 for error, handler in main.app.exception_handlers.items():
     app.add_exception_handler(error, handler)

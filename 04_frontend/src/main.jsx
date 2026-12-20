@@ -5,6 +5,7 @@ import '@fontsource-variable/mona-sans'
 import Scene from './Scene'
 import './styles.css'
 import Projects from './Projects.jsx'
+import AuditCase from './AuditCase.jsx'
 import Demo from './Demo'
 
 function GoogleMark() {
@@ -77,9 +78,11 @@ function App() {
     return () => window.removeEventListener('hashchange', navigate)
   }, [])
   const inWorkspace = route.startsWith('#/proyectos')
+  const inAudit = route.startsWith('#/auditorias/')
   useEffect(() => {
-    document.title = (inWorkspace ? 'Proyectos' : 'Iniciar sesión') + ' · GroundZero'
-  }, [inWorkspace])
+    document.title = (inAudit ? 'Caso de auditoría' : inWorkspace ? 'Proyectos' : 'Iniciar sesión') + ' · GroundZero'
+  }, [inWorkspace,inAudit])
+  if (inAudit) return <AuditCase key={route} route={route}/>
   if (inWorkspace) return <Projects/>
   return <main className="signin">
     <section className="showcase" aria-label="GroundZero">

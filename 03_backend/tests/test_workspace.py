@@ -44,6 +44,23 @@ class WorkspaceTest(unittest.TestCase):
         self.assertIn("15,24 %", providencia["cost"])
         self.assertIn("7 semanas", providencia["timing"])
 
+    def test_reset_rebuilds_portfolio_with_public_references(self):
+        photo = {"parametros": {"uf_fecha_demo": {
+            "valor": 41000, "fecha_referencia": "2026-12-19", "origen_dato": "real",
+        }}}
+        with patch("domino.workspace.real_data", return_value=photo):
+            first = self.http.post("/api/workspace/reset").json()
+            second = self.http.post("/api/workspace/reset").json()
+        self.assertEqual(first["projects"], second["projects"])
+        self.assertEqual(first["cursor"], 0)
+        self.assertEqual(first["notices"], [])
+        providencia, clinica, *_ = second["projects"]
+        self.assertEqual(providencia["data_origin"], "simulado")
+        self.assertEqual(providencia["references"][0]["label"], "Unidad de Fomento · SII")
+        self.assertIn("41.000,00", providencia["references"][0]["text"])
+        self.assertIn("El Golf", clinica["overview"])
+        self.assertEqual(clinica["references"][0]["label"], "Ubicación · Municipalidad de Las Condes")
+
     def test_agent_reviews_every_seed_case(self):
         self.http.get("/api/workspace")
         expected = {"p01": {3: "blocked", 2: "blocked", 1: "ok"}, "p02": {3: "blocked", 2: "missing", 1: "ok"},

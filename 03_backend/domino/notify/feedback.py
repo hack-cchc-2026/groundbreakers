@@ -69,7 +69,7 @@ def last_error() -> str | None:
     return last["error"] if last and not last.get("sent") and last.get("error") else None
 
 
-def send(key: str, kind: str, subject: str, body: str) -> dict:
+def send(key: str, kind: str, subject: str, body: str, attachment=None) -> dict:
     """Envía el correo una sola vez por clave. Devuelve el registro que queda en `.outbox/despachos.json`."""
     with _lock:
         ledger = load_ledger()
@@ -90,7 +90,7 @@ def send(key: str, kind: str, subject: str, body: str) -> dict:
     if record["pending"]:
         try:
             workers = resolve([record["group"]])
-            sent = deliver([(worker, build_message(worker, subject, body)) for worker in workers])
+            sent = deliver([(worker, build_message(worker, subject, body, attachment)) for worker in workers])
             record.update(sent=True, transport=env("MAIL_TRANSPORT", "outbox").lower(),
                           recipients=[item["id"] for item in sent])
         except MailError as error:

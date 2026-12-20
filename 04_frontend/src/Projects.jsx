@@ -8,7 +8,7 @@ import {useCaseReviews,useLiveReviews} from './Cases'
 import {notifyCase} from './demo-api.js'
 import {initialCases} from './caseReview'
 import Notices,{Alerts,useMonitor} from './Notices'
-import {seedNotices,inboxFor} from './monitor'
+import {seedNotices,inboxFor,removeUnrelatedExampleNotices} from './monitor'
 import Studio from './study/Studio'
 import {DriveSync} from './drive/DriveSync'
 import {seedStudy,reviewAlert} from './study/study'
@@ -74,10 +74,12 @@ function Header({view,tab,alerts}){
   </header>
 }
 
-function Artwork({project:p,edit,remove}){
+function Artwork({project:p,open,edit,remove}){
   const key=p.cover||p.model
   return <div className={'art model-'+key}>
-    <img src={templates[key].image} alt="" draggable="false"/>
+    <button type="button" className="art-open" aria-label={'Abrir proyecto '+p.name} onClick={open}>
+      <img src={templates[key].image} alt="" draggable="false"/>
+    </button>
     {remove&&<button type="button" title="Eliminar proyecto" aria-label={'Eliminar '+p.name}
       className="project-delete" onClick={remove}><Trash2 size={17}/></button>}
     {edit&&<button type="button" title="Cambiar maqueta 3D" aria-label={'Cambiar maqueta de '+p.name}
@@ -91,7 +93,7 @@ function Project({project:p,open,openCases,toggle,edit,remove,count,unread,showN
   const label = (p.favorite?'Quitar de favoritos: ':'Agregar a favoritos: ')+p.name
   return <article className={'project'+(working?' agent-working':'')} style={{...theme(p.cover||p.model),'--i':Math.min(index,11)}}>
     {working&&<span className="agent-at-work" role="status"><i aria-hidden="true"/>Agente trabajando</span>}
-    <Artwork project={p} edit={edit} remove={remove}/>
+    <Artwork project={p} open={open} edit={edit} remove={remove}/>
     <div className="project-info">
       <h2><button onClick={open}>{p.name}</button></h2>
       <p><MapPin size={15}/>{p.location}</p>
@@ -269,6 +271,7 @@ function Portfolio({server}){
   useLiveReviews(records,setRecords,!!live,caseMail)
   const [initialFeed]=useState(()=>live?{checked:Date.now(),items:server.notices}:seedNotices(projects))
   const [feed,setFeed]=useStored('notifications',initialFeed,space)
+  useEffect(()=>setFeed(removeUnrelatedExampleNotices),[setFeed])
   useEffect(()=>{
     if(!server)return
     setFeed(prev=>{
@@ -280,7 +283,7 @@ function Portfolio({server}){
   monitorRef.current=monitor
   function updateProject(next,v){
     setProjects(prev=>prev.map(p=>p.id===next.id?next:p))
-    if(v&&v.changes.some(k=>['closure','strategy','extra','start','end','sale','base','floor','deadline','duration'].includes(k))){
+    if(next.id==='p01'&&v&&v.changes.some(k=>['closure','strategy','extra','start','end','sale','base','floor','deadline','duration'].includes(k))){
       setFeed(prev=>({...prev,items:[reviewAlert(next,v),...prev.items]}))
     }
   }
@@ -292,7 +295,7 @@ function Portfolio({server}){
     monitor.open(modal.notice,modal.scope)
     setModal({project:modal.project,page:'cases'})
   }
-  const casesFor=p=>records[p.id]??(live?live.cases[p.id]||[]:initialCases(p))
+  const casesFor=p=>records[p.id]??live?.cases[p.id]??initialCases(p)
   const input=useRef(null)
   const matched=matchProjects(projects,search,stage,starred)
   const priorities=portfolioPriorities(matched,casesFor,feed.items,live)

@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react'
 import {ArrowLeft,Boxes,CalendarDays,Check,ChevronRight,CloudRain,Coins,FileCheck2,HardHat,Plus,Radio,RefreshCw,RotateCcw,Truck,PencilRuler} from 'lucide-react'
-import {samplesFor,incidentInfo,weekLabel,filterIncidents,busiestWeeks} from '../incidents'
+import {samplesFor,incidentInfo,weekLabel,filterIncidents} from '../incidents'
 import {solutions,relatedCase,originFor} from '../monitor'
 import {Alternatives} from '../Cases'
 import {noticeSource} from './provenance'
@@ -52,15 +52,13 @@ export default function MonitorPanel({p,d,monitor,items,selected,go,simulator,sh
   </div>
 }
 
-// Toolbar shown above the open cases: periodic check, simulation and overlapping weeks.
-export function MonitorBar({p,d,events,shown=events,monitor,week,setWeek}){
+export function MonitorBar({p,events,monitor}){
   const [choices,setChoices]=useState(null)
   const [message,setMessage]=useState('')
   // Con la API, el aviso llega después: al publicarse, el mensaje de espera ya no aplica.
   useEffect(()=>{if(monitor.live)setMessage('')},[events.length,monitor.live])
-  const all=events.map(n=>incidentInfo(n,d))
-  const available=samplesFor(p,true).filter(s=>!all.some(n=>n.id===s.id))
-  const overlaps=busiestWeeks(shown.map(n=>incidentInfo(n,d)))
+  const available=samplesFor(p,true).filter(s=>!events.some(n=>n.id===s.id))
+  const simulated=/^p0[1-6]$/.test(p.id)
   const check=()=>{
     const count=monitor.checkProject(p.id)
     if(monitor.live)return setMessage('El agente está revisando la bandeja de esta obra…')
@@ -75,14 +73,14 @@ export function MonitorBar({p,d,events,shown=events,monitor,week,setWeek}){
   const simulate=()=>{
     const batch=available.filter(n=>choices.includes(n.id))
     monitor.simulate(batch)
-    setChoices(null);setWeek(null)
+    setChoices(null)
     setMessage(batch.length===1?'Se incorporó una alerta.':'Se incorporaron '+batch.length+' alertas en la misma revisión.')
   }
   return <div className="monitor-panel case-monitor">
     <div className="incident-actions incident-strip">
-      <span><Radio size={17}/>{p.stage===3?'Proyecto finalizado · Monitoreo detenido':monitor.live?'Monitoreo activo · El agente lee la bandeja':'Monitoreo activo · Revisión simulada cada minuto'}</span>
-      {p.stage!==3&&<button className="soft" onClick={check}><RefreshCw size={15}/>Revisar ahora</button>}
-      {monitor.live&&p.stage!==3&&<button className="soft" onClick={feed}><Plus size={16}/>Simular alertas</button>}
+      <span><Radio size={17}/>{p.stage===3?'Proyecto finalizado · Monitoreo detenido':!simulated?'Avisos de los casos de esta obra':monitor.live?'Monitoreo activo · El agente lee la bandeja':'Monitoreo activo · Revisión simulada cada minuto'}</span>
+      {simulated&&p.stage!==3&&<button className="soft" onClick={check}><RefreshCw size={15}/>Revisar ahora</button>}
+      {simulated&&monitor.live&&p.stage!==3&&<button className="soft" onClick={feed}><Plus size={16}/>Simular alertas</button>}
       {!monitor.live&&!!available.length&&<button className="soft" onClick={()=>{setChoices(choices?null:[]);setMessage('')}} aria-expanded={!!choices}><Plus size={16}/>Simular alertas</button>}
     </div>
     {message&&<div className="incident-message" role="status">{message}</div>}
@@ -91,18 +89,13 @@ export function MonitorBar({p,d,events,shown=events,monitor,week,setWeek}){
       {available.map(n=><label key={n.id}><input type="checkbox" checked={choices.includes(n.id)} onChange={e=>setChoices(e.target.checked?[...choices,n.id]:choices.filter(id=>id!==n.id))}/>{n.title}</label>)}
       <div className="incident-actions"><button className="primary" disabled={!choices.length} onClick={simulate}>Agregar selección ({choices.length})</button><button className="soft" onClick={()=>setChoices(null)}>Cancelar</button></div>
     </section>}
-    {!!overlaps.length&&<section className="panel incident-overlap">
-      <h2><CalendarDays size={19}/> Semanas con alertas simultáneas</h2>
-      <div className="incident-actions">{overlaps.map(([w,count])=><button key={w} aria-pressed={week===w} onClick={()=>setWeek(week===w?null:w)}>Semana {w} · {count} alertas</button>)}</div>
-      <p>Selecciona una semana para ver qué coincide. Los costos y plazos se evalúan por separado porque dos alertas pueden afectar la misma actividad.</p>
-    </section>}
   </div>
 }
 
 const verdicts={Alta:'blocked',Media:'missing'}
 // Alerts rendered with the same row layout as cases.
-export function alertRows({d,events,closed,week,go}){
-  const rows=filterIncidents(events.map(n=>incidentInfo(n,d)),closed?'resolved':'active','',week)
+export function alertRows({d,events,closed,go}){
+  const rows=filterIncidents(events.map(n=>incidentInfo(n,d)),closed?'resolved':'active')
   return rows.map(n=>{
     const Icon=icons[n.category]||Radio
     return <div className="case-row alert-row" key={n.id}>

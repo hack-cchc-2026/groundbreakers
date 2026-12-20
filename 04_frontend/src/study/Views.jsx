@@ -1,15 +1,17 @@
-import {originals,remote} from '../deliveries/client'
+import {getFile,originals,remote} from '../deliveries/client'
 import React,{useEffect,useState} from 'react'
 import {Plus,GitCompareArrows,Files,Boxes,Radio,CalendarDays,ShieldCheck,ScanSearch,History,Upload,Trash2,ClipboardCheck,FileCheck2} from 'lucide-react'
-import {stages} from '../projectData'
+import {stages,templates} from '../projectData'
 import {fields,fmt,uf,pct,date,evaluate,checks,logistics,logisticsFor,deliveryWeeks,closedIn,blockedDeliveries,maxCost} from './study'
 import MonitorPanel from './MonitorPanel'
 import {Numeric} from './Numeric'
 import Model from './Model'
 import Comparison from './Comparison'
+import {CoverModel} from '../CoverPicker'
 import {designInfo} from './provenance'
 import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
-import {previewFiles} from '../demo-api.js'
+import {createFileAudit,reviewProject} from '../demo-api.js'
+import {AuditLinks} from '../AuditCase.jsx'
 import {BudgetSync,usePauseDrive} from '../drive/DriveSync'
 
 function show(d,k){
@@ -26,10 +28,10 @@ function describe(v){
   const o=r.focus
   return [r.best?o.id+' · '+o.label:'Sin opción admisible',v.actions.at(-1)?.type||r.status,uf(o.cost),o.time+' semanas',pct(o.margin),uf(o.room),r.pending.map(k=>checks[k]).join(' · ')||'Ninguno']
 }
-export function Comparisons({versions,current,go,selected}){
+export function Comparisons({p,versions,current,go,selected}){
   const [right,setRight]=useState(selected||current.id)
   const [left,setLeft]=useState(right>1?right-1:Math.min(current.id,2))
-  const a=versions[left-1],b=versions[right-1],x=describe(a),y=describe(b)
+  const a=versions[left-1],b=versions[right-1],demo=p.id==='p01'
   const changes=Object.keys(b.data).filter(k=>JSON.stringify(a.data[k])!==JSON.stringify(b.data[k]))
   function picker(label,value,set,other){
     return <label>{label}<select value={value} onChange={e=>set(Number(e.target.value))}>
@@ -37,17 +39,19 @@ export function Comparisons({versions,current,go,selected}){
     </select></label>
   }
   const rows=['Recomendación','Estado','Costo del cambio','Plazo','Margen sobre venta','Holgura de costo','Pendientes']
+  const [before,after]=demo?[describe(a),describe(b)]:[[],[]]
+  const evaluations=demo?rows.map((label,i)=>[label,before[i],after[i]]):[]
   return <>
     {versions.length>1?<section className="panel"><h3><GitCompareArrows/>Comparar versiones</h3>
       <div className="form-grid two">{picker('Referencia',left,setLeft,right)}{picker('Comparar con',right,setRight,left)}</div>
       <div className="study-scroll"><table><thead><tr><th>Indicador</th><th>Versión {left}</th><th>Versión {right}</th></tr></thead>
-        <tbody>{[...changes.map(k=>[fields[k],show(a.data,k),show(b.data,k)]),...rows.map((label,i)=>[label,x[i],y[i]])].map(([label,old,next])=>
+        <tbody>{[...changes.map(k=>[fields[k],show(a.data,k),show(b.data,k)]),...evaluations].map(([label,old,next])=>
           <tr key={label} className={old!==next?'changed':''}><th>{label}</th><td>{old}</td><td>{next}</td></tr>)}
         </tbody></table></div>
     </section>:<section className="panel"><h3>Primera versión</h3><p>Al guardar un cambio podrás comparar ambas evaluaciones.</p><button className="textlink" onClick={()=>go('profile')}>Editar proyecto</button></section>}
     <section className="panel"><h3><History/>Historial de versiones</h3>
       {[...versions].reverse().map(v=><details key={v.id} className="study-details"><summary>V{v.id} · {v.source} · {date(v.at)} {v.actions.at(-1)?.type}</summary>
-        <p>{evaluate(v.data).reason}</p><p>{v.id===1?'Datos iniciales':v.changes.map(k=>fields[k]).join(' · ')}</p>
+        {demo&&<p>{evaluate(v.data).reason}</p>}<p>{v.id===1?'Datos iniciales':v.changes.map(k=>fields[k]).join(' · ')}</p>
         {v.actions.map((a,i)=><p key={i}>{a.type} · {a.by} · {date(a.at)} · {a.note}</p>)}
       </details>)}
     </section>
@@ -67,8 +71,45 @@ function CustomDesign({d,commit,close}){
   </form>
 }
 export function Alternatives(props){
-  return <Comparison {...props}><Designs {...props}/></Comparison>
+  return <Comparison {...props}>{props.p.id==='p01'?<Designs {...props}/>:<ProjectAlternatives {...props}/>}</Comparison>
 }
+function ProjectAlternatives({p,go,saveAssessment}){
+  const [state,setState]=useState('idle')
+  const options=p.assessment?.options||[]
+  const model=templates[p.model]
+  async function generate(){
+    setState('loading')
+    try{saveAssessment(await reviewProject(p));setState('idle')}
+    catch{setState('error')}
+  }
+  if(!options.length)return <section className="panel">
+    <h3><Boxes/>Propuestas para {p.name}</h3>
+    <p>Genera alternativas a partir de la ficha y la solicitud de esta obra, o abre un caso del selector para revisar sus propuestas.</p>
+    <button type="button" className="primary" disabled={state==='loading'} onClick={generate}>
+      {state==='loading'?'Generando alternativas…':'Generar alternativas de la obra'}
+    </button>
+    {state==='error'&&<p role="alert">La revisión inicial sigue pendiente. Intenta de nuevo cuando el agente esté disponible.</p>}
+  </section>
+  return <>
+    <section className="hero-study panel">
+      <div className="hero-text"><span className="pill blue">{model.type}</span><h3>Propuestas para {p.name}</h3>
+        <p>Revisión inicial del expediente. Confirma el costo, el plazo y la factibilidad antes de aprobar una opción.</p>
+        {p.assessment.constraints?.map(constraint=><p key={constraint.label} title={constraint.source.archivo+' · '+constraint.source.ubicacion}>
+          <strong>{constraint.label}.</strong> {fmt(constraint.value)} {constraint.unit}</p>)}
+      </div>
+      <CoverModel model={p.model}/>
+    </section>
+    {options.map(option=><section className="panel" key={option.title}>
+      <h3>{option.title}</h3><p>{option.detail}</p>
+      <div className="evidence">
+        <div><small>Antecedente</small>{option.source.archivo} · {option.source.ubicacion}</div>
+        <div><small>Revisión técnica</small>{option.technical}</div>
+      </div>
+      <button className="textlink" onClick={()=>go('docs')}>Ver documentos</button>
+    </section>)}
+  </>
+}
+
 function Designs({d,p,result:r,commit,go,current,design}){
   const [id,set]=useState(r.focus.id)
   const [adding,add]=useState(false)
@@ -150,15 +191,7 @@ export function Matches({p,d,go}){
   </>
 }
 
-// Feedback por correo de los archivos agregados (lo envía la API si tiene MAIL_FEEDBACK=1). No bloquea el guardado.
-function feedback(p,pending){
-  const readable=f=>f.file&&/\.(xlsx|pdf)$/i.test(f.name)&&f.file.size<=10*1024*1024
-  const files=pending.filter(readable).map(f=>f.file)
-  if(!files.length)return
-  previewFiles(files,{proyecto:p.name,contexto:'expediente',otros:pending.filter(f=>!readable(f)).map(f=>f.name)}).catch(()=>{})
-}
-
-export function Documents({d,p,commit,go,incoming,editing}){
+export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
   const [docs,set]=useState(d.docs)
   const [pending,queue]=useState([])
   const [busy,working]=useState(false)
@@ -167,6 +200,15 @@ export function Documents({d,p,commit,go,incoming,editing}){
   const dirty=JSON.stringify(docs)!==JSON.stringify(d.docs)
   usePauseDrive(p.id,Boolean(dirty||busy||cloudBusy))
   const saved=p.projectFiles||[]
+  async function auditSaved(){
+    working(true);fail('')
+    try{
+      const entries=await Promise.all(saved.map(async ref=>({name:ref.name,file:await getFile(p.id,ref)})))
+      const audit=await createFileAudit(p,entries)
+      if(audit)saveAudits([audit,...(p.audits||[])])
+    }catch(error){fail(error.message)}
+    finally{working(false)}
+  }
   function add(files,source){
     const names=new Set(docs)
     const added=[]
@@ -186,8 +228,11 @@ export function Documents({d,p,commit,go,incoming,editing}){
       const uploaded=await originals(p.id,pending)
       const projectFiles=[...saved.filter(f=>docs.includes(f.name)),...uploaded]
       const driveBudget=projectFiles.some(f=>f.id===p.driveBudget?.file)?p.driveBudget:null
-      commit({docs,engineering:false},'Expediente actualizado','docs',null,{projectFiles,documents:docs,driveBudget})
-      feedback(p,pending)
+      const audit=await createFileAudit(p,pending).catch(()=>null)
+      const audits=audit?[audit,...(p.audits||[])]:p.audits
+      commit({docs,engineering:false},'Expediente actualizado','docs',null,{projectFiles,documents:docs,driveBudget,audits})
+      queue([])
+      if(pending.length&&!audit)fail('Guardamos los archivos. La auditoría quedó pendiente.')
     }catch(e){fail('No se pudieron guardar los archivos. '+e.message)}
     finally{working(false)}
   }
@@ -218,8 +263,10 @@ export function Documents({d,p,commit,go,incoming,editing}){
       <div className="tools"><label className="file-add soft">Agregar archivos<input disabled={busy} type="file" multiple onChange={e=>{add(Array.from(e.target.files));e.target.value=''}}/></label>
         <CloudFilePickers disabled={busy} busy={cloudBusy} setBusy={setCloudBusy} onImport={add}/>
         <button className="primary" disabled={!dirty||busy||Boolean(cloudBusy)} onClick={store}>{busy?'Guardando…':'Guardar archivos'}</button>
+        {!!saved.length&&<button className="soft" disabled={dirty||busy||Boolean(cloudBusy)} onClick={auditSaved}>Auditar archivos guardados</button>}
         <button className="textlink" onClick={()=>go('coordination')}>Abrir centro documental</button></div>
       {dirty&&<p>Guarda antes de salir para conservar los cambios.</p>}
+      {(p.audits||[]).map(audit=><AuditLinks key={audit.id} audit={audit}/>)}
     </section>
   </>
 }

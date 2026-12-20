@@ -8,6 +8,7 @@ import {AgentNote,AgentSteps} from './live/Activity.jsx'
 import {useInk} from './live/Motion.jsx'
 import {useLive} from './live/LiveContext.js'
 import {references} from './study/Views'
+import {AuditLinks} from './AuditCase.jsx'
 import './cases.css'
 
 const icons={ok:CircleCheck,blocked:CircleAlert,missing:FileQuestion,pending:Clock3}
@@ -22,6 +23,7 @@ function Evaluation({project,source,submit,option}){
   const description=proposalText(text,option)
   const incomplete=!description||text.includes('___')||description.length>900
   const hint=custom&&option.limits.length?'Indica el nuevo costo o la duración total. Si das una sola cifra, se usará el límite original.':'Indica primero la estimación y luego el límite. Usa la misma unidad para ambas cifras.'
+  const presets=!source&&!option?suggestions(project):[]
   return <form className="assessment" onSubmit={e=>{e.preventDefault();if(!incomplete)submit(description)}}>
     {option&&<div className="selected-option"><strong>{custom?'Situación original':option.title}</strong>
       <p>{option.detail}</p>
@@ -29,13 +31,13 @@ function Evaluation({project,source,submit,option}){
     </div>}
     <label htmlFor="case-text">{custom?'¿Qué alternativa propones?':option?'Propuesta para evaluar':'¿Qué quieres evaluar?'}</label>
     <textarea autoFocus required id="case-text" rows={5} value={text} maxLength={900}
-      placeholder={option?.example||"Ej. La ampliación requiere 10 semanas y el límite es de 8 semanas."}
+      placeholder={option?.example||'Describe el cambio o hallazgo de esta obra y su fuente.'}
       onChange={e=>setText(e.target.value)}/>
     <small>{description.length>900?'Acorta la propuesta para que quepa junto con los límites del caso.':text.includes('___')?'Reemplaza los espacios marcados con ___ por las cifras del caso.':hint}</small>
     {custom&&description!==text.trim()&&<small className="proposal-limit">{description.slice(text.trim().length).trim()}</small>}
-    {!source&&!option&&<div className="case-presets">
-      <small>Probar un ejemplo</small>
-      <div>{suggestions(project).map(([label,example])=>
+    {!!presets.length&&<div className="case-presets">
+      <small>Antecedentes de esta obra</small>
+      <div>{presets.map(([label,example])=>
         <button key={label} type="button" onClick={()=>setText(example)}>{label}</button>)}</div>
     </div>}
     <button className="primary" disabled={incomplete}>{custom?'Analizar mi propuesta':source?'Volver a evaluar':'Iniciar caso'}</button>
@@ -123,7 +125,7 @@ function Report({item,edit,change,compareCase,hasDesign,project,openMatches}){
   return <section className="case-report">
     {item.choice&&<small className="applied-option">Alternativa evaluada · {item.choice}</small>}
     {hasDesign&&<h3 className="scenario-title">Revisión del plazo del caso</h3>}
-    <div className="case-request">{description}</div>
+    <div className="case-request">{description}{item.evidence&&<p><small>{item.evidence.archivo} · {item.evidence.ubicacion}</small></p>}</div>
     <div className={'decision '+report.status} role="status">
       <Result status={report.status}/>
       <p>{report.reason}</p>
@@ -195,7 +197,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
   function submit(description){
     const id=item?.id??Math.max(0,...items.map(c=>c.id))+1
     const history=item?[{description:item.description,report:item.report,choice:item.choice,approval:item.approval,actions:item.actions,author:item.author},...item.history]:[]
-    const updated={id,description,noticeId:item?.noticeId||(fromNotice?launch.notice:undefined),choice:option?.title,author:!item&&!option?undefined:option?.custom||!option||description!==option.draft?.trim()?'Usuario':option.author,started:Date.now(),pending:true,closed:false,history}
+    const updated={id,description,evidence:item?.evidence,noticeId:item?.noticeId||(fromNotice?launch.notice:undefined),choice:option?.title,author:!item&&!option?undefined:option?.custom||!option||description!==option.draft?.trim()?'Usuario':option.author,started:Date.now(),pending:true,closed:false,history}
     save([updated,...items.filter(c=>c.id!==id)])
     setFromNotice(false);select(id);write(false)
   }
@@ -221,6 +223,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
             onClick={()=>setClosed(value)}>{value?'Cerrados':'Abiertos'} <span>{items.filter(c=>c.closed===value).length+(value?alertCount.closed:alertCount.open)}</span></button>)}
         </div>
         {!closed&&monitorBar}
+        {!closed&&(p.audits||[]).filter(audit=>audit.files.some(file=>file.url)).map(audit=><AuditLinks key={audit.id} audit={audit}/>)}
         <CaseNotices events={notices.get(null)} open={openNotice} title="Notificaciones del proyecto"/>
         {visible.length||alertList.length?<div className="case-list" key={closed?'closed':'open'}>
           {alertList}

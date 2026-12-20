@@ -6,3 +6,6 @@ pypdf>=6,<8
 python-multipart>=0.0.26,<1
 psycopg[binary]>=3.2,<4
 ag-ui-protocol>=1.0,<2
+reportlab>=4,<5
+PyMuPDF>=1.26,<2
+lxml>=6,<7

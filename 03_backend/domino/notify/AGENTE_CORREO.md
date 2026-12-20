@@ -60,8 +60,7 @@ Con `MAIL_FEEDBACK=1`, cada subida de archivos y cada caso revisado generan un c
 
 | Momento | Ruta | Contenido |
 |---|---|---|
-| Archivos del asistente de proyecto nuevo (paso «Archivos» → «Continuar») | `POST /api/ingest/preview` con `contexto=creacion` | Estado de cada archivo, problemas con su celda o página y la corrección, datos leídos con su fuente y datos clave que faltan |
-| Archivos agregados al expediente de una obra («Guardar archivos») | `POST /api/ingest/preview` con `contexto=expediente` y `proyecto` | Igual, sin la lista de datos clave |
+| Archivos al confirmar un proyecto o guardar documentos | `POST /api/audits` | Correo corto y PDF adjunto con hallazgos, propuestas y enlaces privados a los casos |
 | Cada archivo leído en el panel de expediente de la demo | `POST /api/projects/{id}/documents/extract` | Igual, un correo por archivo con el nombre de la obra |
 | Fin de la revisión de un caso (agente o reglas locales) | `POST /api/notify/caso` | Caso, resultado (viable, no viable o faltan datos), quién lo revisó, por qué y qué hacer |
 
@@ -73,7 +72,7 @@ Con `MAIL_FEEDBACK=1`, cada subida de archivos y cada caso revisado generan un c
 
 ### En Vercel
 
-El proyecto de Vercel sirve el frontend y una función Python (`api/index.py`) con solo dos rutas: `POST /api/ingest/preview` y `POST /api/notify/caso`. El resto de la API guarda estado en memoria y sigue corriendo en local. La función envía dentro de la petición, porque Vercel la congela al responder, y lleva el registro de envíos en `/tmp`, que se borra cuando la instancia se recicla.
+El proyecto de Vercel sirve el frontend y una función Python (`api/index.py`). Las auditorías guardan en Neon sus casos, selecciones y archivos corregidos. El enlace da acceso a quien lo recibe. La función envía el correo dentro de la petición. `AUDIT_PUBLIC_URL` permite elegir el dominio de los enlaces y por defecto usa el dominio de producción en Vercel.
 
 Variables del proyecto (Production y Preview). Las dos secretas las agrega quien tenga los datos, nunca en git:
 

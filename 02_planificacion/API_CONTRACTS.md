@@ -40,6 +40,14 @@ Campos nuevos en rutas existentes:
 
 La traza `agent` de cada respuesta lleva `task`, `tier`, `status` (`ok` o `fallback`), `source` (`live`, `replay` o `deterministic`), `provider`, `model`, `tokens_in`, `tokens_out`, `latency_ms`, `steps` y `errors`. `fallback` significa que ningún proveedor entregó una respuesta válida y el resultado sale de un cálculo sin modelo.
 
+### Revisión inicial de una obra (`/api/agent/project-review`)
+
+`POST` recibe el nombre, la ubicación, el modelo confirmado, la solicitud opcional y los datos del expediente con fuente. Devuelve `options`, `cases` y `constraints`. Los casos automáticos se apoyan en la solicitud confirmada o en el aviso documentado. La ruta de Vercel también permite revisar la ficha y devuelve el resultado sin guardarlo en el servidor.
+
+### Auditoría documental (`/api/audits`)
+
+Al confirmar una carga, el cliente envía `project_id`, `project`, `files` y `manual_names` por multipart. El servicio guarda en Neon un resultado por archivo y envía al grupo configurado un resumen con PDF. Cada caso usa un enlace privado que contiene la credencial de revisión en el fragmento. El cliente la presenta como `Authorization: Bearer` en `GET /api/audits/{id}/{position}`, en la aprobación `POST .../approve` con `selected` y en `GET .../download`. La confirmación guarda la selección y una copia de la versión corregida sobre el original de esa revisión.
+
 ### Espacio de trabajo vivo (`/api/workspace`)
 
 La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`05_datos/demo/workspace.json`](../05_datos/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../03_backend/domino/api/workspace.py) y [`domino/workspace`](../03_backend/domino/workspace/__init__.py).
@@ -56,6 +64,8 @@ La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en mem
 | `POST /api/workspace/reviews` `{project_id, description}` | Pide al agente revisar un caso | `202` con `id` |
 | `GET /api/workspace/reviews/{id}` | Estado de la revisión | `status` (`running`, `ok`, `fallback`), `report` (`status` ok/blocked/missing, `topic`, `reason`, `steps`), `options` (`title`, `detail`, `draft`, `topic`), `comparisons`, `agent` |
 | `GET /api/workspace/stream` | SSE; acepta `Last-Event-ID` y `?after=<cursor>` | Eventos abajo |
+
+Cada ficha puede incluir `references`, una lista de referencias públicas con `label`, `text` y, cuando está disponible, `url`. El contexto geográfico proviene del dataset. La normativa EA5, la muestra de mercado de Providencia y la UF a la fecha de la demo provienen de la base del agente cuando está disponible. La obra y su evaluación conservan su origen simulado.
 
 Eventos SSE: `activity` (inicio y fin de cada tarea, con `label`, `project`, `provider`, `model`, `source`, `latency_ms`, `tools` y `subagents`), `case` (`{project, case}` cuando termina la revisión de un caso del dataset), `review`, `inbox` (aviso en lectura), `notice` (aviso leído), `document` (nuevo informe archivado) y `reset`.
 

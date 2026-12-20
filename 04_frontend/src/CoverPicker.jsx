@@ -11,7 +11,7 @@ const settings={
   bodega:['Bodega',11,1.01],torres:['Torres',12.4,2.65]
 }
 
-function Viewer({model}){
+export function CoverModel({model}){
   const host=useRef(null)
   const controller=useRef()
   const [fallback,setFallback]=useState(false)
@@ -106,7 +106,7 @@ function Viewer({model}){
 export default function CoverPicker({value,select}){
   return <fieldset className="cover-picker">
     <legend><Box size={17}/> Maqueta 3D</legend>
-    <Viewer model={value}/>
+    <CoverModel model={value}/>
     <div className="cover-grid">
       {Object.entries(templates).map(([id,t])=><button key={id} type="button" aria-pressed={value===id}
         style={{'--tint':t.bg}} onClick={()=>select(id)}>

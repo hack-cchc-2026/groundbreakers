@@ -16,7 +16,7 @@ export default function Comparison({p,items,comparison,setComparison,openCase,op
       <FolderOpen size={20}/>
       <label>Origen de las alternativas
         <select value={id} onChange={e=>{setComparison(Number(e.target.value)||null);toggle(false)}}>
-          {!design&&<option value="project">Solicitud inicial · Ejercicio de ampliación</option>}
+          {!design&&<option value="project">Propuestas del proyecto</option>}
           {items.filter(c=>!c.deliveryId).map(c=><option value={c.id} key={c.id}>{numberOf(c.id)} · {subject(c)}</option>)}
         </select>
       </label>

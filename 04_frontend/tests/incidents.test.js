@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {addBatch,filterIncidents,busiestWeeks,toggleIncident} from '../src/incidents.js'
+import {addBatch,filterIncidents,toggleIncident} from '../src/incidents.js'
 
 const sample=[
  {id:'a',project:'p01',category:'Clima',weeks:[2,3],priority:'Alta'},
@@ -12,13 +12,10 @@ test('Un lote agrega varios eventos y la misma revisión no los duplica',()=>{
  const second=addBatch(first,sample,200)
  assert.equal(first.items.length,3)
  assert.equal(second.items.length,3)
- assert.deepEqual(busiestWeeks(second.items),[[3,3],[4,2]])
- assert.equal(filterIncidents(second.items,'active','Costos',3)[0].id,'b')
- assert.equal(filterIncidents(second.items,'active','Clima',4).length,0)
+ assert.equal(filterIncidents(second.items,'active','Costos')[0].id,'b')
 })
 test('Resolver un evento deja los demás activos y permite reabrirlo',()=>{
  const items=toggleIncident(sample,'p01','c',150)
- assert.deepEqual(busiestWeeks(items),[[3,2]])
  assert.equal(filterIncidents(items,'resolved')[0].id,'c')
  assert.equal(filterIncidents(items,'active').length,2)
  const updated=addBatch({items},sample,180)
@@ -49,7 +46,8 @@ test('Los eventos opcionales son propios de cada proyecto y permanecen en próxi
 test('Mover el cierre recalcula las coincidencias sin modificar los demás eventos',()=>{
  const records=entriesFor(examples,{}).filter(n=>n.project==='p01')
  const preview=(start,end)=>records.map(n=>incidentInfo(n,{closure:true,start,end}))
- assert.deepEqual(busiestWeeks(preview(3,4)),[[3,3],[4,5]])
- assert.deepEqual(busiestWeeks(preview(7,8)),[[3,2],[4,4]])
+ assert.deepEqual(preview(3,4).find(n=>n.key==='access').weeks,[3,4])
+ assert.equal(preview(7,8).find(n=>n.key==='access').priority,'Media')
+ assert.deepEqual(preview(3,4).filter(n=>n.key!=='access'),preview(7,8).filter(n=>n.key!=='access'))
  assert.equal(preview(4,5).find(n=>n.key==='access').impact,'El cierre coincide con la entrega de acero en la semana 4.')
 })

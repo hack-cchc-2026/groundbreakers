@@ -123,7 +123,7 @@ def sender() -> str:
     return address or "groundzero@localhost"
 
 
-def build_message(worker: Worker, subject: str, body: str) -> EmailMessage:
+def build_message(worker: Worker, subject: str, body: str, attachment=None) -> EmailMessage:
     origin = sender()
     message = EmailMessage()
     message["From"] = formataddr(("GroundZero", origin))
@@ -134,6 +134,9 @@ def build_message(worker: Worker, subject: str, body: str) -> EmailMessage:
     if env("MAIL_REPLY_TO"):
         message["Reply-To"] = env("MAIL_REPLY_TO")
     message.set_content(body)
+    if attachment:
+        filename, content = attachment
+        message.add_attachment(content, maintype="application", subtype="pdf", filename=filename)
     return message
 
 
@@ -250,7 +253,11 @@ def by_resend(messages: list[tuple[Worker, EmailMessage]]) -> list[str]:
 
     def send(worker, message):
         payload = {"from": str(message["From"]), "to": [worker.email], "subject": str(message["Subject"]),
-                   "text": message.get_content()}
+                   "text": message.get_body(preferencelist=("plain",)).get_content()}
+        attachments = [{"filename": part.get_filename(), "content": base64.b64encode(part.get_payload(decode=True)).decode()}
+                       for part in message.iter_attachments()]
+        if attachments:
+            payload["attachments"] = attachments
         if message["Reply-To"]:
             payload["reply_to"] = [str(message["Reply-To"])]
         return post_json(Request(RESEND_URL, data=json.dumps(payload).encode(), method="POST", headers={

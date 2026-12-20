@@ -149,6 +149,13 @@ export function analyze(description){
 }
 
 export function initialCases(project){
+  if(project.assessment){
+    return project.assessment.cases.map((entry,index)=>({
+      id:index+1,description:entry.description,evidence:entry.evidence,closed:false,history:[],
+      report:{status:'missing',topic:entry.topic,reason:entry.reason,steps:entry.steps},
+      options:entry.options.map(option=>({...option,author:'Agente de revisión',topic:entry.topic,draft:option.detail.slice(0,900)}))
+    }))
+  }
   const rows=samples[project.id]||[]
   return rows.map((description,index)=>{
     const report=analyze(description)
@@ -157,12 +164,7 @@ export function initialCases(project){
 }
 
 export function suggestions(project){
-  const list=samples[project.id]||[]
-  return [
-    ['Plazo',list.find(s=>/semanas|dias|días|meses/.test(s))||'Cambio de secuencia. Se requieren 9 semanas y el límite es de 8 semanas.'],
-    ['Presupuesto',list.find(s=>s.includes(' UF'))||'Cambio de proveedor. El costo es de 950 UF y el presupuesto es de 1.100 UF.'],
-    ['Planos',list.find(s=>/Cruce|Interferencia/.test(s))||'Interferencia entre el trazado eléctrico y la red sanitaria en los planos actualizados.']
-  ]
+  return initialCases(project).map((item,index)=>[item.report.topic+' · '+(index+1),item.description])
 }
 
 // Each alternative changes only one constraint. Keep the rest of the case intact.

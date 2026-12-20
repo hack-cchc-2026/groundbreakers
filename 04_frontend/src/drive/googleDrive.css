@@ -1,0 +1,26 @@
+.google-drive-picker .google-drive-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line, #e1e6ef);
+  border-radius: 10px;
+  background: white;
+  font-size: .91rem;
+  font-weight: 585;
+}
+
+.google-drive-picker .google-drive-button:hover:not(:disabled) {
+  border-color: #9cb5fd;
+  background: #f5f8ff;
+}
+
+.google-drive-picker .google-drive-button:disabled {
+  cursor: default;
+  opacity: .65;
+}
+
+.create-project .google-drive-picker {
+  margin-top: 10px;
+}

@@ -43,8 +43,10 @@ function measure(c){
 }
 export function caseOptions(item,notice){
   const base=original(item)
-  const source=numberOf(item.id)+' · '+subject(item)
-  const suggestions=optionsFor(item.description).map(o=>({...o,source:item.history.length?'Revisión vigente · '+item.description:source}))
+  const source=item.evidence?item.evidence.archivo+' · '+item.evidence.ubicacion:numberOf(item.id)+' · '+subject(item)
+  const proposals=item.options?.length?item.options:optionsFor(item.description)
+  const suggestions=proposals.map(o=>({...o,source:o.source?o.source.archivo+' · '+o.source.ubicacion:
+    item.history.length?'Revisión vigente · '+item.description:source}))
   if(notice){
     for(const opt of solutions(notice)){
       const from=notice.title+' · '+noticeSource(notice)
@@ -73,6 +75,6 @@ export function caseOptions(item,notice){
     const cost=measure(limits.find(c=>c.unit==='UF'))
     const time=measure(limits.find(c=>c.unit!=='UF'))
     const status=opt.revision==='Anterior'?(opt.approval?'Aprobación anterior · '+opt.approval.by:'Archivada'):opt.approval?'Aprobada por '+opt.approval.by:opt.revision?'Sin aprobar':'Sin evaluar'
-    return {...opt,author:opt.author||role,technical,cost,time,report,status}
+    return {...opt,author:opt.author||role,technical:opt.technical||technical,cost,time,report,status}
   })
 }

@@ -182,6 +182,20 @@ def dossier_details(records: list[dict], filename: str) -> dict:
             issue = re.search(r"02 Incidencia registrada (.+?) 03 Acuerdo ejecutado", text)
             if issue:
                 add("hallazgo", issue[1].rstrip("."), "Incidencia registrada")
+        if code == "RDI-01":
+            text = " ".join(lines)
+            for key, label, boundary in (
+                ("solicitud", "Alcance solicitado", r"02 Aviso recibido"),
+                ("aviso", "Aviso recibido", r"03 Revisión solicitada"),
+                ("revision_solicitada", "Revisión solicitada", r"Condición Solicitado Respaldo"),
+            ):
+                section = re.search(rf"\b\d{{2}} {label} (.+?) {boundary}", text, re.IGNORECASE)
+                if section:
+                    add(key, section[1][:600], label)
+            for key, label, unit in (("meta_m2", "Aumento neto", "m²"), ("plazo_max_dias", "Plazo máximo", "días")):
+                clause = re.search(rf"{label} ({NUMBER}) {unit}", text, re.IGNORECASE)
+                if clause:
+                    add(key, number(clause[1]), label)
         if code == "PRE-01":
             # Los abonos son ajustes firmados aparte. El contrato de precio unitario exige >= 0.
             for line in lines:

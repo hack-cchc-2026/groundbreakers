@@ -49,7 +49,6 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const rail=useInk('[aria-current]')
   // Documentos no es una sección: es un panel que entra desde la derecha sobre la página actual.
   const [docsOpen,setDocsOpen]=useState(initialPage==='docs')
-  const [week,setWeek]=useState(null)
   const [launch,setLaunch]=useState(initialCase)
   const [comparison,setComparison]=useState(null)
   const [caseView,resetCaseView]=useState(0)
@@ -123,7 +122,9 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   usePauseDrive(p.id,editing)
   const context=<div className="overline"><span>Versión {current.id}</span> · Etapa del proyecto · {stages[d.stage]}</div>
   const scopedCurrent=design?{...current,actions:current.actions.filter(a=>(a.revision??0)===design.history.length)}:current
-  const props={p,d,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,showCases,profile:page==='profile',design}
+  const saveAssessment=assessment=>save({...p,assessment})
+  const saveAudits=audits=>save({...p,audits})
+  const props={p,d,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,saveAssessment,saveAudits,showCases,profile:page==='profile',design}
   const oldCount=deliveries.filter(a=>stale(a,props)).length
   const groups=groupByCase(notices,p,items)
   const loose=groups.get(null)||[]
@@ -161,8 +162,8 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
         {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
           designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
           notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
-          monitorBar={<MonitorBar p={p} d={d} events={notices.filter(n=>!n.version)} shown={alertEvents} monitor={monitor} week={week} setWeek={setWeek}/>}
-          alerts={closed=>alertRows({d,events:alertEvents,closed,week,go})} alertCount={alertCount}/>:<>
+          monitorBar={<MonitorBar p={p} events={notices.filter(n=>!n.version)} monitor={monitor}/>}
+          alerts={closed=>alertRows({d,events:alertEvents,closed,go})} alertCount={alertCount}/>:<>
           <div className="studio-title" key={'title-'+page+(selected||'')}>
             <div>{context}
               <h2 id="modal-title" tabIndex={-1}>{page==='summary'?p.name:page==='report'?'Informe general':page==='caseReport'?'Informe del '+numberOf(selected).toLowerCase():page==='studyReview'?'Evaluación de ejemplo':editing?page==='profile'?'Editar proyecto':design?'Editar ampliación':'Editar evaluación':page==='monitor'?'Alerta de monitoreo':page==='deliveries'?'Entrega del expediente':sections.find(s=>s[0]===page)[1]}</h2>
@@ -172,7 +173,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
               {page==='summary'?<>
                 <button className="soft" onClick={()=>go('profile')}><PencilLine size={16}/>Editar proyecto</button>
                 <button className="primary" onClick={()=>showCases({newCase:true})}><Plus size={17}/>Nuevo caso</button>
-              </>:page==='alternatives'&&comparison!=null&&comparison!==design?.id?null:<>
+                </>:page==='alternatives'&&(p.id!=='p01'||comparison!=null&&comparison!==design?.id)?null:<>
                 <button className="soft" onClick={()=>go('edit')}><PencilLine size={16}/>{design?'Editar ampliación':'Editar evaluación'}</button>
                 <button className="primary" onClick={()=>go('report')}><ClipboardCheck size={17}/>Informe general</button>
               </>}
@@ -185,7 +186,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
         </>}
         <DocsTab count={d.docs.length} open={docsOpen} onOpen={()=>{setVersionsOpen(false);setDocsOpen(true)}}/>
         <DocsDrawer open={docsOpen} onClose={()=>setDocsOpen(false)} feedback={docsOpen?feedback:''} docsProps={{...props,incoming,editing}}/>
-        <VersionsStrip versions={versions} current={current} open={versionsOpen} focus={versionFocus||current.id} go={go}
+        <VersionsStrip p={p} versions={versions} current={current} open={versionsOpen} focus={versionFocus||current.id} go={go}
           setOpen={(value,id)=>{if(value){setDocsOpen(false);if(id)setVersionFocus(id)}setVersionsOpen(value)}}/>
         <footer className="studio-note">{live?agentMode+' · Datos simulados. Las cifras las calculan los agentes de dominio. Requiere revisión profesional.':'Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.'}</footer>
       </main>
@@ -212,6 +213,12 @@ function Overview(props){
         <p>{(d.profile??description)||'Agrega una descripción general de la obra en Editar proyecto.'}</p>
         {figures.length>0&&<div className="estimate">{figures.map(([label,text])=><p key={label}><strong>{label}.</strong> {text}</p>)}
           <small>{computedBy?'Calculado por el agente de '+computedBy+' con datos simulados.':'Datos simulados de la cartera.'}</small></div>}
+        {p.references?.length>0&&<details className="project-references">
+          <summary>Referencias públicas</summary>
+          {p.references.map(({label,text,url})=><p key={label}>
+            {url?<a href={url} target="_blank" rel="noreferrer">{label}</a>:<strong>{label}</strong>}. {text}
+          </p>)}
+        </details>}
         <button className="textlink" onClick={()=>go('coordination')}><Files size={17}/>Centro documental</button>
       </div>
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>

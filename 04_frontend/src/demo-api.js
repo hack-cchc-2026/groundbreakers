@@ -1,3 +1,5 @@
+import {modelFor} from './projectData.js'
+
 const apiBase = (import.meta.env.VITE_DOMINO_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '') + '/api'
 // Lectura de archivos y correos de feedback. En Vercel los atiende una función del mismo dominio
 // (VITE_FILES_API_URL=/); sin la variable usan la misma API que el resto de la app.
@@ -94,17 +96,69 @@ export function notifyCase(body) {
   return request('/notify/caso', { body, base: filesBase }).catch(() => null)
 }
 
+export function createFileAudit(project, entries) {
+  if (!entries.length) return Promise.resolve(null)
+  const form = new FormData()
+  form.append('project_id', project.id)
+  form.append('project', project.name)
+  let bytes = 0
+  for (const entry of entries) {
+    if (entry.file?.size && /\.(xlsx|pdf|docx|pptx)$/i.test(entry.name) && bytes + entry.file.size <= 3500000) {
+      bytes += entry.file.size
+      form.append('files', entry.file, entry.name)
+    } else form.append('manual_names', entry.name)
+  }
+  return request('/audits', {base:filesBase, form, signal:AbortSignal.timeout(55000)})
+}
+
+function auditRequest(id, position, token, action = '', selected) {
+  return fetch(filesBase + '/audits/' + encodeURIComponent(id) + '/' + encodeURIComponent(position) + action, {
+    method: selected ? 'POST' : 'GET',
+    headers: {Authorization:'Bearer ' + token, ...(selected ? {'Content-Type':'application/json'} : {})},
+    ...(selected ? {body:JSON.stringify({selected})} : {}),
+    cache:'no-store'
+  }).then(async response => {
+    if (response.ok) return response
+    const payload = await response.json().catch(() => null)
+    throw new Error(typeof payload?.detail === 'string' ? payload.detail : 'El caso de auditoría no está disponible.')
+  })
+}
+
+export const readAudit = (id, position, token) => auditRequest(id,position,token).then(response=>response.json())
+export const approveAudit = (id, position, token, selected) => auditRequest(id,position,token,'/approve',selected).then(response=>response.json())
+export const downloadAudit = (id, position, token) => auditRequest(id,position,token,'/download')
+
+export function reviewProject(project) {
+  const {ficha,request:scope,model,name,location}=project
+  const source=item=>item?.archivo&&item?.ubicacion?{archivo:item.archivo.slice(0,255),ubicacion:item.ubicacion.slice(0,300)}:undefined
+  const evidence=item=>{
+    const fuente=source(item?.fuente)
+    if(!fuente)return
+    if(typeof item.valor==='string'&&item.valor.trim())return {valor:item.valor.trim().slice(0,600),fuente}
+    if(Number.isFinite(item.valor))return {valor:item.valor,fuente}
+  }
+  return request('/agent/project-review', {base:filesBase,signal:AbortSignal.timeout(8000),body:{
+    nombre:name,ubicacion:location,modelo:model,solicitud:scope||'',
+    alcance_documentado:evidence(ficha?.cambio?.solicitud),aviso:evidence(ficha?.cambio?.aviso),
+    revision_solicitada:evidence(ficha?.cambio?.revision_solicitada),
+    tipologia:ficha&&modelFor(ficha.campos||{})===model?source(ficha.campos?.typology?.fuente):undefined,
+    superficie_base:evidence(ficha?.campos?.superficie_total_m2),
+    meta_superficie:evidence(ficha?.cambio?.meta_m2),plazo_maximo:evidence(ficha?.cambio?.plazo_max_dias)
+  }})
+}
+
 // Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
 // La API no guarda nada: la persona valida los datos antes de crear el proyecto.
 // En creación y expediente, MAIL_FEEDBACK=1 activa el correo de revisión.
 // `otros`: nombres de archivos que no se envían a lectura (otros formatos o más de 10 MiB).
-export async function previewFiles(files, { timeoutMs = 30000, compareWith, proyecto, contexto = 'creacion', otros = [] } = {}) {
+export async function previewFiles(files, { timeoutMs = 30000, compareWith, proyecto, contexto = 'creacion', otros = [], enviarFeedback = true } = {}) {
   const data = new FormData()
   if (compareWith) {
     data.append('data_origin', 'historico')
     data.append('comparar_con', JSON.stringify(compareWith))
   } else {
     data.append('contexto', contexto)
+    data.append('enviar_feedback', String(enviarFeedback))
     if (proyecto) data.append('proyecto', proyecto)
     for (const name of otros) data.append('otros', name)
   }

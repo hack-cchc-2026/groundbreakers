@@ -4,8 +4,9 @@ import React, {useEffect, useRef, useState} from 'react'
 import CoverPicker from './CoverPicker'
 import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, ShieldCheck, ScanSearch, CircleAlert, FileX,
   DraftingCompass, FileSpreadsheet, CalendarDays, Layers, ClipboardList, LockKeyhole, FolderSync, Mail} from 'lucide-react'
-import {stages, templates} from './projectData.js'
-import {previewFiles} from './demo-api.js'
+import {stages, templates, modelFor} from './projectData.js'
+import {createFileAudit,previewFiles,reviewProject} from './demo-api.js'
+import {AuditLinks} from './AuditCase.jsx'
 import Meeting from './Meeting'
 import CloudFilePickers, {cloudSourceName} from './drive/CloudFilePickers'
 import {isExcelFile} from './drive/download'
@@ -44,14 +45,6 @@ const facts = [
   ['estructura','Estructura'],['materialidad','Materialidad'],['especialidades','Especialidades']
 ]
 const show = (value,unit)=>Array.isArray(value)?value.join(', '):typeof value==='number'?number.format(value)+(unit?' '+unit:''):value
-// Tipología de la ficha → maqueta del catálogo. Equipamiento no basta para elegir una: la persona la indica.
-function modelFor(fields){
-  const typology=fields.typology?.valor,floors=fields.pisos?.valor
-  if(typology==='oficinas')return 'torres'
-  if(typology==='residencial')return floors!=null&&floors<=2?'casas':'obra'
-  if(typology==='mixto')return 'obra'
-  return null
-}
 function FilePicker({files,update,label,load,cloudBusy,setCloudBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
@@ -136,7 +129,11 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
   const found=facts.filter(([key])=>fields[key])
   const absent=facts.filter(([key])=>!fields[key])
   const examples=files.length>0&&files.every(f=>f.example)
-  const field=key=>({name:key,value:details[key],onChange:e=>setDetails({...details,[key]:e.target.value})})
+  const field=key=>({name:key,value:details[key],onChange:e=>{
+    const value=e.target.value
+    const inferred=key==='name'&&!fields.typology&&(!details.model||details.model===modelFor({name:{valor:details.name}}))
+    setDetails({...details,[key]:value,...(inferred?{model:modelFor({name:{valor:value}})}:{})})
+  }})
   return <>
     <div><h3>Valida los datos del proyecto</h3>
       <p className="wizard-copy">{Object.keys(fields).length?'El agente los encontró en tus archivos. Revisa cada dato y corrige lo que no corresponda.':'Completa los datos que no se encontraron en los archivos.'}</p></div>
@@ -158,10 +155,11 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
         <div className="data-field"><label>Ubicación<input required pattern=".*\S.*" maxLength={58} placeholder="Comuna, ciudad" {...field('location')}/></label>
           <Source item={fields['location.comuna']}/></div>
         <div className="data-field"><label>Tipo de proyecto<div className="wizard-select">
-          <select name="model" value={details.model} onChange={e=>{setDetails({...details,model:e.target.value});setCover(null)}}>
+          <select name="model" required value={details.model} onChange={e=>{setDetails({...details,model:e.target.value});setCover(null)}}>
+            <option value="">Selecciona el tipo de obra</option>
             {Object.entries(templates).map(([id,t])=><option key={id} value={id}>{t.type}</option>)}
           </select><ChevronDown size={17}/></div></label>
-          <Source item={fields.typology} missing="Elígelo: los archivos no lo indican"/></div>
+          <Source item={fields.typology} missing="Confirma la tipología con los antecedentes de la obra"/></div>
       </div>
     </div>
     {found.length>0&&<div className="facts">
@@ -184,26 +182,19 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
           <label>Nombre del agente<input maxLength={20} placeholder="Ej. Aurora" {...field('agent')}/></label>
         </div>
         <label>Solicitud del mandante<input value={request} maxLength={400} placeholder="Ej. Ampliar la superficie en 800 m²" onChange={e=>setRequest(e.target.value)}/></label>
-        <CoverPicker value={cover||details.model} select={setCover}/>
+        {details.model&&<CoverPicker value={cover||details.model} select={setCover}/>}
       </div>
     </details>
   </>
 }
 
-function Review({matched,finish}){
-  const [part,setPart]=useState(0)
-  const messages=['Revisando los archivos del proyecto…',matched?'Buscando coincidencias con obras anteriores…':'Contrastando planos, costos y plazos…','Acordando la planificación inicial…']
-  useEffect(()=>{
-    const timer=setTimeout(()=>part===2?finish():setPart(part+1),2200)
-    return ()=>clearTimeout(timer)
-  },[part,finish])
+function Review(){
   return <div className="review">
     <h2 id="modal-title">Mesa de revisión</h2>
     <p className="wizard-copy">El equipo está revisando tu proyecto.</p>
     <Meeting/>
-    <p role="status">{messages[part]}</p>
+    <p role="status">Preparando propuestas con los antecedentes confirmados de esta obra…</p>
     <div className="review-bar"><i/></div>
-    <small>Simulación de revisión técnica</small>
   </div>
 }
 
@@ -222,7 +213,7 @@ export default function ProjectWizard({create,close}){
   const [error,fail]=useState('')
   const saving=useRef(false)
   const [step,go]=useState(0)
-  const [details,setDetails]=useState({name:'',location:'',model:'obra',stage:0,agent:'Aurora'})
+  const [details,setDetails]=useState({name:'',location:'',model:'',stage:0,agent:'Aurora'})
   const [request,setRequest]=useState('')
   const [cover,setCover]=useState(null)
   const [files,setFiles]=useState([])
@@ -232,6 +223,8 @@ export default function ProjectWizard({create,close}){
   const [compare,setCompare]=useState(false)
   const [checking,setChecking]=useState(false)
   const [reviewed,setReviewed]=useState([])
+  const [assessment,setAssessment]=useState(null)
+  const [audit,setAudit]=useState(null)
   const heading=useRef(null)
   const attempt=useRef(0)
   useEffect(()=>{
@@ -256,7 +249,7 @@ export default function ProjectWizard({create,close}){
     const fill=result=>{
       const fields=result?.campos||{}
       const model=modelFor(fields)
-      setDetails(d=>({...d,name:fields.name?.valor||'',location:fields['location.comuna']?.valor||'',model:model||d.model}))
+      setDetails(d=>({...d,name:fields.name?.valor||'',location:fields['location.comuna']?.valor||'',model}))
       setCover(null)
     }
     if(!sendable.length){
@@ -267,7 +260,7 @@ export default function ProjectWizard({create,close}){
     }
     setReading({status:'loading',signature,result:null,error:''})
     try{
-      const result=await previewFiles(sendable,{otros:skipped.map(f=>f.archivo)})
+      const result=await previewFiles(sendable,{otros:skipped.map(f=>f.archivo),enviarFeedback:false})
       if(current!==attempt.current)return
       fill(result)
       setReading({status:'done',signature,result:{...result,archivos:[...result.archivos,...skipped]},
@@ -305,10 +298,11 @@ export default function ProjectWizard({create,close}){
       }
       setReviewed(records)
       go(3)
+      await finish(records)
     }catch(err){fail('Proyecto anterior '+(records.length+1)+' · '+err.message)}
     finally{setChecking(false)}
   }
-  async function finish(){
+  async function finish(records){
     if(saving.current)return
     saving.current=true
     const id=crypto.randomUUID()
@@ -321,13 +315,17 @@ export default function ProjectWizard({create,close}){
     }
     const ficha=Object.keys(fields).length?{campos:fields,partidas_presupuesto:reading.result?.partidas_presupuesto||0,
       data_origin:reading.result?.data_origin,faltantes:reading.result?.faltantes,cambio:reading.result?.cambio,resumen:summary(fields,details.model,reading.result?.cambio)}:null
-    create({...details,id,projectFiles,ficha,request:request.trim(),documents:files.map(f=>f.name),previous:reviewed,cover:cover||details.model,name:details.name.trim(),location:details.location.trim(),
+    const project={...details,id,projectFiles,ficha,request:request.trim(),documents:files.map(f=>f.name),previous:records,cover:cover||details.model,name:details.name.trim(),location:details.location.trim(),
       stage:Number(details.stage),agent:details.agent.trim()||'Asistente',favorite:false,
       overview:ficha?.resumen||'Archivos del proyecto en la demo: '+files.length+'. Proyectos anteriores: '+historic.length+'.',
-      next:'Revisa los antecedentes seleccionados con el equipo antes de confirmar la planificación.'})
+      next:'Revisa los antecedentes seleccionados con el equipo antes de confirmar la planificación.'}
+    const [result,auditResult]=await Promise.all([reviewProject(project).catch(()=>null),createFileAudit(project,files).catch(()=>null)])
+    setAssessment(result)
+    setAudit(auditResult)
+    create({...project,assessment:result,audits:auditResult?[auditResult]:[]})
     go(4)
   }
-  if(step===3)return <Review matched={!!historic.length} finish={finish}/>
+  if(step===3)return <Review/>
   if(step===4)return <div className="review success" role="status">
     <div className="seal"><Check size={45}/></div>
     <h2 id="modal-title" tabIndex={-1} ref={heading}>Proyecto creado</h2>
@@ -339,10 +337,12 @@ export default function ProjectWizard({create,close}){
     </div>
     {!!reading.result?.faltantes?.length&&<p className="notice">Pendiente · {reading.result.faltantes.join(', ')}</p>}
     {reviewed.map(r=><small key={r.id}>{r.name} · {r.score!=null?'Similitud '+number.format(r.score*100)+' %':'Excluido · '+r.reason}</small>)}
+    <small>{assessment?'La revisión inicial está disponible en Alternativas.':'La revisión inicial quedó pendiente. Puedes generarla en Alternativas.'}</small>
+    {audit?<AuditLinks audit={audit}/>:<small>La auditoría de archivos quedó pendiente.</small>}
     <small>Resultado de demostración. No acredita una revisión técnica.</small>
     <button className="primary" onClick={close}>Ver mis proyectos</button>
   </div>
-  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||reading.blocked||!!reading.result?.conflictos?.length||!details.name.trim()||!details.location.trim():checking||compare&&historic.length!==previous.length
+  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||reading.blocked||!!reading.result?.conflictos?.length||!details.name.trim()||!details.location.trim()||!details.model:checking||compare&&historic.length!==previous.length
   function next(){
     if(disabled)return
     fail('')

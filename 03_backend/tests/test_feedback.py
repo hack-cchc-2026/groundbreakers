@@ -12,6 +12,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
+from pypdf import PdfReader
 from openpyxl import Workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -118,9 +119,12 @@ class FeedbackMailTest(MailCase):
         [mail] = self.mails(1)
         self.assertEqual(mail["To"], "Ana Equipo <ana@example.com>")
         self.assertIn("hay que corregir", mail["Subject"])
-        body = mail.get_content()
-        self.assertIn("Corrección: Cambia la etiqueta a «Nombre del proyecto».", body)
-        self.assertIn("Planos.dwg", body)
+        body = mail.get_body(preferencelist=("plain",)).get_content()
+        self.assertIn("Consulta el PDF adjunto", body)
+        attachment = next(mail.iter_attachments())
+        report = " ".join(page.extract_text() for page in PdfReader(BytesIO(attachment.get_payload(decode=True))).pages)
+        self.assertIn("Nombre del proyecto", report)
+        self.assertIn("Planos.dwg", report)
         self.preview(WRONG, otros=["Planos.dwg"]).raise_for_status()  # misma subida: no repite el correo
         time.sleep(0.3)
         self.assertEqual(len(self.mails(1)), 1)
@@ -136,8 +140,10 @@ class FeedbackMailTest(MailCase):
         subjects = sorted(mail["Subject"] for mail in mails)
         self.assertEqual(subjects, ["GroundZero · Edificio de ensayo · Caso 2: No viable",
                                     "GroundZero · Edificio de ensayo · Revisión de ficha.xlsx: todo en orden"])
-        case = next(mail for mail in mails if "Caso 2" in mail["Subject"]).get_content()
-        self.assertIn("Reducir la cotización en 50 UF o más.", case)
+        case = next(mail for mail in mails if "Caso 2" in mail["Subject"])
+        self.assertIn("No viable", case.get_body(preferencelist=("plain",)).get_content())
+        report = PdfReader(BytesIO(next(case.iter_attachments()).get_payload(decode=True)))
+        self.assertIn("Reducir la cotización en 50 UF o más.", " ".join(page.extract_text() for page in report.pages))
 
     def test_disabled_by_default(self):
         with patch.dict(os.environ, {"MAIL_FEEDBACK": "0"}):
@@ -211,6 +217,7 @@ class VercelFunctionTest(TestCase):
 import json, sys
 sys.path.insert(0, {str(root)!r})
 from fastapi.testclient import TestClient
+from pypdf import PdfReader
 from api.index import app
 http = TestClient(app)
 right = open({str(tmp / "right.xlsx")!r}, "rb").read()

@@ -8,7 +8,7 @@ import {useEscape} from '../live/Motion.jsx'
 const summary=v=>v.id===1?'Datos iniciales':v.changes.map(k=>fields[k]).filter(Boolean).join(' · ')||v.source
 
 // Franja inferior con la línea de tiempo de versiones. Al abrirla sube como hoja con la comparación.
-export default function VersionsStrip({versions,current,open,focus,setOpen,go,offset}){
+export default function VersionsStrip({p,versions,current,open,focus,setOpen,go,offset}){
   const [peek,setPeek]=useState(null)
   const heading=useRef(null)
   useEffect(()=>{if(open)setTimeout(()=>heading.current?.focus({preventScroll:true}),60)},[open,focus])
@@ -39,11 +39,11 @@ export default function VersionsStrip({versions,current,open,focus,setOpen,go,of
         </button>
         {shown&&<div className="version-peek" role="tooltip" style={{left:peek.x}}>
           <strong>V{shown.id} · {shown.source}</strong><small>{date(shown.at)}</small>
-          <p>{summary(shown)}</p><p>Margen {pct(evaluate(shown.data).focus.margin)} · {shown.actions.at(-1)?.type||evaluate(shown.data).status}</p>
+          <p>{summary(shown)}</p>{p.id==='p01'&&<p>Margen {pct(evaluate(shown.data).focus.margin)} · {shown.actions.at(-1)?.type||evaluate(shown.data).status}</p>}
         </div>}
       </div>
       <div className="versions-body" aria-hidden={!open}>
-        {open&&<Comparisons key={focus} versions={versions} current={current} go={go} selected={focus}/>}
+        {open&&<Comparisons p={p} key={focus} versions={versions} current={current} go={go} selected={focus}/>}
       </div>
     </section>
   </>

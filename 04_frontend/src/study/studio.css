@@ -56,6 +56,9 @@
 .studio .hero-text h3 {font-size:clamp(1.35rem,1.7vw,1.65rem);letter-spacing:-.035em;margin-top:14px}
 .studio .hero-text p {font-size:.97rem;margin:8px 0}
 .hero-text .textlink {margin-top:21px}
+.project-references {margin-top:14px;color:var(--sub)}
+.project-references summary {width:fit-content;cursor:pointer;font-weight:600;color:var(--blue)}
+.project-references a {color:var(--blue)}
 .hero-image,.miniature {position:relative;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='46' viewBox='0 0 92 46'%3E%3Cpath d='M0 0L92 46M92 0L0 46' stroke='white' stroke-opacity='.63' fill='none'/%3E%3C/svg%3E");display:grid;place-items:center;min-height:245px}
 .hero-image>img {width:92%;position:absolute;max-height:96%;object-fit:contain}
 .architectural-model {position:absolute;inset:0;display:grid;place-items:center}

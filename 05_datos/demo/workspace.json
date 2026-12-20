@@ -1,52 +1,57 @@
 {
   "origen_datos": "simulado",
-  "nota": "Cartera, casos y avisos sintéticos para la demo. Los casos están escritos como los anotaría una persona de la oficina técnica, y los avisos como llegarían por correo o publicación web. El agente revisa los casos y convierte cada aviso en una alerta; la API no guarda texto ya estructurado. Personas, correos y sitios son ficticios.",
+  "nota": "Las obras, los casos, los montos y los avisos de la cartera son sintéticos. Las fichas citan referencias públicas de ubicación y, cuando la base de conocimiento está disponible, los antecedentes que usa el agente.",
   "proyectos": [
     {
       "id": "p01", "nombre": "Edificio Providencia", "ubicacion": "Providencia, Santiago", "maqueta": "obra", "etapa": 1,
       "agente": "Alba", "favorito": true, "dominio": "providencia",
       "resumen": "Se estudia agregar un piso y ampliar las plantas existentes.",
-      "siguiente": "Revisar la red sanitaria y confirmar el espacio para acopiar materiales durante el cierre del acceso."
+      "siguiente": "Solicitar el CIP y la superficie del predio. Revisar el cruce sanitario y confirmar el espacio para acopiar materiales durante el cierre simulado del acceso."
     },
     {
       "id": "p02", "nombre": "Clínica Los Andes", "ubicacion": "Las Condes, Santiago", "maqueta": "clinica", "etapa": 0,
       "agente": "Nova", "favorito": false,
-      "resumen": "El diseño contempla un nuevo centro ambulatorio con tres niveles de consultas y una unidad de diagnóstico.",
-      "siguiente": "Coordinar el trazado de climatización con las instalaciones eléctricas del segundo piso.",
+      "resumen": "Centro ambulatorio de tres pisos en el sector de El Golf, cerca de avenida Apoquindo. El programa contempla consultas y una unidad de diagnóstico, con acceso peatonal y un ingreso de servicio para equipos.",
+      "siguiente": "Resolver el cruce de los ductos de climatización con las bandejas eléctricas del segundo piso antes de cerrar los cielos.",
       "costo": "Se presupuestaron 86.000 UF para la obra. Queda pendiente la cotización de climatización.",
-      "plazo": "El equipo tiene tres semanas para cerrar la coordinación de especialidades."
+      "plazo": "El equipo tiene tres semanas para cerrar la coordinación de especialidades.",
+      "referencias": [{"label": "Ubicación · Municipalidad de Las Condes", "text": "El Golf y el eje de avenida Apoquindo sirven de referencia para el escenario.", "url": "https://www.lascondes.cl/wp-content/uploads/2024/07/03-INFORME-FINAL-ISIDORA.pdf#page=28"}]
     },
     {
       "id": "p03", "nombre": "Condominio El Arrayán", "ubicacion": "Lo Barnechea, Santiago", "maqueta": "casas", "etapa": 2,
       "agente": "Lía", "favorito": false,
-      "resumen": "La primera etapa contempla 24 viviendas. La obra se encuentra en fase de terminaciones.",
-      "siguiente": "Confirmar el despacho de las ventanas para las ocho viviendas del sector sur.",
+      "resumen": "Primera etapa de 24 viviendas en el sector de El Arrayán. La obra está en terminaciones y el programa prioriza el cierre de fachadas de las ocho primeras casas del sector sur.",
+      "siguiente": "Confirmar el despacho de ventanas y comprobar los drenajes de las áreas exteriores antes de la entrega del sector sur.",
       "costo": "El presupuesto de la primera etapa es de 72.000 UF. La partida de ventanas considera 1.300 UF.",
-      "plazo": "Las primeras ocho casas tienen entrega programada en seis semanas."
+      "plazo": "Las primeras ocho casas tienen entrega programada en seis semanas.",
+      "referencias": [{"label": "Ubicación · Municipalidad de Lo Barnechea", "text": "El proyecto se sitúa en el escenario del Cajón del Arrayán, en la cuenca del estero El Arrayán.", "url": "https://www.lobarnechea.cl/wp-content/uploads/2022/10/PLAN-DE-DESARROLLO-COMUNAL-2022-2030.pdf#page=260"}]
     },
     {
       "id": "p04", "nombre": "Puente Río Maipo", "ubicacion": "Buin, Región Metropolitana", "maqueta": "puente", "etapa": 2,
       "agente": "Atlas", "favorito": true,
-      "resumen": "El puente de dos pistas conectará las dos riberas. Se está preparando el montaje de las vigas del tramo central.",
-      "siguiente": "Contrastar las fechas de montaje con el programa de desvíos de la vía de acceso.",
+      "resumen": "Paso local ficticio de dos pistas sobre el río Maipo en el sector de Buin. El montaje de las vigas del tramo central depende de contar con acceso para la grúa y espacio de maniobra en la ribera.",
+      "siguiente": "Cruzar el plan de izaje con el programa de desvíos y confirmar la ventana de llegada de la grúa.",
       "costo": "Se han asignado 134.000 UF al puente y sus accesos. El valor del desvío sigue pendiente.",
-      "plazo": "El montaje ocupará cuatro semanas una vez confirmado el acceso para la grúa."
+      "plazo": "El montaje ocupará cuatro semanas una vez confirmado el acceso para la grúa.",
+      "referencias": [{"label": "Ubicación · Ministerio de Obras Públicas", "text": "El entorno del río Maipo entre Buin y San Bernardo sirve de referencia para el caso vial.", "url": "https://metropolitana.mop.gob.cl/ministros-de-obras-publicas-y-hacienda-junto-a-seremi-mop-rm-inspeccionaron-obras-de-nuevo-puente-maipo/"}]
     },
     {
       "id": "p05", "nombre": "Centro Logístico Norte", "ubicacion": "Quilicura, Santiago", "maqueta": "bodega", "etapa": 1,
       "agente": "Bruno", "favorito": false,
-      "resumen": "La propuesta considera una bodega de 6.400 m² con cuatro andenes y un patio de maniobras.",
-      "siguiente": "Validar los radios de giro del patio y actualizar la cotización de los portones.",
+      "resumen": "Bodega de 6.400 m² junto al corredor Camino Lo Echevers, con cuatro andenes de carga y un patio de maniobras para camiones articulados.",
+      "siguiente": "Validar los radios de giro con el vehículo de diseño y ajustar la oferta de portones antes de cerrar la licitación.",
       "costo": "La estimación preliminar es de 46.500 UF. Falta confirmar el precio de los cuatro portones.",
-      "plazo": "La revisión de la oferta termina en diez días. El montaje se estima en cinco meses."
+      "plazo": "La revisión de la oferta termina en diez días. El montaje se estima en cinco meses.",
+      "referencias": [{"label": "Ubicación · Ministerio de Obras Públicas", "text": "Camino Lo Echevers (Ruta G-16), Quilicura, sirve de referencia para el acceso del proyecto.", "url": "https://concesiones.mop.gob.cl/987613558-2/"}]
     },
     {
       "id": "p06", "nombre": "Torres del Pacífico", "ubicacion": "Viña del Mar, Valparaíso", "maqueta": "torres", "etapa": 3,
       "agente": "Vera", "favorito": false,
-      "resumen": "Se completaron dos torres de oficinas con una plaza de acceso compartida.",
-      "siguiente": "El proyecto está entregado. El informe de cierre reúne los costos finales y los planos de las dos torres.",
+      "resumen": "Dos torres de oficinas entregadas en el sector de avenida San Martín, en Viña del Mar. Comparten una plaza de acceso y el expediente de cierre incluye el plan de mantención de fachadas para el entorno costero.",
+      "siguiente": "Consolidar el cierre con el presupuesto final, los planos conforme a obra y el plan de mantención que recibe la administración.",
       "costo": "El costo final registrado fue de 162.800 UF frente a 165.000 UF presupuestadas.",
-      "plazo": "La entrega de ambas torres se completó en 18 meses."
+      "plazo": "La entrega de ambas torres se completó en 18 meses.",
+      "referencias": [{"label": "Ubicación · Municipalidad de Viña del Mar", "text": "Avenida San Martín y el borde costero sirven de referencia para el escenario.", "url": "https://visitavina.munivina.cl/br/borde-costero-de-vina-del-mar-panoramas-frente-al-mar/"}]
     }
   ],
   "casos": {

@@ -1,13 +1,26 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {initialCases,analyze} from '../src/caseReview.js'
-import {examples} from '../src/projectData.js'
+import {examples,modelFor} from '../src/projectData.js'
 import {entriesFor} from '../src/monitor.js'
 import {seedStudy,evaluate} from '../src/study/study.js'
 import {designInfo,designCase,caseOptions,subject,noticeSource} from '../src/study/provenance.js'
 
 const project=examples[0]
 const [expansion,crossing,order]=initialCases(project)
+test('La ficha escoge una maqueta acorde al uso y conserva las propuestas del expediente',()=>{
+  assert.equal(modelFor({name:{valor:'CESFAM Macul'},typology:{valor:'equipamiento'}}),'clinica')
+  assert.equal(modelFor({name:{valor:'Puente sobre el Maule'}}),'puente')
+  assert.equal(modelFor({name:{valor:'Bodega Lo Boza'}}),'bodega')
+  assert.equal(modelFor({typology:{valor:'residencial'},pisos:{valor:2}}),'casas')
+  assert.equal(modelFor({typology:{valor:'equipamiento'}}),'')
+  const evidence={archivo:'RDI-02.pdf',ubicacion:'Página 1'}
+  const assessment={cases:[{description:'Verificar el nuevo acceso del puente',evidence,topic:'Alcance',
+    reason:'Requiere revisión',steps:[],options:[{title:'Revisar el acceso norte',detail:'Mantener el tránsito por el acceso sur',source:evidence}]}]}
+  const [bridgeCase]=initialCases({id:'new',assessment})
+  assert.equal(caseOptions(bridgeCase)[0].source,'RDI-02.pdf · Página 1')
+  assert.equal(caseOptions(bridgeCase)[0].title,'Revisar el acceso norte')
+})
 test('La ampliación se vincula a un solo caso de Providencia',()=>{
   assert.equal(designCase(project,[crossing,expansion]).id,3)
   assert.equal(designCase(examples[1],initialCases(examples[1])),undefined)
