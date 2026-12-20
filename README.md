@@ -212,10 +212,10 @@ Declarados según las bases del concurso:
 
 | Persona | Rol |
 |---|---|
-| Lucho | Aplicación web, experiencia de uso y orquestación |
-| Vicho | Servidor, integración, agente con modelos de lenguaje, correo y publicación |
+| Luis | Aplicación web, experiencia de uso y orquestación |
+| Vicente | Servidor, integración, agente con modelos de lenguaje, correo y publicación |
 | Camilo | Datos, lectura de documentos y agentes de cada especialidad |
-| Javi | Investigación, evidencia y presentación |
+| Javier | Investigación, evidencia y presentación |
 
 El reparto completo de tareas está en [ORGANIZACION.md](02_planificacion/ORGANIZACION.md).
 
