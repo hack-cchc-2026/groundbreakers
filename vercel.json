@@ -1,13 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci --prefix frontend",
-  "buildCommand": "npm run build --prefix frontend",
-  "outputDirectory": "frontend/dist",
+  "installCommand": "npm ci --prefix 04_frontend",
+  "buildCommand": "npm run build --prefix 04_frontend",
+  "outputDirectory": "04_frontend/dist",
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "excludeFiles": "{frontend/**,contexto/**,datasets/kb_groundbreakers/**,data/privado/**,backend/tests/**,.groundzero/**,.outbox/**}"
+      "excludeFiles": "{04_frontend/**,01_contexto/**,02_planificacion/**,05_datos/kb_groundbreakers/**,06_pruebas/**,data/privado/**,03_backend/tests/**,.groundzero/**,.outbox/**}"
     }
   },
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]

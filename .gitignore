@@ -28,12 +28,23 @@ dist/
 playwright-report/
 test-results/
 
+# Cada ruta privada aparece dos veces: con la carpeta numerada y con su nombre anterior
+# (backend/, data/, contexto/, datasets/). La segunda evita que entren por error los archivos
+# locales que quedaron en las carpetas antiguas al numerar el repositorio.
+
 # Correos locales: bandeja de prueba y lista real de trabajadores
 .outbox/
 *.eml
+03_backend/domino/notify/destinatarios.json
 backend/domino/notify/destinatarios.json
 
-# Base SQLite local de la capa de datos
+# Base SQLite local de los agentes de dominio
+/03_backend/data/*.db
+/03_backend/data/*.db-*
+/03_backend/data/*.sqlite
+/03_backend/data/*.sqlite-*
+/03_backend/data/*.sqlite3
+/03_backend/data/*.sqlite3-*
 /data/*.db
 /data/*.db-*
 /data/*.sqlite
@@ -43,6 +54,7 @@ backend/domino/notify/destinatarios.json
 
 # Expedientes de clientes y material de trabajo privado
 /data/privado/
+/01_contexto/privado/
 /contexto/privado/
 
 # Temporales locales
@@ -50,9 +62,11 @@ backend/domino/notify/destinatarios.json
 *.log
 
 # Transcripción de la mentoría: conversación privada, no se publica en el repositorio público
+/01_contexto/*transcripci*
 /contexto/*transcripci*
 
 # Base de conocimiento del agente: datos fuera del repo público (se sincronizan aparte)
+05_datos/kb_groundbreakers/
 datasets/kb_groundbreakers/
 
 # Lecciones de la mejora continua de los agentes (pueden traer texto de la oficina técnica)

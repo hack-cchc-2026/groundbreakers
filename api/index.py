@@ -3,14 +3,14 @@
 Expone solo `POST /api/ingest/preview` y `POST /api/notify/caso`, que no guardan estado. El resto de la
 API (agentes, workspace, evaluaciones) mantiene estado en memoria y sigue corriendo en local.
 El correo sale dentro de la petición (MAIL_FEEDBACK_SYNC=1) porque la función se congela al responder.
-Variables en Vercel: ver backend/domino/notify/AGENTE_CORREO.md, sección «En Vercel».
+Variables en Vercel: ver 03_backend/domino/notify/AGENTE_CORREO.md, sección «En Vercel».
 """
 
 import os
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "03_backend"))
 
 for key, value in {
     "MAIL_FEEDBACK_SYNC": "1",
