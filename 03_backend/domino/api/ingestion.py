@@ -15,6 +15,7 @@ from .layout import dossier_details, layout_records
 
 log = logging.getLogger(__name__)
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+INGEST_EXTENSIONS = {".xlsx", ".xlsm", ".pdf"}
 
 IDENTITY_FIELDS = ("name", "typology", "location.comuna")
 TEXT_FIELDS = (*IDENTITY_FIELDS, "location.zona_prc", "location.direccion", "estructura")

@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 from unittest import TestCase
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
@@ -212,6 +213,35 @@ class PreviewTest(TestCase):
 
     def preview(self, *files):
         return self.http.post("/api/ingest/preview", files=[("files", item) for item in files])
+
+    def test_macro_enabled_workbook_keeps_budget_evidence(self):
+        book = Workbook()
+        sheet = book.active
+        sheet.title = "Ficha"
+        sheet.append(["campo", "valor"])
+        sheet.append(["presupuesto_total_uf", 104000])
+        xlsx = BytesIO()
+        book.save(xlsx)
+        xlsm = BytesIO()
+        # Un libro habilitado para macros puede carecer de un proyecto VBA.
+        with ZipFile(xlsx) as source, ZipFile(xlsm, "w") as target:
+            for entry in source.namelist():
+                data = source.read(entry)
+                if entry == "[Content_Types].xml":
+                    data = data.replace(
+                        b"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
+                        b"application/vnd.ms-excel.sheet.macroEnabled.main+xml",
+                    )
+                target.writestr(entry, data)
+        with patch("domino.api.main.mail_files") as mail:
+            result = self.http.post("/api/ingest/preview",
+                                    files={"files": ("presupuesto.XLSM", xlsm.getvalue())},
+                                    data={"contexto": "sincronizacion"}).raise_for_status().json()
+            mail.assert_not_called()
+        self.assertEqual(result["campos"]["presupuesto_total_uf"], {
+            "valor": 104000,
+            "fuente": {"archivo": "presupuesto.XLSM", "ubicacion": "Ficha!B2"},
+        })
 
     def test_fields_come_with_file_and_cell_and_demo_sheet_is_untouched(self):
         before = self.http.get("/api/projects/PRJ-PROV-001/sheet").raise_for_status().json()["version_id"]

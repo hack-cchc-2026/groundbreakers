@@ -32,7 +32,7 @@ from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
                    sanitary_pending_finding, storage_scenario, WITHDRAWABLE_DOCUMENTS)
 from .file_feedback import diagnose, files_mail
-from .ingestion import MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
+from .ingestion import INGEST_EXTENSIONS, MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
 
 log = logging.getLogger("groundzero.api")
@@ -755,8 +755,8 @@ async def upload_document(
     try:
         if os.getenv("INGEST_FALLBACK") == "1":
             raise ValueError("La demo está configurada para usar la ficha de respaldo.")
-        if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
-            raise ValueError("Sube un archivo XLSX o PDF.")
+        if PureWindowsPath(filename).suffix.lower() not in INGEST_EXTENSIONS:
+            raise ValueError("Sube un archivo XLSX, XLSM o PDF.")
         content = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(content) > MAX_UPLOAD_BYTES:
             raise ValueError("El expediente supera los 10 MiB.")
@@ -901,17 +901,17 @@ async def preview_ingest(
     data_origin: Annotated[Literal["sintetico", "simulado", "real", "historico"], Form()] = "sintetico",
     comparar_con: Annotated[str | None, Form(max_length=8192)] = None,
     proyecto: Annotated[str | None, Form(max_length=120)] = None,
-    contexto: Annotated[Literal["creacion", "expediente"], Form()] = "creacion",
+    contexto: Annotated[Literal["creacion", "expediente", "sincronizacion"], Form()] = "creacion",
     otros: Annotated[list[FileName], Form(max_length=50)] = [],
 ):
     """Lectura sin persistencia, también para el historial privado del asistente.
 
     Cada archivo trae sus `problemas` y cómo corregirlos. Con MAIL_FEEDBACK=1 ese feedback sale por correo, salvo
-    en el historial. `otros` son archivos que el navegador no envió a lectura (otros formatos o más de 10 MiB).
+    en el historial y en la sincronización de Drive. `otros` son archivos que el navegador no envió a lectura (otros formatos o más de 10 MiB).
     """
     result = await read_dossier(files, data_origin)
     digests = result.pop("_digests")
-    if data_origin != "historico":
+    if data_origin != "historico" and contexto != "sincronizacion":
         result["correo"] = await mail_files(contexto, proyecto, result["archivos"], result["campos"],
                                       result["partidas_presupuesto"], digests, otros)
     if comparar_con and result.get("historico"):
@@ -979,8 +979,8 @@ async def read_dossier(files, data_origin, revision="rev_A", fecha=None):
     review = data_origin != "historico"  # el feedback revisa fichas de proyectos, no el historial
     for upload in files:
         filename = PureWindowsPath(upload.filename or "").name
-        if PureWindowsPath(filename).suffix.lower() not in {".xlsx", ".pdf"}:
-            report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX y PDF."})
+        if PureWindowsPath(filename).suffix.lower() not in INGEST_EXTENSIONS:
+            report.append({"archivo": filename, "estado": "sin_lectura", "detalle": "Por ahora solo se leen archivos XLSX, XLSM y PDF."})
             digests.append(filename)
             continue
         content = await upload.read(MAX_UPLOAD_BYTES + 1)

@@ -33,7 +33,9 @@ export function mergeProjects(local,server,removed=[]){
     const mine=known.get(p.id)
     if(!mine)return p
     // Si la obra ya tiene versiones editadas aquí, su nombre, ubicación y etapa son los de esa edición.
-    const own=['favorite','cover','versions',...(mine.versions?.length>1?['name','location','stage']:[])]
+      const own=['favorite','cover','versions','projectFiles','driveBudget','driveHistory',
+        ...(mine.projectFiles?['documents']:[]),...(mine.driveBudget?['ficha']:[]),
+        ...(mine.versions?.length>1?['name','location','stage']:[])]
     return {...p,...Object.fromEntries(own.filter(k=>k in mine).map(k=>[k,mine[k]]))}
   })
   return [...local.filter(p=>!server.some(s=>s.id===p.id)),...fresh]

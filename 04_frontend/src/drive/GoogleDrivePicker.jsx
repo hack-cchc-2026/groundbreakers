@@ -1,5 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react'
-import {downloadDriveFile} from './download'
+import {downloadDriveFile, isExcelFile} from './download'
+import {rememberToken} from './sync.js'
 
 const clientId = import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID
 const apiKey = import.meta.env.VITE_GOOGLE_DRIVE_API_KEY
@@ -38,7 +39,7 @@ function loadLibraries() {
   return libraries
 }
 
-export default function GoogleDrivePicker({onImport, onBusy, disabled}) {
+export default function GoogleDrivePicker({onImport, onBusy, disabled, onReconnect}) {
   const [ready, setReady] = useState(false)
   const [attempt, retry] = useState(0)
   const [status, setStatus] = useState('')
@@ -116,16 +117,21 @@ export default function GoogleDrivePicker({onImport, onBusy, disabled}) {
         const name = item[Document.NAME]
         setStatus(`Importando ${index + 1} de ${selections.length}…`)
         try {
-          imported.push(await downloadDriveFile({
+          const file = await downloadDriveFile({
             id: item[Document.ID], name, mimeType: item[Document.MIME_TYPE],
-          }, token, session.controller.signal))
+          }, token, session.controller.signal)
+          if (isExcelFile(name)) file.driveId = item[Document.ID]
+          imported.push(file)
         } catch (error) {
           if (!active()) return
           failures.push(`${name}: ${error.message}`)
         }
       }
       if (!active()) return
-      if (imported.length) latestImport.current(imported)
+      if (imported.length) {
+        if (imported.some(file=>file.driveId)) rememberToken(token)
+        latestImport.current(imported)
+      }
       finish(failures)
     }
 
@@ -142,6 +148,12 @@ export default function GoogleDrivePicker({onImport, onBusy, disabled}) {
           }
           try {
             const token = response.access_token
+            if (onReconnect) {
+              rememberToken(token)
+              finish()
+              onReconnect()
+              return
+            }
             const {PickerBuilder, DocsView, DocsViewMode, Feature} = window.google.picker
             session.picker = new PickerBuilder()
               .setAppId(projectNumber)
@@ -174,7 +186,7 @@ export default function GoogleDrivePicker({onImport, onBusy, disabled}) {
   if (!configured) return null
   return <div>
     <button type="button" className="soft" disabled={disabled || Boolean(status) || (!ready && !errors.length)} onClick={open}>
-      Importar desde Google Drive
+      {onReconnect ? 'Reconectar Google Drive' : 'Importar desde Google Drive'}
     </button>
     {status && <p role="status">{status}</p>}
     {errors.length > 0 && <ul role="alert">{errors.map((error, i) => <li key={i}>{error}</li>)}</ul>}

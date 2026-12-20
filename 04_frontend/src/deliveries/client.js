@@ -60,6 +60,7 @@ export async function getFile(project,ref){
 export async function originals(project,entries){
   return Promise.all(entries.filter(entry=>entry.file).map(async entry=>{
     const original=await putFile(project,entry.file)
+    if(entry.source==='drive' && entry.file.driveId) original.driveId=entry.file.driveId
     return entry.source ? {...original,source:entry.source} : original
   }))
 }

@@ -1,3 +1,4 @@
+import {summary} from './projectSummary.js'
 import {originals,remote} from './deliveries/client'
 import React, {useEffect, useRef, useState} from 'react'
 import CoverPicker from './CoverPicker'
@@ -7,6 +8,7 @@ import {stages, templates} from './projectData.js'
 import {previewFiles} from './demo-api.js'
 import Meeting from './Meeting'
 import CloudFilePickers, {cloudSourceName} from './drive/CloudFilePickers'
+import {isExcelFile} from './drive/download'
 import './wizard.css'
 
 const guide = [
@@ -28,7 +30,7 @@ async function loadFixture(code){
   }
   throw new Error('El ensayo solo está disponible en desarrollo.')
 }
-const readable = /\.(xlsx|pdf)$/i
+const readable = name=>isExcelFile(name)||/\.pdf$/i.test(name)
 const MAX_READ_BYTES = 10 * 1024 * 1024  // el agente no lee archivos más grandes: no se suben a lectura
 const count = n=>n===1?'1 archivo':n+' archivos'
 const reference = ()=>({id:crypto.randomUUID(),name:'',files:[]})
@@ -50,16 +52,6 @@ function modelFor(fields){
   if(typology==='mixto')return 'obra'
   return null
 }
-function summary(fields,model,change){
-  const value=key=>fields[key]?.valor
-  const parts=[templates[model].type+(value('pisos')?' de '+value('pisos')+' pisos':''),
-    value('superficie_total_m2')&&'con '+number.format(value('superficie_total_m2'))+' m² construidos',
-    value('location.comuna')&&'en '+value('location.comuna')].filter(Boolean)
-  const money=[change?.costo_cambio_uf&&'costo del cambio de '+number.format(change.costo_cambio_uf.valor)+' UF',value('presupuesto_total_uf')&&'presupuesto de '+number.format(value('presupuesto_total_uf'))+' UF',
-    value('plazo_dias')&&'plazo de '+number.format(value('plazo_dias'))+' días'].filter(Boolean)
-  return parts.join(' ')+'.'+(money.length?' Los archivos indican '+money.join(' y ')+'.':'')
-}
-
 function FilePicker({files,update,label,load,cloudBusy,setCloudBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
@@ -258,9 +250,9 @@ export default function ProjectWizard({create,close}){
     if(signature===reading.signature)return
     const current=++attempt.current
     const big=f=>f.file?.size>MAX_READ_BYTES
-    const sendable=files.filter(f=>f.file&&readable.test(f.name)&&!big(f)).map(f=>f.file)
-    const skipped=files.filter(f=>!f.file||!readable.test(f.name)||big(f))
-      .map(f=>({archivo:f.name,estado:'sin_lectura',detalle:big(f)?'Supera los 10 MiB: no se envió a lectura.':'Sin lectura automática: el agente lee archivos XLSX y PDF.'}))
+    const sendable=files.filter(f=>f.file&&readable(f.name)&&!big(f)).map(f=>f.file)
+    const skipped=files.filter(f=>!f.file||!readable(f.name)||big(f))
+      .map(f=>({archivo:f.name,estado:'sin_lectura',detalle:big(f)?'Supera los 10 MiB: no se envió a lectura.':'Sin lectura automática: el agente lee archivos XLSX, XLSM y PDF.'}))
     const fill=result=>{
       const fields=result?.campos||{}
       const model=modelFor(fields)
@@ -296,7 +288,7 @@ export default function ProjectWizard({create,close}){
     const records=[]
     try{
       for(const item of historic){
-        const docs=item.files.filter(f=>f.file&&readable.test(f.name)).map(f=>f.file)
+        const docs=item.files.filter(f=>f.file&&readable(f.name)).map(f=>f.file)
         if(!docs.length)throw new Error('Adjunta la ficha histórica en PDF o XLSX.')
         const result=await previewFiles(docs,{compareWith})
         const record=result.historico
@@ -396,7 +388,7 @@ export default function ProjectWizard({create,close}){
           <button type="button" className="text-action" onClick={addProject}><Plus size={17}/>Agregar otro proyecto</button>
         </fieldset>}
       </>}
-      {step!==1&&<small className="privacy"><LockKeyhole size={14}/>{step===0?(remote?'Se subirán los originales al servicio configurado.':'Los originales se conservan en este navegador. El agente solo lee los XLSX y PDF para proponer los datos.'):'Las referencias y su comparación se guardan en este navegador. No se agregan al historial general.'}</small>}
+      {step!==1&&<small className="privacy"><LockKeyhole size={14}/>{step===0?(remote?'Se subirán los originales al servicio configurado.':'Los originales se conservan en este navegador. El agente lee los XLSX, XLSM y PDF para proponer los datos.'):'Las referencias y su comparación se guardan en este navegador. No se agregan al historial general.'}</small>}
       <footer>
         {step>0&&<button type="button" className="back" disabled={checking} onClick={()=>{fail("");go(step-1)}}>Atrás</button>}
         {step===1&&reading.status==='done'&&!reading.signature&&<button type="button" className="back" onClick={read}>Reintentar lectura</button>}
