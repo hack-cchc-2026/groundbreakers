@@ -7,7 +7,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
-      "excludeFiles": "{04_frontend/**,01_contexto/**,02_planificacion/**,05_datos/kb_groundbreakers/**,06_pruebas/**,data/privado/**,03_backend/tests/**,.groundzero/**,.outbox/**}"
+      "excludeFiles": "{04_frontend/**,01_contexto/**,02_planificacion/ops-center/**,02_planificacion/data/**,02_planificacion/scripts/**,02_planificacion/tests/**,05_datos/kb_groundbreakers/**,06_pruebas/**,data/privado/**,03_backend/tests/**,.groundzero/**,.outbox/**}"
     }
   },
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }]
