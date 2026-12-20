@@ -1,0 +1,27 @@
+.compliance {display:grid;gap:12px;margin-bottom:18px}
+.compliance h4 {display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:1rem}
+.compliance h4 svg {color:var(--blue)}
+.compliance>p,.compliance .suggestion p {margin:0;color:var(--sub)}
+.compliance-status {display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
+.compliance-status p {margin:0}
+.compliance .pill.red {background:#fdecec;color:#c22f2f}
+.compliance .pill.amber {background:#fff4e0;color:#a6600a}
+.compliance .pill.green {background:#e5f7ef;color:#11845d}
+.maturity {display:grid;gap:4px;min-width:150px;margin-left:auto}
+.maturity small {color:var(--sub);font-weight:560}
+.maturity i {height:7px;border-radius:9px;background:linear-gradient(90deg,var(--blue) var(--value),var(--soft) var(--value))}
+.compliance-note {color:var(--sub)}
+.compliance .source {display:inline-flex;align-items:center;gap:5px;color:var(--sub);font-size:.82rem;margin-right:8px}
+.compliance .source a {color:var(--blue)}
+.compliance-table {width:100%;border-collapse:collapse;font-size:.9rem}
+.compliance-table th:first-child {font-weight:610}
+.compliance-table tr.changed {background:#fff7f7}
+.compliance .fix {margin:4px 0 0;font-size:.86rem;color:var(--sub)}
+.suggestion {border:1px solid var(--line);border-radius:13px;padding:14px 16px;display:grid;gap:10px;background:#fbfcff}
+.suggestion header {display:flex;gap:10px;align-items:flex-start}
+.suggestion header svg {color:#d17a0b;flex:none;margin-top:2px}
+.suggestion header small {display:block;color:var(--sub);margin-top:3px}
+.compliance-changes summary {cursor:pointer;font-weight:600;color:var(--blue)}
+.compliance-changes p {margin:8px 0 0;font-size:.9rem}
+.agent-runs {list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:.88rem;color:var(--sub)}
+.agent-runs li.ran b {color:#11845d}

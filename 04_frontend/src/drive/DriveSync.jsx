@@ -1,6 +1,7 @@
 import React, {createContext, useContext, useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
-import {previewFiles} from '../demo-api.js'
-import {putFile} from '../deliveries/client.js'
+import {previewFiles,evaluateDossier} from '../demo-api.js'
+import {reevaluate} from '../expediente.js'
+import {putFile,getFile} from '../deliveries/client.js'
 import {date, uf} from '../study/study.js'
 import GoogleDrivePicker from './GoogleDrivePicker'
 import {connected, DRIVE_POLL_SECONDS, pollBudgets, readBudget, rememberToken} from './sync.js'
@@ -26,7 +27,9 @@ export function DriveSync({projects, save, children}) {
     status({busy:true})
     try {
       const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(60000)])
-      const next = await readBudget(project, ref, signal, previewBudget, putFile)
+      let next = await readBudget(project, ref, signal, previewBudget, putFile)
+      // Una revisión nueva del Excel vuelve a evaluar el expediente; si falla, se guarda igual la sincronización.
+      if (next) next = await reevaluate(next, {getFile, evaluate:evaluateDossier}).catch(()=>next)
       signal.throwIfAborted()
       if (paused(id) || !latest.current.projects.includes(project)) {
         status({error:'La obra cambió durante la lectura. Vuelve a sincronizar.'})

@@ -10,7 +10,8 @@ import Comparison from './Comparison'
 import {CoverModel} from '../CoverPicker'
 import {designInfo} from './provenance'
 import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
-import {createFileAudit,reviewProject} from '../demo-api.js'
+import {createFileAudit,reviewProject,evaluateDossier} from '../demo-api.js'
+import {classify,reevaluate,replaceFiles,fingerprint,sha256} from '../expediente.js'
 import {AuditLinks} from '../AuditCase.jsx'
 import {BudgetSync,usePauseDrive} from '../drive/DriveSync'
 
@@ -197,9 +198,10 @@ export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
   const [busy,working]=useState(false)
   const [cloudBusy,setCloudBusy]=useState('')
   const [error,fail]=useState('')
-  const dirty=JSON.stringify(docs)!==JSON.stringify(d.docs)
+  const dirty=JSON.stringify(docs)!==JSON.stringify(d.docs)||pending.length>0
   usePauseDrive(p.id,Boolean(dirty||busy||cloudBusy))
   const saved=p.projectFiles||[]
+  const [notes,note]=useState('')
   async function auditSaved(){
     working(true);fail('')
     try{
@@ -209,16 +211,26 @@ export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
     }catch(error){fail(error.message)}
     finally{working(false)}
   }
-  function add(files,source){
-    const names=new Set(docs)
-    const added=[]
-    for(const file of files){
-      if(names.has(file.name)||d.docs.includes(file.name))continue
-      names.add(file.name)
-      added.push({name:file.name,file,source})
-    }
-    fail(added.length===files.length?'':'Se omitieron nombres repetidos. Identifica cada revisión con un nombre distinto.')
-    set([...names]);queue([...pending,...added])
+  // Un archivo con el nombre de uno guardado es una revisión nueva si su contenido cambió (huella SHA-256).
+  // La versión anterior se conserva. Si la huella es igual, no hay nada que guardar.
+  async function add(files,source){
+    fail('');note('')
+    const incoming=[...files].filter((file,i,all)=>all.findLastIndex(f=>f.name===file.name)===i)
+    const kept=pending.filter(f=>!incoming.some(file=>file.name===f.name))
+    const fresh=incoming.filter(file=>!saved.some(ref=>ref.name===file.name)||!d.docs.includes(file.name))
+    const known=Object.fromEntries((p.expediente?.actual?.documentos||[]).map(doc=>[doc.archivo,doc.sha256]))
+    let found={added:fresh,replaced:[],unchanged:[]}
+    try{
+      const existing=incoming.filter(file=>!fresh.includes(file))
+      const checked=await classify(existing,saved,{known,hashOf:async ref=>sha256(await getFile(p.id,ref))})
+      found={...checked,added:fresh}
+    }catch(error){fail('No se pudo comparar con la versión guardada. '+error.message);return}
+    const added=[...found.added.map(file=>({name:file.name,file,source})),...found.replaced.map(file=>({name:file.name,file,source,replaces:true}))]
+    set([...new Set([...docs,...added.map(f=>f.name)])]);queue([...kept,...added])
+    const messages=[]
+    if(found.replaced.length)messages.push((found.replaced.length===1?'Nueva revisión de ':'Nuevas revisiones de ')+found.replaced.map(f=>f.name).join(', ')+'. Al guardar se conserva la anterior y se vuelve a evaluar el expediente.')
+    if(found.unchanged.length)messages.push('Sin cambios: '+found.unchanged.join(', ')+' tiene el mismo contenido que la versión guardada.')
+    note(messages.join(' '))
   }
   // Archivos soltados sobre la obra: quedan en la lista, listos para guardar.
   useEffect(()=>{if(incoming?.files?.length)add(incoming.files)},[incoming?.at])
@@ -226,13 +238,20 @@ export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
     working(true);fail('')
     try{
       const uploaded=await originals(p.id,pending)
-      const projectFiles=[...saved.filter(f=>docs.includes(f.name)),...uploaded]
+      const replaced=pending.filter(f=>f.replaces).map(f=>f.name)
+      const swap=replaceFiles({...p,projectFiles:saved.filter(f=>docs.includes(f.name))},uploaded,'Reemplazada por una revisión nueva')
+      const projectFiles=swap.projectFiles
       const driveBudget=projectFiles.some(f=>f.id===p.driveBudget?.file)?p.driveBudget:null
       const audit=await createFileAudit(p,pending).catch(()=>null)
       const audits=audit?[audit,...(p.audits||[])]:p.audits
-      commit({docs,engineering:false},'Expediente actualizado','docs',null,{projectFiles,documents:docs,driveBudget,audits})
-      queue([])
-      if(pending.length&&!audit)fail('Guardamos los archivos. La auditoría quedó pendiente.')
+      let next={...p,projectFiles,fileVersions:swap.fileVersions,documents:docs,driveBudget,audits}
+      let evaluationError=''
+      try{next=await reevaluate(next,{getFile,evaluate:evaluateDossier})}
+      catch(error){evaluationError=' No se pudo volver a evaluar el expediente: '+error.message}
+      commit({docs,engineering:false,fingerprint:fingerprint(next.expediente?.actual)},replaced.length?'Nueva revisión · '+replaced.join(', '):'Expediente actualizado','docs',null,
+        {projectFiles,documents:docs,driveBudget,audits,fileVersions:next.fileVersions,expediente:next.expediente})
+      queue([]);note('')
+      if(pending.length&&!audit||evaluationError)fail((pending.length&&!audit?'Guardamos los archivos. La auditoría quedó pendiente.':'Guardamos los archivos.')+evaluationError)
     }catch(e){fail('No se pudieron guardar los archivos. '+e.message)}
     finally{working(false)}
   }
@@ -252,13 +271,14 @@ export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
     </section>}
     <BudgetSync project={p} disabled={Boolean(editing||dirty||busy||cloudBusy)}/>
     <section className="panel"><h3><Upload/>Archivos de la obra</h3>
-      <p>{remote?'Al guardar se subirán los originales al servicio configurado.':'Los originales quedan en este navegador. Usa archivos de prueba.'} Cada cambio genera una versión. Usa nombres distintos para cada revisión.</p>
+      <p>{remote?'Al guardar se subirán los originales al servicio configurado.':'Los originales quedan en este navegador. Usa archivos de prueba.'} Cada cambio genera una versión. Un archivo con el mismo nombre y otro contenido se guarda como revisión nueva y conserva la anterior.</p>
       {docs.map((name,i)=>{
         const draft=pending.find(f=>f.name===name)
         const original=saved.find(f=>f.name===name)
         const source=cloudSourceName[(draft||original)?.source]
-        return <div className="row" key={name}><span>{name}<br/><small>{draft?'Por guardar':original?'Original guardado':'Solo referencia'}{source&&' · '+source}</small></span><button disabled={busy} aria-label={'Quitar '+name} onClick={()=>{set(docs.filter((_,index)=>index!==i));queue(pending.filter(f=>f.name!==name))}}><Trash2 size={16}/></button></div>
+        return <div className="row" key={name}><span>{name}<br/><small>{draft?.replaces?'Revisión nueva por guardar':draft?'Por guardar':original?'Original guardado':'Solo referencia'}{source&&' · '+source}</small></span><button disabled={busy} aria-label={'Quitar '+name} onClick={()=>{set(docs.filter((_,index)=>index!==i));queue(pending.filter(f=>f.name!==name))}}><Trash2 size={16}/></button></div>
       })}
+      {notes&&<p role="status">{notes}</p>}
       {error&&<p className="bad" role="alert">{error}</p>}
       <div className="tools"><label className="file-add soft">Agregar archivos<input disabled={busy} type="file" multiple onChange={e=>{add(Array.from(e.target.files));e.target.value=''}}/></label>
         <CloudFilePickers disabled={busy} busy={cloudBusy} setBusy={setCloudBusy} onImport={add}/>

@@ -1,0 +1,196 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (GroundZero - Proyecto simulado) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (PR-A21 | Memoria descriptiva de arquitectura) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 4248
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.14902 .341176 .8 rg
+.14902 .341176 .8 RG
+.6 w
+n 0 835.8898 595.2756 6 re f*
+BT /F2 10 Tf 12 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 803.8898 Tm (OFICINA T\311CNICA    /    PR-A21 / MEM-01) Tj T* ET
+BT /F2 14 Tf 16.8 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 38 776.8898 Tm (Patio El Avellanito / Providencia) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 438.3256 803.8898 Tm (Residencial / R02 / 1 de 1) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 761.8898 m 557.2756 761.8898 l S
+BT /F2 23 Tf 27.6 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 38 725.8898 Tm (Memoria descriptiva de arquitectura) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 56 m 557.2756 56 l S
+BT /F2 8 Tf 9.6 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 32 Tm (SIMULACI\323N   /   SIN VALIDEZ PARA CONSTRUIR   /   19.12.2026) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 419.7376 32 Tm (GroundZero   /   MEM-01   /   R02) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 697.8898 Tm (Conjunto residencial   /   Edificaci\363n aislada   /   Anteproyecto) Tj T* ET
+BT /F2 13 Tf 15.6 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 654.8898 Tm (01     Alcance del proyecto) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 644.8898 m 557.2756 644.8898 l S
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 618.8898 Tm (El proyecto se emplaza en un predio ficticio de 40 por 45 metros en Providencia. Contempla cuatro) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 602.8898 Tm (departamentos por planta, un n\372cleo central y circulaci\363n com\372n. El terreno se considera horizontal.) Tj T* ET
+BT /F2 13 Tf 15.6 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 532.8898 Tm (02     Cuadro de edificaci\363n) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 522.8898 m 557.2756 522.8898 l S
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 475.8898 519 32 re f*
+BT /F1 12 Tf 14.4 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 52 486.8898 Tm (Zona PRC: EA5) Tj T* ET
+.972549 .980392 .992157 rg
+.972549 .980392 .992157 RG
+.6 w
+n 38 441.8898 519 32 re f*
+BT /F1 12 Tf 14.4 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 52 452.8898 Tm (Superficie del terreno: 1800 m\262) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 407.8898 519 32 re f*
+BT /F1 12 Tf 14.4 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 52 418.8898 Tm (N\372mero de pisos: 5) Tj T* ET
+.972549 .980392 .992157 rg
+.972549 .980392 .992157 RG
+.6 w
+n 38 373.8898 519 32 re f*
+BT /F1 12 Tf 14.4 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 52 384.8898 Tm (Superficie por piso: 320 m\262) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 339.8898 519 32 re f*
+BT /F1 12 Tf 14.4 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 52 350.8898 Tm (Superficie total: 1600 m\262) Tj T* ET
+.972549 .980392 .992157 rg
+.972549 .980392 .992157 RG
+.6 w
+n 38 305.8898 519 32 re f*
+BT /F2 12 Tf 14.4 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 52 316.8898 Tm (Altura total: 15,50 m) Tj T* ET
+BT /F2 13 Tf 15.6 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 260.8898 Tm (03     Criterio de medici\363n) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 250.8898 m 557.2756 250.8898 l S
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 226.8898 Tm (Se mide desde el nivel de suelo natural hasta la cara superior de la cubierta. La cota de arranque del) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 210.8898 Tm (quinto piso es +12,40 m. Las superficies corresponden a la envolvente bruta de cada planta.) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 74.88976 519 78 re f*
+.14902 .341176 .8 rg
+.14902 .341176 .8 RG
+.6 w
+n 38 74.88976 3 78 re f*
+BT /F2 11 Tf 13.2 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 53 131.8898 Tm (Fuente geom\351trica   /   ARQ-01 R02) Tj T* ET
+BT /F1 10.4 Tf 12.48 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 53 111.8898 Tm (La l\341mina de arquitectura, corte A\226A y cuadro 03, define la altura que se declara en esta memoria.) Tj T* ET
+BT /F1 10.4 Tf 12.48 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 53 97.88976 Tm (Cualquier cambio de cota requiere una nueva revisi\363n documental.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000910 00000 n 
+0000000969 00000 n 
+trailer
+<<
+/ID 
+[<0a8e65ae9fbb2ff56c86b1ad050e262c><0a8e65ae9fbb2ff56c86b1ad050e262c>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+5268
+%%EOF

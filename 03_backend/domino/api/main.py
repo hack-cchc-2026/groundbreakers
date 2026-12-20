@@ -35,6 +35,7 @@ from .file_feedback import diagnose, files_mail
 from .ingestion import INGEST_EXTENSIONS, MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
 from .audits import router as audits_router
+from .expediente_api import router as expediente_router
 from ..notify.audit_report import pdf_report
 from ..agent.project_review import ProjectReview, initial_review
 
@@ -52,6 +53,7 @@ app.add_middleware(
     ],
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
+    expose_headers=["X-Expediente-Sha256", "X-Expediente-Revision"],
 )
 api = APIRouter(prefix="/api")
 
@@ -1308,6 +1310,7 @@ async def agent_interpret_notice(payload: TextRequest):
 app.include_router(api)
 app.include_router(workspace_router)
 app.include_router(audits_router)
+app.include_router(expediente_router)
 
 # Importado al final: las rutas de la deliberación usan el estado de este módulo.
 from .deliberation import router as deliberation_router  # noqa: E402

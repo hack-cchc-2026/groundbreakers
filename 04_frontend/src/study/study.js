@@ -14,15 +14,22 @@ export const fields={
   goal:'Superficie adicional (m²)',deadline:'Plazo máximo (semanas)',sale:'Precio de venta (UF)',floor:'Margen mínimo (%)',
   base:'Costo base de B (UF)',duration:'Duración de B (semanas)',levels:'Pisos de B',plate:'Área por piso de B (m²)',
   height:'Altura máxima (m)',maxLevels:'Pisos permitidos',extra:'Costo de acopio (UF)',closure:'Cierre vial',start:'Desde la semana',end:'Hasta la semana',
-  strategy:'Logística',docs:'Documentos',custom:'Diseño propio',...checks
+  strategy:'Logística',docs:'Documentos',fingerprint:'Contenido de los documentos',custom:'Diseño propio',baseArea:'Superficie existente (m²)',declaredHeight:'Altura declarada (m)',declaredLevels:'Pisos declarados',...checks
 }
+// Dato extraído de los documentos del proyecto, si existe. Los proyectos importados no usan cifras de la demo.
+const extracted=(p,key)=>{const v=p.ficha?.campos?.[key]?.valor;return Number.isFinite(v)&&v>0?v:null}
+const ruleLimit=(p,rule)=>p.expediente?.actual?.normativa?.controles?.find(c=>c.regla===rule)?.limite??null
 export function seedStudy(p,now=Date.now()){
   const demo=p.id==='p01'
   const [base,duration]=({p02:[2300,3],p03:[1250,5],p04:[3000,4],p05:[820,3],p06:[6400,6]})[p.id]||[17500,6]
+  const levels=extracted(p,'pisos'),plate=extracted(p,'superficie_planta_m2'),total=extracted(p,'superficie_total_m2')
+  const imported=!demo&&Boolean(p.ficha?.campos)
+  const meta=p.ficha?.cambio?.meta_m2?.valor
   const data={name:p.name,location:p.location,stage:p.stage,brief:demo?'Ampliar el edificio de cuatro pisos sin superar el plazo ni bajar del margen acordado.':p.request||'Comparar propuestas de ampliación para esta obra.',
-    goal:800,deadline:demo?8:duration+2,sale:demo?21000:Math.ceil(base*1.25),floor:15,base,duration,
-    levels:5,plate:480,height:16,maxLevels:5,closure:false,start:3,end:4,extra:300,strategy:'early',
-    plan:demo,engineering:false,rules:false,storage:false,docs:p.documents||[],custom:null}
+    goal:imported?(Number.isFinite(meta)?meta:0):800,deadline:demo?8:duration+2,sale:demo?21000:Math.ceil(base*1.25),floor:15,base,duration,
+    levels:levels??5,plate:plate??480,height:ruleLimit(p,'altura')??16,maxLevels:ruleLimit(p,'pisos')??5,closure:false,start:3,end:4,extra:300,strategy:'early',
+    plan:demo,engineering:false,rules:false,storage:false,docs:p.documents||[],custom:null,
+    ...(imported?{baseArea:total??(levels&&plate?levels*plate:1600),declaredHeight:extracted(p,'altura_m'),declaredLevels:levels}:{})}
   const initial={id:1,at:now-(demo?3600000:0),source:'Evaluación inicial',data,changes:Object.keys(data),actions:[]}
   return demo?[initial,version(initial,{...data,closure:true},'Aviso vial · Acceso norte',now)]:[initial]
 }
@@ -64,7 +71,10 @@ export const geometry=d=>[
 ]
 export function scenarios(d){
   return geometry(d).map(o=>{
-    const area=o.levels*o.plate-1600, height=o.levels*3
+    const area=o.levels*o.plate-(d.baseArea??1600)
+    // La altura declarada manda. Sin ella se estima con la altura media de piso del proyecto o, en la demo, 3 m.
+    const storey=d.declaredHeight&&d.declaredLevels?d.declaredHeight/d.declaredLevels:3
+    const height=d.declaredHeight&&o.id==='B'&&o.levels===d.declaredLevels?d.declaredHeight:Math.round(o.levels*storey*100)/100
     const m=o.id==='B'?logisticsFor(d):metrics(d,o.base,o.duration)
     const reasons=[]
     if(o.levels>d.maxLevels||height>d.height)reasons.push('Excede la altura o los pisos permitidos')
@@ -92,7 +102,7 @@ export const roles=['Match','Arquitectura','Ingeniería','Normativa','Costos','P
 export const edges=[[0,2],[1,2],[1,3],[2,4],[2,5],[3,6],[4,6],[5,6]]
 const starts={
   name:[6],stage:[6],location:[0,3],goal:[0,1],brief:[0,1],levels:[0,1],plate:[0,1],custom:[0,1],
-  plan:[2],engineering:[2],rules:[3],height:[3],maxLevels:[3],docs:[0,1],
+  plan:[2],engineering:[2],rules:[3],height:[3],maxLevels:[3],docs:[0,1],fingerprint:[1,2,3],
   sale:[4],floor:[4],base:[4],extra:[4],duration:[5],deadline:[5],start:[4,5],end:[4,5],closure:[4,5],strategy:[4,5],storage:[5]
 }
 export function affected(keys,newDesign=false){

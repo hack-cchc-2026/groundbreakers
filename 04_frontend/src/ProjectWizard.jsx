@@ -5,7 +5,7 @@ import CoverPicker from './CoverPicker'
 import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, ShieldCheck, ScanSearch, CircleAlert, FileX,
   DraftingCompass, FileSpreadsheet, CalendarDays, Layers, ClipboardList, LockKeyhole, FolderSync, Mail} from 'lucide-react'
 import {stages, templates, modelFor} from './projectData.js'
-import {createFileAudit,previewFiles,reviewProject} from './demo-api.js'
+import {createFileAudit,previewFiles,reviewProject,evaluateDossier} from './demo-api.js'
 import {AuditLinks} from './AuditCase.jsx'
 import Meeting from './Meeting'
 import CloudFilePickers, {cloudSourceName} from './drive/CloudFilePickers'
@@ -23,7 +23,7 @@ const guide = [
 const exampleFiles = ['ficha-proyecto-ejemplo.xlsx','especificaciones-ejemplo.pdf']
 // Solo en desarrollo, con ?ensayo=1. La compilación de producción excluye los PDF.
 const samples=import.meta.env.DEV && new URLSearchParams(location.search).get('ensayo')==='1'
-  ? ['PR-A01','NU-A02','LC-A03','PR-H09','PR-H10','PR-H11'] : []
+  ? ['PR-A01','PR-A21','NU-A02','LC-A03','PR-H09','PR-H10','PR-H11'] : []
 async function loadFixture(code){
   if(import.meta.env.DEV && samples.includes(code)){
     const {loadTestFiles}=await import('./testFiles.js')
@@ -49,15 +49,18 @@ function FilePicker({files,update,label,load,cloudBusy,setCloudBusy}){
   const [drag,setDrag]=useState(false)
   const [duplicates,warn]=useState(false)
   const [loading,setLoading]=useState(false)
+  // Un nombre repetido con otro contenido reemplaza a la selección anterior: rige el archivo más reciente.
   function add(selected,extra={}){
-    const all=[...files]
-    let repeated=false
+    let all=[...files]
+    const replaced=[]
     for(const f of selected){
       const key=[f.name,f.size,f.lastModified].join('/')
-      if(all.some(item=>item.name===f.name)){repeated=true;continue}
+      const previous=all.find(item=>item.name===f.name)
+      if(previous?.key===key)continue
+      if(previous){replaced.push(f.name);all=all.filter(item=>item!==previous)}
       all.push({key,name:f.name,file:f instanceof File?f:null,...extra})
     }
-    warn(repeated)
+    warn(replaced.length?replaced:false)
     update(all)
   }
   const [sampleError,setSampleError]=useState('')
@@ -80,7 +83,7 @@ function FilePicker({files,update,label,load,cloudBusy,setCloudBusy}){
     </label>
     {setCloudBusy&&<CloudFilePickers busy={cloudBusy} setBusy={setCloudBusy} disabled={loading}
       onImport={(items,source)=>add(items,{source})}/>}
-    {duplicates&&<small role="alert">Se omitieron los nombres repetidos. Asigna un nombre distinto a cada revisión.</small>}
+    {duplicates&&<small role="status">Se reemplazó {duplicates.join(', ')} por el archivo más reciente con el mismo nombre.</small>}
     {files.length>0 && <div className="chosen" aria-label={label}>
       {files.map(f=><div key={f.key}>
         <FileText size={16}/><span title={f.name}>{f.name}{cloudSourceName[f.source]&&' · '+cloudSourceName[f.source]}</span>
@@ -146,7 +149,7 @@ function Extracted({reading,files,details,setDetails,request,setRequest,cover,se
       </li>)}
     </ul>}
     {!!result?.faltantes?.length&&<p className="notice" role="status">Documentos pendientes · {result.faltantes.join(' · ')}</p>}
-    {!!result?.conflictos?.length&&<p className="notice" role="alert">Revisa los datos en conflicto antes de continuar · {result.conflictos.map(c=>c.campo).join(', ')}</p>}
+    {!!result?.conflictos?.length&&<p className="notice" role="alert">Los documentos no coinciden en {result.conflictos.map(c=>c.campo).join(', ')}. Al crear el proyecto, el control del expediente indicará qué documento rige y propondrá la corrección.</p>}
     {mailNotice(result?.correo)}
     <div className="data-fields">
       <div className="data-field"><label>Nombre del proyecto<input required pattern=".*\S.*" maxLength={55} placeholder="Ej. Edificio Alameda" {...field('name')}/></label>
@@ -225,6 +228,7 @@ export default function ProjectWizard({create,close}){
   const [reviewed,setReviewed]=useState([])
   const [assessment,setAssessment]=useState(null)
   const [audit,setAudit]=useState(null)
+  const [control,setControl]=useState(null)
   const heading=useRef(null)
   const attempt=useRef(0)
   useEffect(()=>{
@@ -319,10 +323,15 @@ export default function ProjectWizard({create,close}){
       stage:Number(details.stage),agent:details.agent.trim()||'Asistente',favorite:false,
       overview:ficha?.resumen||'Archivos del proyecto en la demo: '+files.length+'. Proyectos anteriores: '+historic.length+'.',
       next:'Revisa los antecedentes seleccionados con el equipo antes de confirmar la planificación.'}
-    const [result,auditResult]=await Promise.all([reviewProject(project).catch(()=>null),createFileAudit(project,files).catch(()=>null)])
+    // El orquestador evalúa el expediente al crearlo: norma de la comuna y zona y coherencia entre documentos.
+    const dossier=files.filter(f=>f.file&&readable(f.name)&&f.file.size<=MAX_READ_BYTES).map(f=>f.file)
+    const [result,auditResult,evaluation]=await Promise.all([reviewProject(project).catch(()=>null),createFileAudit(project,files).catch(()=>null),
+      dossier.length?evaluateDossier(dossier).catch(()=>null):null])
     setAssessment(result)
     setAudit(auditResult)
-    create({...project,assessment:result,audits:auditResult?[auditResult]:[]})
+    setControl(evaluation)
+    create({...project,assessment:result,audits:auditResult?[auditResult]:[],
+      expediente:evaluation?{actual:{...evaluation,at:Date.now()},historial:[],decisiones:{}}:null})
     go(4)
   }
   if(step===3)return <Review/>
@@ -338,11 +347,13 @@ export default function ProjectWizard({create,close}){
     {!!reading.result?.faltantes?.length&&<p className="notice">Pendiente · {reading.result.faltantes.join(', ')}</p>}
     {reviewed.map(r=><small key={r.id}>{r.name} · {r.score!=null?'Similitud '+number.format(r.score*100)+' %':'Excluido · '+r.reason}</small>)}
     <small>{assessment?'La revisión inicial está disponible en Alternativas.':'La revisión inicial quedó pendiente. Puedes generarla en Alternativas.'}</small>
+    {control?<small role="status"><ShieldCheck size={14}/> Control del expediente: {control.estado} · {control.resumen.normativas} {control.resumen.normativas===1?'discrepancia normativa':'discrepancias normativas'} · {control.resumen.documentales} {control.resumen.documentales===1?'documental':'documentales'}. Detalle en el Resumen de la obra.</small>
+      :<small>El control del expediente quedó pendiente. Puedes ejecutarlo desde el Resumen de la obra.</small>}
     {audit?<AuditLinks audit={audit}/>:<small>La auditoría de archivos quedó pendiente.</small>}
     <small>Resultado de demostración. No acredita una revisión técnica.</small>
     <button className="primary" onClick={close}>Ver mis proyectos</button>
   </div>
-  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||reading.blocked||!!reading.result?.conflictos?.length||!details.name.trim()||!details.location.trim()||!details.model:checking||compare&&historic.length!==previous.length
+  const disabled=step===0?!files.length||Boolean(cloudBusy):step===1?reading.status==='loading'||reading.blocked||!details.name.trim()||!details.location.trim()||!details.model:checking||compare&&historic.length!==previous.length
   function next(){
     if(disabled)return
     fail('')

@@ -25,6 +25,7 @@ from fastapi import FastAPI  # noqa: E402
 
 from domino.api import main  # noqa: E402
 from domino.api.audits import router as audits_router  # noqa: E402
+from domino.api.expediente_api import router as expediente_router  # noqa: E402
 
 # Una app aparte para las operaciones que no guardan estado de la demo.
 app = FastAPI(title="GroundZero · archivos y feedback", openapi_url=None, docs_url=None, redoc_url=None)
@@ -32,5 +33,6 @@ app.post("/api/ingest/preview")(main.preview_ingest)
 app.post("/api/agent/project-review")(main.project_review)
 app.post("/api/notify/caso", status_code=202)(main.case_feedback)
 app.include_router(audits_router)
+app.include_router(expediente_router)
 for error, handler in main.app.exception_handlers.items():
     app.add_exception_handler(error, handler)

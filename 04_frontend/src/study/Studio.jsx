@@ -18,6 +18,7 @@ import Coordination from '../coordination/Coordination.jsx'
 import {stale} from '../deliveries/engine'
 import {useLive} from '../live/LiveContext.js'
 import {DocsTab,DocsDrawer} from './DocsDrawer'
+import Compliance from './Compliance'
 import VersionsStrip from './VersionsStrip'
 import {usePauseDrive} from '../drive/DriveSync'
 import {CountUp,Sparkline,useInk} from '../live/Motion.jsx'
@@ -124,7 +125,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const scopedCurrent=design?{...current,actions:current.actions.filter(a=>(a.revision??0)===design.history.length)}:current
   const saveAssessment=assessment=>save({...p,assessment})
   const saveAudits=audits=>save({...p,audits})
-  const props={p,d,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,saveAssessment,saveAudits,showCases,profile:page==='profile',design}
+  const props={p,d,saveProject:save,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,saveAssessment,saveAudits,showCases,profile:page==='profile',design}
   const oldCount=deliveries.filter(a=>stale(a,props)).length
   const groups=groupByCase(notices,p,items)
   const loose=groups.get(null)||[]
@@ -195,7 +196,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   </div>
 }
 function Overview(props){
-  const {p,d,items,versions,go,notices,openNotice,openCase,showCases,design}=props
+  const {p,d,items,versions,go,notices,openNotice,openCase,showCases,design,commit,saveProject}=props
   const {description,open,closed,unread,latest,figures,computedBy}=projectOverview(p,items,notices)
   const margins=design?versions.map(v=>evaluate(v.data).focus.margin):[]
   const cover=templates[p.cover||p.model]
@@ -223,6 +224,7 @@ function Overview(props){
       </div>
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>
     </section>
+    <Compliance p={p} commit={commit} saveProject={saveProject}/>
     <div className="metric-strip panel project-counts">
       {counters.map(([Icon,label,n,click])=><button key={label} onClick={click}>
         <span><Icon size={16}/>{label}</span><strong><CountUp value={n}/></strong>

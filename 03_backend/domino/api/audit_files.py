@@ -252,8 +252,11 @@ def improve(filename, source, changes):
                 page.apply_redactions(images=0, graphics=0)
                 for span, replacement in replacements:
                     width = fitz.Rect(span["bbox"]).width
-                    size = min(span["size"], width / fitz.get_text_length(replacement, fontsize=1))
-                    page.insert_text(span["origin"], replacement, fontsize=size)
+                    size = min(span["size"], width / fitz.get_text_length(replacement, fontname="hebo" if "bold" in span["font"].lower() else "helv", fontsize=1))
+                    # Conserva el peso y el color del texto original con las fuentes base del PDF.
+                    page.insert_text(span["origin"], replacement, fontsize=size,
+                                     fontname="hebo" if "bold" in span["font"].lower() else "helv",
+                                     color=fitz.sRGB_to_pdf(span["color"]))
                 if any(replacement not in page.get_text() for _, replacement in replacements):
                     raise ValueError("No se pudo verificar la corrección del PDF.")
             doc.save(output, garbage=3, deflate=True)

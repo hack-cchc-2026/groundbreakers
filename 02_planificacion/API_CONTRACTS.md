@@ -48,6 +48,18 @@ La traza `agent` de cada respuesta lleva `task`, `tier`, `status` (`ok` o `fallb
 
 Al confirmar una carga, el cliente envía `project_id`, `project`, `files` y `manual_names` por multipart. El servicio guarda en Neon un resultado por archivo y envía al grupo configurado un resumen con PDF. Cada caso usa un enlace privado que contiene la credencial de revisión en el fragmento. El cliente la presenta como `Authorization: Bearer` en `GET /api/audits/{id}/{position}`, en la aprobación `POST .../approve` con `selected` y en `GET .../download`. La confirmación guarda la selección y una copia de la versión corregida sobre el original de esa revisión.
 
+### Control del expediente (`/api/expediente`)
+
+`POST /api/expediente/evaluar` recibe por multipart todos los documentos vigentes (`files`), la evaluación anterior (`anterior`, JSON) y las decisiones del usuario (`decisiones`, JSON). No guarda estado. Responde:
+
+- `estado`: `NO CUMPLE`, `REQUIERE CORRECCIÓN`, `NO VERIFICABLE` o `VÁLIDO PARA LOS CONTROLES VERIFICADOS`. Lo acompaña `aviso`, que aclara que el resultado no equivale a una aprobación municipal.
+- `normativa`: la regla de la comuna y la zona del proyecto. Sale de la base de conocimiento, o del contrato de la demo si la base no responde. Cada control se informa como `CUMPLE`, `NO CUMPLE` o `NO VERIFICABLE`, con archivo, revisión, página y línea de origen, la cita de la norma y la corrección propuesta. La altura nunca se calcula a partir del número de pisos.
+- `discrepancias`: una por documento afectado. Cada una indica la ubicación, el valor actual, el valor propuesto, el motivo, el documento que origina el cambio y el agente responsable. El documento que rige cada dato está definido en `FIELDS` de `domino/api/expediente.py`.
+- `cambios` y `agentes`: comparan las huellas SHA-256 y los valores vigentes con `anterior`. Solo se vuelven a ejecutar los agentes cuyos datos cambiaron.
+- `madurez`, `vigentes`, `documentos`, `sin_lectura` y `superpuestos`.
+
+`POST /api/expediente/aplicar` recibe `file` y una `sugerencia` aprobada. Si la huella del archivo ya no coincide, responde 409. Si corresponde, edita el PDF sobre el original, comprueba el valor y la revisión nuevos y devuelve la revisión corregida. El navegador conserva la versión anterior en `fileVersions` y vuelve a evaluar el expediente.
+
 ### Espacio de trabajo vivo (`/api/workspace`)
 
 La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`05_datos/demo/workspace.json`](../05_datos/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../03_backend/domino/api/workspace.py) y [`domino/workspace`](../03_backend/domino/workspace/__init__.py).

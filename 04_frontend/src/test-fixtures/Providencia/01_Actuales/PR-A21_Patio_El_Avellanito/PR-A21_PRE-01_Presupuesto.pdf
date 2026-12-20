@@ -1,0 +1,204 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (GroundZero - Proyecto simulado) /CreationDate (D:20000101000000+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20000101000000+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (PR-A21 | Presupuesto preliminar por partidas) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 1 /Kids [ 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 4128
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.14902 .341176 .8 rg
+.14902 .341176 .8 RG
+.6 w
+n 0 835.8898 595.2756 6 re f*
+BT /F2 10 Tf 12 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 803.8898 Tm (OFICINA T\311CNICA    /    PR-A21 / PRE-01) Tj T* ET
+BT /F2 14 Tf 16.8 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 38 776.8898 Tm (Patio El Avellanito / Providencia) Tj T* ET
+BT /F2 10 Tf 12 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 438.3256 803.8898 Tm (Residencial / R01 / 1 de 1) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 761.8898 m 557.2756 761.8898 l S
+BT /F2 23 Tf 27.6 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 38 725.8898 Tm (Presupuesto preliminar por partidas) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 56 m 557.2756 56 l S
+BT /F2 8 Tf 9.6 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 32 Tm (SIMULACI\323N   /   SIN VALIDEZ PARA CONSTRUIR   /   19.12.2026) Tj T* ET
+BT /F2 9 Tf 10.8 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 422.2306 32 Tm (GroundZero   /   PRE-01   /   R01) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 692.8898 Tm (Valores netos en UF    /    Estimaci\363n de la obra base) Tj T* ET
+BT /F2 13 Tf 15.6 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 647.8898 Tm (01     Costo por superficie construida) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 637.8898 m 557.2756 637.8898 l S
+.066667 .14902 .262745 rg
+.066667 .14902 .262745 RG
+.6 w
+n 38 582.8898 519 34 re f*
+BT /F2 10 Tf 12 TL ET
+1 1 1 rg
+BT 1 0 0 1 50 594.8898 Tm (\315TEM      PARTIDA                                   UN.       CANT.      UF/UN.       TOTAL UF) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 541.8898 519 39 re f*
+BT /F3 11 Tf 13.2 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 49 556.8898 Tm (01   Obra gruesa            m2    1600     9,00     14400) Tj T* ET
+1 1 1 rg
+1 1 1 RG
+.6 w
+n 38 501.8898 519 39 re f*
+BT /F3 11 Tf 13.2 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 49 516.8898 Tm (02   Terminaciones          m2    1600     5,00      8000) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 461.8898 519 39 re f*
+BT /F3 11 Tf 13.2 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 49 476.8898 Tm (03   Redes sanitarias       m2    1600     2,00      3200) Tj T* ET
+1 1 1 rg
+1 1 1 RG
+.6 w
+n 38 421.8898 519 39 re f*
+BT /F3 11 Tf 13.2 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 49 436.8898 Tm (04   Redes el\351ctricas       m2    1600     2,00      3200) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 381.8898 519 39 re f*
+BT /F3 11 Tf 13.2 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 49 396.8898 Tm (05   Obras exteriores       m2    1600     1,00      1600) Tj T* ET
+1 1 1 rg
+1 1 1 RG
+.6 w
+n 38 341.8898 519 39 re f*
+BT /F3 11 Tf 13.2 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 49 356.8898 Tm (06   Gastos generales       m2    1600     1,00      1600) Tj T* ET
+.854902 .909804 .980392 rg
+.854902 .909804 .980392 RG
+.6 w
+n 38 270.8898 519 54 re f*
+BT /F2 15 Tf 18 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 50 291.8898 Tm (Presupuesto total: 32000 UF) Tj T* ET
+BT /F2 13 Tf 15.6 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 38 228.8898 Tm (02     Base del c\341lculo) Tj T* ET
+.741176 .8 .870588 RG
+.7 w
+n 38 218.8898 m 557.2756 218.8898 l S
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 193.8898 Tm (Se consideran 1.600 m\262 a raz\363n de 20 UF/m\262. El monto se mantiene para variaciones de altura que) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+.313725 .415686 .509804 rg
+BT 1 0 0 1 38 177.8898 Tm (conservan la superficie, \372nicamente a efectos de esta prueba.) Tj T* ET
+.929412 .952941 .980392 rg
+.929412 .952941 .980392 RG
+.6 w
+n 38 66.88976 519 78 re f*
+.14902 .341176 .8 rg
+.14902 .341176 .8 RG
+.6 w
+n 38 66.88976 3 78 re f*
+BT /F2 11 Tf 13.2 TL ET
+.14902 .341176 .8 rg
+BT 1 0 0 1 53 123.8898 Tm (Criterio de uso) Tj T* ET
+BT /F1 10.4 Tf 12.48 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 53 103.8898 Tm (Valores ficticios. El presupuesto de obra requiere revisar las cantidades de fachada, estructura e) Tj T* ET
+BT /F1 10.4 Tf 12.48 TL ET
+.066667 .14902 .262745 rg
+BT 1 0 0 1 53 89.88976 Tm (instalaciones antes de contratar.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000436 00000 n 
+0000000639 00000 n 
+0000000707 00000 n 
+0000001025 00000 n 
+0000001084 00000 n 
+trailer
+<<
+/ID 
+[<e15faf6a6cc7da6a0eb3f9b558caa481><e15faf6a6cc7da6a0eb3f9b558caa481>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 10
+>>
+startxref
+5263
+%%EOF

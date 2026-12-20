@@ -176,3 +176,27 @@ export async function previewFiles(files, { timeoutMs = 30000, compareWith, proy
     clearTimeout(timer)
   }
 }
+
+// Control del expediente: norma de la comuna y zona, coherencia entre documentos y sugerencias de cambio.
+// `anterior` es la evaluación previa: con ella la API repite solo los agentes cuyos datos cambiaron.
+export function evaluateDossier(files, { anterior, decisiones } = {}) {
+  const form = new FormData()
+  for (const file of files) form.append('files', file, file.name)
+  if (anterior) form.append('anterior', JSON.stringify(anterior))
+  if (decisiones && Object.keys(decisiones).length) form.append('decisiones', JSON.stringify(decisiones))
+  return request('/expediente/evaluar', { base: filesBase, form, signal: AbortSignal.timeout(60000) })
+}
+
+// Aplica una sugerencia aprobada y devuelve la revisión nueva con el mismo nombre. El original no cambia.
+export async function applySuggestion(file, suggestion) {
+  const form = new FormData()
+  form.append('file', file, file.name)
+  form.append('sugerencia', JSON.stringify(suggestion))
+  const response = await fetch(filesBase + '/expediente/aplicar', { method: 'POST', body: form, signal: AbortSignal.timeout(60000) })
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null)
+    const detail = payload?.error?.message || payload?.detail
+    throw new Error(typeof detail === 'string' ? detail : 'No se pudo aplicar la corrección.')
+  }
+  return new File([await response.blob()], file.name, { type: 'application/pdf', lastModified: Date.now() })
+}

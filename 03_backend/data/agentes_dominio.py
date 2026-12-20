@@ -95,6 +95,93 @@ def evaluar_normativa(
     }
 
 
+def _cifra(valor, decimales: int = 2) -> str:
+    """Formato chileno con decimales fijos: 16.5 -> '16,50'."""
+    texto = f"{float(valor):,.{decimales}f}"
+    return texto.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def evaluar_normativa_expediente(datos: dict, regla: dict | None) -> dict:
+    """Compara los datos declarados del expediente con la regla de su comuna y zona.
+
+    `datos`: {campo: {"valor": número, "fuente": {...}}} con pisos, altura_m, superficie_total_m2,
+    superficie_planta_m2 y terreno_m2. Sin un dato, el control queda NO VERIFICABLE: la altura nunca se
+    deduce de los pisos. Solo se controlan los límites que trae la regla. Fracciones exactas.
+    """
+    if not regla:
+        return {"agente": "Normativa", "estado": "NO VERIFICABLE", "controles": [],
+                "resumen": "La base de conocimiento no tiene la norma de esta comuna y zona."}
+    norma = {"cita": regla.get("cita_exacta"), "url": regla.get("url_fuente"), "pagina": regla.get("pagina_pdf"),
+             "origen_dato": regla.get("origen_dato"), "regla_id": regla.get("rule_id"),
+             "comuna": regla.get("comuna"), "zona": regla.get("zona")}
+
+    def valor(campo):
+        item = datos.get(campo)
+        return None if not item or item.get("valor") is None else Fraction(str(item["valor"]))
+
+    def fuente(*campos):
+        return [datos[c]["fuente"] for c in campos if datos.get(c) and datos[c].get("fuente")]
+
+    controles = []
+
+    def control(regla_id, nombre, limite, unidad, actual, campos, correccion, faltante, decimales=2, minimo=False):
+        if limite is None:
+            return
+        limite = Fraction(str(limite))
+        if actual is None:
+            estado, exceso = "NO VERIFICABLE", None
+            detalle = f"Falta {faltante} en los documentos del proyecto."
+        else:
+            exceso = limite - actual if minimo else actual - limite
+            estado = "NO CUMPLE" if exceso > 0 else "CUMPLE"
+            relacion = "mínimo" if minimo else "máximo"
+            detalle = (f"{_cifra(actual, decimales)}{unidad} frente a un {relacion} de {_cifra(limite, decimales)}{unidad}"
+                       + (f": {'faltan' if minimo else 'excede en'} {_cifra(exceso, decimales)}{unidad}." if exceso > 0 else "."))
+        controles.append({
+            "regla": regla_id, "nombre": nombre, "estado": estado, "unidad": unidad.strip(),
+            "valor": None if actual is None else float(actual), "limite": float(limite),
+            "exceso": None if exceso is None or exceso <= 0 else float(exceso), "detalle": detalle,
+            "fuentes": fuente(*campos), "correccion": correccion(actual, limite) if estado == "NO CUMPLE" else None,
+        })
+
+    pisos, altura = valor("pisos"), valor("altura_m")
+    total, planta, terreno = valor("superficie_total_m2"), valor("superficie_planta_m2"), valor("terreno_m2")
+    control("altura", "Altura máxima", regla.get("altura_max_base_m"), " m", altura, ("altura_m",),
+            lambda a, l: f"Reducir la altura total de {_cifra(a)} m a {_cifra(l)} m o menos en el plano que la define "
+                         f"y actualizar los documentos que la citan.", "la altura total declarada")
+    control("pisos", "Pisos máximos", regla.get("pisos_max_base"), " pisos", pisos, ("pisos",),
+            lambda a, l: f"Reducir el proyecto de {_cifra(a, 0)} a {_cifra(l, 0)} pisos o solicitar un beneficio normativo.",
+            "el número de pisos", decimales=0)
+    construido = total if total is not None else pisos * planta if pisos is not None and planta is not None else None
+    coef = None if construido is None or not terreno else construido / terreno
+    control("constructibilidad", "Coeficiente de constructibilidad", regla.get("constructibilidad_max"), "", coef,
+            ("superficie_total_m2", "terreno_m2"),
+            lambda a, l: f"Reducir la superficie construida a {_cifra(l * terreno, 0)} m² o menos.",
+            "la superficie construida o la del terreno", decimales=3)
+    ocupacion = None if planta is None or not terreno else planta / terreno
+    control("ocupacion_suelo", "Coeficiente de ocupación de suelo", regla.get("ocupacion_suelo_max"), "", ocupacion,
+            ("superficie_planta_m2", "terreno_m2"),
+            lambda a, l: f"Reducir la planta del primer piso a {_cifra(l * terreno, 0)} m² o menos.",
+            "la superficie de planta o la del terreno", decimales=3)
+    if pisos is None or pisos > 1:
+        control("ocupacion_pisos_superiores", "Ocupación de pisos superiores",
+                regla.get("ocupacion_suelo_pisos_superiores"), "", ocupacion, ("superficie_planta_m2", "terreno_m2"),
+                lambda a, l: f"Reducir la planta de los pisos superiores a {_cifra(l * terreno, 0)} m² o menos.",
+                "la superficie de planta o la del terreno", decimales=3)
+    control("subdivision_minima", "Superficie predial mínima", regla.get("subdivision_minima_m2"), " m²", terreno,
+            ("terreno_m2",), lambda a, l: f"El predio necesita al menos {_cifra(l, 0)} m².",
+            "la superficie del terreno", decimales=0, minimo=True)
+
+    estados = {c["estado"] for c in controles}
+    estado = ("NO CUMPLE" if "NO CUMPLE" in estados else "NO VERIFICABLE" if "NO VERIFICABLE" in estados or not controles
+              else "CUMPLE")
+    fallas = [c for c in controles if c["estado"] == "NO CUMPLE"]
+    resumen = ("; ".join(f"{c['nombre']}: {c['detalle']}" for c in fallas) if fallas else
+               f"Cumple {len(controles)} controles de la zona {norma['zona']}." if estado == "CUMPLE" else
+               "Faltan datos para completar los controles.")
+    return {"agente": "Normativa", "estado": estado, "resumen": resumen, "norma": norma, "controles": controles}
+
+
 def verificar_suelo(alternativa: dict, ubicacion: dict) -> dict | None:
     """Terreno que exige la norma real (constructibilidad, ocupación de suelo y subdivisión mínima).
 
