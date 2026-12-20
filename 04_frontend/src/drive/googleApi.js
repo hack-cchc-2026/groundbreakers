@@ -49,11 +49,13 @@ export async function fileMeta(id, token, signal) {
 }
 
 // Contenido de una carpeta (con paginación). Con drive.file, Drive solo lista lo que GroundZero puede leer.
-export async function listChildren(folderId, token, signal) {
+export async function listChildren(folderId, token, signal, prefix = '') {
+  if (prefix && !/^[a-z0-9]+-[a-z0-9]+_$/i.test(prefix)) throw new Error('Prefijo de proyecto no válido.')
+  const filter = prefix ? ` and name contains '${prefix}'` : ''
   const files = []
   let pageToken
   do {
-    const url = apiUrl('/drive/v3/files', {q: `'${folderId.replace(/'/g, "\\'")}' in parents and trashed=false`,
+    const url = apiUrl('/drive/v3/files', {q: `'${folderId.replace(/'/g, "\\'")}' in parents and trashed=false` + filter,
       fields: 'nextPageToken,files(' + FILE_FIELDS + ')', pageSize: '1000', includeItemsFromAllDrives: 'true', pageToken})
     const page = await (await call(url, token, signal)).json()
     files.push(...(page.files || []))

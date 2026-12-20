@@ -37,3 +37,14 @@
 .drive-docs .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .drive-docs .google-drive-picker { display: contents; }
 .drive-docs .google-drive-picker [role=status], .drive-docs .google-drive-picker [role=alert] { flex-basis: 100%; }
+
+.drive-docs .drive-watch {
+  padding: 14px 16px;
+  margin: 12px 0;
+  background: #f4f7ff;
+  border: 1px solid #dae4fb;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.drive-docs .drive-watch p { font-size: .92rem; margin: 5px 0 10px; line-height: 1.45; }
+.drive-docs .drive-watch strong { color: #2447a4; }
