@@ -63,6 +63,10 @@ GroundZero es un sistema de asistentes de inteligencia artificial, llamados **ag
 
 ### El equipo de agentes
 
+<p align="center"><img src=".github/agentes.gif" alt="El orquestador recibe un cambio de diseño, lo reparte entre seis agentes que trabajan en paralelo, junta sus resultados en un informe y la persona decide si lo aprueba o pide otra propuesta." width="720"></p>
+
+<p align="center"><i>Un cambio de diseño en el caso simulado de Providencia: el orquestador reparte el trabajo, los seis agentes lo revisan en paralelo y el coordinador decide con el informe.</i></p>
+
 Funcionan como una oficina técnica en pequeño, donde cada integrante sabe de un tema:
 
 | Agente | Qué revisa, en simple |
