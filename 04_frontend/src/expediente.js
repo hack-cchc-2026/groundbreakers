@@ -32,12 +32,15 @@ export async function classify(files,saved,{hashOf,known={}}){
   return result
 }
 
-// Sustituye las referencias reemplazadas y conserva las anteriores en el historial de versiones.
+// Sustituye las referencias reemplazadas y conserva las anteriores en el historial de versiones. Una entrada con
+// replacesId reemplaza esa referencia exacta (OneDrive identifica por Item ID, aunque el archivo cambie de nombre).
 export function replaceFiles(project,uploaded,reason,at=Date.now()){
-  const names=new Set(uploaded.map(f=>f.name))
-  const previous=(project.projectFiles||[]).filter(f=>names.has(f.name))
+  const ids=new Set(uploaded.map(f=>f.replacesId).filter(Boolean))
+  const names=new Set(uploaded.filter(f=>!f.replacesId).map(f=>f.name))
+  const out=f=>ids.has(f.id)||names.has(f.name)
+  const previous=(project.projectFiles||[]).filter(out)
   return {
-    projectFiles:[...(project.projectFiles||[]).filter(f=>!names.has(f.name)),...uploaded],
+    projectFiles:[...(project.projectFiles||[]).filter(f=>!out(f)),...uploaded.map(({replacesId,...f})=>f)],
     fileVersions:[...(project.fileVersions||[]),...previous.map(f=>({...f,replacedAt:at,reason}))]
   }
 }

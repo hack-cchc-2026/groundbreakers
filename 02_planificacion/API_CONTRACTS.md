@@ -69,6 +69,16 @@ Al confirmar una carga, el cliente envía `project_id`, `project`, `files` y `ma
 - Si el problema reaparece, el agente reabre su caso. Un caso que cerró una persona se respeta.
 - Las notificaciones (`expediente: true`, `caseId`) van ligadas al caso y no se cuentan como alertas. El informe general suma los casos abiertos a los riesgos pendientes.
 
+#### Documentos vinculados a OneDrive
+
+[`oneDriveSync.js`](../04_frontend/src/drive/oneDriveSync.js) mantiene los documentos de OneDrive al día en el navegador, con Microsoft Graph y solo lectura. No requiere cambios en la API: cuando un documento cambia, llama a `POST /api/expediente/evaluar` una sola vez por lote con todos los documentos vigentes y la evaluación anterior. Así se repiten solo los agentes afectados. Datos que guarda:
+
+- `projectFiles[].oneDrive`: `{provider, driveId, itemId, parentId, name, path, eTag, cTag, modified, size, sha256, syncedAt, folderLink, deletedAt?, previousItemId?, correccionLocal?}`.
+- `oneDrive.folders[]`: `{driveId, folderId, name, path, linkedAt, deltaLink}`.
+- `expediente.actual.copiaLocal`: indica que la evaluación usó copias guardadas porque OneDrive no respondió.
+
+Las notificaciones de OneDrive llevan `expediente: true`, así que no se cuentan como alertas de monitoreo.
+
 ### Espacio de trabajo vivo (`/api/workspace`)
 
 La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`05_datos/demo/workspace.json`](../05_datos/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../03_backend/domino/api/workspace.py) y [`domino/workspace`](../03_backend/domino/workspace/__init__.py).

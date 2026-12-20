@@ -1,5 +1,6 @@
 import {compose,source,approve,issues} from './engine.js'
 import {template} from './catalog.js'
+import {sha256} from '../expediente.js'
 
 // Only the local adapter is selected unless a backend URL is explicitly configured.
 const base=import.meta.env?.VITE_ENTREGAS_API?.replace(/\/$/,'')
@@ -61,6 +62,8 @@ export async function originals(project,entries){
   return Promise.all(entries.filter(entry=>entry.file).map(async entry=>{
     const original=await putFile(project,entry.file)
     if(entry.source==='drive' && entry.file.driveId) original.driveId=entry.file.driveId
+    // Vínculo de OneDrive: identificadores, etiquetas de versión, huella y fecha de sincronización.
+    if(entry.source==='onedrive' && entry.file.oneDrive) original.oneDrive={...entry.file.oneDrive,sha256:await sha256(entry.file),syncedAt:Date.now()}
     return entry.source ? {...original,source:entry.source} : original
   }))
 }

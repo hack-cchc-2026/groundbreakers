@@ -67,6 +67,29 @@ OneDrive aparece en los mismos puntos de carga que Google Drive. El selector abr
 2. En **Autenticación**, agrega la plataforma **Aplicación de página única (SPA)**. Registra la URL exacta de `onedrive-redirect.html` en el origen de GroundZero, por ejemplo `http://127.0.0.1:5173/onedrive-redirect.html`. Configura el permiso delegado de Microsoft Graph `Files.Read`. En producción, sirve la página de retorno por HTTPS y sin el encabezado `Cross-Origin-Opener-Policy`. Consulta la [configuración de la página de retorno de MSAL](https://learn.microsoft.com/en-us/entra/msal/javascript/browser/redirect-bridge).
 3. Configura `VITE_ONEDRIVE_CLIENT_ID` con el identificador de la aplicación en `04_frontend/.env.local` y reinicia Vite. Para un despliegue, proporciona la variable al compilar. El cliente usa MSAL y conserva el token en memoria durante la sesión.
 
+### Sincronización y monitoreo de OneDrive
+
+Cada archivo importado guarda su vínculo en `projectFiles[].oneDrive`: proveedor, `driveId`, `itemId`, carpeta padre, nombre y ruta, `eTag`, `cTag`, fecha de modificación, SHA-256 y fecha de sincronización. **Vincular carpeta**, en el Resumen o en Documentos, agrega una carpeta completa con sus subcarpetas. También sirve para volver a vincular los archivos de un proyecto existente sin perder su historial.
+
+Mientras la app está abierta, GroundZero consulta OneDrive cada 10 segundos. El intervalo se cambia con `VITE_ONEDRIVE_POLL_SECONDS`, con un mínimo de 5. La consulta funciona así:
+
+- **Lectura de cambios:** las carpetas usan Delta Query y los archivos sueltos se consultan en una llamada `$batch` de hasta 20. Hace una consulta a la vez y respeta `Retry-After`. Si no hay ese encabezado, espera con retroceso exponencial.
+- **Identidad:** cada archivo se identifica por su Item ID. El nombre solo sirve para reconocer un archivo que se eliminó y se volvió a subir en la misma carpeta.
+- **Contenido:** un cambio se descarga y se compara su SHA-256. Si el contenido es el mismo, solo se actualiza el vínculo y no corren agentes.
+- **Evaluación:** si el contenido cambió, se guarda la versión anterior y se actualiza la ficha. Todos los cambios del lote se evalúan una sola vez y se registra una versión del proyecto. Luego se actualizan los casos y las notificaciones.
+- **Archivos eliminados:** se conserva la última copia y no se cierra ningún caso.
+
+**Volver a evaluar** consulta primero OneDrive. Si no puede acceder, evalúa la copia guardada y avisa que el resultado no está actualizado. El monitoreo solo lee (`Files.Read`). Una corrección aprobada queda en GroundZero y OneDrive no se modifica. Al recargar la página se pide **Reconectar OneDrive**, porque el token no se guarda.
+
+Para probar sin una cuenta de Microsoft existe un **OneDrive simulado**. Sirve una carpeta local con las rutas de Graph que usa GroundZero y solo funciona en desarrollo. Las pruebas que lo usan son simuladas.
+
+```sh
+node scripts/onedrive-simulado.mjs /ruta/a/una/carpeta 8790
+VITE_ONEDRIVE_SIMULADO=http://127.0.0.1:8790 npx vite
+```
+
+En el simulado, reemplazar un archivo con `cat nuevo > original` conserva su Item ID. Borrar el archivo y volver a subirlo crea un Item ID nuevo.
+
 ## Compilación
 
 ```sh

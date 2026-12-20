@@ -26,9 +26,10 @@ test('descarga el original desde la URL temporal sin enviar el token de Graph', 
     assert.equal(options.signal, controller.signal)
     if (url instanceof URL) {
       assert.equal(url.pathname, '/v1.0/me/drive/items/plano%2F1')
-      assert.equal(url.searchParams.get('$select'), '@microsoft.graph.downloadUrl')
+      assert.match(url.searchParams.get('$select'), /cTag.*parentReference,@microsoft\.graph\.downloadUrl$/)
       assert.equal(options.headers.Authorization, 'Bearer token-de-prueba')
-      return Response.json({'@microsoft.graph.downloadUrl': downloadUrl})
+      return Response.json({'@microsoft.graph.downloadUrl': downloadUrl, id: 'plano/1', name: 'Plano.pdf', eTag: 'e1', cTag: 'c1',
+        lastModifiedDateTime: '2026-12-20T10:00:00Z', size: 15, parentReference: {driveId: 'unidad', id: 'carpeta', path: '/drive/root:/Obra/Planos'}})
     }
     assert.equal(url, downloadUrl)
     assert.equal(options.headers, undefined)
@@ -40,6 +41,9 @@ test('descarga el original desde la URL temporal sin enviar el token de Graph', 
   assert.equal(original.name, 'Plano.pdf')
   assert.equal(original.type, 'application/pdf')
   assert.equal(await original.text(), 'plano sintético')
+  // El archivo conserva el vínculo para seguir sincronizándolo.
+  assert.deepEqual(original.oneDrive, {provider: 'onedrive', driveId: 'unidad', itemId: 'plano/1', parentId: 'carpeta', name: 'Plano.pdf',
+    path: '/Obra/Planos/Plano.pdf', eTag: 'e1', cTag: 'c1', modified: '2026-12-20T10:00:00Z', size: 15})
   assert.equal(fetch.mock.callCount(), 2)
 })
 
