@@ -1,5 +1,6 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {downloadDriveFile} from './download'
+import {readScope} from './discovery.js'
 import {rememberToken} from './sync.js'
 import {FOLDER, fileMeta, linkFor, listChildren, simulated, walkFolder} from './googleApi.js'
 import {readable} from '../expediente.js'
@@ -45,7 +46,7 @@ function loadLibraries() {
 
 // Modos: importar (descarga los archivos, también los de una carpeta), vincular (mode="link": devuelve lo elegido sin
 // descargar, para asociarlo a un proyecto existente) y reconectar (onReconnect: solo renueva el permiso).
-export default function GoogleDrivePicker({onImport, onPick, onBusy, disabled, onReconnect, mode = 'import', label}) {
+export default function GoogleDrivePicker({onImport, onPick, onBusy, disabled, onReconnect, onDiscover, mode = 'import', label}) {
   const [simulatedOpen, setSimulatedOpen] = useState(null)
   const [ready, setReady] = useState(false)
   const [attempt, retry] = useState(0)
@@ -172,6 +173,7 @@ export default function GoogleDrivePicker({onImport, onPick, onBusy, disabled, o
     session.deliver = deliver
 
     if (simulated) {
+      if (onDiscover) { finish(); onDiscover('simulado'); return }
       // Google Drive simulado (solo desarrollo): selector propio sobre las rutas de Drive API del simulador.
       if (onReconnect) { rememberToken('simulado'); finish(); onReconnect(); return }
       setStatus('Selecciona los archivos en Google Drive simulado.')
@@ -183,15 +185,17 @@ export default function GoogleDrivePicker({onImport, onPick, onBusy, disabled, o
       const oauth = window.google.accounts.oauth2
       oauth.initTokenClient({
         client_id: clientId,
-        scope,
+        scope: onDiscover ? readScope : scope,
+        include_granted_scopes: false,
         error_callback: () => finish(['No se pudo abrir la autorización de Google. Comprueba que el navegador permite ventanas emergentes.']),
         callback: response => {
           if (!active()) return
-          if (response.error || !response.access_token || !oauth.hasGrantedAllScopes(response, scope)) {
-            return finish(['Autoriza el acceso a los archivos seleccionados para importar desde Drive.'])
+          if (response.error || !response.access_token || !oauth.hasGrantedAllScopes(response, onDiscover ? readScope : scope)) {
+            return finish([onDiscover ? 'Lectura automática sin activar. Puedes seguir vinculando archivos individuales.' : 'Autoriza el acceso a los archivos seleccionados para importar desde Drive.'])
           }
           try {
             const token = response.access_token
+            if (onDiscover) { finish(); onDiscover(token); return }
             if (onReconnect) {
               rememberToken(token)
               finish()

@@ -50,7 +50,7 @@ export async function observe(project, {token, signal, feed = null, api = defaul
       for (const file of tree.files) { items.set(file.id, file); fromFolder.set(file.id, folder.folderId); seen.add(file.id) }
     }
     for (const [id, ref] of linked) {
-      if (seen.has(id)) continue
+      if (seen.has(id) || ref.drive?.autoRead) continue
       const meta = await api.fileMeta(id, token, signal)
       if (meta.missing || meta.trashed) {
         deleted.add(id)
@@ -76,6 +76,7 @@ export async function observe(project, {token, signal, feed = null, api = defaul
   for (const c of feed) {
     const f = c.file
     if (f?.mimeType === defaultApi.FOLDER) continue
+    if (linked.get(c.fileId)?.drive?.autoRead) continue
     if (linked.has(c.fileId)) {
       if (c.removed || !f || f.trashed) { deleted.add(c.fileId); items.delete(c.fileId) }
       else { items.set(c.fileId, f); deleted.delete(c.fileId) }
@@ -121,6 +122,9 @@ export function reconcile(project, observation) {
     const ref = byId.get(id)
     if (ref && !used.has(ref.id) && !ref.drive?.deletedAt && !observation.items.has(id)) changes.push({kind: 'deleted', ref})
   }
+  for (const change of changes) {
+    if (observation.autoIds?.has(change.meta?.id)) change.autoLocation = observation.autoLocation
+  }
   return changes
 }
 
@@ -164,7 +168,8 @@ export async function apply(project, changes, deps) {
   const at = deps.at ?? Date.now()
   const known = Object.fromEntries((project.expediente?.actual?.documentos || []).map(d => [d.archivo, d.sha256]))
   const meta = new Map(), uploaded = [], events = [], skipped = []
-  const linkOfMeta = (m, previous, change) => defaultApi.linkFor(m, {folderId: previous?.folderId ?? change.folderId ?? null, syncedAt: at})
+  const linkOfMeta = (m, previous, change) => defaultApi.linkFor(m, {folderId: previous?.folderId ?? change.folderId ?? null, syncedAt: at,
+    ...(change.autoLocation ? {autoRead: true, autoLocation: change.autoLocation} : {})})
   for (const change of changes) {
     const {ref, meta: m} = change
     const previous = ref?.drive
