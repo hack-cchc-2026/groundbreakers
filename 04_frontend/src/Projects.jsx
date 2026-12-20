@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import CoverPicker from "./CoverPicker"
 import { Box, LayoutGrid, List, X, FolderKanban, Plus, MapPin, FolderOpen, Search,
-  ChevronDown, Star, LogOut, SlidersHorizontal, SearchX, Trash2 } from 'lucide-react'
+  ChevronDown, Star, LogOut, SlidersHorizontal, SearchX, Trash2, Library } from 'lucide-react'
 import { examples, stages, templates, matchProjects } from './projectData.js'
 import './projects.css'
 import {useCaseReviews,useLiveReviews} from './Cases'
@@ -13,6 +13,7 @@ import Studio from './study/Studio'
 import {DriveSync} from './drive/DriveSync'
 import {seedStudy,reviewAlert} from './study/study'
 import ProjectWizard from './ProjectWizard.jsx'
+import Sources from './Sources.jsx'
 import {LiveContext,useWorkspace,mergeProjects} from './live/LiveContext.js'
 import {subscribe} from './live/client.js'
 import {AgentActivity} from './live/Activity.jsx'
@@ -42,7 +43,7 @@ function theme(model){
   return {'--accent':color,'--tint':bg}
 }
 
-function Header({starred,tab,alerts}){
+function Header({view,tab,alerts}){
   const [menu,setMenu]=useState(false)
   const nav=useInk('[aria-current]')
   const ref=useRef(null)
@@ -54,10 +55,11 @@ function Header({starred,tab,alerts}){
   },[])
   return <header className="top">
     <div className="top-inner">
-      <button className="brand" onClick={()=>tab(false)}><img src="/mark.svg" alt=""/>GroundZero</button>
+      <button className="brand" onClick={()=>tab('all')}><img src="/mark.svg" alt=""/>GroundZero</button>
       <nav aria-label="Proyectos" ref={nav}>
-        <button aria-current={!starred?'page':undefined} onClick={()=>tab(false)}><FolderKanban/>Proyectos</button>
-        <button aria-current={starred?'page':undefined} onClick={()=>tab(true)}><Star/>Favoritos</button>
+        <button aria-current={view==='all'?'page':undefined} onClick={()=>tab('all')}><FolderKanban/>Proyectos</button>
+        <button aria-current={view==='starred'?'page':undefined} onClick={()=>tab('starred')}><Star/>Favoritos</button>
+        <button aria-current={view==='sources'?'page':undefined} onClick={()=>tab('sources')}><Library/>Fuentes</button>
       </nav>
       {alerts}
       <div className="profile" ref={ref}>
@@ -244,7 +246,9 @@ function Portfolio({server}){
     }
   },[projects,setProjects])
   const [list,setList]=useStored('list',false)
-  const [starred,setStarred]=useState(false)
+  // Vista de la barra superior: todos, favoritos o fuentes (#/proyectos/fuentes abre directo la de fuentes).
+  const [view,setView]=useState(()=>window.location.hash==='#/proyectos/fuentes'?'sources':'all')
+  const starred=view==='starred'
   const [agentOrder,setAgentOrder]=useStored('agent-order',true)
   const [stage,setStage]=useState('')
   const [search,setSearch]=useState('')
@@ -309,11 +313,13 @@ function Portfolio({server}){
     await removeFiles(p.id).catch(()=>{})  // si falla, los originales quedan huérfanos pero la obra ya no aparece
   }
   function tab(value){
-    setStarred(value);setStage('');setSearch('')
+    setView(value);setStage('');setSearch('')
+    const hash=value==='sources'?'#/proyectos/fuentes':'#/proyectos'
+    if(window.location.hash!==hash)history.replaceState(null,'',hash)
   }
   useEffect(()=>{
     const focus=e=>{
-      if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!modal&&!monitor.screen&&document.activeElement!==input.current){
+      if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!modal&&!monitor.screen&&input.current&&document.activeElement!==input.current){
         e.preventDefault();input.current.focus()
       }
     }
@@ -322,11 +328,11 @@ function Portfolio({server}){
   },[modal,monitor.screen])
   function create(p){
     setProjects(prev=>[p,...prev])
-    tab(false);window.scrollTo(0,0)
+    tab('all');window.scrollTo(0,0)
   }
   return <LiveContext.Provider value={live}><DriveSync projects={projects} save={updateProject}><div className="workspace">
-    <Header starred={starred} tab={tab} alerts={modal?null:alerts}/>
-    <main className="catalog">
+    <Header view={view} tab={tab} alerts={modal?null:alerts}/>
+    {view==='sources'?<Sources/>:<main className="catalog">
       <div className="heading">
         <h1>{starred?'Favoritos':'Mis proyectos'} <span className="project-total" aria-live="polite"><b key={filtered.length} className="count-pop">{filtered.length}</b></span></h1>
         <button className="primary" onClick={()=>setModal('new')}><Plus size={19}/>Nuevo proyecto</button>
@@ -359,9 +365,9 @@ function Portfolio({server}){
       </div>:<div className="empty"><SearchX size={36}/>
         <h2>{starred&&!search&&!stage?'Aún no tienes favoritos':'No encontramos proyectos'}</h2>
         <p>{starred&&!search&&!stage?'Marca la estrella de un proyecto para verlo aquí.':'Prueba con otro nombre o ubicación.'}</p>
-        <button className="link" onClick={()=>tab(false)}>Ver todos los proyectos</button>
+        <button className="link" onClick={()=>tab('all')}>Ver todos los proyectos</button>
       </div>}
-    </main>
+    </main>}
     {modal==='new' && <Modal onClose={()=>setModal(null)} className="create-project">
       {close=><ProjectWizard create={create} close={close}/>}
     </Modal>}
