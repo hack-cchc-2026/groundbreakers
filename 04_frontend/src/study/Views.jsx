@@ -10,6 +10,7 @@ import Comparison from './Comparison'
 import {designInfo} from './provenance'
 import CloudFilePickers, {cloudSourceName} from '../drive/CloudFilePickers'
 import {previewFiles} from '../demo-api.js'
+import {BudgetSync,usePauseDrive} from '../drive/DriveSync'
 
 function show(d,k){
   if(k==='profile')return d.profile||'Descripción inicial'
@@ -157,13 +158,14 @@ function feedback(p,pending){
   previewFiles(files,{proyecto:p.name,contexto:'expediente',otros:pending.filter(f=>!readable(f)).map(f=>f.name)}).catch(()=>{})
 }
 
-export function Documents({d,p,commit,go,incoming}){
+export function Documents({d,p,commit,go,incoming,editing}){
   const [docs,set]=useState(d.docs)
   const [pending,queue]=useState([])
   const [busy,working]=useState(false)
   const [cloudBusy,setCloudBusy]=useState('')
   const [error,fail]=useState('')
   const dirty=JSON.stringify(docs)!==JSON.stringify(d.docs)
+  usePauseDrive(p.id,Boolean(dirty||busy||cloudBusy))
   const saved=p.projectFiles||[]
   function add(files,source){
     const names=new Set(docs)
@@ -183,7 +185,8 @@ export function Documents({d,p,commit,go,incoming}){
     try{
       const uploaded=await originals(p.id,pending)
       const projectFiles=[...saved.filter(f=>docs.includes(f.name)),...uploaded]
-      commit({docs,engineering:false},'Expediente actualizado','docs',null,{projectFiles,documents:docs})
+      const driveBudget=projectFiles.some(f=>f.id===p.driveBudget?.file)?p.driveBudget:null
+      commit({docs,engineering:false},'Expediente actualizado','docs',null,{projectFiles,documents:docs,driveBudget})
       feedback(p,pending)
     }catch(e){fail('No se pudieron guardar los archivos. '+e.message)}
     finally{working(false)}
@@ -202,6 +205,7 @@ export function Documents({d,p,commit,go,incoming}){
       <div className="row"><span>Plano de especialidades · SAN-02.pdf<br/><small>{d.plan?'Disponible para revisión':'Faltan el trazado y las cotas de conexión'}</small></span>
         <button className="soft" disabled={dirty||busy} onClick={()=>commit({plan:!d.plan,engineering:false},d.plan?'Retiro de plano sanitario':'Plano sanitario recibido','docs')}>{d.plan?'Retirar plano':'Simular recepción'}</button></div>
     </section>}
+    <BudgetSync project={p} disabled={Boolean(editing||dirty||busy||cloudBusy)}/>
     <section className="panel"><h3><Upload/>Archivos de la obra</h3>
       <p>{remote?'Al guardar se subirán los originales al servicio configurado.':'Los originales quedan en este navegador. Usa archivos de prueba.'} Cada cambio genera una versión. Usa nombres distintos para cada revisión.</p>
       {docs.map((name,i)=>{

@@ -48,6 +48,17 @@ El botón aparece en **Nuevo proyecto → Archivos** y en **Archivos de la obra*
 
 El número de proyecto es el identificador numérico de Google Cloud. El navegador recibe estas tres variables. El cliente usa un token temporal con el permiso `drive.file` para importar los archivos seleccionados. Usa datos sintéticos para el ensayo y conserva los archivos locales como respaldo sin conexión.
 
+### Sincronizar un presupuesto de Drive
+
+1. Con la API de ingesta en marcha, sube a Drive una copia de `public/ejemplos/ficha-proyecto-ejemplo.xlsx` en formato Excel. Usa datos sintéticos.
+2. Importa el XLSX o XLSM al crear la obra o en **Documentos → Archivos de la obra** y guarda. Si una copia anterior carece de identificador remoto, vuelve a importar el archivo desde Drive.
+3. En **Documentos → Presupuesto de Google Drive**, pulsa **Vincular** solo si el total del archivo corresponde al costo base de B. Se consulta el archivo de inmediato. Se admite un presupuesto por obra.
+4. Cambia `presupuesto_total_uf` en `Ficha!B14` y guarda otra revisión del mismo archivo en Drive. Comprueba la nueva versión, el costo y el margen. Un archivo diferente con el mismo nombre se ignora.
+
+El portafolio consulta las revisiones cada 5 segundos con la sesión de Google activa. El navegador puede demorar los intervalos en segundo plano. La consulta se pausa durante la edición de la ficha o de los adjuntos. Al recargar o vencer el permiso, pulsa **Reconectar Google Drive**. El token solo se mantiene en memoria.
+
+Se usa `/api/ingest/preview` para leer el total en UF de un XLSX o XLSM de hasta 10 MiB. Se leen los valores guardados del libro sin ejecutar macros. Los cambios se guardan en el portafolio de este navegador. El resto de los campos y la aprobación humana se conservan en sus respectivas versiones. Si el total sigue igual, se actualiza el respaldo sin repetir la evaluación. Si falla la lectura se conserva la última versión válida. **Desvincular** detiene la consulta y permite editar el costo manualmente.
+
 ## Importar desde OneDrive
 
 OneDrive aparece en los mismos puntos de carga que Google Drive. El selector abre **Mis archivos** de la cuenta Microsoft, permite navegar por carpetas y seleccionar varios originales. El guardado conserva la etiqueta **OneDrive**.

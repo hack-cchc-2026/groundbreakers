@@ -130,10 +130,10 @@ def ingestar_xlsx(
         from openpyxl.utils import get_column_letter
     except ImportError as exc:
         raise ImportError(
-            "Para leer .xlsx instala openpyxl: pip install openpyxl"
+            "Para leer .xlsx y .xlsm instala openpyxl: pip install openpyxl"
         ) from exc
 
-    wb = load_workbook(ruta_xlsx, data_only=True, read_only=True)
+    wb = load_workbook(ruta_xlsx, data_only=True, read_only=True, keep_vba=False)
     registros = []
     try:
         for ws in wb.worksheets:
@@ -199,7 +199,7 @@ def ingestar_archivo(
     ext = ruta.suffix.lower()
     if ext == ".csv":
         items = ingestar_csv(ruta, revision=revision, fecha_defecto=fecha_defecto)
-    elif ext == ".xlsx":
+    elif ext in (".xlsx", ".xlsm"):
         items = ingestar_xlsx(ruta, revision=revision, fecha_defecto=fecha_defecto)
     elif ext == ".pdf":
         items = ingestar_pdf(ruta, revision=revision, fecha_defecto=fecha_defecto)

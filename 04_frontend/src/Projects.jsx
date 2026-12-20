@@ -10,6 +10,7 @@ import {initialCases} from './caseReview'
 import Notices,{Alerts,useMonitor} from './Notices'
 import {seedNotices,inboxFor} from './monitor'
 import Studio from './study/Studio'
+import {DriveSync} from './drive/DriveSync'
 import {seedStudy,reviewAlert} from './study/study'
 import ProjectWizard from './ProjectWizard.jsx'
 import {LiveContext,useWorkspace,mergeProjects} from './live/LiveContext.js'
@@ -323,7 +324,7 @@ function Portfolio({server}){
     setProjects(prev=>[p,...prev])
     tab(false);window.scrollTo(0,0)
   }
-  return <LiveContext.Provider value={live}><div className="workspace">
+  return <LiveContext.Provider value={live}><DriveSync projects={projects} save={updateProject}><div className="workspace">
     <Header starred={starred} tab={tab} alerts={modal?null:alerts}/>
     <main className="catalog">
       <div className="heading">
@@ -384,5 +385,5 @@ function Portfolio({server}){
       {close=><Notices monitor={monitor} projects={projects} records={records} act={startFromNotice} close={close}
         openStudy={event=>{monitor.close();setModal({project:event.project,event:event.id,version:event.version,page:event.version?'versions':'monitor',launch:crypto.randomUUID()})}}/>}
     </Modal>}
-  </div></LiveContext.Provider>
+  </div></DriveSync></LiveContext.Provider>
 }

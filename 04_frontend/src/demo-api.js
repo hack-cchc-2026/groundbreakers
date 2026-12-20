@@ -96,7 +96,7 @@ export function notifyCase(body) {
 
 // Lee los archivos de un proyecto nuevo y devuelve los datos encontrados, cada uno con su archivo y ubicación.
 // La API no guarda nada: la persona valida los datos antes de crear el proyecto.
-// Fuera del historial, si el backend tiene MAIL_FEEDBACK=1, manda la revisión de los archivos por correo al equipo.
+// En creación y expediente, MAIL_FEEDBACK=1 activa el correo de revisión.
 // `otros`: nombres de archivos que no se envían a lectura (otros formatos o más de 10 MiB).
 export async function previewFiles(files, { timeoutMs = 30000, compareWith, proyecto, contexto = 'creacion', otros = [] } = {}) {
   const data = new FormData()

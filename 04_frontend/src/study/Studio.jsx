@@ -19,6 +19,7 @@ import {stale} from '../deliveries/engine'
 import {useLive} from '../live/LiveContext.js'
 import {DocsTab,DocsDrawer} from './DocsDrawer'
 import VersionsStrip from './VersionsStrip'
+import {usePauseDrive} from '../drive/DriveSync'
 import {CountUp,Sparkline,useInk} from '../live/Motion.jsx'
 import './rail.css'
 
@@ -119,6 +120,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const Page=pages[page]
   const design=designCase(p,items)
   const editing=page==='profile'||page==='edit'
+  usePauseDrive(p.id,editing)
   const context=<div className="overline"><span>Versión {current.id}</span> · Etapa del proyecto · {stages[d.stage]}</div>
   const scopedCurrent=design?{...current,actions:current.actions.filter(a=>(a.revision??0)===design.history.length)}:current
   const props={p,d,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,showCases,profile:page==='profile',design}
@@ -182,7 +184,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
           <Page key={current.id+'-'+page+(page==='deliveries'?(selected||''):'' )} {...props}/>
         </>}
         <DocsTab count={d.docs.length} open={docsOpen} onOpen={()=>{setVersionsOpen(false);setDocsOpen(true)}}/>
-        <DocsDrawer open={docsOpen} onClose={()=>setDocsOpen(false)} feedback={docsOpen?feedback:''} docsProps={{...props,incoming}}/>
+        <DocsDrawer open={docsOpen} onClose={()=>setDocsOpen(false)} feedback={docsOpen?feedback:''} docsProps={{...props,incoming,editing}}/>
         <VersionsStrip versions={versions} current={current} open={versionsOpen} focus={versionFocus||current.id} go={go}
           setOpen={(value,id)=>{if(value){setDocsOpen(false);if(id)setVersionFocus(id)}setVersionsOpen(value)}}/>
         <footer className="studio-note">{live?agentMode+' · Datos simulados. Las cifras las calculan los agentes de dominio. Requiere revisión profesional.':'Demo local · Datos de ejemplo y cálculos preliminares. Requiere revisión profesional.'}</footer>
@@ -309,7 +311,9 @@ function Editor({p,d,commit,go,profile,design,openCase}){
       {numeric('goal')}{numeric('deadline',520)}{numeric('sale')}{numeric('floor',99,0,.01)}
     </div></section>
     <section className="panel"><h3>Diseño y costos de referencia</h3><p>Ejercicio de ampliación sobre 4 pisos de 400 m². Cada piso mide 3 m. Los límites son supuestos editables de la demo.</p><div className="form-grid">
-      {numeric('levels',40)}{numeric('plate',50000)}{numeric('maxLevels',50)}{numeric('height',200,1,.1)}{numeric('base')}{numeric('duration',520)}
+      {numeric('levels',40)}{numeric('plate',50000)}{numeric('maxLevels',50)}{numeric('height',200,1,.1)}
+      {p.driveBudget?<label>Costo base de B (UF)<input readOnly value={form.base}/><small>Desvincula el Excel en Documentos para editar el costo.</small></label>:numeric('base',undefined,0,'any')}
+      {numeric('duration',520)}
     </div></section>
     </>}
     <div className="tools"><button type="button" className="soft" onClick={()=>!profile&&design?openCase(design.id):go('summary')}>Cancelar</button><button className="primary" disabled={(!profile&&!form.brief.trim())||JSON.stringify(form)===JSON.stringify(initial)}>Guardar nueva versión</button></div>
