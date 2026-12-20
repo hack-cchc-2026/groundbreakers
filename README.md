@@ -1,10 +1,17 @@
-# GroundZero
+<img src=".github/banner.jpg" alt="GroundZero" width="100%">
 
-**Un equipo de asistentes de inteligencia artificial que revisa un proyecto de construcción mientras se diseña, para encontrar los errores antes de que se conviertan en retrasos y sobrecostos.**
+<p align="center"><b>Un equipo de asistentes de inteligencia artificial que revisa un proyecto de construcción mientras se diseña, para encontrar los errores antes de que se conviertan en retrasos y sobrecostos.</b></p>
 
-Equipo Groundbreakers · La Hack 2026 CChC · Track 01, *Agentes para el desarrollo del proyecto*
+<p align="center">Equipo Groundbreakers · La Hack 2026 CChC · Track 01, <i>Agentes para el desarrollo del proyecto</i></p>
 
-[Probar la app](https://groundzero-cchc.vercel.app) · [El problema](#el-problema) · [La solución](#la-solución) · [Un ejemplo](#un-ejemplo-el-edificio-de-providencia) · [Qué está construido](#qué-está-construido) · [Documentación técnica](DOCUMENTACION_TECNICA.md)
+<p align="center">
+  <a href="https://groundzero-cchc.vercel.app"><b>Probar la app</b></a> ·
+  <a href="#el-problema">El problema</a> ·
+  <a href="#la-solución">La solución</a> ·
+  <a href="#un-ejemplo-el-edificio-de-providencia">Un ejemplo</a> ·
+  <a href="#qué-está-construido">Qué está construido</a> ·
+  <a href="DOCUMENTACION_TECNICA.md">Documentación técnica</a>
+</p>
 
 > **En pocas palabras.** Un proyecto de construcción vive repartido en decenas de planos, planillas y presupuestos que rara vez coinciden entre sí. GroundZero los lee, los ordena en una sola ficha y pone a revisarla a un equipo de asistentes, cada uno experto en un tema: normativa, ingeniería, costos, plazos, obras parecidas y mercado. Cuando algo no calza, avisa por correo, explica de dónde sacó cada dato y propone qué hacer. La decisión final siempre la toma una persona.
 
