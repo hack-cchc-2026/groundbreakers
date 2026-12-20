@@ -9,6 +9,10 @@ import {listChanges, simulated, startPageToken} from './googleApi.js'
 import {connected, currentToken, onTokenChange, rememberToken} from './sync.js'
 import {DOC_POLL_SECONDS, apply, detectionNotice, finalNotice, isLinked, linkOf, linkSelection, linkedFolders, linkedRefs, observe, reconcile, unlink} from './googleSync.js'
 import GoogleDrivePicker, {configured} from './GoogleDrivePicker'
+import {announce} from '../activity.js'
+
+const downloaded = result => result.events.filter(e => ['modified', 'replaced', 'added'].includes(e.kind)).map(e => e.name)
+const tellDownload = result => { const files = downloaded(result); if (files.length) announce({kind: 'download', provider: 'Google Drive', files}) }
 
 const MAX_BACKOFF = 5 * 60 * 1000
 const FULL_EVERY = 12 // además de la Changes API, una revisión completa cada 12 ciclos (~1 min) cubre lo que no informe
@@ -68,6 +72,7 @@ export function useDriveDocuments({latest, paused: isPaused, notify: send, seria
       const actual = next.expediente?.actual
       if (actual?.copiaLocal) next.expediente = {...next.expediente, actual: {...actual, copiaLocal: null, confirmadoAt: Date.now()}}
       latest.current.save(next, result.version)
+      tellDownload(result)
       const deleted = result.events.filter(e => e.kind === 'deleted')
       if (deleted.length) notify({id: 'gdrive-' + id + '-eliminado-' + at, project: id, expediente: true, time: at + 2, read: false, source: 'Google Drive',
         title: 'Eliminado en Google Drive · ' + deleted.map(e => e.name).join(', '),
@@ -172,6 +177,7 @@ export function useDriveDocuments({latest, paused: isPaused, notify: send, seria
       const result = await apply(linked.project, linked.changes, deps(id, token, signal, at))
       const next = {...result.project, googleDrive: {...result.project.googleDrive, lastSync: Date.now()}}
       latest.current.save(next, result.version)
+      tellDownload(result)
       if (result.evaluated) notify(finalNotice(current, result, at))
       needsFull.current.delete(id)
       status(id, {phase: 'idle', checked: Date.now(), skipped: result.skipped, empty: linked.empty})

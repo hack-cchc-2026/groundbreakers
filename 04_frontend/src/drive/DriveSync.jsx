@@ -5,6 +5,7 @@ import {putFile,getFile} from '../deliveries/client.js'
 import {date, uf} from '../study/study.js'
 import GoogleDrivePicker from './GoogleDrivePicker'
 import {useDriveDocuments} from './DriveDocuments.jsx'
+import {announce} from '../activity.js'
 import {isExcelFile} from './download.js'
 import {connected, DRIVE_POLL_SECONDS, pollBudgets, readBudget, rememberToken} from './sync.js'
 
@@ -47,6 +48,7 @@ export function DriveSync({projects, save, notify, children}) {
         return
       }
       if (next) latest.current.save(next, next.versions !== project.versions ? next.versions.at(-1) : null)
+      if (next && next.projectFiles !== project.projectFiles) announce({kind:'download', provider:'Google Drive', files:[ref.name]})
       status({checked:Date.now()})
     } catch (error) {
       if (!controller.signal.aborted) status({error:error instanceof TypeError ? 'Comprueba la conexión con Drive y la API de lectura.' : error.message})

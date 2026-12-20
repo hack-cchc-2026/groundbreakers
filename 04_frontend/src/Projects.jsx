@@ -7,7 +7,12 @@ import './projects.css'
 import {useCaseReviews,useLiveReviews} from './Cases'
 import {notifyCase} from './demo-api.js'
 import {initialCases} from './caseReview'
-import {syncCases,caseNotices} from './expedienteCases.js'
+import {syncCases,caseNotices,findings} from './expedienteCases.js'
+import {evaluateDossier} from './demo-api.js'
+import {getFile} from './deliveries/client.js'
+import {readable,summary as evaluationSummary} from './expediente.js'
+import {announce} from './activity.js'
+import ActivityToasts from './ActivityToasts.jsx'
 import Notices,{Alerts,useMonitor} from './Notices'
 import {seedNotices,inboxFor,removeUnrelatedExampleNotices} from './monitor'
 import Studio from './study/Studio'
@@ -297,6 +302,33 @@ function Portfolio({server}){
     setModal({project:modal.project,page:'cases'})
   }
   const casesFor=p=>records[p.id]??live?.cases[p.id]??initialCases(p)
+  const latestProjects=useRef(projects)
+  latestProjects.current=projects
+  const verifying=useRef(new Set())
+  // Cuando se resuelven todos los casos del expediente, el sistema hace una iteración más: evalúa de nuevo todos
+  // los documentos desde cero (todos los agentes) y, si no queda nada, avisa que el proyecto está bien.
+  async function verifyProject(p){
+    if(verifying.current.has(p.id))return
+    verifying.current.add(p.id)
+    try{
+      const refs=(p.projectFiles||[]).filter(ref=>readable(ref.name))
+      const files=await Promise.all(refs.map(async ref=>{const blob=await getFile(p.id,ref);return new File([blob],ref.name,{type:blob.type})}))
+      const result=await evaluateDossier(files,{anterior:null,decisiones:p.expediente?.decisiones})
+      const current=latestProjects.current.find(x=>x.id===p.id)
+      if(!current||current.expediente?.actual?.at!==p.expediente?.actual?.at)return
+      const at=Date.now()
+      const prev=current.expediente.actual
+      updateProject({...current,expediente:{...current.expediente,actual:{...result,at,verificacion:{at,completa:true}},
+        historial:[...(current.expediente.historial||[]),evaluationSummary(prev)].slice(-20)}})
+      if(!findings(result).length){
+        announce({kind:'allgood',project:p.name,detail:'La verificación completa con todos los agentes no encontró casos ni discrepancias.'})
+        setFeed(prev=>({...prev,items:[{id:'verificado-'+p.id+'-'+at,project:p.id,expediente:true,time:at,read:false,source:'Control del expediente',
+          title:'Proyecto verificado · todo está bien',finding:'Se resolvieron todos los casos y una verificación completa de los '+files.length+' documentos con todos los agentes no encontró discrepancias.',
+          impact:'Estado: '+result.estado+'.',description:''},...prev.items]}))
+      }
+    }catch{/* la verificación es adicional: si falla, se conserva la evaluación vigente */}
+    finally{verifying.current.delete(p.id)}
+  }
   // Cada evaluación del expediente (al crear, al cambiar documentos, al sincronizar Drive o al reevaluar)
   // se concilia una sola vez con los casos del proyecto. También cubre proyectos evaluados antes de esta integración.
   const [synced,setSynced]=useStored('expediente-sync',{},space)
@@ -310,7 +342,9 @@ function Portfolio({server}){
     for(const p of due){
       const at=p.expediente.actual.at??Date.now()
       const version=p.versions?.at(-1)?.id??null
+      const before=casesFor(p).filter(c=>c.auto&&!c.closed).length
       const {items,events}=syncCases(casesFor(p),p.expediente.actual,{project:p.id,version,at})
+      if(before>0&&!items.some(c=>c.auto&&!c.closed)&&!findings(p.expediente.actual).length&&!p.expediente.actual.verificacion)verifyProject(p)
       if(!events.length)continue
       changed[p.id]=items
       notices.push(...caseNotices(p,events,{version,at}))
@@ -360,7 +394,7 @@ function Portfolio({server}){
     setProjects(prev=>[p,...prev])
     tab('all');window.scrollTo(0,0)
   }
-  return <LiveContext.Provider value={live}><DriveSync projects={projects} save={updateProject} notify={n=>setFeed(prev=>prev.items.some(x=>x.id===n.id)?prev:{...prev,items:[n,...prev.items]})}><div className="workspace">
+  return <LiveContext.Provider value={live}><DriveSync projects={projects} save={updateProject} notify={n=>setFeed(prev=>prev.items.some(x=>x.id===n.id)?prev:{...prev,items:[n,...prev.items]})}><div className="workspace"><ActivityToasts/>
     <Header view={view} tab={tab} alerts={modal?null:alerts}/>
     {view==='sources'?<Sources/>:<main className="catalog">
       <div className="heading">

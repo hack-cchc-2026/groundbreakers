@@ -199,16 +199,6 @@ function AutoReport({item,change,openControl,project,expediente,save,initial}){
   </section>
 }
 
-function CaseNotices({events,open,title}){
-  if(!events?.length)return null
-  return <section className="case-notices" aria-label={title||'Notificaciones del caso'}>
-    {title&&<h3>{title}</h3>}
-    {events.map(n=><button key={n.id} className={n.read?'':'unread'} onClick={()=>open(n.id)}>
-      <Bell size={16}/><span>{n.title}</span>
-      {!n.read&&<b>Sin leer</b>}
-    </button>)}
-  </section>
-}
 
 export default function Cases({project:p,items,save,expediente,openReport,openDelivery,openControl,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
   const [closed,setClosed]=useState(!!launch?.closed)
@@ -273,7 +263,6 @@ export default function Cases({project:p,items,save,expediente,openReport,openDe
         </div>
         {!closed&&monitorBar}
         {!closed&&(p.audits||[]).filter(audit=>audit.files.some(file=>file.url)).map(audit=><AuditLinks key={audit.id} audit={audit}/>)}
-        <CaseNotices events={notices.get(null)} open={openNotice} title="Notificaciones del proyecto"/>
         {visible.length||alertList.length?<div className="case-list" key={closed?'closed':'open'}>
           {alertList}
           {visible.map(c=><div className="case-row" key={c.id}>
@@ -285,7 +274,6 @@ export default function Cases({project:p,items,save,expediente,openReport,openDe
             </div>
             <ChevronRight size={19}/>
             </button>
-            <CaseNotices events={notices.get(c.id)} open={openNotice}/>
           </div>)}
         </div>:<div className="no-cases">
           <FolderOpen size={34}/>
@@ -294,7 +282,6 @@ export default function Cases({project:p,items,save,expediente,openReport,openDe
         </div>}
       </>}
       {writing&&<Evaluation project={p} source={item} submit={submit} option={option}/>}
-      {item&&!writing&&<CaseNotices events={notices.get(item.id)} open={openNotice} title="Notificaciones del caso"/>}
       {item&&!writing&&(item.deliveryId?<section className="case-report">
         <h3>{item.description}</h3>
         <p>{item.report.reason} El estado se actualiza al revisar los antecedentes en la entrega.</p>

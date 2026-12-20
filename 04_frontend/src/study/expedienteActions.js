@@ -7,6 +7,7 @@ import {reevaluate,replaceFiles,fingerprint} from '../expediente.js'
 import {writeBack,approvalRecord} from '../drive/writeBack.js'
 import {currentToken} from '../drive/sync.js'
 import {writtenRef} from '../drive/googleSync.js'
+import {announce} from '../activity.js'
 
 export const deps={getFile,evaluate:evaluateDossier}
 export const fromDrive=(p,s)=>Boolean(p.projectFiles?.find(f=>f.name===s.documento)?.driveId)
@@ -32,6 +33,7 @@ export async function approveSuggestion(p,s,{saveProject}){
       throw new Error(message)
     }
   }
+  if(written)announce({kind:'upload',provider:'Google Drive',files:[ref.name+(s.revision_propuesta?' · '+s.revision_propuesta:'')]})
   const [stored]=await originals(p.id,[{name:ref.name,file:corrected,source:ref.source}])
   const kept=written?writtenRef(stored,ref,written,at):stored
   const swap=replaceFiles(p,[kept],'Sugerencia aprobada · '+(s.codigo||s.documento)+' '+(s.revision_propuesta||''))

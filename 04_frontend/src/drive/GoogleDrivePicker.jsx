@@ -3,6 +3,7 @@ import {downloadDriveFile} from './download'
 import {rememberToken} from './sync.js'
 import {FOLDER, fileMeta, linkFor, listChildren, simulated, walkFolder} from './googleApi.js'
 import {readable} from '../expediente.js'
+import {announce} from '../activity.js'
 import './googleDrive.css'
 
 const clientId = import.meta.env.VITE_GOOGLE_DRIVE_CLIENT_ID
@@ -163,6 +164,7 @@ export default function GoogleDrivePicker({onImport, onPick, onBusy, disabled, o
       if (!active()) return
       if (imported.length) {
         rememberToken(token)
+        announce({kind: 'download', provider: 'Google Drive', files: imported.map(f => f.name)})
         latestImport.current(imported)
       }
       finish(failures)

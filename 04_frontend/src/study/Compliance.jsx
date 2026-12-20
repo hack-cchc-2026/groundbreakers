@@ -129,7 +129,7 @@ export default function Compliance({p,commit,saveProject,items,openCase,drive}){
     </details>}
 
     {(changed.length>0||e.agentes)&&<details className="compliance-changes">
-      <summary>{e.cambios?.primera?'Primera evaluación':'Cambios desde la evaluación anterior'} · {e.agentes.filter(a=>a.ejecutado).length} de {e.agentes.length} agentes ejecutados</summary>
+      <summary>{e.verificacion?'Verificación completa':e.cambios?.primera?'Primera evaluación':'Cambios desde la evaluación anterior'} · {e.agentes.filter(a=>a.ejecutado).length} de {e.agentes.length} agentes ejecutados</summary>
       {!e.cambios?.primera&&changed.map(d=><p key={d.archivo}><strong>{d.archivo}</strong> · {d.estado}{d.revision?' · '+(d.revision_anterior||'?')+' → '+d.revision:''}
         {Array.isArray(d.campos)&&d.campos.length>0&&typeof d.campos[0]==='object'?': '+d.campos.map(c=>c.nombre.toLowerCase()+' '+c.antes+' → '+c.despues).join(', '):''}</p>)}
       <ul className="agent-runs">{e.agentes.map(a=><li key={a.agente} className={a.ejecutado?'ran':''}><b>{a.agente}</b> {a.ejecutado?'ejecutado':'sin cambios'} · {a.motivo}</li>)}</ul>
