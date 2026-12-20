@@ -52,7 +52,7 @@ export default function AutoCaseActions({item,project,expediente,save,initial}){
       <h3>Corrección sugerida</h3>
       <dl className="auto-facts">{facts({documento:s.documento,ubicacion:f.ubicacion,actual:f.valor_actual,propuesto:f.valor_propuesto,
         fuente:[ctx.rector?.codigo,ctx.rector?.revision].filter(Boolean).join(' '),motivo:f.motivo}).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      {s.cambios.length>1&&<small>También se actualizan: {s.cambios.filter(c=>c!==s.cambios.find(x=>x.campo===f.campo)).map(c=>c.nombre.toLowerCase()+' ('+c.valor_actual+' → '+c.valor_propuesto+')').filter((v,i,a)=>a.indexOf(v)===i).join(', ')}.</small>}
+      {s.cambios.length>1&&<small>También se actualizan: {s.cambios.filter(c=>c!==s.cambios.find(x=>x.campo===f.campo)).map(c=>c.nombre.charAt(0).toLowerCase()+c.nombre.slice(1)+' ('+c.valor_actual+' → '+c.valor_propuesto+')').filter((v,i,a)=>a.indexOf(v)===i).join(', ')}.</small>}
       <div className="tools">
         {approveButton()}
         <button className="soft" disabled={!!busy} onClick={()=>{setMode('custom');setResult(null)}}><PencilLine size={16}/>Proponer otra corrección</button>

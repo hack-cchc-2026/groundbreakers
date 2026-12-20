@@ -42,7 +42,7 @@ test('un incumplimiento normativo ofrece modificar dentro del límite, revisar l
 test('«Cambia la memoria a 15,50 m» coincide con el plano vigente: vista previa y aprobación', () => {
   const r = interpret(ctxOf(), 'Cambia la memoria a 15,50 m')
   assert.equal(r.intent, 'apply')
-  assert.equal(r.message, 'La modificación coincide con altura total indicada en plano de arquitectura ARQ-01 R02. Se actualizará memoria descriptiva de 16,50 m a 15,50 m.')
+  assert.equal(r.message, 'La modificación coincide con el valor de altura total indicado en el plano de arquitectura ARQ-01 R02. Se actualizará la memoria descriptiva de 16,50 m a 15,50 m.')
   assert.deepEqual(r.preview, {documento: 'PR-A21_MEM-01_Memoria.pdf', ubicacion: 'pág. 1', actual: '16,50 m', propuesto: '15,50 m', fuente: 'ARQ-01 R02', motivo: 'ARQ-01 R02 rige este dato y declara 15,50 m.'})
 })
 
@@ -55,7 +55,7 @@ test('17 m contradice el plano vigente y supera el límite normativo', () => {
   const r = interpret(ctxOf(), 'Que la memoria diga 17 m')
   assert.equal(r.intent, 'contradicts')
   assert.equal(r.status, 'blocked')
-  assert.match(r.message, /17,00 m contradice ARQ-01 R02.*15,50 m y supera el máximo de 16,00 m de la zona EA5/)
+  assert.match(r.message, /17,00 m contradice ARQ-01 R02.*15,50 m, y supera el máximo de 16,00 m de la zona EA5/)
 })
 
 test('sin cifra se pide solo el valor que falta, sin costos ni plazos', () => {

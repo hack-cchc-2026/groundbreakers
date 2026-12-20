@@ -96,6 +96,25 @@ Las notificaciones de Drive llevan `expediente: true` y no cuentan como alertas 
 - Si el problema reaparece, el agente reabre su caso. Un caso que cerró una persona se respeta.
 - Las notificaciones (`expediente: true`, `caseId`) van ligadas al caso y no se cuentan como alertas. El informe general suma los casos abiertos a los riesgos pendientes.
 
+
+Las alternativas de un caso del expediente dependen del tipo de hallazgo y las arma [`caseProposal.js`](../04_frontend/src/caseProposal.js) con los datos estructurados de la evaluación, no con palabras clave:
+
+- **Discrepancia documental:** aplicar la corrección sugerida, revisar el documento de origen, proponer otra corrección o rechazar.
+- **Incumplimiento normativo:** proponer un valor que cumpla, revisar la norma o evaluar otro diseño.
+- **Información insuficiente:** indicar el dato faltante o cargar el documento que lo declara.
+
+Estos casos nunca muestran alternativas de plazo o costo.
+
+Una propuesta escrita por la persona se interpreta con el contexto completo del caso: hallazgo, agente, documento afectado y rector, valores actual y esperado, límite normativo del mismo dato, evidencia e historial. El código lee la cifra y su unidad (tolera errores de tipeo) y la contrasta así:
+
+- **`apply`:** la cifra coincide con el documento rector. Se muestra una vista previa y se pide aprobación.
+- **`contradicts`:** contradice el rector o supera el límite normativo.
+- **`design`:** cambia el documento rector, así que se trata como un cambio de diseño.
+- **`missing`:** pide solo el dato que falta.
+
+La propuesta queda en `proposals[]` y en `auto.eventos` del mismo caso, que conserva su `auto`, su clave, su sugerencia y su evidencia. La aprobación desde el caso usa la misma lógica que Control del expediente ([`expedienteActions.js`](../04_frontend/src/study/expedienteActions.js)), incluida la actualización en Google Drive. El caso se cierra solo cuando la nueva evaluación comprueba la corrección.
+
+`syncCases` recupera un caso que perdió su vínculo con el hallazgo, pero solo con evidencia inequívoca: un único caso sin `auto` cuya descripción o historial coincide exactamente con el hallazgo vigente. Ese caso se recupera sin duplicarse y conserva el texto del usuario como propuesta.
 ### Espacio de trabajo vivo (`/api/workspace`)
 
 La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`05_datos/demo/workspace.json`](../05_datos/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../03_backend/domino/api/workspace.py) y [`domino/workspace`](../03_backend/domino/workspace/__init__.py).

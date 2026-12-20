@@ -301,7 +301,8 @@ function Portfolio({server}){
   // se concilia una sola vez con los casos del proyecto. También cubre proyectos evaluados antes de esta integración.
   const [synced,setSynced]=useStored('expediente-sync',{},space)
   useEffect(()=>{
-    const mark=p=>{const e=p.expediente?.actual;return e?.estado?String(e.at??e.documentos?.map(d=>d.sha256).join()):null}
+    // El prefijo de la marca obliga a conciliar una vez más todo proyecto cuando cambian las reglas (v2: recupera casos sin vínculo).
+    const mark=p=>{const e=p.expediente?.actual;return e?.estado?'v2|'+String(e.at??e.documentos?.map(d=>d.sha256).join()):null}
     // Espera a que la obra tenga sus versiones (se crean justo después de agregarla) para registrar en cuál se detectó.
     const due=projects.filter(p=>p.versions&&mark(p)&&synced[p.id]!==mark(p))
     if(!due.length)return

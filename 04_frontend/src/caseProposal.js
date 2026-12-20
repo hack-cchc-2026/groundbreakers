@@ -91,7 +91,8 @@ export function caseContext(item, evaluation, project) {
 }
 
 const code = d => d ? [d.codigo || d.archivo, d.revision].filter(Boolean).join(' ') : ''
-const kindName = d => (d?.tipo_nombre || 'documento').toLowerCase()
+const ARTICLE = {plano: 'el', memoria: 'la', especificaciones: 'las', presupuesto: 'el', ficha: 'la', programa: 'el', cronograma: 'el'}
+const kindName = d => (ARTICLE[d?.tipo] || 'el') + ' ' + (d?.tipo_nombre || 'documento').toLowerCase()
 
 // Alternativas según la naturaleza del hallazgo y lo que el sistema puede ejecutar de verdad.
 export function contextOptions(ctx) {
@@ -183,12 +184,12 @@ export function interpret(ctx, text) {
   }
   if (sameValue(value, f.expected?.value)) {
     return {...base, intent: 'apply', status: 'ok', value,
-      message: 'La modificación coincide con ' + (f.nombre.toLowerCase()) + ' indicada en ' + kindName(ctx.rector) + ' ' + code(ctx.rector) + '. Se actualizará ' + kindName(ctx.documento) + ' de ' + f.valor_actual + ' a ' + f.valor_propuesto + '.',
+      message: 'La modificación coincide con el valor de ' + f.nombre.toLowerCase() + ' indicado en ' + kindName(ctx.rector) + ' ' + code(ctx.rector) + '. Se actualizará ' + kindName(ctx.documento) + ' de ' + f.valor_actual + ' a ' + f.valor_propuesto + '.',
       preview: {documento: ctx.documento?.archivo, ubicacion: f.ubicacion, actual: f.valor_actual, propuesto: f.valor_propuesto, fuente: code(ctx.rector), motivo: f.motivo}}
   }
   const reasons = [code(ctx.rector) ? 'contradice ' + code(ctx.rector) + ', que rige este dato y declara ' + f.valor_propuesto : null, exceeds ? limitText : null].filter(Boolean)
   return {...base, intent: 'contradicts', status: 'blocked', value,
-    message: shown + ' ' + (reasons.join(' y ') || 'no coincide con el documento rector') + '. ' +
+    message: shown + ' ' + (reasons.join(', y ') || 'no coincide con el documento rector') + '. ' +
       (ctx.aplicable ? 'La corrección que coincide con el diseño vigente es ' + f.valor_propuesto + '.' : '') +
       (code(ctx.rector) ? ' Si el diseño debe cambiar, corresponde una revisión de ' + code(ctx.rector) + '.' : '')}
 }
