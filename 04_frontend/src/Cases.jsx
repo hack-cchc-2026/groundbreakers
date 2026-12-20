@@ -1,5 +1,5 @@
 import React, {useState,useEffect,useRef} from 'react'
-import {ClipboardCheck, GitCompareArrows, Bell, Plus, ChevronLeft, ChevronRight, ChevronDown, CircleCheck, CircleAlert, Clock3, FileQuestion, FolderOpen, Archive, RotateCcw, PencilLine, ScanSearch} from 'lucide-react'
+import {ClipboardCheck, GitCompareArrows, Bell, Plus, ChevronLeft, ChevronRight, ChevronDown, CircleCheck, CircleAlert, Clock3, FileQuestion, FolderOpen, Archive, RotateCcw, PencilLine, ScanSearch, Bot, FileText, ShieldCheck} from 'lucide-react'
 import {duration,numberOf,outcomes,analyze,suggestions,optionsFor,ownOption,proposalText} from './caseReview'
 import Meeting from './Meeting'
 import {subject} from './study/provenance'
@@ -9,6 +9,8 @@ import {useInk} from './live/Motion.jsx'
 import {useLive} from './live/LiveContext.js'
 import {references} from './study/Views'
 import {AuditLinks} from './AuditCase.jsx'
+import {manualToggle} from './expedienteCases.js'
+import {date} from './study/study'
 import './cases.css'
 
 const icons={ok:CircleCheck,blocked:CircleAlert,missing:FileQuestion,pending:Clock3}
@@ -154,6 +156,47 @@ function Report({item,edit,change,compareCase,hasDesign,project,openMatches}){
   </section>
 }
 
+// Estado de un caso detectado por un agente: lo resuelve la evidencia de los documentos.
+function AutoState({item}){
+  const resolved=item.closed&&item.report.status==='ok'
+  return <span className={'pill '+(resolved?'green':item.closed?'blue':item.report.status==='blocked'?'red':'amber')}>
+    {resolved?'Resuelto':item.closed?'Cerrado por el usuario':item.report.status==='blocked'?item.auto.tipo:'Faltan datos'}</span>
+}
+export const AutoTag=({item})=><small className="auto-tag"><Bot size={13}/>Detectado por el agente de {item.auto.agente} · Prioridad {item.auto.prioridad}</small>
+
+const eventLabel={abierto:'Detectado',actualizado:'Actualizado',cerrado:'Cerrado',reabierto:'Reabierto'}
+function AutoReport({item,change,openControl}){
+  const a=item.auto
+  const doc=a.documento
+  const rows=[['Agente responsable',a.agente],['Tipo de hallazgo',a.tipo],['Prioridad',a.prioridad],
+    ['Documento de origen',doc?[doc.codigo||doc.archivo,doc.revision].filter(Boolean).join(' · '):null],
+    ['Página y ubicación',doc?[doc.ubicacion,doc.texto?'«'+String(doc.texto).trim()+'»':null].filter(Boolean).join(' · '):null],
+    ['Valor encontrado',a.valor],['Valor permitido o esperado',a.permitido],
+    ['Versión del proyecto',a.version!=null?'V'+a.version:null],['Detectado',date(a.detectado)]].filter(([,v])=>v!=null&&v!=='')
+  return <section className="case-report auto-report">
+    <AutoTag item={item}/>
+    <div className={'decision '+item.report.status} role="status">
+      <AutoState item={item}/>
+      <p>{item.report.reason}</p>
+    </div>
+    <dl className="auto-facts">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    {a.fuente?.cita&&<p className="auto-source"><FileText size={14}/>{a.fuente.url?<a href={a.fuente.url+(a.fuente.pagina?'#page='+a.fuente.pagina:'')} target="_blank" rel="noreferrer">{a.fuente.cita}</a>:a.fuente.cita}</p>}
+    {a.fuente?.documento&&<p className="auto-source"><FileText size={14}/>Documento rector: {a.fuente.documento}{a.fuente.revision?' '+a.fuente.revision:''}</p>}
+    {!item.closed&&a.recomendaciones?.length>0&&<><h3>Recomendaciones</h3><ul className="auto-steps">{a.recomendaciones.map((r,i)=><li key={i}>{r}</li>)}</ul></>}
+    <details open={a.eventos.length>1}><summary>Historial del caso ({a.eventos.length})</summary>
+      <ul className="auto-history">{[...a.eventos].reverse().map((e,i)=><li key={i}><b>{eventLabel[e.tipo]||e.tipo} · {date(e.at)}{e.version!=null?' · V'+e.version:''}</b> {e.detalle}</li>)}</ul>
+      {item.history.map((revision,i)=><div className="past-report" key={i}><small>Evidencia anterior</small><p>{revision.report.reason}</p></div>)}
+    </details>
+    <div className="case-actions">
+      {openControl&&<button className="primary" onClick={openControl}><ShieldCheck size={17}/>Ver en Control del expediente</button>}
+      <button className="secondary" onClick={change}>
+        {item.closed?<><RotateCcw size={16}/>Reabrir caso</>:<><Archive size={16}/>Cerrar caso</>}
+      </button>
+    </div>
+    {!item.closed&&<small>El agente cierra este caso cuando una nueva evaluación comprueba que se resolvió. Rechazar una sugerencia no lo resuelve.</small>}
+  </section>
+}
+
 function CaseNotices({events,open,title}){
   if(!events?.length)return null
   return <section className="case-notices" aria-label={title||'Notificaciones del caso'}>
@@ -165,7 +208,7 @@ function CaseNotices({events,open,title}){
   </section>
 }
 
-export default function Cases({project:p,items,save,openReport,openDelivery,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
+export default function Cases({project:p,items,save,openReport,openDelivery,openControl,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
   const [closed,setClosed]=useState(!!launch?.closed)
   const tabs=useInk()
   const [selected,select]=useState(launch?.caseId??null)
@@ -202,7 +245,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
     setFromNotice(false);select(id);write(false)
   }
   function change(){
-    save(items.map(c=>c.id===item.id?{...c,closed:!c.closed}:c))
+    save(items.map(c=>c.id===item.id?manualToggle(c):c))
     setClosed(!item.closed);select(null)
   }
   return <>
@@ -213,7 +256,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
       </div>
       {list?<button className="primary" onClick={()=>startEdit(null)}><Plus size={18}/>Nuevo caso</button>:
         !writing&&<div className="tools"><span className={'pill '+(item.closed?'green':'blue')}>{item.closed?'Cerrado':'Abierto'}</span>
-          {item.deliveryId?<button className="primary" onClick={()=>openDelivery(item.deliveryId)}>Ir a la entrega</button>:<button className="primary" onClick={()=>openReport(item.id)}><ClipboardCheck size={17}/>Informe del caso</button>}</div>}
+          {item.auto?null:item.deliveryId?<button className="primary" onClick={()=>openDelivery(item.deliveryId)}>Ir a la entrega</button>:<button className="primary" onClick={()=>openReport(item.id)}><ClipboardCheck size={17}/>Informe del caso</button>}</div>}
     </div>
     {hasDesign&&!writing&&!item.pending&&study}
     <div className="case-surface">
@@ -231,7 +274,8 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
             <button className="case-summary" onClick={()=>select(c.id)}>
             <div><small>{numberOf(c.id)}{c.report&&' · '+c.report.topic}</small>
               <strong>{c.description.split(/\.(?:\s|$)/)[0]||c.description}</strong>
-              {c.deliveryId?<span className={'pill '+(c.closed?'green':'amber')}>{c.closed?'Resuelto':'Faltan antecedentes'}</span>:<Result status={c.pending?'pending':c.report.status}/>}
+              {c.auto&&<AutoTag item={c}/>}
+              {c.auto?<AutoState item={c}/>:c.deliveryId?<span className={'pill '+(c.closed?'green':'amber')}>{c.closed?'Resuelto':'Faltan antecedentes'}</span>:<Result status={c.pending?'pending':c.report.status}/>}
             </div>
             <ChevronRight size={19}/>
             </button>
@@ -250,7 +294,7 @@ export default function Cases({project:p,items,save,openReport,openDelivery,cont
         <p>{item.report.reason} El estado se actualiza al revisar los antecedentes en la entrega.</p>
         {item.report.steps.map((step,i)=><p key={i}>{step}</p>)}
         <button className="textlink" onClick={()=>openDelivery(item.deliveryId)}>Revisar antecedentes <ChevronRight size={17}/></button>
-      </section>:item.pending?<CaseReview item={item} project={p}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change} project={p} openMatches={openMatches}/>)}
+      </section>:item.auto?<AutoReport item={item} change={change} openControl={openControl}/>:item.pending?<CaseReview item={item} project={p}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change} project={p} openMatches={openMatches}/>)}
     </div>
   </>
 }

@@ -160,7 +160,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
         </div>
       </nav>
       <main className="studio-main" ref={top}>
-        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
+        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} openControl={()=>{go('summary');setJump({id:'compliance-title',at:Date.now()})}} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
           designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
           notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
           monitorBar={<MonitorBar p={p} events={notices.filter(n=>!n.version)} monitor={monitor}/>}
@@ -224,7 +224,7 @@ function Overview(props){
       </div>
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>
     </section>
-    <Compliance p={p} commit={commit} saveProject={saveProject}/>
+    <Compliance p={p} commit={commit} saveProject={saveProject} items={items} openCase={openCase}/>
     <div className="metric-strip panel project-counts">
       {counters.map(([Icon,label,n,click])=><button key={label} onClick={click}>
         <span><Icon size={16}/>{label}</span><strong><CountUp value={n}/></strong>

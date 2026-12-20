@@ -291,7 +291,7 @@ export default function Notices({monitor:m,projects,records,act,openStudy,close}
         {event.raw&&<details className="notice-raw"><summary>Aviso original</summary><p>{event.raw}</p></details>}
         {event.resolvedAt&&<p className="notice-origin">Evento resuelto · Puedes reabrirlo desde Casos.</p>}
         {(!event.caseId||event.resolvedAt)&&<button className="linked-case" onClick={()=>openStudy(event)}><FolderOpen size={18}/>{event.version?'Comparar versiones':!event.resolvedAt&&event.key==='access'?'Simular impacto en la oferta':'Ver en Monitoreo'}</button>}
-        {!event.resolvedAt&&<><h3>Alternativas recomendadas</h3>
+        {!event.resolvedAt&&!event.expediente&&<><h3>Alternativas recomendadas</h3>
         <Alternatives description={event.description} options={solutions(event)} choose={option=>act(event,related,option)} disabled={related?.pending}/></>}
         {related&&<button className="linked-case" onClick={()=>act(event,related,null)}><FolderOpen size={18}/>Ver {numberOf(related.id)} · {related.pending?'En revisión':related.closed?'Cerrado':'Abierto'}</button>}
         {!event.resolvedAt&&!related&&<small className="notice-help">Elige una alternativa para editarla. Al evaluarla se creará un caso en esta obra.</small>}

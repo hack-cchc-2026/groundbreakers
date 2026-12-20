@@ -37,8 +37,8 @@ export function ProjectReport({p,items,notices,versions,go,showCases}){
           <option value="closed">Cerrados ({r.rows.length-r.open.length})</option><option value="approved">Aprobados ({r.approved.length})</option>
         </select></div>
       {visible.length>0&&<div className="report-line report-columns" aria-hidden="true"><span>Caso</span><span>Evaluación</span><span>Cambio de costo</span><span>Cambio de plazo</span></div>}
-      {visible.map(({item,title,state,color,approved,decision})=><button key={item.id} className="report-line" onClick={()=>go('caseReport',item.id)}>
-        <span><small>{numberOf(item.id)} · {item.closed?'Cerrado':'Abierto'}</small><b>{title}</b></span>
+      {visible.map(({item,title,state,color,approved,decision})=><button key={item.id} className="report-line" onClick={()=>item.auto?showCases({caseId:item.id}):go('caseReport',item.id)}>
+        <span><small>{numberOf(item.id)} · {item.closed?'Cerrado':'Abierto'}{item.auto&&' · Agente de '+item.auto.agente}</small><b>{title}</b></span>
         <span className={'pill '+color}>{state}</span>
         <span><small>Costo</small>{approved?delta(decision.cost,'UF'):'—'}</span>
         <span><small>Plazo</small>{approved?delta(decision.days,'days'):'—'}</span><ChevronRight size={17}/>
@@ -52,9 +52,13 @@ export function ProjectReport({p,items,notices,versions,go,showCases}){
         <span>{numberOf(item.id)} · {item.description}</span><span className={'pill '+(item.closed?'green':'amber')}>{item.closed?'Resuelto':'Pendiente'}</span><ChevronRight size={17}/>
       </button>)}
     </section>}
-    <section className="panel"><div className="intro-line"><h3><AlertTriangle/>Riesgos pendientes ({r.active.length})</h3>
+    <section className="panel"><div className="intro-line"><h3><AlertTriangle/>Riesgos pendientes ({r.active.length+r.findings.length})</h3>
       <button className="textlink" onClick={()=>go('monitor')}>Ver alertas en Casos <ArrowRight size={16}/></button></div>
-      {!r.active.length&&<p>Sin alertas activas.</p>}
+      {!r.active.length&&!r.findings.length&&<p>Sin alertas activas ni hallazgos abiertos.</p>}
+      {r.findings.map(({item,title})=><button className="row risk-row" key={'case-'+item.id} onClick={()=>showCases({caseId:item.id})}>
+        <span><small>{numberOf(item.id)} · Agente de {item.auto.agente} · {item.auto.tipo}</small><b>{title}</b><small>{item.report.reason}</small></span>
+        <span className={'pill '+(item.auto.prioridad==='Alta'?'red':'amber')}>{item.auto.prioridad}</span><ChevronRight size={17}/>
+      </button>)}
       {r.active.map(n=><button className="row risk-row" key={n.id} onClick={()=>go('monitor',n.id)}>
         <span><small>{n.category} · {weekLabel(n.weeks)}</small><b>{n.title}</b><small>{n.impact}</small></span>
         <span className={'pill '+(n.priority==='Alta'?'red':'amber')}>{n.priority}</span><ChevronRight size={17}/>

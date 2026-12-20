@@ -18,6 +18,15 @@ export function designDelta(versions){
 }
 export function caseSummary(item,design,versions){
   if(item.deliveryId)return {item,title:item.description,state:item.closed?'Resuelto':'Faltan datos',status:item.closed?'ok':'missing',approved:false,reason:item.report.reason,color:item.closed?'green':'amber'}
+  // Hallazgo del control del expediente: lo resuelve la evidencia de los documentos, no una aprobación de costo o plazo.
+  if(item.auto){
+    const resolved=item.closed&&item.report.status==='ok'
+    const status=resolved?'ok':item.report.status
+    return {item,title:subject(item),auto:true,actions:[],decision:null,approved:false,status,
+      state:resolved?'Resuelto':item.closed?'Cerrado por el usuario':status==='blocked'?item.auto.tipo:'Faltan datos',
+      reason:item.report.reason+(item.auto.fuente?.cita?' Fuente: '+item.auto.fuente.cita+'.':''),
+      color:resolved?'green':status==='blocked'?'red':'amber'}
+  }
   const current=versions.at(-1)
   const isDesign=design?.id===item.id
   const evaluation=isDesign?evaluate(current.data):null
@@ -39,15 +48,18 @@ export function caseSummary(item,design,versions){
 export function projectReport(p,items,notices,versions){
   const design=designCase(p,items)
   const rows=items.map(c=>caseSummary(c,design,versions))
-  const active=filterIncidents(notices.filter(n=>n.project===p.id&&!n.version).map(n=>incidentInfo(n,versions.at(-1).data)),'active')
+  const active=filterIncidents(notices.filter(n=>n.project===p.id&&!n.version&&!n.expediente).map(n=>incidentInfo(n,versions.at(-1).data)),'active')
   const approved=rows.filter(c=>c.approved)
   const blocked=rows.filter(c=>!c.item.closed&&(c.status==='blocked'||c.decision?.type==='Devuelta'))
   const open=rows.filter(c=>!c.item.closed)
-  const waiting=rows.filter(c=>!c.approved&&(!c.item.closed||c.status==='pending'||(c.status==='ok'&&!c.item.deliveryId)||c.decision))
+  const waiting=rows.filter(c=>!c.approved&&(!c.item.closed||c.status==='pending'||(c.status==='ok'&&!c.item.deliveryId&&!c.auto)||c.decision))
+  // Hallazgos abiertos de los agentes: son riesgos del proyecto aunque no sean alertas del monitoreo.
+  const findings=open.filter(c=>c.auto)
   const high=active.filter(n=>n.priority==='Alta')
   const status=blocked.length?'Con bloqueos':!rows.length&&!active.length?'Sin evaluación':
     waiting.length||active.length?'En revisión':'Sin bloqueos registrados'
-  const summary=blocked.length?'Hay propuestas abiertas que requieren ajustes. Revisa los casos marcados en rojo.':
+  const summary=blocked.some(c=>c.auto)?'Hay hallazgos de los agentes sin resolver. Revisa los casos marcados en rojo.':
+    blocked.length?'Hay propuestas abiertas que requieren ajustes. Revisa los casos marcados en rojo.':
     high.length?'Revisa las alertas de prioridad alta antes de cerrar la evaluación.':
     waiting.length?'Quedan casos por revisar o pendientes de decisión.':
     active.length?'Quedan alertas activas por revisar.':!rows.length?'Crea un caso para evaluar el primer cambio.':
@@ -56,7 +68,7 @@ export function projectReport(p,items,notices,versions){
     const values=approved.map(c=>c.decision[key]).filter(Number.isFinite)
     return {value:values.length?Math.round(values.reduce((a,b)=>a+b,0)*100)/100:null,count:values.length}
   }
-  return {rows,active,approved,blocked,open,waiting,high,status,summary,cost:total('cost'),days:total('days')}
+  return {rows,active,findings,approved,blocked,open,waiting,high,status,summary,cost:total('cost'),days:total('days')}
 }
 
 export function limitsFor(description){

@@ -1,8 +1,10 @@
 import React,{useState} from 'react'
-import {ShieldCheck,FileText,Check,X,RefreshCw,GitCompareArrows,Scale,CircleAlert} from 'lucide-react'
+import {ShieldCheck,FileText,Check,X,RefreshCw,GitCompareArrows,Scale,CircleAlert,FolderOpen} from 'lucide-react'
 import {applySuggestion,evaluateDossier} from '../demo-api.js'
 import {getFile,originals} from '../deliveries/client'
 import {reevaluate,replaceFiles,fingerprint,tone,readable} from '../expediente.js'
+import {caseFor,controlKey,suggestionKey} from '../expedienteCases.js'
+import {numberOf} from '../caseReview.js'
 import {date} from './study'
 import './compliance.css'
 
@@ -11,7 +13,14 @@ const pillFor={'CUMPLE':'green','NO CUMPLE':'red','NO VERIFICABLE':'amber'}
 
 // Control determinista del expediente: norma de la comuna y zona, coherencia entre documentos y cambios
 // propuestos. Cada sugerencia espera la decisión de una persona.
-export default function Compliance({p,commit,saveProject}){
+// Botón «Ver caso»: cada hallazgo vigente tiene su caso en Casos (lo crea la conciliación del portafolio).
+function CaseLink({items,id,open}){
+  const item=caseFor(items||[],id)
+  if(!item||!open)return null
+  return <button className="soft case-link" onClick={()=>open(item.id)}><FolderOpen size={15}/>Ver caso · {numberOf(item.id)}{item.closed?' · Cerrado':''}</button>
+}
+
+export default function Compliance({p,commit,saveProject,items,openCase}){
   const [busy,setBusy]=useState('')
   const [error,fail]=useState('')
   const e=p.expediente?.actual
@@ -76,7 +85,8 @@ export default function Compliance({p,commit,saveProject}){
         <th>{c.nombre}</th><td>{c.valor==null?'Sin dato':c.detalle.split(' frente')[0]}</td><td>{c.limite.toLocaleString('es-CL')}{c.unidad&&' '+c.unidad}</td>
         <td><span className={'pill '+pillFor[c.estado]}>{c.estado}</span></td>
         <td>{c.fuentes.map(f=><small key={f.archivo+f.texto} className="source" title={f.texto||''}><FileText size={13}/>{where(f)}</small>)}
-          {c.correccion&&<p className="fix">{c.correccion}</p>}{c.estado==='NO VERIFICABLE'&&<p className="fix">{c.detalle}</p>}</td>
+          {c.correccion&&<p className="fix">{c.correccion}</p>}{c.estado==='NO VERIFICABLE'&&<p className="fix">{c.detalle}</p>}
+          {c.estado!=='CUMPLE'&&<CaseLink items={items} id={controlKey(c)} open={openCase}/>}</td>
       </tr>)}</tbody></table></div>}
 
     <h4><GitCompareArrows size={16}/>Coherencia entre documentos</h4>
@@ -96,6 +106,7 @@ export default function Compliance({p,commit,saveProject}){
           {decision?.estado==='rechazada'&&<span className="pill amber">Rechazada · la discrepancia sigue abierta</span>}
           {s.aplicable&&<button className="primary" disabled={!!busy} onClick={()=>approve(s)}><Check size={16}/>{busy===s.id?'Aplicando…':'Aprobar y corregir '+(s.codigo||s.documento)}</button>}
           {decision?.estado!=='rechazada'&&<button className="soft" disabled={!!busy} onClick={()=>reject(s)}><X size={16}/>Rechazar</button>}
+          <CaseLink items={items} id={suggestionKey(s)} open={openCase}/>
         </div>
       </article>})}
 

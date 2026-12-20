@@ -14,10 +14,10 @@ export function portfolioPriorities(projects, casesFor, notices, live) {
 
     const openCases = casesFor(project).filter(c => !c.closed && !c.deliveryId)
     const blocked = latest(openCases.filter(c => !c.pending && c.report?.status === 'blocked'), 'started')
-    if (blocked) return {project, rank: 4, reason: fromCase(blocked, 'Caso con restricción')}
+    if (blocked) return {project, rank: 4, reason: fromCase(blocked, blocked.auto?.tipo || 'Caso con restricción')}
 
     const awaiting = latest(openCases.filter(c => !c.pending && c.report?.status === 'missing'), 'started')
-    if (awaiting) return {project, rank: 3, reason: fromCase(awaiting, 'Faltan antecedentes')}
+    if (awaiting) return {project, rank: 3, reason: fromCase(awaiting, awaiting.auto?.tipo || 'Faltan antecedentes')}
 
     const unread = latest(alerts.filter(n => !n.read), 'time')
     if (unread) return {project, rank: 2, reason: fromNotice(unread)}

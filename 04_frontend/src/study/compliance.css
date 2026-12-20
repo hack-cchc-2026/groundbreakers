@@ -25,3 +25,4 @@
 .compliance-changes p {margin:8px 0 0;font-size:.9rem}
 .agent-runs {list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px;font-size:.88rem;color:var(--sub)}
 .agent-runs li.ran b {color:#11845d}
+.compliance .case-link {display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:.84rem}

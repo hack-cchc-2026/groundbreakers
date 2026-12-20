@@ -60,6 +60,15 @@ Al confirmar una carga, el cliente envía `project_id`, `project`, `files` y `ma
 
 `POST /api/expediente/aplicar` recibe `file` y una `sugerencia` aprobada. Si la huella del archivo ya no coincide, responde 409. Si corresponde, edita el PDF sobre el original, comprueba el valor y la revisión nuevos y devuelve la revisión corregida. El navegador conserva la versión anterior en `fileVersions` y vuelve a evaluar el expediente.
 
+#### Casos generados por el control
+
+[`expedienteCases.js`](../04_frontend/src/expedienteCases.js) convierte cada hallazgo de la evaluación en un caso del mismo apartado Casos, con `source: 'expediente'` y los datos del hallazgo en `auto`: agente, tipo, prioridad, documento, revisión, ubicación, valor encontrado, valor permitido, fuente, recomendaciones, versión, fecha de detección y `eventos` (historial). La conciliación vive en `Projects.jsx` y corre una vez por evaluación (`expediente.actual.at`, recordado en `expediente-sync`), sea al crear el proyecto, al reemplazar documentos, al sincronizar Drive o al reevaluar. También concilia los proyectos evaluados antes.
+
+- Identidad estable: `normativa|<regla>`, `informacion|<regla>` (control `NO VERIFICABLE`, distinto de un incumplimiento) y `documental|<documento afectado>|<documento rector>`. La misma evaluación no crea ni modifica casos. Si el valor cambia y el problema sigue, se actualiza el caso y se guarda la evidencia anterior.
+- Cierre automático solo con evidencia: el control pasa a `CUMPLE`, el dato faltante aparece, o ambos documentos siguen presentes y ya coinciden. Nunca se cierra si falta información, se retira un archivo, falla la evaluación o se rechaza la sugerencia.
+- Si el problema reaparece, el agente reabre su caso. Un caso que cerró una persona se respeta.
+- Las notificaciones (`expediente: true`, `caseId`) van ligadas al caso y no se cuentan como alertas. El informe general suma los casos abiertos a los riesgos pendientes.
+
 ### Espacio de trabajo vivo (`/api/workspace`)
 
 La app de `04_frontend/` (`/#/proyectos`) usa estas rutas. El estado vive en memoria y parte de [`05_datos/demo/workspace.json`](../05_datos/demo/workspace.json) (datos simulados). Implementación en [`api/workspace.py`](../03_backend/domino/api/workspace.py) y [`domino/workspace`](../03_backend/domino/workspace/__init__.py).

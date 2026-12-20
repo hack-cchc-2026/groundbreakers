@@ -7,6 +7,7 @@ import './projects.css'
 import {useCaseReviews,useLiveReviews} from './Cases'
 import {notifyCase} from './demo-api.js'
 import {initialCases} from './caseReview'
+import {syncCases,caseNotices} from './expedienteCases.js'
 import Notices,{Alerts,useMonitor} from './Notices'
 import {seedNotices,inboxFor,removeUnrelatedExampleNotices} from './monitor'
 import Studio from './study/Studio'
@@ -296,6 +297,30 @@ function Portfolio({server}){
     setModal({project:modal.project,page:'cases'})
   }
   const casesFor=p=>records[p.id]??live?.cases[p.id]??initialCases(p)
+  // Cada evaluación del expediente (al crear, al cambiar documentos, al sincronizar Drive o al reevaluar)
+  // se concilia una sola vez con los casos del proyecto. También cubre proyectos evaluados antes de esta integración.
+  const [synced,setSynced]=useStored('expediente-sync',{},space)
+  useEffect(()=>{
+    const mark=p=>{const e=p.expediente?.actual;return e?.estado?String(e.at??e.documentos?.map(d=>d.sha256).join()):null}
+    // Espera a que la obra tenga sus versiones (se crean justo después de agregarla) para registrar en cuál se detectó.
+    const due=projects.filter(p=>p.versions&&mark(p)&&synced[p.id]!==mark(p))
+    if(!due.length)return
+    const changed={},notices=[]
+    for(const p of due){
+      const at=p.expediente.actual.at??Date.now()
+      const version=p.versions?.at(-1)?.id??null
+      const {items,events}=syncCases(casesFor(p),p.expediente.actual,{project:p.id,version,at})
+      if(!events.length)continue
+      changed[p.id]=items
+      notices.push(...caseNotices(p,events,{version,at}))
+    }
+    if(Object.keys(changed).length)setRecords(prev=>({...prev,...changed}))
+    if(notices.length)setFeed(prev=>{
+      const ids=new Set(prev.items.map(n=>n.id))
+      return {...prev,items:[...notices.filter(n=>!ids.has(n.id)),...prev.items]}
+    })
+    setSynced(prev=>({...prev,...Object.fromEntries(due.map(p=>[p.id,mark(p)]))}))
+  },[projects,synced])  // eslint-disable-line react-hooks/exhaustive-deps
   const input=useRef(null)
   const matched=matchProjects(projects,search,stage,starred)
   const priorities=portfolioPriorities(matched,casesFor,feed.items,live)
@@ -311,6 +336,7 @@ function Portfolio({server}){
   async function removeProject(p){
     const next=withoutProject({projects,records,deliveries,feed},p.id)
     setProjects(next.projects);setRecords(next.records);setDeliveries(next.deliveries);setFeed(next.feed)
+    setSynced(prev=>{const {[p.id]:_,...rest}=prev;return rest})
     if(server)setRemoved(prev=>remember(prev,p.id))
     setModal(null)
     await removeFiles(p.id).catch(()=>{})  // si falla, los originales quedan huérfanos pero la obra ya no aparece
