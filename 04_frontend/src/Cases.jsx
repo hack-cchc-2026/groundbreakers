@@ -11,6 +11,7 @@ import {references} from './study/Views'
 import {AuditLinks} from './AuditCase.jsx'
 import {manualToggle} from './expedienteCases.js'
 import {date} from './study/study'
+import AutoCaseActions from './AutoCaseActions.jsx'
 import './cases.css'
 
 const icons={ok:CircleCheck,blocked:CircleAlert,missing:FileQuestion,pending:Clock3}
@@ -165,7 +166,7 @@ function AutoState({item}){
 export const AutoTag=({item})=><small className="auto-tag"><Bot size={13}/>Detectado por el agente de {item.auto.agente} · Prioridad {item.auto.prioridad}</small>
 
 const eventLabel={abierto:'Detectado',actualizado:'Actualizado',cerrado:'Cerrado',reabierto:'Reabierto'}
-function AutoReport({item,change,openControl}){
+function AutoReport({item,change,openControl,project,expediente,save,initial}){
   const a=item.auto
   const doc=a.documento
   const rows=[['Agente responsable',a.agente],['Tipo de hallazgo',a.tipo],['Prioridad',a.prioridad],
@@ -182,7 +183,8 @@ function AutoReport({item,change,openControl}){
     <dl className="auto-facts">{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     {a.fuente?.cita&&<p className="auto-source"><FileText size={14}/>{a.fuente.url?<a href={a.fuente.url+(a.fuente.pagina?'#page='+a.fuente.pagina:'')} target="_blank" rel="noreferrer">{a.fuente.cita}</a>:a.fuente.cita}</p>}
     {a.fuente?.documento&&<p className="auto-source"><FileText size={14}/>Documento rector: {a.fuente.documento}{a.fuente.revision?' '+a.fuente.revision:''}</p>}
-    {!item.closed&&a.recomendaciones?.length>0&&<><h3>Recomendaciones</h3><ul className="auto-steps">{a.recomendaciones.map((r,i)=><li key={i}>{r}</li>)}</ul></>}
+    <AutoCaseActions item={item} project={project} expediente={expediente} save={save} initial={initial}/>
+    {!item.closed&&!expediente&&a.recomendaciones?.length>0&&<><h3>Recomendaciones</h3><ul className="auto-steps">{a.recomendaciones.map((r,i)=><li key={i}>{r}</li>)}</ul></>}
     <details open={a.eventos.length>1}><summary>Historial del caso ({a.eventos.length})</summary>
       <ul className="auto-history">{[...a.eventos].reverse().map((e,i)=><li key={i}><b>{eventLabel[e.tipo]||e.tipo} · {date(e.at)}{e.version!=null?' · V'+e.version:''}</b> {e.detalle}</li>)}</ul>
       {item.history.map((revision,i)=><div className="past-report" key={i}><small>Evidencia anterior</small><p>{revision.report.reason}</p></div>)}
@@ -208,11 +210,13 @@ function CaseNotices({events,open,title}){
   </section>
 }
 
-export default function Cases({project:p,items,save,openReport,openDelivery,openControl,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
+export default function Cases({project:p,items,save,expediente,openReport,openDelivery,openControl,context,designId,study,compareCase,onCaseChange,launch,cancelNotice,notices,openNotice,monitorBar,alerts,alertCount={open:0,closed:0},openMatches=()=>{}}){
   const [closed,setClosed]=useState(!!launch?.closed)
   const tabs=useInk()
   const [selected,select]=useState(launch?.caseId??null)
-  const [writing,write]=useState(!!launch?.option||!!launch?.newCase)
+  // Un caso del expediente abre sus propias acciones (corrección, propuesta), nunca el formulario genérico.
+  const launchedAuto=launch?.caseId!=null&&items.find(c=>c.id===launch.caseId)?.auto
+  const [writing,write]=useState(!!launch?.option&&!launchedAuto||!!launch?.newCase)
   const [option,setOption]=useState(launch?.option??null)
   const [fromNotice,setFromNotice]=useState(!!launch?.option&&!!launch.notice)
   function startEdit(choice){
@@ -240,7 +244,9 @@ export default function Cases({project:p,items,save,openReport,openDelivery,open
   function submit(description){
     const id=item?.id??Math.max(0,...items.map(c=>c.id))+1
     const history=item?[{description:item.description,report:item.report,choice:item.choice,approval:item.approval,actions:item.actions,author:item.author},...item.history]:[]
-    const updated={id,description,evidence:item?.evidence,noticeId:item?.noticeId||(fromNotice?launch.notice:undefined),choice:option?.title,author:!item&&!option?undefined:option?.custom||!option||description!==option.draft?.trim()?'Usuario':option.author,started:Date.now(),pending:true,closed:false,history}
+    // Se conservan la identidad y los datos propios del caso (origen, entrega, vínculos); solo se renueva la revisión.
+    const keep=item?(({report,options,agent,fallback,reviewId,pending,approval,actions,choice,author,started,...rest})=>rest)(item):{}
+    const updated={...keep,id,description,evidence:item?.evidence,noticeId:item?.noticeId||(fromNotice?launch.notice:undefined),choice:option?.title,author:!item&&!option?undefined:option?.custom||!option||description!==option.draft?.trim()?'Usuario':option.author,started:Date.now(),pending:true,closed:false,history}
     save([updated,...items.filter(c=>c.id!==id)])
     setFromNotice(false);select(id);write(false)
   }
@@ -294,7 +300,8 @@ export default function Cases({project:p,items,save,openReport,openDelivery,open
         <p>{item.report.reason} El estado se actualiza al revisar los antecedentes en la entrega.</p>
         {item.report.steps.map((step,i)=><p key={i}>{step}</p>)}
         <button className="textlink" onClick={()=>openDelivery(item.deliveryId)}>Revisar antecedentes <ChevronRight size={17}/></button>
-      </section>:item.auto?<AutoReport item={item} change={change} openControl={openControl}/>:item.pending?<CaseReview item={item} project={p}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change} project={p} openMatches={openMatches}/>)}
+      </section>:item.auto?<AutoReport item={item} change={change} openControl={openControl} project={p} expediente={expediente}
+        save={updated=>save(items.map(c=>c.id===updated.id?updated:c))} initial={launchedAuto&&launch.caseId===item.id?launch.option:null}/>:item.pending?<CaseReview item={item} project={p}/>:<Report item={item} hasDesign={hasDesign} compareCase={compareCase} edit={startEdit} change={change} project={p} openMatches={openMatches}/>)}
     </div>
   </>
 }

@@ -1,14 +1,14 @@
 import React,{useState} from 'react'
 import {ShieldCheck,FileText,Check,X,RefreshCw,GitCompareArrows,Scale,CircleAlert,FolderOpen} from 'lucide-react'
-import {applySuggestion,evaluateDossier} from '../demo-api.js'
-import {getFile,originals} from '../deliveries/client'
-import {reevaluate,replaceFiles,fingerprint,tone,readable} from '../expediente.js'
+import {evaluateDossier} from '../demo-api.js'
+import {getFile} from '../deliveries/client'
+import {reevaluate,fingerprint,tone,readable} from '../expediente.js'
 import {caseFor,controlKey,suggestionKey} from '../expedienteCases.js'
 import {numberOf} from '../caseReview.js'
 import {date} from './study'
-import {writeBack,approvalRecord} from '../drive/writeBack.js'
-import {connected,currentToken} from '../drive/sync.js'
-import {isLinked,writtenRef} from '../drive/googleSync.js'
+import {connected} from '../drive/sync.js'
+import {isLinked} from '../drive/googleSync.js'
+import {approveSuggestion,rejectSuggestion,fromDrive as fromDriveOf} from './expedienteActions.js'
 import GoogleDrivePicker,{configured as driveConfigured} from '../drive/GoogleDrivePicker'
 import './compliance.css'
 
@@ -53,40 +53,13 @@ export default function Compliance({p,commit,saveProject,items,openCase,drive}){
     if(JSON.stringify(print)===JSON.stringify(p.versions?.at(-1)?.data?.fingerprint))saveProject(next)
     else commit({fingerprint:print},'Evaluación del expediente','summary',null,{expediente:next.expediente})
   })
-  const fromDrive=s=>Boolean(p.projectFiles?.find(f=>f.name===s.documento)?.driveId)
+  const fromDrive=s=>fromDriveOf(p,s)
   // Aprobación humana explícita: genera la revisión corregida y, si el original vive en Drive, lo actualiza ahí.
   const approve=s=>run(s.id,async()=>{
-    const ref=p.projectFiles.find(f=>f.name===s.documento)
-    if(!ref)throw new Error('Falta el original de '+s.documento+'. Vuelve a adjuntarlo en Documentos.')
-    const blob=await getFile(p.id,ref)
-    const original=new File([blob],ref.name,{type:blob.type||'application/pdf'})
-    const corrected=await applySuggestion(original,s)
-    const at=Date.now()
-    let written=null
-    if(ref.driveId){
-      const token=currentToken()
-      if(!token)throw new Error('Reconecta Google Drive para actualizar el original. No se modificó ningún archivo.')
-      try{written=await writeBack({driveId:ref.driveId,original,corrected,expectedSha:s.sha256,token})}
-      catch(err){
-        const message=err.message+(err.written?(err.restored?' Se restituyó el contenido original en Drive.':' No se pudo restituir el original en Drive: revisa su historial de versiones.'):'')
-        const record=approvalRecord(s,{at,approver:{nombre:'Usuario de la sesión'},drive:{fileId:ref.driveId},error:message})
-        saveProject({...p,expediente:{...p.expediente,registro:[...(p.expediente?.registro||[]),record]}})
-        throw new Error(message)
-      }
-    }
-    const [stored]=await originals(p.id,[{name:ref.name,file:corrected,source:ref.source}])
-    const kept=written?writtenRef(stored,ref,written,at):stored
-    const swap=replaceFiles(p,[kept],'Sugerencia aprobada · '+(s.codigo||s.documento)+' '+(s.revision_propuesta||''))
-    const approver=written?.user?{nombre:written.user.displayName,cuenta:written.user.emailAddress}:{nombre:'Usuario de la sesión'}
-    const record=approvalRecord(s,{at,approver,drive:written})
-    const decision={estado:'aprobada',at,revision:s.revision_propuesta,origen:s.origen?.codigo,registro:record.id}
-    let next={...p,...swap,driveWrites:written?[...(p.driveWrites||[]),{driveId:ref.driveId,revision:written.revision,at}]:p.driveWrites,
-      expediente:{...p.expediente,decisiones:{...decisions,[s.id]:decision},registro:[...(p.expediente?.registro||[]),record]}}
-    next=await reevaluate(next,deps)
-    commit({fingerprint:fingerprint(next.expediente.actual)},'Corrección aprobada · '+(s.codigo||s.documento)+(written?' · Google Drive':''),'summary',null,
-      {projectFiles:next.projectFiles,fileVersions:next.fileVersions,driveWrites:next.driveWrites,expediente:next.expediente})
+    const {label,patch,projectPatch}=await approveSuggestion(p,s,{saveProject})
+    commit(patch,label,'summary',null,projectPatch)
   })
-  const reject=s=>saveProject({...p,expediente:{...p.expediente,decisiones:{...decisions,[s.id]:{estado:'rechazada',at:Date.now()}}}})
+  const reject=s=>saveProject(rejectSuggestion(p,s))
   if(!e)return <section className="panel compliance">
     <div className="intro-line"><h3><ShieldCheck/>Control del expediente</h3>
       <button className="primary" disabled={!!busy} onClick={evaluate}><RefreshCw size={16}/>{busy?'Evaluando…':'Evaluar expediente'}</button></div>

@@ -106,3 +106,26 @@ test('la propuesta queda como revisión del mismo caso, sin perder su identidad'
   assert.equal(again.items.length, 1)
   assert.equal(again.events.length, 0)
 })
+
+test('un caso que perdió su vínculo al reescribirse con una propuesta se recupera sin duplicarse', () => {
+  const item = memCase()
+  // Lo que dejaba la versión anterior de Casos al enviar «Proponer otra alternativa».
+  const broken = {id: item.id, description: 'Cambia la memoria a 15,50 m', evidence: item.evidence, choice: 'Propuesta propia', author: 'Usuario',
+    started: 3, pending: false, closed: false, report: {status: 'missing', topic: 'Alcance', reason: 'Faltan datos.', steps: []},
+    history: [{description: item.description, report: item.report}]}
+  const other = {id: 9, description: 'Caso manual sin relación', report: {status: 'ok'}, history: [], closed: true}
+  const {items, events} = syncCases([broken, other], r02, {project: 'p', version: 3, at: 7})
+  assert.equal(items.length, 2, 'no se crea un caso duplicado')
+  const restored = items.find(c => c.id === item.id)
+  assert.equal(restored.auto.key, item.auto.key)
+  assert.equal(restored.auto.sugerencia, item.auto.sugerencia)
+  assert.equal(restored.description, item.description)
+  assert.equal(restored.proposals[0].texto, 'Cambia la memoria a 15,50 m')
+  assert.equal(restored.auto.eventos.at(-1).tipo, 'vinculado')
+  assert.deepEqual(events.map(e => e.tipo), ['vinculado'])
+  assert.equal(items.find(c => c.id === 9), other)
+  // Al aprobar la corrección y reevaluar, se cierra con evidencia.
+  const fixed = syncCases(items, states.memoria_corregida, {project: 'p', version: 4, at: 8})
+  assert.equal(fixed.items.find(c => c.id === item.id).closed, true)
+  assert.match(fixed.items.find(c => c.id === item.id).auto.resolucion.detalle, /coinciden/)
+})

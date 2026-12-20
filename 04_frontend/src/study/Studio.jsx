@@ -12,6 +12,7 @@ import {groupByCase} from '../monitor'
 import {numberOf} from '../caseReview'
 import {useDriveDocs} from '../drive/DriveSync'
 import {DrivePanel} from '../drive/DriveDocuments.jsx'
+import {approveSuggestion,rejectSuggestion,openDocument} from './expedienteActions.js'
 import {designCase,subject} from './provenance'
 import {projectOverview} from './overview'
 import './studio.css'
@@ -114,6 +115,17 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
     go(next,target)
     notify('Versión '+v.id+' guardada · '+source)
   }
+  // Acciones sobre las sugerencias del expediente desde un caso: misma lógica que Control del expediente.
+  const expediente={
+    async apply(s,caseId){
+      const {label,patch,projectPatch}=await approveSuggestion(p,s,{saveProject:save})
+      commit(patch,label,'cases',null,projectPatch)
+      setLaunch({caseId})
+    },
+    reject:s=>save(rejectSuggestion(p,s)),
+    openDocument:name=>openDocument(p,name),
+    openDocuments:()=>go('coordination'),
+  }
   function decide(action){
     const updated={...current,actions:[...current.actions,{...action,at:Date.now()}]}
     save({...p,versions:[...versions.slice(0,-1),updated]})
@@ -163,7 +175,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
         </div>
       </nav>
       <main className="studio-main" ref={top}>
-        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} openControl={()=>{go('summary');setJump({id:'compliance-title',at:Date.now()})}} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
+        {page==='cases'?<Cases key={caseView} project={p} items={items} save={saveCases} expediente={expediente} openMatches={()=>go('match')} openDelivery={id=>go('deliveries',id)} openReport={id=>go('caseReport',id)} openControl={()=>{go('summary');setJump({id:'compliance-title',at:Date.now()})}} launch={launch} onCaseChange={setComparison} compareCase={compareCase} context={context}
           designId={design?.id} study={design&&<DesignStudy {...props} caseId={design.id} compareCase={compareCase}/>}
           notices={groups} openNotice={openNotice} cancelNotice={launch?.viaMonitor?()=>go('monitor',launch.notice):cancelNotice}
           monitorBar={<MonitorBar p={p} events={notices.filter(n=>!n.version&&!n.expediente)} monitor={monitor}/>}

@@ -167,3 +167,10 @@
 .auto-steps {margin:6px 0 14px;padding-left:20px;line-height:1.55}
 .auto-history {margin:8px 0;padding-left:18px;line-height:1.55}
 .auto-report > small {display:block;margin-top:10px;color:var(--sub)}
+.auto-actions{display:grid;gap:14px;margin-top:8px}
+.auto-fix{border:1px solid #dce3f3;border-radius:14px;padding:16px;background:#f8faff;display:grid;gap:10px}
+.auto-fix.focus{border-color:#9cb5fd;box-shadow:0 0 0 3px #e3ebff}
+.auto-fix h3,.auto-actions h3{margin:0}
+.auto-actions .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.auto-actions .decision dl{margin-top:8px}
+.auto-proposal textarea{min-height:84px}

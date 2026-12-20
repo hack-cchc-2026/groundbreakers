@@ -29,19 +29,19 @@ export default function Comparison({p,items,comparison,setComparison,openCase,op
     </div>}
     {showDesigns&&!responses?children:item.pending?
       <section className="panel" role="status"><h3>Mesa de revisión</h3><p>Las alternativas aparecerán al terminar la revisión del caso.</p></section>:
-      <Responses key={id} {...{item,notice,openCase}} report={()=>go('caseReport',item.id)}/>}
+      <Responses key={id} {...{item,notice,openCase,p}} report={()=>go('caseReport',item.id)}/>}
   </>
 }
 
-function Responses({item,notice,openCase,report}){
+function Responses({item,notice,openCase,report,p}){
   const [index,select]=useState(0)
-  const options=caseOptions(item,notice)
+  const options=caseOptions(item,notice,p)
   const opt=options[index]
   const choose=option=>openCase(item.id,option)
   return <>
     <div className="intro-line">
       <p>{numberOf(item.id)} · {item.closed?'Cerrado':'Abierto'} · {item.report.topic}</p>
-      <button className="soft" onClick={()=>choose(ownOption(item.description))}><PencilLine size={16}/>Proponer otra alternativa</button>
+      <button className="soft" onClick={()=>choose(item.auto?{action:'custom',title:'Proponer una corrección diferente'}:ownOption(item.description))}><PencilLine size={16}/>Proponer otra alternativa</button>
     </div>
     <section className="panel comparison-list">
       <h3><GitCompareArrows/>Comparar alternativas</h3>
@@ -62,9 +62,9 @@ function Responses({item,notice,openCase,report}){
         <div><small>Antecedentes</small>{opt.source}</div>
         <div><small>Revisión técnica</small>{opt.technical}</div>
       </div>
-      {!opt.revision&&<p><b>Simulación · {outcomes[opt.report.status]}</b> · {opt.report.reason}</p>}
+      {!opt.revision&&!opt.action&&<p><b>Simulación · {outcomes[opt.report.status]}</b> · {opt.report.reason}</p>}
       <div className="tools">
-        <button className="primary" onClick={()=>choose(opt)}>{opt.revision?'Revisar propuesta':'Evaluar en el caso'}</button>
+        <button className="primary" onClick={()=>choose(opt)}>{opt.action?'Abrir en el caso':opt.revision?'Revisar propuesta':'Evaluar en el caso'}</button>
         <button className="soft" onClick={report}><ClipboardCheck size={16}/>Informe del caso</button>
       </div>
     </section>

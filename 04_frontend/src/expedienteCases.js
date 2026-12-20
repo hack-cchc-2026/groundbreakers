@@ -109,6 +109,24 @@ export function syncCases(items,evaluation,{project,version,at=Date.now()}){
   let next=[...items]
   let nextId=Math.max(0,...items.map(c=>Number(c.id)||0))+1
   const replace=item=>{next=next.map(c=>c.id===item.id?item:c)}
+  // Un caso que perdió su vínculo con el hallazgo (por ejemplo, al reescribirse con una propuesta) se recupera
+  // solo con evidencia inequívoca: un único caso sin vínculo cuya descripción o historial es exactamente la del hallazgo.
+  for(const f of current){
+    if(byKey.has(f.key))continue
+    const text=describe(f)
+    const lost=next.filter(c=>!c.auto&&!c.deliveryId&&[c.description,...(c.history||[]).map(h=>h.description)].includes(text))
+    if(lost.length!==1)continue
+    const [item]=lost
+    const fresh=caseFrom(f,item.id,ctx)
+    const proposals=item.description!==text?[{at:item.started||at,texto:item.description,autor:item.author||'Usuario',intencion:'registrada',
+      estado:item.report?.status,respuesta:'Propuesta registrada antes de recuperar el vínculo con el expediente.'}]:[]
+    const restored={...item,source:'expediente',description:text,report:fresh.report,evidence:fresh.evidence,pending:false,
+      history:(item.history||[]).filter(h=>h.description!==text),proposals:[...(item.proposals||[]),...proposals],
+      auto:{...fresh.auto,eventos:[...fresh.auto.eventos,{at,tipo:'vinculado',version,detalle:'Se recuperó su vínculo con el hallazgo del expediente.'}]}}
+    replace(restored)
+    byKey.set(f.key,restored)
+    events.push({tipo:'vinculado',item:restored})
+  }
   for(const f of current){
     const item=byKey.get(f.key)
     if(!item){
@@ -130,7 +148,7 @@ export function syncCases(items,evaluation,{project,version,at=Date.now()}){
     events.push({tipo,item:updated})
   }
   const keys=new Set(current.map(f=>f.key))
-  for(const item of items){
+  for(const item of next){
     if(!item.auto||item.closed||keys.has(item.auto.key))continue
     const proof=resolution(item.auto,evaluation)
     if(!proof)continue
@@ -155,7 +173,7 @@ export function manualToggle(item,at=Date.now()){
 const titles={abierto:'abierto',cerrado:'cerrado: resuelto',reabierto:'reabierto',actualizado:'actualizado'}
 // Notificación del caso: va ligada al caso (caseId) y marcada como del expediente, así no se cuenta como una alerta aparte.
 export function caseNotices(project,events,{version,at=Date.now()}){
-  return events.filter(e=>e.tipo!=='actualizado').map(({tipo,item})=>({
+  return events.filter(e=>['abierto','cerrado','reabierto'].includes(e.tipo)).map(({tipo,item})=>({
     id:'expediente-'+project.id+'-'+item.id+'-'+tipo+'-'+at,project:project.id,expediente:true,studyVersion:version,caseId:item.id,time:at,read:false,
     source:'Control del expediente · Agente de '+item.auto.agente,
     title:numberOf(item.id)+' '+titles[tipo]+' · '+item.description.split(/\.(?:\s|$)/)[0],

@@ -1,6 +1,7 @@
 import {analyze,optionsFor,ownOption,numberOf} from '../caseReview.js'
 import {solutions,originFor} from '../monitor.js'
 import {fmt} from './study.js'
+import {caseContext,contextOptions} from '../caseProposal.js'
 
 // Only the original Providencia expansion owns the built-in volume study.
 // Other projects keep the sample study separate from unrelated case records.
@@ -41,7 +42,15 @@ function measure(c){
   const unit=n=>suffix[c.unit]+(c.unit==='UF'||n===1?'':c.unit==='mes'?'es':'s')
   return fmt(c.need)+' '+unit(c.need)+' · tope de '+fmt(c.available)+' '+unit(c.available)
 }
-export function caseOptions(item,notice){
+export function caseOptions(item,notice,project){
+  // Un hallazgo del expediente tiene alternativas propias de su naturaleza (corregir, revisar la fuente, rechazar…).
+  if(item.auto){
+    const ctx=caseContext(item,project?.expediente?.actual,project)
+    const doc=item.evidence?item.evidence.archivo+' · '+item.evidence.ubicacion:numberOf(item.id)
+    return contextOptions(ctx).map(o=>({...o,draft:'',author:'Agente de '+item.auto.agente,technical:item.auto.tipo,source:doc,
+      cost:'No aplica',time:'No aplica',report:{status:item.report.status,reason:o.detail},
+      status:ctx?.decision?.estado==='aprobada'?'Corrección aprobada':ctx?.decision?.estado==='rechazada'?'Sugerencia rechazada':'Sin decidir'}))
+  }
   const base=original(item)
   const source=item.evidence?item.evidence.archivo+' · '+item.evidence.ubicacion:numberOf(item.id)+' · '+subject(item)
   const proposals=item.options?.length?item.options:optionsFor(item.description)

@@ -107,8 +107,9 @@ function inspect(description){
     'Falta una comparación clara entre costo y presupuesto.','Indicar primero el costo y luego el presupuesto, ambos en UF enteras.')
   if(hasTime&&!findings.some(f=>f.topic==='Plazo'))add('Plazo','missing',
     'Faltan dos plazos comparables.','Indicar primero la duración estimada y luego el límite, con la misma unidad en ambas cifras.')
+  // Sin cifras ni tema reconocible no se suponen plazos ni costos: se pide precisar el cambio.
   if(!findings.length)add('Alcance','missing','La descripción no permite concluir si el cambio es viable.',
-    'Precisar qué partida cambia y qué restricción debe respetar.','Agregar la duración estimada y el plazo máximo, o el costo y el presupuesto en UF.')
+    'Precisar qué cambia, en qué documento o partida, y qué restricción debe respetar.','Si el cambio afecta la obra, indicar además su efecto en plazo o costo.')
   return findings
 }
 
@@ -220,8 +221,8 @@ const alternatives={
     ['Evaluar una primera etapa','Comprobar si una entrega parcial cumple el plazo.','La primera etapa requiere ___ semanas y el límite es de ___ semanas.']
   ],
   'Alcance':[
-    ['Evaluar el plazo','Contrastar la duración de la obra con el tiempo disponible.','La obra requiere ___ semanas y el límite es de ___ semanas.'],
-    ['Evaluar el costo','Comparar el costo estimado con el presupuesto disponible.','El costo es de ___ UF y el presupuesto es de ___ UF.']
+    ['Precisar el cambio','Indicar qué documento o partida cambia y qué restricción debe respetar.','El cambio consiste en ___ y debe respetar ___.'],
+    ['Evaluar su efecto en la obra','Solo si el cambio afecta la ejecución: comparar plazo o costo con sus límites.','La obra requiere ___ semanas y el límite es de ___ semanas.']
   ]
 }
 
