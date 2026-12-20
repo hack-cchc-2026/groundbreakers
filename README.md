@@ -18,10 +18,6 @@ El 30 de agosto de 2016, la Corte Suprema condenó al Estado de Chile a pagar **
 
 ¿La razón? Cambios tardíos en el diseño, planos que no coincidían entre sí y falta de coordinación entre especialidades. El proyecto acumuló **781 presupuestos** por modificaciones, y su plazo creció un **69 %**: **586 días más** de construcción.
 
-### 2026 · Las Condes
-
-El 8 de octubre de 2026, lluvias que estaban pronosticadas desbordaron los cauces naturales de Las Condes y provocaron un aluvión que afectó a miles de personas. Una de las medidas preventivas, las mallas de contención de sus cuencas, venía con retraso en su puesta en marcha desde septiembre.
-
 ### Hoy · 65.000 viviendas
 
 Diez años después del fallo, cumplir los plazos sigue siendo difícil. La Cámara Chilena de la Construcción advierte que cerca de **65.000 viviendas** en todo Chile podrían verse afectadas si no se extienden los plazos de los permisos de edificación vigentes.
