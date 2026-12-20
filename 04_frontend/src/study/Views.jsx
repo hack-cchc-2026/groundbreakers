@@ -248,7 +248,7 @@ export function Documents({d,p,commit,go,incoming,editing,saveAudits}){
       const audits=audit?[audit,...(p.audits||[])]:p.audits
       let next={...p,projectFiles,fileVersions:swap.fileVersions,documents:docs,driveBudget,audits}
       let evaluationError=''
-      try{next=await reevaluate(next,{getFile,evaluate:evaluateDossier})}
+      try{next=await reevaluate(next,{getFile,evaluate:evaluateDossier,motivo:{tipo:'documentos',at:Date.now(),archivos:pending.map(f=>f.name),auditoria:audit?.id||null}})}
       catch(error){evaluationError=' No se pudo volver a evaluar el expediente: '+error.message}
       commit({docs,engineering:false,fingerprint:fingerprint(next.expediente?.actual)},replaced.length?'Nueva revisión · '+replaced.join(', '):'Expediente actualizado','docs',null,
         {projectFiles,documents:docs,driveBudget,audits,fileVersions:next.fileVersions,expediente:next.expediente})

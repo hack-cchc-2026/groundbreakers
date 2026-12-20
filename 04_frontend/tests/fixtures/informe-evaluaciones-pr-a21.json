@@ -1,0 +1,2891 @@
+{
+ "inicial": {
+  "estado": "NO CUMPLE",
+  "aviso": "Controles automáticos sobre los documentos cargados. No equivale a una aprobación municipal ni reemplaza el Certificado de Informaciones Previas ni la revisión de las especialidades.",
+  "resumen": {
+   "normativas": 1,
+   "documentales": 0,
+   "no_verificables": 0
+  },
+  "madurez": {
+   "porcentaje": 90,
+   "controles_cumplidos": 9,
+   "controles": 10
+  },
+  "normativa": {
+   "agente": "Normativa",
+   "estado": "NO CUMPLE",
+   "resumen": "Altura máxima: 16,50 m frente a un máximo de 16,00 m: excede en 0,50 m.",
+   "norma": {
+    "cita": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "url": null,
+    "pagina": 49,
+    "origen_dato": "contrato_demo",
+    "regla_id": "contrato-demo",
+    "comuna": "Providencia",
+    "zona": "EA5",
+    "base": "contrato de la demo"
+   },
+   "controles": [
+    {
+     "regla": "altura",
+     "nombre": "Altura máxima",
+     "estado": "NO CUMPLE",
+     "unidad": "m",
+     "valor": 16.5,
+     "limite": 16.0,
+     "exceso": 0.5,
+     "detalle": "16,50 m frente a un máximo de 16,00 m: excede en 0,50 m.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R01",
+       "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Altura total: 16,50 m"
+      }
+     ],
+     "correccion": "Reducir la altura total de 16,50 m a 16,00 m o menos en el plano que la define y actualizar los documentos que la citan."
+    },
+    {
+     "regla": "pisos",
+     "nombre": "Pisos máximos",
+     "estado": "CUMPLE",
+     "unidad": "pisos",
+     "valor": 5.0,
+     "limite": 5.0,
+     "exceso": null,
+     "detalle": "5 pisos frente a un máximo de 5 pisos.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R01",
+       "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Número de pisos: 5"
+      }
+     ],
+     "correccion": null
+    }
+   ],
+   "comuna": "Providencia",
+   "zona": "EA5"
+  },
+  "discrepancias": [],
+  "vigentes": {
+   "altura_m": {
+    "valor": 16.5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R01",
+     "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Altura total: 16,50 m"
+    }
+   },
+   "pisos": {
+    "valor": 5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R01",
+     "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Número de pisos: 5"
+    }
+   },
+   "superficie_planta_m2": {
+    "valor": 320.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R01",
+     "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie por piso: 320 m²"
+    }
+   },
+   "superficie_total_m2": {
+    "valor": 1600.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R01",
+     "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie total: 1600 m²"
+    }
+   },
+   "terreno_m2": {
+    "valor": 1800.0,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie del terreno: 1800 m²"
+    }
+   },
+   "location.zona_prc": {
+    "valor": "EA5",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Zona PRC: EA5"
+    }
+   },
+   "location.comuna": {
+    "valor": "Providencia",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Comuna: Providencia"
+    }
+   },
+   "unidades": {
+    "valor": 20,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Unidades: 20"
+    }
+   },
+   "presupuesto_total_uf": {
+    "valor": 32000.0,
+    "fuente": {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "codigo": "PRE-01",
+     "revision": "R01",
+     "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Presupuesto total: 32000 UF"
+    }
+   },
+   "plazo_dias": {
+    "valor": 49,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Plazo: 49 días"
+    }
+   }
+  },
+  "cambios": {
+   "documentos": [
+    {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ELE-01_Electrico.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EST-01_Estructura.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_MEM-01_Memoria.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+     "estado": "nuevo",
+     "campos": []
+    }
+   ],
+   "campos": [
+    "altura_m",
+    "location.comuna",
+    "location.zona_prc",
+    "pisos",
+    "plazo_dias",
+    "presupuesto_total_uf",
+    "superficie_planta_m2",
+    "superficie_total_m2",
+    "terreno_m2",
+    "unidades"
+   ],
+   "primera": true
+  },
+  "agentes": [
+   {
+    "agente": "Normativa",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Ingeniería",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Costos",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Plazos",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Mercado",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Match",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   }
+  ],
+  "documentos": [
+   {
+    "archivo": "PR-A21_00_Ficha.pdf",
+    "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+    "codigo": null,
+    "tipo": "ficha",
+    "revision": null,
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Comuna: Providencia"
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "unidades": {
+      "valor": 20,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Unidades: 20"
+     },
+     "plazo_dias": {
+      "valor": 49,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Plazo: 49 días"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Ficha del proyecto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+    "sha256": "48170f5886515294e53ae164123fa3e828cf087106c0fe7eb7b6fce2226f272e",
+    "codigo": "ARQ-01",
+    "tipo": "plano",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "altura_m": {
+      "valor": 16.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 16,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Plano de arquitectura",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+    "sha256": "1852d710cf552d2df8e7a6e9f713e0bf75523f6f132a8553e81806d9ab9feb8c",
+    "codigo": "EETT-01",
+    "tipo": "especificaciones",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Especificaciones técnicas",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ELE-01_Electrico.pdf",
+    "sha256": "b66017e40d8cdf3b0d277dd843f78f584439a715fba9962c0c7c80c5260f3937",
+    "codigo": "ELE-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EST-01_Estructura.pdf",
+    "sha256": "d29d6333ae13425a91dc5a57135443a6ba876fa96862257619467b0d631abff5",
+    "codigo": "EST-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_MEM-01_Memoria.pdf",
+    "sha256": "d69a3ffab9800c9f7ca7e109adebcbd42c45377f580604ad3d72a720f68183e7",
+    "codigo": "MEM-01",
+    "tipo": "memoria",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "altura_m": {
+      "valor": 16.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 16,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Memoria descriptiva",
+    "referencias": [
+     {
+      "codigo": "ARQ-01",
+      "revision": "R01",
+      "pagina": 1,
+      "texto": "Fuente geométrica   /   ARQ-01 R01"
+     }
+    ]
+   },
+   {
+    "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+    "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+    "codigo": "PRE-01",
+    "tipo": "presupuesto",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Presupuesto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+    "sha256": "0c936e91dfa06c33c36a4097b386b394750f611e7fb7b81ffccbb99b4a51d976",
+    "codigo": "SAN-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   }
+  ],
+  "sin_lectura": [],
+  "superpuestos": []
+ },
+ "plano_r02": {
+  "estado": "REQUIERE CORRECCIÓN",
+  "aviso": "Controles automáticos sobre los documentos cargados. No equivale a una aprobación municipal ni reemplaza el Certificado de Informaciones Previas ni la revisión de las especialidades.",
+  "resumen": {
+   "normativas": 0,
+   "documentales": 1,
+   "no_verificables": 0
+  },
+  "madurez": {
+   "porcentaje": 90,
+   "controles_cumplidos": 9,
+   "controles": 10
+  },
+  "normativa": {
+   "agente": "Normativa",
+   "estado": "CUMPLE",
+   "resumen": "Cumple 2 controles de la zona EA5.",
+   "norma": {
+    "cita": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "url": null,
+    "pagina": 49,
+    "origen_dato": "contrato_demo",
+    "regla_id": "contrato-demo",
+    "comuna": "Providencia",
+    "zona": "EA5",
+    "base": "contrato de la demo"
+   },
+   "controles": [
+    {
+     "regla": "altura",
+     "nombre": "Altura máxima",
+     "estado": "CUMPLE",
+     "unidad": "m",
+     "valor": 15.5,
+     "limite": 16.0,
+     "exceso": null,
+     "detalle": "15,50 m frente a un máximo de 16,00 m.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Altura total: 15,50 m"
+      }
+     ],
+     "correccion": null
+    },
+    {
+     "regla": "pisos",
+     "nombre": "Pisos máximos",
+     "estado": "CUMPLE",
+     "unidad": "pisos",
+     "valor": 5.0,
+     "limite": 5.0,
+     "exceso": null,
+     "detalle": "5 pisos frente a un máximo de 5 pisos.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Número de pisos: 5"
+      }
+     ],
+     "correccion": null
+    }
+   ],
+   "comuna": "Providencia",
+   "zona": "EA5"
+  },
+  "discrepancias": [
+   {
+    "id": "047d2e456c1f85ab",
+    "tipo": "documental",
+    "documento": "PR-A21_MEM-01_Memoria.pdf",
+    "codigo": "MEM-01",
+    "revision": "R01",
+    "revision_propuesta": "R02",
+    "sha256": "d69a3ffab9800c9f7ca7e109adebcbd42c45377f580604ad3d72a720f68183e7",
+    "origen": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40"
+    },
+    "agente": "Ingeniería",
+    "descripcion": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+    "cambios": [
+     {
+      "campo": "altura_m",
+      "nombre": "Altura total",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "16,50 m",
+      "valor_propuesto": "15,50 m",
+      "texto_actual": "Altura total: 16,50 m",
+      "texto_propuesto": "Altura total: 15,50 m",
+      "target": [
+       0,
+       16
+      ],
+      "motivo": "ARQ-01 R02 rige este dato y declara 15,50 m."
+     },
+     {
+      "campo": "referencia",
+      "nombre": "Referencia a ARQ-01",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "ARQ-01 R01",
+      "valor_propuesto": "ARQ-01 R02",
+      "texto_actual": "Fuente geométrica   /   ARQ-01 R01",
+      "texto_propuesto": "Fuente geométrica   /   ARQ-01 R02",
+      "target": [
+       0,
+       20
+      ],
+      "motivo": "La revisión vigente de ARQ-01 es R02."
+     },
+     {
+      "campo": "revision",
+      "nombre": "Revisión del documento",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "R01",
+      "valor_propuesto": "R02",
+      "texto_actual": "Residencial / R01 / 1 de 1",
+      "texto_propuesto": "Residencial / R02 / 1 de 1",
+      "target": [
+       0,
+       2
+      ],
+      "motivo": "El documento corregido se emite como una revisión nueva."
+     },
+     {
+      "campo": "revision",
+      "nombre": "Revisión del documento",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "R01",
+      "valor_propuesto": "R02",
+      "texto_actual": "GroundZero   /   MEM-01   /   R01",
+      "texto_propuesto": "GroundZero   /   MEM-01   /   R02",
+      "target": [
+       0,
+       5
+      ],
+      "motivo": "El documento corregido se emite como una revisión nueva."
+     }
+    ],
+    "sin_rector": [],
+    "aplicable": true,
+    "edicion": "Se aplica sobre el original al aprobar."
+   }
+  ],
+  "vigentes": {
+   "altura_m": {
+    "valor": 15.5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Altura total: 15,50 m"
+    }
+   },
+   "pisos": {
+    "valor": 5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Número de pisos: 5"
+    }
+   },
+   "superficie_planta_m2": {
+    "valor": 320.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie por piso: 320 m²"
+    }
+   },
+   "superficie_total_m2": {
+    "valor": 1600.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie total: 1600 m²"
+    }
+   },
+   "terreno_m2": {
+    "valor": 1800.0,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie del terreno: 1800 m²"
+    }
+   },
+   "location.zona_prc": {
+    "valor": "EA5",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Zona PRC: EA5"
+    }
+   },
+   "location.comuna": {
+    "valor": "Providencia",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Comuna: Providencia"
+    }
+   },
+   "unidades": {
+    "valor": 20,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Unidades: 20"
+    }
+   },
+   "presupuesto_total_uf": {
+    "valor": 32000.0,
+    "fuente": {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "codigo": "PRE-01",
+     "revision": "R01",
+     "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Presupuesto total: 32000 UF"
+    }
+   },
+   "plazo_dias": {
+    "valor": 49,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Plazo: 49 días"
+    }
+   }
+  },
+  "cambios": {
+   "documentos": [
+    {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "estado": "modificado",
+     "revision_anterior": "R01",
+     "revision": "R02",
+     "campos": [
+      {
+       "campo": "altura_m",
+       "nombre": "Altura total",
+       "antes": "16,50 m",
+       "despues": "15,50 m"
+      }
+     ]
+    },
+    {
+     "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ELE-01_Electrico.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EST-01_Estructura.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_MEM-01_Memoria.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    }
+   ],
+   "campos": [
+    "altura_m"
+   ],
+   "primera": false
+  },
+  "agentes": [
+   {
+    "agente": "Normativa",
+    "ejecutado": true,
+    "motivo": "Cambió: altura total."
+   },
+   {
+    "agente": "Ingeniería",
+    "ejecutado": true,
+    "motivo": "Cambió: altura total."
+   },
+   {
+    "agente": "Costos",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Plazos",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Mercado",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Match",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   }
+  ],
+  "documentos": [
+   {
+    "archivo": "PR-A21_00_Ficha.pdf",
+    "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+    "codigo": null,
+    "tipo": "ficha",
+    "revision": null,
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Comuna: Providencia"
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "unidades": {
+      "valor": 20,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Unidades: 20"
+     },
+     "plazo_dias": {
+      "valor": 49,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Plazo: 49 días"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Ficha del proyecto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+    "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+    "codigo": "ARQ-01",
+    "tipo": "plano",
+    "revision": "R02",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "altura_m": {
+      "valor": 15.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 15,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Plano de arquitectura",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+    "sha256": "1852d710cf552d2df8e7a6e9f713e0bf75523f6f132a8553e81806d9ab9feb8c",
+    "codigo": "EETT-01",
+    "tipo": "especificaciones",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Especificaciones técnicas",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ELE-01_Electrico.pdf",
+    "sha256": "b66017e40d8cdf3b0d277dd843f78f584439a715fba9962c0c7c80c5260f3937",
+    "codigo": "ELE-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EST-01_Estructura.pdf",
+    "sha256": "d29d6333ae13425a91dc5a57135443a6ba876fa96862257619467b0d631abff5",
+    "codigo": "EST-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_MEM-01_Memoria.pdf",
+    "sha256": "d69a3ffab9800c9f7ca7e109adebcbd42c45377f580604ad3d72a720f68183e7",
+    "codigo": "MEM-01",
+    "tipo": "memoria",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "altura_m": {
+      "valor": 16.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 16,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Memoria descriptiva",
+    "referencias": [
+     {
+      "codigo": "ARQ-01",
+      "revision": "R01",
+      "pagina": 1,
+      "texto": "Fuente geométrica   /   ARQ-01 R01"
+     }
+    ]
+   },
+   {
+    "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+    "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+    "codigo": "PRE-01",
+    "tipo": "presupuesto",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Presupuesto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+    "sha256": "0c936e91dfa06c33c36a4097b386b394750f611e7fb7b81ffccbb99b4a51d976",
+    "codigo": "SAN-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   }
+  ],
+  "sin_lectura": [],
+  "superpuestos": []
+ },
+ "cambio_irrelevante": {
+  "estado": "REQUIERE CORRECCIÓN",
+  "aviso": "Controles automáticos sobre los documentos cargados. No equivale a una aprobación municipal ni reemplaza el Certificado de Informaciones Previas ni la revisión de las especialidades.",
+  "resumen": {
+   "normativas": 0,
+   "documentales": 1,
+   "no_verificables": 0
+  },
+  "madurez": {
+   "porcentaje": 90,
+   "controles_cumplidos": 9,
+   "controles": 10
+  },
+  "normativa": {
+   "agente": "Normativa",
+   "estado": "CUMPLE",
+   "resumen": "Cumple 2 controles de la zona EA5.",
+   "norma": {
+    "cita": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "url": null,
+    "pagina": 49,
+    "origen_dato": "contrato_demo",
+    "regla_id": "contrato-demo",
+    "comuna": "Providencia",
+    "zona": "EA5",
+    "base": "contrato de la demo"
+   },
+   "controles": [
+    {
+     "regla": "altura",
+     "nombre": "Altura máxima",
+     "estado": "CUMPLE",
+     "unidad": "m",
+     "valor": 15.5,
+     "limite": 16.0,
+     "exceso": null,
+     "detalle": "15,50 m frente a un máximo de 16,00 m.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Altura total: 15,50 m"
+      }
+     ],
+     "correccion": null
+    },
+    {
+     "regla": "pisos",
+     "nombre": "Pisos máximos",
+     "estado": "CUMPLE",
+     "unidad": "pisos",
+     "valor": 5.0,
+     "limite": 5.0,
+     "exceso": null,
+     "detalle": "5 pisos frente a un máximo de 5 pisos.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Número de pisos: 5"
+      }
+     ],
+     "correccion": null
+    }
+   ],
+   "comuna": "Providencia",
+   "zona": "EA5",
+   "reutilizado": true
+  },
+  "discrepancias": [
+   {
+    "id": "047d2e456c1f85ab",
+    "tipo": "documental",
+    "documento": "PR-A21_MEM-01_Memoria.pdf",
+    "codigo": "MEM-01",
+    "revision": "R01",
+    "revision_propuesta": "R02",
+    "sha256": "d69a3ffab9800c9f7ca7e109adebcbd42c45377f580604ad3d72a720f68183e7",
+    "origen": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40"
+    },
+    "agente": "Ingeniería",
+    "descripcion": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+    "cambios": [
+     {
+      "campo": "altura_m",
+      "nombre": "Altura total",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "16,50 m",
+      "valor_propuesto": "15,50 m",
+      "texto_actual": "Altura total: 16,50 m",
+      "texto_propuesto": "Altura total: 15,50 m",
+      "target": [
+       0,
+       16
+      ],
+      "motivo": "ARQ-01 R02 rige este dato y declara 15,50 m."
+     },
+     {
+      "campo": "referencia",
+      "nombre": "Referencia a ARQ-01",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "ARQ-01 R01",
+      "valor_propuesto": "ARQ-01 R02",
+      "texto_actual": "Fuente geométrica   /   ARQ-01 R01",
+      "texto_propuesto": "Fuente geométrica   /   ARQ-01 R02",
+      "target": [
+       0,
+       20
+      ],
+      "motivo": "La revisión vigente de ARQ-01 es R02."
+     },
+     {
+      "campo": "revision",
+      "nombre": "Revisión del documento",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "R01",
+      "valor_propuesto": "R02",
+      "texto_actual": "Residencial / R01 / 1 de 1",
+      "texto_propuesto": "Residencial / R02 / 1 de 1",
+      "target": [
+       0,
+       2
+      ],
+      "motivo": "El documento corregido se emite como una revisión nueva."
+     },
+     {
+      "campo": "revision",
+      "nombre": "Revisión del documento",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "valor_actual": "R01",
+      "valor_propuesto": "R02",
+      "texto_actual": "GroundZero   /   MEM-01   /   R01",
+      "texto_propuesto": "GroundZero   /   MEM-01   /   R02",
+      "target": [
+       0,
+       5
+      ],
+      "motivo": "El documento corregido se emite como una revisión nueva."
+     }
+    ],
+    "sin_rector": [],
+    "aplicable": true,
+    "edicion": "Se aplica sobre el original al aprobar."
+   }
+  ],
+  "vigentes": {
+   "altura_m": {
+    "valor": 15.5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Altura total: 15,50 m"
+    }
+   },
+   "pisos": {
+    "valor": 5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Número de pisos: 5"
+    }
+   },
+   "superficie_planta_m2": {
+    "valor": 320.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie por piso: 320 m²"
+    }
+   },
+   "superficie_total_m2": {
+    "valor": 1600.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie total: 1600 m²"
+    }
+   },
+   "terreno_m2": {
+    "valor": 1800.0,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie del terreno: 1800 m²"
+    }
+   },
+   "location.zona_prc": {
+    "valor": "EA5",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Zona PRC: EA5"
+    }
+   },
+   "location.comuna": {
+    "valor": "Providencia",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Comuna: Providencia"
+    }
+   },
+   "unidades": {
+    "valor": 20,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Unidades: 20"
+    }
+   },
+   "presupuesto_total_uf": {
+    "valor": 32000.0,
+    "fuente": {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "codigo": "PRE-01",
+     "revision": "R01",
+     "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Presupuesto total: 32000 UF"
+    }
+   },
+   "plazo_dias": {
+    "valor": 49,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Plazo: 49 días"
+    }
+   }
+  },
+  "cambios": {
+   "documentos": [
+    {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ELE-01_Electrico.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EST-01_Estructura.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_MEM-01_Memoria.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+     "estado": "modificado",
+     "revision_anterior": "R01",
+     "revision": "R01",
+     "campos": []
+    }
+   ],
+   "campos": [],
+   "primera": false
+  },
+  "agentes": [
+   {
+    "agente": "Normativa",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Ingeniería",
+    "ejecutado": true,
+    "motivo": "Cambió el contenido de los documentos."
+   },
+   {
+    "agente": "Costos",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Plazos",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Mercado",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Match",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   }
+  ],
+  "documentos": [
+   {
+    "archivo": "PR-A21_00_Ficha.pdf",
+    "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+    "codigo": null,
+    "tipo": "ficha",
+    "revision": null,
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Comuna: Providencia"
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "unidades": {
+      "valor": 20,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Unidades: 20"
+     },
+     "plazo_dias": {
+      "valor": 49,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Plazo: 49 días"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Ficha del proyecto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+    "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+    "codigo": "ARQ-01",
+    "tipo": "plano",
+    "revision": "R02",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "altura_m": {
+      "valor": 15.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 15,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Plano de arquitectura",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+    "sha256": "1852d710cf552d2df8e7a6e9f713e0bf75523f6f132a8553e81806d9ab9feb8c",
+    "codigo": "EETT-01",
+    "tipo": "especificaciones",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Especificaciones técnicas",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ELE-01_Electrico.pdf",
+    "sha256": "b66017e40d8cdf3b0d277dd843f78f584439a715fba9962c0c7c80c5260f3937",
+    "codigo": "ELE-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EST-01_Estructura.pdf",
+    "sha256": "d29d6333ae13425a91dc5a57135443a6ba876fa96862257619467b0d631abff5",
+    "codigo": "EST-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_MEM-01_Memoria.pdf",
+    "sha256": "d69a3ffab9800c9f7ca7e109adebcbd42c45377f580604ad3d72a720f68183e7",
+    "codigo": "MEM-01",
+    "tipo": "memoria",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "altura_m": {
+      "valor": 16.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 16,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Memoria descriptiva",
+    "referencias": [
+     {
+      "codigo": "ARQ-01",
+      "revision": "R01",
+      "pagina": 1,
+      "texto": "Fuente geométrica   /   ARQ-01 R01"
+     }
+    ]
+   },
+   {
+    "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+    "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+    "codigo": "PRE-01",
+    "tipo": "presupuesto",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Presupuesto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+    "sha256": "87ec1306a2f56e47c57b972c9fa5607ce204997e9861a30ff236fd10b1f1ad00",
+    "codigo": "SAN-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   }
+  ],
+  "sin_lectura": [],
+  "superpuestos": []
+ },
+ "correccion": {
+  "estado": "VÁLIDO PARA LOS CONTROLES VERIFICADOS",
+  "aviso": "Controles automáticos sobre los documentos cargados. No equivale a una aprobación municipal ni reemplaza el Certificado de Informaciones Previas ni la revisión de las especialidades.",
+  "resumen": {
+   "normativas": 0,
+   "documentales": 0,
+   "no_verificables": 0
+  },
+  "madurez": {
+   "porcentaje": 100,
+   "controles_cumplidos": 10,
+   "controles": 10
+  },
+  "normativa": {
+   "agente": "Normativa",
+   "estado": "CUMPLE",
+   "resumen": "Cumple 2 controles de la zona EA5.",
+   "norma": {
+    "cita": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "url": null,
+    "pagina": 49,
+    "origen_dato": "contrato_demo",
+    "regla_id": "contrato-demo",
+    "comuna": "Providencia",
+    "zona": "EA5",
+    "base": "contrato de la demo"
+   },
+   "controles": [
+    {
+     "regla": "altura",
+     "nombre": "Altura máxima",
+     "estado": "CUMPLE",
+     "unidad": "m",
+     "valor": 15.5,
+     "limite": 16.0,
+     "exceso": null,
+     "detalle": "15,50 m frente a un máximo de 16,00 m.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Altura total: 15,50 m"
+      }
+     ],
+     "correccion": null
+    },
+    {
+     "regla": "pisos",
+     "nombre": "Pisos máximos",
+     "estado": "CUMPLE",
+     "unidad": "pisos",
+     "valor": 5.0,
+     "limite": 5.0,
+     "exceso": null,
+     "detalle": "5 pisos frente a un máximo de 5 pisos.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Número de pisos: 5"
+      }
+     ],
+     "correccion": null
+    }
+   ],
+   "comuna": "Providencia",
+   "zona": "EA5",
+   "reutilizado": true
+  },
+  "discrepancias": [],
+  "vigentes": {
+   "altura_m": {
+    "valor": 15.5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Altura total: 15,50 m"
+    }
+   },
+   "pisos": {
+    "valor": 5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Número de pisos: 5"
+    }
+   },
+   "superficie_planta_m2": {
+    "valor": 320.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie por piso: 320 m²"
+    }
+   },
+   "superficie_total_m2": {
+    "valor": 1600.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie total: 1600 m²"
+    }
+   },
+   "terreno_m2": {
+    "valor": 1800.0,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie del terreno: 1800 m²"
+    }
+   },
+   "location.zona_prc": {
+    "valor": "EA5",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Zona PRC: EA5"
+    }
+   },
+   "location.comuna": {
+    "valor": "Providencia",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Comuna: Providencia"
+    }
+   },
+   "unidades": {
+    "valor": 20,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Unidades: 20"
+    }
+   },
+   "presupuesto_total_uf": {
+    "valor": 32000.0,
+    "fuente": {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "codigo": "PRE-01",
+     "revision": "R01",
+     "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Presupuesto total: 32000 UF"
+    }
+   },
+   "plazo_dias": {
+    "valor": 49,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Plazo: 49 días"
+    }
+   }
+  },
+  "cambios": {
+   "documentos": [
+    {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ELE-01_Electrico.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EST-01_Estructura.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_MEM-01_Memoria.pdf",
+     "estado": "modificado",
+     "revision_anterior": "R01",
+     "revision": "R02",
+     "campos": [
+      {
+       "campo": "altura_m",
+       "nombre": "Altura total",
+       "antes": "16,50 m",
+       "despues": "15,50 m"
+      }
+     ]
+    },
+    {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+     "estado": "sin_cambios",
+     "campos": []
+    }
+   ],
+   "campos": [
+    "altura_m"
+   ],
+   "primera": false
+  },
+  "agentes": [
+   {
+    "agente": "Normativa",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Ingeniería",
+    "ejecutado": true,
+    "motivo": "Cambió el contenido de los documentos."
+   },
+   {
+    "agente": "Costos",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Plazos",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Mercado",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   },
+   {
+    "agente": "Match",
+    "ejecutado": false,
+    "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+   }
+  ],
+  "documentos": [
+   {
+    "archivo": "PR-A21_00_Ficha.pdf",
+    "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+    "codigo": null,
+    "tipo": "ficha",
+    "revision": null,
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Comuna: Providencia"
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "unidades": {
+      "valor": 20,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Unidades: 20"
+     },
+     "plazo_dias": {
+      "valor": 49,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Plazo: 49 días"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Ficha del proyecto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+    "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+    "codigo": "ARQ-01",
+    "tipo": "plano",
+    "revision": "R02",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "altura_m": {
+      "valor": 15.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 15,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Plano de arquitectura",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+    "sha256": "1852d710cf552d2df8e7a6e9f713e0bf75523f6f132a8553e81806d9ab9feb8c",
+    "codigo": "EETT-01",
+    "tipo": "especificaciones",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Especificaciones técnicas",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ELE-01_Electrico.pdf",
+    "sha256": "b66017e40d8cdf3b0d277dd843f78f584439a715fba9962c0c7c80c5260f3937",
+    "codigo": "ELE-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EST-01_Estructura.pdf",
+    "sha256": "d29d6333ae13425a91dc5a57135443a6ba876fa96862257619467b0d631abff5",
+    "codigo": "EST-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_MEM-01_Memoria.pdf",
+    "sha256": "8c9479fa635ef63634303e5e37c6fec05546edd668f569e19ef043509c33b75c",
+    "codigo": "MEM-01",
+    "tipo": "memoria",
+    "revision": "R02",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "altura_m": {
+      "valor": 15.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 15,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Memoria descriptiva",
+    "referencias": [
+     {
+      "codigo": "ARQ-01",
+      "revision": "R02",
+      "pagina": 1,
+      "texto": "Fuente geométrica   /   ARQ-01 R02"
+     }
+    ]
+   },
+   {
+    "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+    "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+    "codigo": "PRE-01",
+    "tipo": "presupuesto",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Presupuesto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+    "sha256": "87ec1306a2f56e47c57b972c9fa5607ce204997e9861a30ff236fd10b1f1ad00",
+    "codigo": "SAN-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   }
+  ],
+  "sin_lectura": [],
+  "superpuestos": []
+ },
+ "verificacion": {
+  "estado": "VÁLIDO PARA LOS CONTROLES VERIFICADOS",
+  "aviso": "Controles automáticos sobre los documentos cargados. No equivale a una aprobación municipal ni reemplaza el Certificado de Informaciones Previas ni la revisión de las especialidades.",
+  "resumen": {
+   "normativas": 0,
+   "documentales": 0,
+   "no_verificables": 0
+  },
+  "madurez": {
+   "porcentaje": 100,
+   "controles_cumplidos": 10,
+   "controles": 10
+  },
+  "normativa": {
+   "agente": "Normativa",
+   "estado": "CUMPLE",
+   "resumen": "Cumple 2 controles de la zona EA5.",
+   "norma": {
+    "cita": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16",
+    "url": null,
+    "pagina": 49,
+    "origen_dato": "contrato_demo",
+    "regla_id": "contrato-demo",
+    "comuna": "Providencia",
+    "zona": "EA5",
+    "base": "contrato de la demo"
+   },
+   "controles": [
+    {
+     "regla": "altura",
+     "nombre": "Altura máxima",
+     "estado": "CUMPLE",
+     "unidad": "m",
+     "valor": 15.5,
+     "limite": 16.0,
+     "exceso": null,
+     "detalle": "15,50 m frente a un máximo de 16,00 m.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Altura total: 15,50 m"
+      }
+     ],
+     "correccion": null
+    },
+    {
+     "regla": "pisos",
+     "nombre": "Pisos máximos",
+     "estado": "CUMPLE",
+     "unidad": "pisos",
+     "valor": 5.0,
+     "limite": 5.0,
+     "exceso": null,
+     "detalle": "5 pisos frente a un máximo de 5 pisos.",
+     "fuentes": [
+      {
+       "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+       "codigo": "ARQ-01",
+       "revision": "R02",
+       "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+       "pagina": 1,
+       "ubicacion": "pág. 1",
+       "texto": "Número de pisos: 5"
+      }
+     ],
+     "correccion": null
+    }
+   ],
+   "comuna": "Providencia",
+   "zona": "EA5"
+  },
+  "discrepancias": [],
+  "vigentes": {
+   "altura_m": {
+    "valor": 15.5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Altura total: 15,50 m"
+    }
+   },
+   "pisos": {
+    "valor": 5,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Número de pisos: 5"
+    }
+   },
+   "superficie_planta_m2": {
+    "valor": 320.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie por piso: 320 m²"
+    }
+   },
+   "superficie_total_m2": {
+    "valor": 1600.0,
+    "fuente": {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "codigo": "ARQ-01",
+     "revision": "R02",
+     "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie total: 1600 m²"
+    }
+   },
+   "terreno_m2": {
+    "valor": 1800.0,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Superficie del terreno: 1800 m²"
+    }
+   },
+   "location.zona_prc": {
+    "valor": "EA5",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Zona PRC: EA5"
+    }
+   },
+   "location.comuna": {
+    "valor": "Providencia",
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Comuna: Providencia"
+    }
+   },
+   "unidades": {
+    "valor": 20,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Unidades: 20"
+    }
+   },
+   "presupuesto_total_uf": {
+    "valor": 32000.0,
+    "fuente": {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "codigo": "PRE-01",
+     "revision": "R01",
+     "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Presupuesto total: 32000 UF"
+    }
+   },
+   "plazo_dias": {
+    "valor": 49,
+    "fuente": {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "codigo": null,
+     "revision": null,
+     "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+     "pagina": 1,
+     "ubicacion": "pág. 1",
+     "texto": "Plazo: 49 días"
+    }
+   }
+  },
+  "cambios": {
+   "documentos": [
+    {
+     "archivo": "PR-A21_00_Ficha.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_ELE-01_Electrico.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_EST-01_Estructura.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_MEM-01_Memoria.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+     "estado": "nuevo",
+     "campos": []
+    },
+    {
+     "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+     "estado": "nuevo",
+     "campos": []
+    }
+   ],
+   "campos": [
+    "altura_m",
+    "location.comuna",
+    "location.zona_prc",
+    "pisos",
+    "plazo_dias",
+    "presupuesto_total_uf",
+    "superficie_planta_m2",
+    "superficie_total_m2",
+    "terreno_m2",
+    "unidades"
+   ],
+   "primera": true
+  },
+  "agentes": [
+   {
+    "agente": "Normativa",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Ingeniería",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Costos",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Plazos",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Mercado",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   },
+   {
+    "agente": "Match",
+    "ejecutado": true,
+    "motivo": "Primera evaluación del expediente."
+   }
+  ],
+  "documentos": [
+   {
+    "archivo": "PR-A21_00_Ficha.pdf",
+    "sha256": "87f1f14d084c411259f842064ad1825c45a9bdfe1a46e0d2dc7d0139c89f0cd2",
+    "codigo": null,
+    "tipo": "ficha",
+    "revision": null,
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Comuna: Providencia"
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "unidades": {
+      "valor": 20,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Unidades: 20"
+     },
+     "plazo_dias": {
+      "valor": 49,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Plazo: 49 días"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Ficha del proyecto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+    "sha256": "7b0b933e6116be8a11b2f532d6aab51bbf31040d8c7515abf4c69efdbe440a40",
+    "codigo": "ARQ-01",
+    "tipo": "plano",
+    "revision": "R02",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "altura_m": {
+      "valor": 15.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 15,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Plano de arquitectura",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EETT-01_Especificaciones.pdf",
+    "sha256": "1852d710cf552d2df8e7a6e9f713e0bf75523f6f132a8553e81806d9ab9feb8c",
+    "codigo": "EETT-01",
+    "tipo": "especificaciones",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Especificaciones técnicas",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_ELE-01_Electrico.pdf",
+    "sha256": "b66017e40d8cdf3b0d277dd843f78f584439a715fba9962c0c7c80c5260f3937",
+    "codigo": "ELE-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_EST-01_Estructura.pdf",
+    "sha256": "d29d6333ae13425a91dc5a57135443a6ba876fa96862257619467b0d631abff5",
+    "codigo": "EST-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_MEM-01_Memoria.pdf",
+    "sha256": "8c9479fa635ef63634303e5e37c6fec05546edd668f569e19ef043509c33b75c",
+    "codigo": "MEM-01",
+    "tipo": "memoria",
+    "revision": "R02",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "location.zona_prc": {
+      "valor": "EA5",
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Zona PRC: EA5"
+     },
+     "pisos": {
+      "valor": 5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Número de pisos: 5"
+     },
+     "terreno_m2": {
+      "valor": 1800.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie del terreno: 1800 m²"
+     },
+     "altura_m": {
+      "valor": 15.5,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Altura total: 15,50 m"
+     },
+     "superficie_planta_m2": {
+      "valor": 320.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie por piso: 320 m²"
+     },
+     "superficie_total_m2": {
+      "valor": 1600.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Superficie total: 1600 m²"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Memoria descriptiva",
+    "referencias": [
+     {
+      "codigo": "ARQ-01",
+      "revision": "R02",
+      "pagina": 1,
+      "texto": "Fuente geométrica   /   ARQ-01 R02"
+     }
+    ]
+   },
+   {
+    "archivo": "PR-A21_PRE-01_Presupuesto.pdf",
+    "sha256": "2c563b095cf4f75b4e22f194bba119678692e1945150c5d3a4110cc640102f72",
+    "codigo": "PRE-01",
+    "tipo": "presupuesto",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     },
+     "presupuesto_total_uf": {
+      "valor": 32000.0,
+      "pagina": 1,
+      "ubicacion": "pág. 1",
+      "texto": "Presupuesto total: 32000 UF"
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Presupuesto",
+    "referencias": []
+   },
+   {
+    "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+    "sha256": "87ec1306a2f56e47c57b972c9fa5607ce204997e9861a30ff236fd10b1f1ad00",
+    "codigo": "SAN-01",
+    "tipo": "especialidad",
+    "revision": "R01",
+    "campos": {
+     "location.comuna": {
+      "valor": "Providencia",
+      "pagina": null,
+      "ubicacion": "pág. 1 · encabezado",
+      "texto": null
+     }
+    },
+    "estado": "leido",
+    "tipo_nombre": "Documento de especialidad",
+    "referencias": []
+   }
+  ],
+  "sin_lectura": [],
+  "superpuestos": []
+ }
+}

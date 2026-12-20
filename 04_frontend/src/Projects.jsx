@@ -7,8 +7,9 @@ import './projects.css'
 import {useCaseReviews,useLiveReviews} from './Cases'
 import {notifyCase} from './demo-api.js'
 import {initialCases} from './caseReview'
-import {syncCases,caseNotices,findings} from './expedienteCases.js'
-import {evaluateDossier} from './demo-api.js'
+import {caseNotices,findings} from './expedienteCases.js'
+import {evaluateDossier,sendReport} from './demo-api.js'
+import {consolidate,reportable,reportMark,settleEvaluation,verified} from './informe.js'
 import {getFile} from './deliveries/client.js'
 import {readable,summary as evaluationSummary} from './expediente.js'
 import {announce} from './activity.js'
@@ -305,9 +306,27 @@ function Portfolio({server}){
   const latestProjects=useRef(projects)
   latestProjects.current=projects
   const verifying=useRef(new Set())
+  // Informe consolidado por correo: uno por proyecto, versión, evaluación y evento. Sale después de conciliar los
+  // casos, así el correo, el PDF y la app muestran lo mismo. La marca evita repetirlo por renderizados o reintentos.
+  const [informes,setInformes]=useStored('informes',{},space)
+  const informesRef=useRef(informes)
+  informesRef.current=informes
+  function sendInforme({p,items,evaluation=null,failure=null}){
+    const motivo=evaluation?.motivo||failure?.motivo
+    const audit=(p.audits||[]).find(a=>a?.id&&a.id===motivo?.auditoria)||null
+    const report=consolidate({project:p,evaluation,cases:items,motivo,failure,audit})
+    const marca=reportMark(report)
+    if(informesRef.current[p.id]?.marca===marca)return
+    const entry={marca,estado:report.estado,huella:report.evaluacion.huella,evento:report.evento.tipo,at:Date.now(),envio:'enviando'}
+    informesRef.current={...informesRef.current,[p.id]:entry}
+    setInformes(prev=>({...prev,[p.id]:entry}))
+    const done=result=>setInformes(prev=>prev[p.id]?.marca!==marca?prev:{...prev,[p.id]:{...prev[p.id],...result}})
+    sendReport(report).then(r=>done({envio:r?.correo?.estado||'error',asunto:r?.asunto||null,detalle:r?.correo?.detalle||null,estado:r?.estado||entry.estado}),
+      error=>done({envio:'error',detalle:error.message}))
+  }
   // Cuando se resuelven todos los casos del expediente, el sistema hace una iteración más: evalúa de nuevo todos
   // los documentos desde cero (todos los agentes) y, si no queda nada, avisa que el proyecto está bien.
-  async function verifyProject(p){
+  async function verifyProject(p,items){
     if(verifying.current.has(p.id))return
     verifying.current.add(p.id)
     try{
@@ -318,7 +337,8 @@ function Portfolio({server}){
       if(!current||current.expediente?.actual?.at!==p.expediente?.actual?.at)return
       const at=Date.now()
       const prev=current.expediente.actual
-      updateProject({...current,expediente:{...current.expediente,actual:{...result,at,verificacion:{at,completa:true}},
+      // La verificación conserva el motivo y lo que cambió en la evaluación previa: el informe sale con ella.
+      updateProject({...current,expediente:{...current.expediente,actual:verified(prev,result,at),
         historial:[...(current.expediente.historial||[]),evaluationSummary(prev)].slice(-20)}})
       if(!findings(result).length){
         announce({kind:'allgood',project:p.name,detail:'La verificación completa con todos los agentes no encontró casos ni discrepancias.'})
@@ -326,7 +346,11 @@ function Portfolio({server}){
           title:'Proyecto verificado · todo está bien',finding:'Se resolvieron todos los casos y una verificación completa de los '+files.length+' documentos con todos los agentes no encontró discrepancias.',
           impact:'Estado: '+result.estado+'.',description:''},...prev.items]}))
       }
-    }catch{/* la verificación es adicional: si falla, se conserva la evaluación vigente */}
+    }catch{
+      // La verificación es adicional: si falla, se conserva la evaluación vigente y el informe sale con ella.
+      const current=latestProjects.current.find(x=>x.id===p.id)
+      if(current?.expediente?.actual?.at===p.expediente?.actual?.at&&reportable(p.expediente.actual))sendInforme({p:current,items,evaluation:current.expediente.actual})
+    }
     finally{verifying.current.delete(p.id)}
   }
   // Cada evaluación del expediente (al crear, al cambiar documentos, al sincronizar Drive o al reevaluar)
@@ -334,17 +358,21 @@ function Portfolio({server}){
   const [synced,setSynced]=useStored('expediente-sync',{},space)
   useEffect(()=>{
     // El prefijo de la marca obliga a conciliar una vez más todo proyecto cuando cambian las reglas (v2: recupera casos sin vínculo).
-    const mark=p=>{const e=p.expediente?.actual;return e?.estado?'v2|'+String(e.at??e.documentos?.map(d=>d.sha256).join()):null}
+    const mark=p=>{const e=p.expediente?.actual,f=p.expediente?.fallo
+      return e?.estado?'v2|'+String(e.at??e.documentos?.map(d=>d.sha256).join()):f&&!e?'v2|fallo|'+f.at:null}
     // Espera a que la obra tenga sus versiones (se crean justo después de agregarla) para registrar en cuál se detectó.
     const due=projects.filter(p=>p.versions&&mark(p)&&synced[p.id]!==mark(p))
     if(!due.length)return
-    const changed={},notices=[]
+    const changed={},notices=[],reports=[]
     for(const p of due){
+      // La evaluación no terminó (por ejemplo, al crear el proyecto): el informe lo dice y no concluye nada.
+      if(!p.expediente.actual){reports.push({p,items:casesFor(p),failure:p.expediente.fallo});continue}
       const at=p.expediente.actual.at??Date.now()
       const version=p.versions?.at(-1)?.id??null
-      const before=casesFor(p).filter(c=>c.auto&&!c.closed).length
-      const {items,events}=syncCases(casesFor(p),p.expediente.actual,{project:p.id,version,at})
-      if(before>0&&!items.some(c=>c.auto&&!c.closed)&&!findings(p.expediente.actual).length&&!p.expediente.actual.verificacion)verifyProject(p)
+      // Si se cerraron todos los casos, el informe espera la verificación completa para no anunciar antes de tiempo.
+      const {items,events,verify,report}=settleEvaluation(casesFor(p),p.expediente.actual,{project:p.id,version,at})
+      if(verify)verifyProject(p,items)
+      else if(report)reports.push({p,items,evaluation:p.expediente.actual})
       if(!events.length)continue
       changed[p.id]=items
       notices.push(...caseNotices(p,events,{version,at}))
@@ -355,6 +383,7 @@ function Portfolio({server}){
       return {...prev,items:[...notices.filter(n=>!ids.has(n.id)),...prev.items]}
     })
     setSynced(prev=>({...prev,...Object.fromEntries(due.map(p=>[p.id,mark(p)]))}))
+    for(const report of reports)sendInforme(report)
   },[projects,synced])  // eslint-disable-line react-hooks/exhaustive-deps
   const input=useRef(null)
   const matched=matchProjects(projects,search,stage,starred)
@@ -372,6 +401,7 @@ function Portfolio({server}){
     const next=withoutProject({projects,records,deliveries,feed},p.id)
     setProjects(next.projects);setRecords(next.records);setDeliveries(next.deliveries);setFeed(next.feed)
     setSynced(prev=>{const {[p.id]:_,...rest}=prev;return rest})
+    setInformes(prev=>{const {[p.id]:_,...rest}=prev;return rest})
     if(server)setRemoved(prev=>remember(prev,p.id))
     setModal(null)
     await removeFiles(p.id).catch(()=>{})  // si falla, los originales quedan huérfanos pero la obra ya no aparece
@@ -446,7 +476,7 @@ function Portfolio({server}){
         storageError={storageError||projectError||caseError} deliveries={deliveries[active.id]||[]}
         discardDelivery={id=>setDeliveries(prev=>({...prev,[active.id]:prev[active.id].filter(d=>d.id!==id||d.caseId||d.revision)}))}
         saveDelivery={row=>setDeliveries(prev=>({...prev,[active.id]:[row,...(prev[active.id]||[]).filter(d=>d.id!==row.id)]}))}
-        alerts={alerts} items={casesFor(active)} notices={inboxFor(feed.items,active.id).notices}
+        alerts={alerts} items={casesFor(active)} informe={informes[active.id]} notices={inboxFor(feed.items,active.id).notices}
         monitor={monitor} initialEvent={modal.event} initialPage={modal.page} initialVersion={modal.version} openNotice={id=>monitor.open(id,active.id)}
         initialCase={modal.notice||modal.caseId!=null?modal:null} cancelNotice={cancelNotice}
         saveCases={items=>setRecords(old=>({...old,[active.id]:items}))}/>}

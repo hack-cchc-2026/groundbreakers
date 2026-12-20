@@ -22,6 +22,13 @@ MAX_BYTES = 3_500_000
 MAX_FILES = 30
 
 
+def public_origin() -> str:
+    """Origen público de la app para los enlaces de los correos."""
+    return (getenv("AUDIT_PUBLIC_URL") or
+            (f"https://{getenv('VERCEL_PROJECT_PRODUCTION_URL') or 'groundzero-cchc.vercel.app'}" if getenv("VERCEL")
+             else "http://127.0.0.1:5173")).rstrip("/")
+
+
 def private_token(authorization):
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or len(token) != 43:
@@ -45,8 +52,13 @@ async def create_audit(
     project: Annotated[str, Form(min_length=1, max_length=120)],
     files: Annotated[list[UploadFile], File()] = [],
     manual_names: Annotated[list[Name], Form()] = [],
+    enviar_correo: Annotated[bool, Form()] = False,
 ):
-    """Audits one confirmed upload and emails a private report link per affected original."""
+    """Audits one confirmed upload and returns a private report link per affected original.
+
+    The audit is complementary: the project email is the consolidated report (`/api/notify/informe`), sent once the
+    dossier evaluation and the cases are settled. `enviar_correo` keeps the stand-alone audit email for explicit use.
+    """
     if not 0 < len(files) + len(manual_names) <= MAX_FILES:
         raise HTTPException(422, f"Selecciona entre 1 y {MAX_FILES} archivos para la auditoría.")
     documents, total = [], 0
@@ -70,14 +82,12 @@ async def create_audit(
         audit_id, token = await asyncio.to_thread(audit_store.save, project_id, project, documents)
     except Unavailable as error:
         raise HTTPException(503, "El registro persistente de auditorías no está disponible.") from error
-    origin = (getenv("AUDIT_PUBLIC_URL") or
-              (f"https://{getenv('VERCEL_PROJECT_PRODUCTION_URL') or 'groundzero-cchc.vercel.app'}" if getenv("VERCEL")
-               else "http://127.0.0.1:5173")).rstrip("/")
+    origin = public_origin()
     entries = [report for report, _ in documents]
     links = [f"{origin}/#/auditorias/{audit_id}/{index}/{token}" if item["state"] != "clean" else None
              for index, item in enumerate(entries, 1)]
     mail = {"estado": "desactivado"}
-    if feedback.enabled():
+    if enviar_correo and feedback.enabled():
         subject, body, attachment = await asyncio.to_thread(document_mail, project, entries, links)
         try:
             sent = await asyncio.to_thread(feedback.send, f"feedback:auditoria:{audit_id}",

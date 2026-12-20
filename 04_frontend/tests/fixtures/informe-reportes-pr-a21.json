@@ -1,0 +1,600 @@
+[
+ {
+  "nombre": "creacion",
+  "informe": {
+   "evento": {
+    "tipo": "creacion",
+    "at": 1797746400000,
+    "clave": null,
+    "archivos": []
+   },
+   "proyecto": {
+    "id": "pr-a21",
+    "nombre": "Patio El Avellanito",
+    "comuna": "Providencia",
+    "version": 1
+   },
+   "evaluacion": {
+    "completa": true,
+    "error": null,
+    "at": 1797746400000,
+    "huella": "ARQ-01@48170f5886515294,EETT-01@1852d710cf552d2d,ELE-01@b66017e40d8cdf3b,EST-01@d29d6333ae13425a,MEM-01@d69a3ffab9800c9f,PR-A21_00_Ficha.pdf@87f1f14d084c4112,PRE-01@2c563b095cf4f75b,SAN-01@0c936e91dfa06c33",
+    "estado_expediente": "NO CUMPLE",
+    "madurez": {
+     "porcentaje": 90,
+     "controles_cumplidos": 9,
+     "controles": 10
+    },
+    "documentos": 8,
+    "sin_lectura": [],
+    "agentes": [
+     {
+      "agente": "Normativa",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Ingeniería",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Costos",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Plazos",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Mercado",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Match",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     }
+    ],
+    "activados": null,
+    "verificacion_completa": false
+   },
+   "hallazgos": [
+    {
+     "clave": "normativa|altura",
+     "caso": 1,
+     "tipo": "normativa",
+     "agente": "Normativa",
+     "prioridad": "Alta",
+     "titulo": "Incumplimiento de altura máxima",
+     "documento": "ARQ-01 R01",
+     "ubicacion": "pág. 1 · «Altura total: 16,50 m»",
+     "valor": "16,50 m",
+     "esperado": "16,00 m",
+     "fuente": "Ordenanza Local de Providencia, art. 4.3.11, cuadro 16, pág. 49 (contrato de la demo)",
+     "explicacion": "Altura máxima en Providencia, zona EA5: 16,50 m frente a un máximo de 16,00 m: excede en 0,50 m.",
+     "correccion": [
+      "Reducir la altura total de 16,50 m a 16,00 m o menos en el plano que la define y actualizar los documentos que la citan."
+     ]
+    }
+   ],
+   "casos": {
+    "abiertos": [
+     {
+      "numero": 1,
+      "titulo": "Incumplimiento de altura máxima",
+      "tipo": "Incumplimiento normativo",
+      "agente": "Normativa",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "blocked",
+      "detalle": "Altura máxima en Providencia, zona EA5: 16,50 m frente a un máximo de 16,00 m: excede en 0,50 m.",
+      "resolucion": null,
+      "recomendaciones": [
+       "Reducir la altura total de 16,50 m a 16,00 m o menos en el plano que la define y actualizar los documentos que la citan."
+      ]
+     }
+    ],
+    "cerrados": []
+   },
+   "cambios": null,
+   "auditoria": [],
+   "estado": "Incumplimiento normativo"
+  }
+ },
+ {
+  "nombre": "plano_r02",
+  "informe": {
+   "evento": {
+    "tipo": "drive",
+    "at": 1797747000000,
+    "clave": null,
+    "archivos": [
+     "PR-A21_ARQ-01_Corte_y_planta.pdf"
+    ]
+   },
+   "proyecto": {
+    "id": "pr-a21",
+    "nombre": "Patio El Avellanito",
+    "comuna": "Providencia",
+    "version": 2
+   },
+   "evaluacion": {
+    "completa": true,
+    "error": null,
+    "at": 1797747000000,
+    "huella": "ARQ-01@7b0b933e6116be8a,EETT-01@1852d710cf552d2d,ELE-01@b66017e40d8cdf3b,EST-01@d29d6333ae13425a,MEM-01@d69a3ffab9800c9f,PR-A21_00_Ficha.pdf@87f1f14d084c4112,PRE-01@2c563b095cf4f75b,SAN-01@0c936e91dfa06c33",
+    "estado_expediente": "REQUIERE CORRECCIÓN",
+    "madurez": {
+     "porcentaje": 90,
+     "controles_cumplidos": 9,
+     "controles": 10
+    },
+    "documentos": 8,
+    "sin_lectura": [],
+    "agentes": [
+     {
+      "agente": "Normativa",
+      "ejecutado": true,
+      "motivo": "Cambió: altura total."
+     },
+     {
+      "agente": "Ingeniería",
+      "ejecutado": true,
+      "motivo": "Cambió: altura total."
+     },
+     {
+      "agente": "Costos",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Plazos",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Mercado",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Match",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     }
+    ],
+    "activados": null,
+    "verificacion_completa": false
+   },
+   "hallazgos": [
+    {
+     "clave": "documental|MEM-01|ARQ-01",
+     "caso": 2,
+     "tipo": "documental",
+     "agente": "Ingeniería",
+     "prioridad": "Alta",
+     "titulo": "Memoria descriptiva desactualizada",
+     "documento": "MEM-01 R01",
+     "ubicacion": "pág. 1 · «Altura total: 16,50 m»",
+     "valor": "16,50 m",
+     "esperado": "15,50 m",
+     "fuente": "ARQ-01 R02 (documento que rige el dato)",
+     "explicacion": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+     "correccion": [
+      "Cambiar altura total de 16,50 m a 15,50 m (pág. 1). ARQ-01 R02 rige este dato y declara 15,50 m.",
+      "Cambiar referencia a arq-01 de ARQ-01 R01 a ARQ-01 R02 (pág. 1). La revisión vigente de ARQ-01 es R02.",
+      "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+      "Se aplica sobre el original al aprobar."
+     ]
+    }
+   ],
+   "casos": {
+    "abiertos": [
+     {
+      "numero": 2,
+      "titulo": "Memoria descriptiva desactualizada",
+      "tipo": "Inconsistencia entre documentos",
+      "agente": "Ingeniería",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "blocked",
+      "detalle": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+      "resolucion": null,
+      "recomendaciones": [
+       "Cambiar altura total de 16,50 m a 15,50 m (pág. 1). ARQ-01 R02 rige este dato y declara 15,50 m.",
+       "Cambiar referencia a arq-01 de ARQ-01 R01 a ARQ-01 R02 (pág. 1). La revisión vigente de ARQ-01 es R02.",
+       "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+       "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+       "Se aplica sobre el original al aprobar."
+      ]
+     }
+    ],
+    "cerrados": [
+     {
+      "numero": 1,
+      "titulo": "Incumplimiento de altura máxima",
+      "tipo": "Incumplimiento normativo",
+      "agente": "Normativa",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "ok",
+      "detalle": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "resolucion": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "recomendaciones": []
+     }
+    ]
+   },
+   "cambios": {
+    "archivos": [
+     {
+      "archivo": "PR-A21_ARQ-01_Corte_y_planta.pdf",
+      "estado": "modificado",
+      "revision_anterior": "R01",
+      "revision": "R02",
+      "valores": [
+       {
+        "nombre": "Altura total",
+        "antes": "16,50 m",
+        "despues": "15,50 m"
+       }
+      ]
+     }
+    ],
+    "resueltos": [
+     1
+    ],
+    "nuevos": [
+     2
+    ],
+    "reabiertos": []
+   },
+   "auditoria": [],
+   "estado": "Requiere correcciones"
+  }
+ },
+ {
+  "nombre": "cambio_irrelevante",
+  "informe": {
+   "evento": {
+    "tipo": "drive",
+    "at": 1797747600000,
+    "clave": null,
+    "archivos": [
+     "PR-A21_SAN-01_Sanitario.pdf"
+    ]
+   },
+   "proyecto": {
+    "id": "pr-a21",
+    "nombre": "Patio El Avellanito",
+    "comuna": "Providencia",
+    "version": 3
+   },
+   "evaluacion": {
+    "completa": true,
+    "error": null,
+    "at": 1797747600000,
+    "huella": "ARQ-01@7b0b933e6116be8a,EETT-01@1852d710cf552d2d,ELE-01@b66017e40d8cdf3b,EST-01@d29d6333ae13425a,MEM-01@d69a3ffab9800c9f,PR-A21_00_Ficha.pdf@87f1f14d084c4112,PRE-01@2c563b095cf4f75b,SAN-01@87ec1306a2f56e47",
+    "estado_expediente": "REQUIERE CORRECCIÓN",
+    "madurez": {
+     "porcentaje": 90,
+     "controles_cumplidos": 9,
+     "controles": 10
+    },
+    "documentos": 8,
+    "sin_lectura": [],
+    "agentes": [
+     {
+      "agente": "Normativa",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Ingeniería",
+      "ejecutado": true,
+      "motivo": "Cambió el contenido de los documentos."
+     },
+     {
+      "agente": "Costos",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Plazos",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Mercado",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     },
+     {
+      "agente": "Match",
+      "ejecutado": false,
+      "motivo": "Sus datos no cambiaron: conserva el resultado anterior."
+     }
+    ],
+    "activados": null,
+    "verificacion_completa": false
+   },
+   "hallazgos": [
+    {
+     "clave": "documental|MEM-01|ARQ-01",
+     "caso": 2,
+     "tipo": "documental",
+     "agente": "Ingeniería",
+     "prioridad": "Alta",
+     "titulo": "Memoria descriptiva desactualizada",
+     "documento": "MEM-01 R01",
+     "ubicacion": "pág. 1 · «Altura total: 16,50 m»",
+     "valor": "16,50 m",
+     "esperado": "15,50 m",
+     "fuente": "ARQ-01 R02 (documento que rige el dato)",
+     "explicacion": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+     "correccion": [
+      "Cambiar altura total de 16,50 m a 15,50 m (pág. 1). ARQ-01 R02 rige este dato y declara 15,50 m.",
+      "Cambiar referencia a arq-01 de ARQ-01 R01 a ARQ-01 R02 (pág. 1). La revisión vigente de ARQ-01 es R02.",
+      "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+      "Se aplica sobre el original al aprobar."
+     ]
+    }
+   ],
+   "casos": {
+    "abiertos": [
+     {
+      "numero": 2,
+      "titulo": "Memoria descriptiva desactualizada",
+      "tipo": "Inconsistencia entre documentos",
+      "agente": "Ingeniería",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "blocked",
+      "detalle": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+      "resolucion": null,
+      "recomendaciones": [
+       "Cambiar altura total de 16,50 m a 15,50 m (pág. 1). ARQ-01 R02 rige este dato y declara 15,50 m.",
+       "Cambiar referencia a arq-01 de ARQ-01 R01 a ARQ-01 R02 (pág. 1). La revisión vigente de ARQ-01 es R02.",
+       "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+       "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+       "Se aplica sobre el original al aprobar."
+      ]
+     }
+    ],
+    "cerrados": [
+     {
+      "numero": 1,
+      "titulo": "Incumplimiento de altura máxima",
+      "tipo": "Incumplimiento normativo",
+      "agente": "Normativa",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "ok",
+      "detalle": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "resolucion": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "recomendaciones": []
+     }
+    ]
+   },
+   "cambios": {
+    "archivos": [
+     {
+      "archivo": "PR-A21_SAN-01_Sanitario.pdf",
+      "estado": "modificado",
+      "revision_anterior": "R01",
+      "revision": "R01",
+      "valores": []
+     }
+    ],
+    "resueltos": [],
+    "nuevos": [],
+    "reabiertos": []
+   },
+   "auditoria": [],
+   "estado": "Requiere correcciones"
+  }
+ },
+ {
+  "nombre": "correccion_verificada",
+  "informe": {
+   "evento": {
+    "tipo": "correccion",
+    "at": 1797748200000,
+    "clave": "mem-01",
+    "archivos": [
+     "PR-A21_MEM-01_Memoria.pdf"
+    ]
+   },
+   "proyecto": {
+    "id": "pr-a21",
+    "nombre": "Patio El Avellanito",
+    "comuna": "Providencia",
+    "version": 4
+   },
+   "evaluacion": {
+    "completa": true,
+    "error": null,
+    "at": 1797748320000,
+    "huella": "ARQ-01@7b0b933e6116be8a,EETT-01@1852d710cf552d2d,ELE-01@b66017e40d8cdf3b,EST-01@d29d6333ae13425a,MEM-01@8c9479fa635ef636,PR-A21_00_Ficha.pdf@87f1f14d084c4112,PRE-01@2c563b095cf4f75b,SAN-01@87ec1306a2f56e47",
+    "estado_expediente": "VÁLIDO PARA LOS CONTROLES VERIFICADOS",
+    "madurez": {
+     "porcentaje": 100,
+     "controles_cumplidos": 10,
+     "controles": 10
+    },
+    "documentos": 8,
+    "sin_lectura": [],
+    "agentes": [
+     {
+      "agente": "Normativa",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Ingeniería",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Costos",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Plazos",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Mercado",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     },
+     {
+      "agente": "Match",
+      "ejecutado": true,
+      "motivo": "Primera evaluación del expediente."
+     }
+    ],
+    "activados": [
+     "Ingeniería"
+    ],
+    "verificacion_completa": true
+   },
+   "hallazgos": [],
+   "casos": {
+    "abiertos": [],
+    "cerrados": [
+     {
+      "numero": 2,
+      "titulo": "Memoria descriptiva desactualizada",
+      "tipo": "Inconsistencia entre documentos",
+      "agente": "Ingeniería",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "ok",
+      "detalle": "Los documentos coinciden: MEM-01 R02 ya no difiere de ARQ-01.",
+      "resolucion": "Los documentos coinciden: MEM-01 R02 ya no difiere de ARQ-01.",
+      "recomendaciones": []
+     },
+     {
+      "numero": 1,
+      "titulo": "Incumplimiento de altura máxima",
+      "tipo": "Incumplimiento normativo",
+      "agente": "Normativa",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "ok",
+      "detalle": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "resolucion": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "recomendaciones": []
+     }
+    ]
+   },
+   "cambios": {
+    "archivos": [
+     {
+      "archivo": "PR-A21_MEM-01_Memoria.pdf",
+      "estado": "modificado",
+      "revision_anterior": "R01",
+      "revision": "R02",
+      "valores": [
+       {
+        "nombre": "Altura total",
+        "antes": "16,50 m",
+        "despues": "15,50 m"
+       }
+      ]
+     }
+    ],
+    "resueltos": [
+     2
+    ],
+    "nuevos": [],
+    "reabiertos": []
+   },
+   "auditoria": [],
+   "estado": "Válido para los controles verificados"
+  }
+ },
+ {
+  "nombre": "evaluacion_fallida",
+  "informe": {
+   "evento": {
+    "tipo": "drive",
+    "at": 1797748800000,
+    "clave": null,
+    "archivos": [
+     "PR-A21_EST-01_Estructura.pdf"
+    ]
+   },
+   "proyecto": {
+    "id": "pr-a21",
+    "nombre": "Patio El Avellanito",
+    "comuna": "Providencia",
+    "version": 3
+   },
+   "evaluacion": {
+    "completa": false,
+    "error": "La API de evaluación no respondió (HTTP 503).",
+    "at": null,
+    "huella": "",
+    "estado_expediente": null,
+    "madurez": null,
+    "documentos": 0,
+    "sin_lectura": [],
+    "agentes": [],
+    "activados": null,
+    "verificacion_completa": false
+   },
+   "hallazgos": [],
+   "casos": {
+    "abiertos": [
+     {
+      "numero": 2,
+      "titulo": "Memoria descriptiva desactualizada",
+      "tipo": "Inconsistencia entre documentos",
+      "agente": "Ingeniería",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "blocked",
+      "detalle": "MEM-01 quedó desactualizado respecto de ARQ-01 R02: altura total 16,50 m → 15,50 m.",
+      "resolucion": null,
+      "recomendaciones": [
+       "Cambiar altura total de 16,50 m a 15,50 m (pág. 1). ARQ-01 R02 rige este dato y declara 15,50 m.",
+       "Cambiar referencia a arq-01 de ARQ-01 R01 a ARQ-01 R02 (pág. 1). La revisión vigente de ARQ-01 es R02.",
+       "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+       "Cambiar revisión del documento de R01 a R02 (pág. 1). El documento corregido se emite como una revisión nueva.",
+       "Se aplica sobre el original al aprobar."
+      ]
+     }
+    ],
+    "cerrados": [
+     {
+      "numero": 1,
+      "titulo": "Incumplimiento de altura máxima",
+      "tipo": "Incumplimiento normativo",
+      "agente": "Normativa",
+      "prioridad": "Alta",
+      "automatico": true,
+      "estado": "ok",
+      "detalle": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "resolucion": "Resuelto con ARQ-01 R02: 15,50 m frente a un máximo de 16,00 m.",
+      "recomendaciones": []
+     }
+    ]
+   },
+   "cambios": {
+    "archivos": [],
+    "resueltos": [],
+    "nuevos": [],
+    "reabiertos": []
+   },
+   "auditoria": [],
+   "estado": "Evaluación incompleta"
+  }
+ }
+]

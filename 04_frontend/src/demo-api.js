@@ -96,6 +96,12 @@ export function notifyCase(body) {
   return request('/notify/caso', { body, base: filesBase }).catch(() => null)
 }
 
+// Informe consolidado del proyecto (src/informe.js). La API redacta el correo y el PDF desde este mismo resultado y
+// no lo repite para la misma evaluación y evento. Responde el estado general que derivó y el del correo.
+export function sendReport(report) {
+  return request('/notify/informe', { body: report, base: filesBase, signal: AbortSignal.timeout(55000) })
+}
+
 export function createFileAudit(project, entries) {
   if (!entries.length) return Promise.resolve(null)
   const form = new FormData()

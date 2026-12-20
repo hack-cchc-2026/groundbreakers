@@ -36,7 +36,7 @@ const sections=[
 ].filter(([key])=>!(REPORT_IN_SUMMARY&&key==='report'))
 const sectionGroups={summary:'Proyecto',alternatives:'Evaluación'}
 const pages={summary:Overview,coordination:Coordination,profile:Editor,edit:Editor,versions:Comparisons,alternatives:Alternatives,match:Matches,monitor:Monitoring,report:ProjectReport,caseReport:CaseReport,studyReview:StudyReview,deliveries:Deliveries}
-export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion}){
+export default function Studio({project:p,save,exit,alerts,deliveries,saveDelivery,discardDelivery,storageError,monitor,initialEvent,initialCase,saveCases,cancelNotice,items,openNotice,notices,initialPage,initialVersion,informe}){
   const live=useLive()
   const agentMode=!live?'Simulación local':!live.online?'Conexión interrumpida':live.mode==='replay'?'Respuestas grabadas':'Agentes en vivo'
   const [initial]=useState(()=>seedStudy(p))
@@ -139,7 +139,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   const scopedCurrent=design?{...current,actions:current.actions.filter(a=>(a.revision??0)===design.history.length)}:current
   const saveAssessment=assessment=>save({...p,assessment})
   const saveAudits=audits=>save({...p,audits})
-  const props={p,d,saveProject:save,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,saveAssessment,saveAudits,showCases,profile:page==='profile',design}
+  const props={p,d,saveProject:save,deliveries,saveDelivery,discardDelivery,monitor,versions,current:scopedCurrent,result,go,commit,decide,selected,items,notices,openNotice,openCase,comparison,setComparison,saveCases,saveAssessment,saveAudits,showCases,profile:page==='profile',design,informe}
   const oldCount=deliveries.filter(a=>stale(a,props)).length
   const groups=groupByCase(notices,p,items)
   const loose=groups.get(null)||[]
@@ -211,7 +211,7 @@ export default function Studio({project:p,save,exit,alerts,deliveries,saveDelive
   </div>
 }
 function Overview(props){
-  const {p,d,items,versions,go,notices,openNotice,openCase,showCases,design,commit,saveProject}=props
+  const {p,d,items,versions,go,notices,openNotice,openCase,showCases,design,commit,saveProject,informe}=props
   const drive=useDriveDocs()
   const {description,open,closed,unread,latest,figures,computedBy}=projectOverview(p,items,notices)
   const margins=design?versions.map(v=>evaluate(v.data).focus.margin):[]
@@ -241,7 +241,7 @@ function Overview(props){
       <div className="hero-image"><img src={cover.image} alt={'Maqueta de '+p.name}/></div>
     </section>
     <DrivePanel project={p} docs={drive}/>
-    <Compliance p={p} commit={commit} saveProject={saveProject} items={items} openCase={openCase} drive={drive}/>
+    <Compliance p={p} commit={commit} saveProject={saveProject} items={items} openCase={openCase} drive={drive} informe={informe}/>
     <div className="metric-strip panel project-counts">
       {counters.map(([Icon,label,n,click])=><button key={label} onClick={click}>
         <span><Icon size={16}/>{label}</span><strong><CountUp value={n}/></strong>

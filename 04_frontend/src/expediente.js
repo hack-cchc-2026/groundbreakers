@@ -49,7 +49,8 @@ export const fingerprint = evaluation=>(evaluation?.documentos||[]).map(d=>d.arc
 
 // Lee los originales vigentes, los evalúa y guarda el resultado junto al anterior. Una sola llamada por cambio:
 // las sugerencias nunca se aplican solas, así que no hay reevaluaciones en cadena.
-export async function reevaluate(project,{getFile,evaluate,at=Date.now()}){
+// `motivo` registra qué originó la evaluación (Drive, corrección, documentos): el informe consolidado lo usa.
+export async function reevaluate(project,{getFile,evaluate,at=Date.now(),motivo=null}){
   const refs=(project.projectFiles||[]).filter(ref=>readable(ref.name))
   if(!refs.length)return project
   const files=await Promise.all(refs.map(async ref=>{
@@ -58,7 +59,7 @@ export async function reevaluate(project,{getFile,evaluate,at=Date.now()}){
   }))
   const previous=project.expediente?.actual
   const result=await evaluate(files,{anterior:slim(previous),decisiones:project.expediente?.decisiones})
-  return {...project,expediente:{...project.expediente,actual:{...result,at},
+  return {...project,expediente:{...project.expediente,actual:{...result,at,...(motivo?{motivo}:{})},
     historial:previous?[...(project.expediente.historial||[]),summary(previous)].slice(-20):[]}}
 }
 

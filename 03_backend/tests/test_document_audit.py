@@ -96,7 +96,7 @@ class AuditApi(TestCase):
               patch.object(audits.feedback, "enabled", return_value=True),
               patch.object(audits.feedback, "send", return_value={"sent": True}) as send):
             reply = client.post("/api/audits", data={"project_id": "test", "project": "Obra de ensayo",
-                         "manual_names": "Plano.dwg"}, files={"files": ("Ficha.xlsx", workbook())})
+                         "manual_names": "Plano.dwg", "enviar_correo": "true"}, files={"files": ("Ficha.xlsx", workbook())})
             self.assertEqual(reply.status_code, 201, reply.text)
             result = reply.json()
             self.assertEqual(result["files"][1]["state"], "manual")

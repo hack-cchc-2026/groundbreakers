@@ -42,7 +42,7 @@ export async function approveSuggestion(p,s,{saveProject}){
   const decision={estado:'aprobada',at,revision:s.revision_propuesta,origen:s.origen?.codigo,registro:record.id}
   let next={...p,...swap,driveWrites:written?[...(p.driveWrites||[]),{driveId:ref.driveId,revision:written.revision,at}]:p.driveWrites,
     expediente:{...p.expediente,decisiones:{...decisions,[s.id]:decision},registro:[...(p.expediente?.registro||[]),record]}}
-  next=await reevaluate(next,deps)
+  next=await reevaluate(next,{...deps,motivo:{tipo:'correccion',at,archivos:[ref.name],clave:s.id}})
   return {next,label:'Corrección aprobada · '+(s.codigo||s.documento)+(written?' · Google Drive':''),
     patch:{fingerprint:fingerprint(next.expediente.actual)},
     projectPatch:{projectFiles:next.projectFiles,fileVersions:next.fileVersions,driveWrites:next.driveWrites,expediente:next.expediente}}

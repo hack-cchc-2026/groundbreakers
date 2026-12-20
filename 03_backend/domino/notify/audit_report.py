@@ -36,8 +36,9 @@ def document_mail(project, files, links):
         details = [f"{item['donde']} — {item['texto']} {item['correccion']}".strip() for item in file["findings"]]
         details.extend(f"{change['where']} — Propuesta: {change['before']} → {change['after']}" for change in file["changes"])
         sections.append((file["name"], details or ["Sin hallazgos en los controles aplicados."], link))
-    verdict = "Requiere revisión" if issues or manual else "Sin hallazgos"
-    body = summary + "\n\nAdjuntamos el informe PDF."
+    # Solo describe la auditoría de archivos: el estado del proyecto lo da el informe consolidado.
+    verdict = "Auditoría de archivos con observaciones" if issues or manual else "Auditoría de archivos sin observaciones"
+    body = summary + " No reemplaza el control del expediente.\n\nAdjuntamos el informe PDF."
     if any(links):
         body += " El informe enlaza a los casos que requieren revisión."
     return f"GroundZero · {project} · {verdict}", body, pdf_report(f"Auditoría de {project}", summary, sections)

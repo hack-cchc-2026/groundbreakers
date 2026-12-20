@@ -1,6 +1,7 @@
 """Función de Vercel: lectura de archivos y correos de feedback de GroundZero.
 
-Expone la lectura de expedientes, la revisión inicial y el feedback de casos, que no guardan estado. El resto de la
+Expone la lectura de expedientes, la revisión inicial, el feedback de casos y el informe consolidado, que no
+guardan estado. El resto de la
 API (agentes, workspace, evaluaciones) mantiene estado en memoria y sigue corriendo en local.
 El correo sale dentro de la petición (MAIL_FEEDBACK_SYNC=1) porque la función se congela al responder.
 Variables en Vercel: ver 03_backend/domino/notify/AGENTE_CORREO.md, sección «En Vercel».
@@ -32,6 +33,7 @@ app = FastAPI(title="GroundZero · archivos y feedback", openapi_url=None, docs_
 app.post("/api/ingest/preview")(main.preview_ingest)
 app.post("/api/agent/project-review")(main.project_review)
 app.post("/api/notify/caso", status_code=202)(main.case_feedback)
+app.post("/api/notify/informe", status_code=202)(main.consolidated_report)
 app.include_router(audits_router)
 app.include_router(expediente_router)
 for error, handler in main.app.exception_handlers.items():

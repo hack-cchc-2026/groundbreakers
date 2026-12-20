@@ -217,7 +217,8 @@ export async function apply(project, changes, deps) {
 
   // Un lote, una evaluación: el orquestador recibe todos los documentos vigentes y solo repite los agentes afectados.
   const before = project.expediente?.actual
-  next = await reevaluate(next, {getFile: deps.getFile, evaluate: deps.evaluate, at})
+  next = await reevaluate(next, {getFile: deps.getFile, evaluate: deps.evaluate, at,
+    motivo: {tipo: 'drive', at, archivos: uploaded.map(u => u.name)}})
   const after = next.expediente?.actual
   next = {...next, ...refreshFicha(next, after)}
   let v = null

@@ -182,7 +182,7 @@ La app busca la API al abrir. Si responde, entra en **modo vivo** y guarda en el
 | Agente | `POST /api/agent/interpret-change`, `POST /api/agent/interpret-notice`, `POST /api/agent/solutions`, `GET /api/agent/jobs/{id}` |
 | Mesa de agentes | `POST /api/projects/{id}/deliberations`, `GET /api/deliberations/{id}/stream`, `POST /api/deliberations/{id}/modifications/{n}/report`, `POST /api/ag-ui/deliberacion` |
 | Espacio de trabajo | `GET /api/workspace`, `GET /api/workspace/stream`, `POST /api/workspace/reviews`, `POST /api/workspace/inbox` |
-| Correo | `POST /api/notify/caso` |
+| Correo | `POST /api/notify/informe`, `POST /api/notify/caso` |
 
 La API documenta OpenAPI en `/docs` y el contrato completo está en [API_CONTRACTS.md](02_planificacion/API_CONTRACTS.md).
 

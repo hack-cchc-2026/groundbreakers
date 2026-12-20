@@ -4,6 +4,7 @@ import {evaluateDossier} from '../demo-api.js'
 import {getFile} from '../deliveries/client'
 import {reevaluate,fingerprint,tone,readable} from '../expediente.js'
 import {caseFor,controlKey,suggestionKey} from '../expedienteCases.js'
+import {huella,ESTADOS} from '../informe.js'
 import {numberOf} from '../caseReview.js'
 import {date} from './study'
 import {connected} from '../drive/sync.js'
@@ -24,7 +25,18 @@ function CaseLink({items,id,open}){
   return <button className="soft case-link" onClick={()=>open(item.id)}><FolderOpen size={15}/>Ver caso · {numberOf(item.id)}{item.closed?' · Cerrado':''}</button>
 }
 
-export default function Compliance({p,commit,saveProject,items,openCase,drive}){
+// Estado del informe consolidado de esta evaluación: el mismo que llega por correo y en el PDF.
+const delivery={enviando:'enviando al correo del equipo',en_cola:'en cola para el correo del equipo',enviado:'enviado al correo del equipo',
+  desactivado:'el correo está desactivado en este entorno',error:'el correo no salió'}
+function ReportLine({informe}){
+  const failed=informe.envio==='error'
+  return <p className={'report-line'+(failed?' bad':'')} role={failed?'alert':'status'}>
+    <ShieldCheck size={14}/> Informe consolidado: <strong>{informe.estado}</strong>
+    {informe.estado===ESTADOS.incompleta?' · no confirma el estado del proyecto':''} · {delivery[informe.envio]||informe.envio}
+    {failed&&informe.detalle?'. '+informe.detalle:''}</p>
+}
+
+export default function Compliance({p,commit,saveProject,items,openCase,drive,informe}){
   const [busy,setBusy]=useState('')
   const [error,fail]=useState('')
   const e=p.expediente?.actual
@@ -46,7 +58,7 @@ export default function Compliance({p,commit,saveProject,items,openCase,drive}){
       if(sync.ok&&sync.changed)return
       if(!sync.ok)copiaLocal={motivo:sync.error||'No se pudo consultar Google Drive.',at:Date.now()}
     }
-    let next=await reevaluate(p,deps)
+    let next=await reevaluate(p,{...deps,motivo:{tipo:'reevaluacion',at:Date.now()}})
     next={...next,expediente:{...next.expediente,actual:{...next.expediente.actual,copiaLocal}}}
     const print=fingerprint(next.expediente.actual)
     // Sin documentos nuevos no hay versión nueva del estudio: solo se actualiza la evaluación.
@@ -80,6 +92,7 @@ export default function Compliance({p,commit,saveProject,items,openCase,drive}){
         <small>Madurez {e.madurez.porcentaje} %</small><i style={{'--value':e.madurez.porcentaje+'%'}}/></div>
     </div>
     <small className="compliance-note">{e.aviso} Evaluado el {date(e.at)}.</small>
+    {informe&&informe.huella===huella(e)&&<ReportLine informe={informe}/>}
     {e.copiaLocal&&<p className="bad" role="alert"><strong>Resultado con una copia anterior:</strong> {e.copiaLocal.motivo} Los documentos de Google Drive pueden tener revisiones más nuevas; este resultado no está actualizado.</p>}
     {error&&<p className="bad" role="alert">{error}</p>}
 

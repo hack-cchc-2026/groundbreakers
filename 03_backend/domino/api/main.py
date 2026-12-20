@@ -27,6 +27,7 @@ from ..kb.snapshot import reload as reload_real_data, status as real_data_status
 from data import agente_ingenieria, agente_plazos, match_proyecto
 from ..notify import agent as mail_agent
 from ..notify import feedback as mail_feedback
+from ..notify import informe
 from ..runtime.replay import enabled as replay_enabled
 from ..runtime.router import describe as describe_models
 from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, project_versions, regulatory_finding,
@@ -34,7 +35,7 @@ from .demo import (DESIGN_FIELDS, alternatives, closure_impact, load_case, proje
 from .file_feedback import diagnose, files_mail
 from .ingestion import INGEST_EXTENSIONS, MAX_UPLOAD_BYTES, correct_sheet, extract_sheet, from_document, merge_sheets, preview_fields, sheet_response
 from .workspace import router as workspace_router
-from .audits import router as audits_router
+from .audits import public_origin, router as audits_router
 from .expediente_api import router as expediente_router
 from ..notify.audit_report import pdf_report
 from ..agent.project_review import ProjectReview, initial_review
@@ -983,6 +984,21 @@ async def case_feedback(body: CaseFeedback):
     summary = f"El caso {body.caso} de {body.proyecto} quedó como: {mail_feedback.OUTCOMES[body.estado]}. Consulta el informe adjunto."
     attachment = pdf_report(f"Caso {body.caso} — {body.proyecto}", summary, [("Resultado de la revisión", text.splitlines(), None)])
     return await send_feedback("feedback:caso:" + key, "feedback_caso", subject, summary, attachment)
+
+
+@api.post("/notify/informe", status_code=202)
+async def consolidated_report(report: informe.Informe):
+    """Informe consolidado del proyecto (MAIL_FEEDBACK=1), con el PDF adjunto.
+
+    La app lo envía cuando terminó la evaluación del expediente y concilió los casos. No vuelve a ejecutar agentes:
+    redacta asunto, cuerpo y PDF desde el mismo informe. Un correo por proyecto, versión, evaluación y evento.
+    """
+    rendered = await asyncio.to_thread(informe.render, report, public_origin())
+    if report.estado and report.estado != rendered["estado"]:
+        log.warning("El estado del informe de la app (%s) no coincide con el derivado (%s).", report.estado, rendered["estado"])
+    mail = await send_feedback("feedback:informe:" + rendered["clave"], "feedback_informe", rendered["asunto"],
+                               rendered["cuerpo"], rendered["adjunto"])
+    return {"correo": mail, "estado": rendered["estado"], "asunto": rendered["asunto"], "clave": rendered["clave"]}
 
 
 async def read_dossier(files, data_origin, revision="rev_A", fecha=None):

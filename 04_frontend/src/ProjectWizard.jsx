@@ -6,6 +6,8 @@ import {Check, ChevronDown, CloudUpload, FileText, Files, X, Plus, Trash2, Shiel
   DraftingCompass, FileSpreadsheet, CalendarDays, Layers, ClipboardList, LockKeyhole, FolderSync, Mail} from 'lucide-react'
 import {stages, templates, modelFor} from './projectData.js'
 import {createFileAudit,previewFiles,reviewProject,evaluateDossier} from './demo-api.js'
+import {consolidate} from './informe.js'
+import {syncCases} from './expedienteCases.js'
 import {AuditLinks} from './AuditCase.jsx'
 import Meeting from './Meeting'
 import CloudFilePickers, {cloudSourceName} from './drive/CloudFilePickers'
@@ -229,6 +231,7 @@ export default function ProjectWizard({create,close}){
   const [assessment,setAssessment]=useState(null)
   const [audit,setAudit]=useState(null)
   const [control,setControl]=useState(null)
+  const [informe,setInforme]=useState(null)
   const heading=useRef(null)
   const attempt=useRef(0)
   useEffect(()=>{
@@ -325,13 +328,20 @@ export default function ProjectWizard({create,close}){
       next:'Revisa los antecedentes seleccionados con el equipo antes de confirmar la planificación.'}
     // El orquestador evalúa el expediente al crearlo: norma de la comuna y zona y coherencia entre documentos.
     const dossier=files.filter(f=>f.file&&readable(f.name)&&f.file.size<=MAX_READ_BYTES).map(f=>f.file)
-    const [result,auditResult,evaluation]=await Promise.all([reviewProject(project).catch(()=>null),createFileAudit(project,files).catch(()=>null),
-      dossier.length?evaluateDossier(dossier).catch(()=>null):null])
+    const [result,auditResult,outcome]=await Promise.all([reviewProject(project).catch(()=>null),createFileAudit(project,files).catch(()=>null),
+      dossier.length?evaluateDossier(dossier).catch(err=>({fallo:err.message||'Sin respuesta de la API.'})):null])
+    const evaluation=outcome?.fallo?null:outcome
+    const at=Date.now()
+    // El correo consolidado sale después de conciliar los casos (Projects.jsx); este motivo dice que es la creación.
+    const motivo={tipo:'creacion',at,archivos:files.map(f=>f.name).slice(0,30),auditoria:auditResult?.id||null}
+    const fallo=outcome?.fallo?{at,motivo,detalle:'No se pudo evaluar el expediente al crear el proyecto ('+outcome.fallo+'). Vuelve a evaluarlo desde el Resumen de la obra.'}:null
     setAssessment(result)
     setAudit(auditResult)
     setControl(evaluation)
+    // Mismo resultado consolidado que llevará el correo, con los casos que se abrirán al crear el proyecto.
+    setInforme(evaluation||fallo?consolidate({project,evaluation,cases:evaluation?syncCases([],evaluation,{project:id,version:null,at}).items:[],motivo,failure:fallo}):null)
     create({...project,assessment:result,audits:auditResult?[auditResult]:[],
-      expediente:evaluation?{actual:{...evaluation,at:Date.now()},historial:[],decisiones:{}}:null})
+      expediente:evaluation?{actual:{...evaluation,at,motivo},historial:[],decisiones:{}}:fallo?{actual:null,historial:[],decisiones:{},fallo}:null})
     go(4)
   }
   if(step===3)return <Review/>
@@ -347,6 +357,7 @@ export default function ProjectWizard({create,close}){
     {!!reading.result?.faltantes?.length&&<p className="notice">Pendiente · {reading.result.faltantes.join(', ')}</p>}
     {reviewed.map(r=><small key={r.id}>{r.name} · {r.score!=null?'Similitud '+number.format(r.score*100)+' %':'Excluido · '+r.reason}</small>)}
     <small>{assessment?'La revisión inicial está disponible en Alternativas.':'La revisión inicial quedó pendiente. Puedes generarla en Alternativas.'}</small>
+    {informe&&<small role="status"><ShieldCheck size={14}/> Estado general: <strong>{informe.estado}</strong> · {informe.casos.abiertos.length===1?'1 caso abierto':informe.casos.abiertos.length+' casos abiertos'}. El informe consolidado llega al correo del equipo con el PDF adjunto.</small>}
     {control?<small role="status"><ShieldCheck size={14}/> Control del expediente: {control.estado} · {control.resumen.normativas} {control.resumen.normativas===1?'discrepancia normativa':'discrepancias normativas'} · {control.resumen.documentales} {control.resumen.documentales===1?'documental':'documentales'}. Detalle en el Resumen de la obra.</small>
       :<small>El control del expediente quedó pendiente. Puedes ejecutarlo desde el Resumen de la obra.</small>}
     {audit?<AuditLinks audit={audit}/>:<small>La auditoría de archivos quedó pendiente.</small>}

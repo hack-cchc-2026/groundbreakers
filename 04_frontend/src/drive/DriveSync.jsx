@@ -41,7 +41,7 @@ export function DriveSync({projects, save, notify, children}) {
       let next = await readBudget(project, ref, signal, previewBudget, putFile)
       // Una revisión nueva del Excel vuelve a evaluar el expediente; si falla, se guarda igual la sincronización.
       // Solo un original nuevo dispara la reevaluación; una revisión escrita por el agente no vuelve a evaluarse.
-      if (next && next.projectFiles !== project.projectFiles) next = await reevaluate(next, {getFile, evaluate:evaluateDossier}).catch(()=>next)
+      if (next && next.projectFiles !== project.projectFiles) next = await reevaluate(next, {getFile, evaluate:evaluateDossier, motivo:{tipo:'drive', at:Date.now(), archivos:[ref.name]}}).catch(()=>next)
       signal.throwIfAborted()
       if (paused(id) || !latest.current.projects.includes(project)) {
         status({error:'La obra cambió durante la lectura. Vuelve a sincronizar.'})
